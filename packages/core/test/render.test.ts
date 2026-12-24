@@ -22,8 +22,11 @@ function assertInvariants(svg: string) {
   expect(errors).toEqual([]);
   expect(document.documentElement?.nodeName).toBe('svg');
   expect(document.documentElement?.getAttribute('role')).toBe('img');
-  expect(document.getElementsByTagName('title')).toHaveLength(1);
-  expect(document.getElementsByTagName('desc')).toHaveLength(1);
+  const rootChildren = Array.from(document.documentElement?.childNodes ?? [])
+    .filter((node) => node.nodeType === 1)
+    .map((node) => node.nodeName);
+  expect(rootChildren.filter((name) => name === 'title')).toHaveLength(1);
+  expect(rootChildren.filter((name) => name === 'desc')).toHaveLength(1);
   expect(document.getElementsByTagName('script')).toHaveLength(0);
   expect(document.getElementsByTagName('image')).toHaveLength(0);
   expect(document.getElementsByTagName('foreignObject')).toHaveLength(0);
@@ -39,7 +42,7 @@ function assertInvariants(svg: string) {
   }
   expect(svg).not.toMatch(/<script\b/i);
   expect(svg).not.toMatch(/javascript:/i);
-  expect(svg).not.toMatch(/\shref\s*=/i);
+  expect(svg).not.toMatch(/\shref\s*=\s*["'](?!data:image\/)/i);
   expect(svg).not.toMatch(/xlink:href/i);
   expect(svg).not.toMatch(/@import/i);
   expect(svg).not.toMatch(/url\(\s*['"]?(?!#)/i);

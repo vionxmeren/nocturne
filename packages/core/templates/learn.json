@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "name": "learn",
+  "canvas": {
+    "width": 293.333,
+    "height": 222,
+    "background": "bg",
+    "radius": 14
+  },
+  "timeline": {
+    "duration": 3.4,
+    "loop": false
+  },
+  "layers": [
+    {
+      "id": "tile",
+      "type": "tile",
+      "x": 0,
+      "y": 0,
+      "w": 293.333,
+      "h": 222,
+      "z": 1,
+      "props": {
+        "variant": "solid",
+        "label": "Followers",
+        "value": 0,
+        "suffix": "",
+        "blurb": "People following the work.",
+        "color": "quiet",
+        "arrow": true,
+        "radius": 14
+      },
+      "bind": {
+        "value": "github.totals.followers"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.24,
+                "v": 0,
+                "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+              },
+              {
+                "t": 0.94,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "y",
+            "keys": [
+              {
+                "t": 0.24,
+                "v": 22,
+                "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+              },
+              {
+                "t": 1.24,
+                "v": 0
+              }
+            ]
+          },
+          {
+            "property": "scale",
+            "keys": [
+              {
+                "t": 0.24,
+                "v": 0.92,
+                "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+              },
+              {
+                "t": 1.24,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

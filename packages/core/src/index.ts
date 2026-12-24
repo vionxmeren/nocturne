@@ -6,4 +6,7 @@ export * from './text.js';
 export * from './timeline.js';
 export * from './renderCard.js';
 export * from './blocks/index.js';
+export * from './data/index.js';
+export * from './ascii.js';
+export * from './templates.js';
 export { DEMO_DATA, createDemoDoc } from './demo.js';

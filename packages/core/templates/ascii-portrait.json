@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "name": "ascii-portrait",
+  "canvas": {
+    "width": 880,
+    "height": 440,
+    "background": "card",
+    "radius": 14
+  },
+  "timeline": {
+    "duration": 4.4,
+    "loop": false
+  },
+  "layers": [
+    {
+      "id": "portrait",
+      "type": "avatar",
+      "x": 56,
+      "y": 44,
+      "w": 330,
+      "h": 350,
+      "z": 1,
+      "props": {
+        "mode": "ascii",
+        "ascii": "\n\n                   %:\n                %===%-#=\n              ##=#%+=*==@#\n             -%%+@-*+-%#*=%\n             =+-#%%:*=:**@=\n            =-:=%=@*:%*=*++=\n            +==-+=%-*-@%:@:@\n            -#-+:*-+%*%-+#*=\n            #*==-:-@%=:*-+@%\n             -=-%=+*+@*+@%+\n             ++@#=@+:+*:%=-\n             :#@#=*@%-++:+=\n           +-#*+%#+#=*@==-+**\n         -%:-@=@+=*:*=%+##+#@##\n       @=#*%-=+%##*@#*#*==%=*@#+=\n      -%=**-@*##-%*+%*%-+*+=*%+==@\n     *:-+=+-=%%*##*:=+%===*=#::+=-%\n     +**%=**-=*-=%%*@-%%:@:#-=%%%%*\n    =+=:+#-##-#*##%**--+@##%*==#-*%+\n    #:*#%=*+-=%%%%%#%#*-*@##-+**#==*\n   %-*####*##+*%@:*:+#*+#%+=@*==**+%%\n   -+*@**@#%%+=@*--+:%:+%@#*##+##-%-%",
+        "color": "accentBright"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.8,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "identity",
+      "type": "identity",
+      "x": 432,
+      "y": 118,
+      "w": 390,
+      "h": 230,
+      "z": 2,
+      "props": {
+        "first": "Ada",
+        "last": "Lovelace",
+        "eyebrow": "ASCII portrait",
+        "bio": "Rendered entirely from text rows. No image tags, no scripts.",
+        "handle": "ada",
+        "website": "ada.example"
+      },
+      "bind": {
+        "first": "github.user.name",
+        "handle": "github.user.login",
+        "bio": "github.user.bio"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.2,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.8999999999999999,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "y",
+            "keys": [
+              {
+                "t": 0.2,
+                "v": 14,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.8999999999999999,
+                "v": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "badge",
+      "type": "badge",
+      "x": 432,
+      "y": 362,
+      "w": 176,
+      "h": 28,
+      "z": 2,
+      "props": {
+        "label": "Rendered from text",
+        "dot": false
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.6,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 1.1,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

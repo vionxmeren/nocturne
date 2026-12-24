@@ -99,12 +99,140 @@ export interface PanelProps {
   radius?: number;
 }
 
+export interface AvatarProps {
+  asset?: string;
+  mode?: 'image' | 'ascii';
+  shape?: 'circle' | 'squircle' | 'square';
+  ring?: boolean;
+  statusDot?: boolean;
+  duotone?: boolean;
+  ascii?: string;
+  asciiSize?: number;
+  color?: string;
+}
+
+export interface StatProps {
+  value?: number | string;
+  suffix?: string;
+  prefix?: string;
+  eyebrow?: string;
+  caption?: string;
+  italic?: string;
+  color?: string;
+  size?: number;
+}
+
+export interface TileProps {
+  variant?: 'solid' | 'outline' | 'soft';
+  label?: string;
+  value?: number | string;
+  suffix?: string;
+  blurb?: string;
+  color?: string;
+  arrow?: boolean;
+  radius?: number;
+}
+
+export interface BarChartProps {
+  data?: Array<{ label?: string; value?: number; month?: string; total?: number; partial?: boolean }>;
+  eyebrow?: string;
+  meta?: string;
+  color?: string;
+  highlightColor?: string;
+  showValues?: boolean;
+}
+
+export interface HeatmapDay {
+  date: string;
+  count: number;
+  level: number;
+}
+
+export interface HeatmapProps {
+  days?: HeatmapDay[];
+  weeks?: number;
+  eyebrow?: string;
+  meta?: string;
+  showLegend?: boolean;
+  showMonths?: boolean;
+  color?: string;
+}
+
+export interface RepoCardProps {
+  name?: string;
+  description?: string;
+  language?: string;
+  stars?: number | string;
+  forks?: number | string;
+  updated?: string;
+  color?: string;
+  variant?: 'soft' | 'outline';
+}
+
+export interface LanguageBarProps {
+  languages?: Array<{ name: string; pct: number }>;
+  showLegend?: boolean;
+  eyebrow?: string;
+}
+
+export interface StatsPanelProps {
+  eyebrow?: string;
+  title?: string;
+  streak?: number | string;
+  total?: number | string;
+  activeDays?: number | string;
+  bestDay?: number | string;
+  monthly?: Array<{ month?: string; label?: string; total?: number; value?: number }>;
+  color?: string;
+}
+
+export interface SectionTitleProps {
+  title: string;
+  accent?: string;
+  index?: string;
+  subtitle?: string;
+  align?: 'start' | 'center' | 'end';
+  color?: string;
+}
+
+export interface BadgeProps {
+  label?: string;
+  dot?: boolean;
+  color?: string;
+  background?: string;
+}
+
 export type TextLayer = LayerBase & { type: 'text'; props: TextProps };
 export type IdentityLayer = LayerBase & { type: 'identity'; props: IdentityProps };
 export type LinesLayer = LayerBase & { type: 'lines'; props: LinesProps };
 export type DividerLayer = LayerBase & { type: 'divider'; props: DividerProps };
 export type PanelLayer = LayerBase & { type: 'panel'; props: PanelProps };
-export type Layer = TextLayer | IdentityLayer | LinesLayer | DividerLayer | PanelLayer;
+export type AvatarLayer = LayerBase & { type: 'avatar'; props: AvatarProps };
+export type StatLayer = LayerBase & { type: 'stat'; props: StatProps };
+export type TileLayer = LayerBase & { type: 'tile'; props: TileProps };
+export type BarChartLayer = LayerBase & { type: 'bar-chart'; props: BarChartProps };
+export type HeatmapLayer = LayerBase & { type: 'heatmap'; props: HeatmapProps };
+export type RepoCardLayer = LayerBase & { type: 'repo-card'; props: RepoCardProps };
+export type LanguageBarLayer = LayerBase & { type: 'language-bar'; props: LanguageBarProps };
+export type StatsPanelLayer = LayerBase & { type: 'stats-panel'; props: StatsPanelProps };
+export type SectionTitleLayer = LayerBase & { type: 'section-title'; props: SectionTitleProps };
+export type BadgeLayer = LayerBase & { type: 'badge'; props: BadgeProps };
+export type Layer =
+  | TextLayer
+  | IdentityLayer
+  | LinesLayer
+  | DividerLayer
+  | PanelLayer
+  | AvatarLayer
+  | StatLayer
+  | TileLayer
+  | BarChartLayer
+  | HeatmapLayer
+  | RepoCardLayer
+  | LanguageBarLayer
+  | StatsPanelLayer
+  | SectionTitleLayer
+  | BadgeLayer;
 
 export interface TimelineConfig {
   duration: number;
@@ -138,4 +266,11 @@ export interface RenderOptions {
 export interface ThemePair {
   dusk: string;
   paper: string;
+}
+
+export interface StarterProject {
+  version: 1;
+  name: string;
+  theme?: ThemeName;
+  cards: CardDoc[];
 }

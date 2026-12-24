@@ -1,0 +1,267 @@
+{
+  "version": 1,
+  "name": "editorial",
+  "canvas": {
+    "width": 880,
+    "height": 420,
+    "background": "card",
+    "radius": 14
+  },
+  "timeline": {
+    "duration": 4.4,
+    "loop": false
+  },
+  "layers": [
+    {
+      "id": "grain",
+      "type": "lines",
+      "x": 40,
+      "y": 28,
+      "w": 800,
+      "h": 364,
+      "z": 0,
+      "props": {
+        "variant": "grain",
+        "count": 120,
+        "opacity": 0.35,
+        "seed": "editorial"
+      }
+    },
+    {
+      "id": "eyebrow",
+      "type": "text",
+      "x": 56,
+      "y": 50,
+      "w": 360,
+      "h": 22,
+      "z": 2,
+      "props": {
+        "text": "Field notes",
+        "variant": "mono",
+        "color": "accent"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.5,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "statement",
+      "type": "text",
+      "x": 56,
+      "y": 82,
+      "w": 640,
+      "h": 176,
+      "z": 2,
+      "props": {
+        "text": "Quiet systems, composed with care.",
+        "variant": "heading",
+        "size": 62,
+        "lineHeight": 1.06,
+        "maxLines": 3
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.1,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.7999999999999999,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "y",
+            "keys": [
+              {
+                "t": 0.1,
+                "v": 16,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.7999999999999999,
+                "v": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "divider",
+      "type": "divider",
+      "x": 56,
+      "y": 270,
+      "w": 500,
+      "h": 22,
+      "z": 2,
+      "props": {
+        "label": "Nocturne"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.35,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.85,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "body",
+      "type": "text",
+      "x": 56,
+      "y": 304,
+      "w": 560,
+      "h": 56,
+      "z": 2,
+      "props": {
+        "text": "A small engine that keeps type, spacing and motion in one document. Write it once, render it anywhere.",
+        "variant": "body",
+        "size": 16,
+        "color": "muted",
+        "maxLines": 2
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.45,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 1.05,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "y",
+            "keys": [
+              {
+                "t": 0.45,
+                "v": 10,
+                "ease": "ease-out"
+              },
+              {
+                "t": 1.05,
+                "v": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "badge",
+      "type": "badge",
+      "x": 56,
+      "y": 372,
+      "w": 122,
+      "h": 28,
+      "z": 2,
+      "props": {
+        "label": "Editorial",
+        "dot": true
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.7,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 1.2,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "side-panel",
+      "type": "panel",
+      "x": 648,
+      "y": 286,
+      "w": 180,
+      "h": 102,
+      "z": 2,
+      "props": {
+        "variant": "outline",
+        "eyebrow": "Template",
+        "title": "Editorial",
+        "caption": "Quiet type, lots of air."
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.55,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 1.15,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "y",
+            "keys": [
+              {
+                "t": 0.55,
+                "v": 10,
+                "ease": "ease-out"
+              },
+              {
+                "t": 1.15,
+                "v": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "name": "repo-2",
+  "canvas": {
+    "width": 293.333,
+    "height": 188,
+    "background": "card",
+    "radius": 14
+  },
+  "timeline": {
+    "duration": 4,
+    "loop": false
+  },
+  "layers": [
+    {
+      "id": "repo",
+      "type": "repo-card",
+      "x": 0,
+      "y": 0,
+      "w": 293.333,
+      "h": 188,
+      "z": 1,
+      "props": {
+        "name": "repository",
+        "description": "",
+        "language": "TypeScript",
+        "stars": 0,
+        "forks": 0,
+        "variant": "soft"
+      },
+      "bind": {
+        "name": "github.repos.1.name",
+        "description": "github.repos.1.description",
+        "language": "github.repos.1.language",
+        "stars": "github.repos.1.stars",
+        "forks": "github.repos.1.forks"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.08,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.73,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "y",
+            "keys": [
+              {
+                "t": 0.08,
+                "v": 14,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.73,
+                "v": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+import { DOMParser } from '@xmldom/xmldom';
+import { describe, expect, it } from 'vitest';
+import { renderCard } from '../src/renderCard.js';
+import { FIXTURE_DATA, FIXTURE_DAYS } from '../src/data/fixtures.js';
+import type { CardDoc } from '../src/types.js';
+
+function parseSvg(svg: string) {
+  const errors: string[] = [];
+  const parser = new DOMParser({
+    errorHandler: {
+      warning: (message: string) => errors.push(message),
+      error: (message: string) => errors.push(message),
+      fatalError: (message: string) => errors.push(message),
+    },
+  });
+  return { document: parser.parseFromString(svg, 'image/svg+xml'), errors };
+}
+
+function assertInvariants(svg: string) {
+  const { document, errors } = parseSvg(svg);
+  expect(errors).toEqual([]);
+  const root = document.documentElement;
+  expect(root?.getAttribute('role')).toBe('img');
+  const rootChildren = Array.from(root?.childNodes ?? [])
+    .filter((node) => node.nodeType === 1)
+    .map((node) => node.nodeName);
+  expect(rootChildren.filter((name) => name === 'title')).toHaveLength(1);
+  expect(rootChildren.filter((name) => name === 'desc')).toHaveLength(1);
+  expect(document.getElementsByTagName('script')).toHaveLength(0);
+  expect(svg).not.toMatch(/javascript:/i);
+  expect(svg).not.toMatch(/@import/i);
+  expect(svg).not.toMatch(/url\(\s*['"]?(?!#)/i);
+}
+
+const PNG_1X1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+describe('v1 blocks', () => {
+  it('renders all ten new block types with fixtures', () => {
+    const doc: CardDoc = {
+      version: 1,
+      name: 'all-blocks',
+      canvas: { width: 880, height: 1200 },
+      timeline: { duration: 3, loop: false },
+      assets: { avatar: PNG_1X1 },
+      layers: [
+        { id: 'avatar-image', type: 'avatar', x: 20, y: 20, w: 120, h: 120, props: { asset: 'avatar', shape: 'circle', ring: true, statusDot: true, duotone: true } },
+        { id: 'avatar-ascii', type: 'avatar', x: 160, y: 20, w: 160, h: 120, props: { mode: 'ascii', ascii: ' .#@\n#@ .', color: 'accent' } },
+        { id: 'stat-count', type: 'stat', x: 360, y: 20, w: 240, h: 120, props: { eyebrow: 'Streak', value: 0, suffix: 'd', italic: 'steady', caption: 'Days in a row', size: 48 }, bind: { value: 'github.contributions.currentStreak' }, motion: { tracks: [{ property: 'countUp', keys: [{ t: 0, v: 0, ease: 'ease-out' }, { t: 1, v: 12 }] }] } },
+        { id: 'tile-solid', type: 'tile', x: 20, y: 170, w: 280, h: 200, props: { variant: 'solid', label: 'Stars', value: 0, suffix: '+', blurb: 'Across public repos.', arrow: true }, bind: { value: 'github.totals.stars' } },
+        { id: 'tile-outline', type: 'tile', x: 320, y: 170, w: 260, h: 200, props: { variant: 'outline', label: 'Outline', value: 7, blurb: 'Outlined tile.' } },
+        { id: 'tile-soft', type: 'tile', x: 600, y: 170, w: 260, h: 200, props: { variant: 'soft', label: 'Soft', value: 'ok', blurb: 'Soft tile.' } },
+        { id: 'activity', type: 'bar-chart', x: 20, y: 400, w: 840, h: 220, props: { eyebrow: 'Activity', meta: '12 months', showValues: true }, bind: { data: 'github.contributions.monthly' } },
+        { id: 'heat', type: 'heatmap', x: 0, y: 640, w: 880, h: 250, props: { weeks: 52, eyebrow: 'Contributions', meta: 'Daily', showLegend: true, showMonths: true }, bind: { days: 'github.contributions.days' } },
+        { id: 'repo', type: 'repo-card', x: 20, y: 910, w: 300, h: 180, props: { name: 'x', language: 'TypeScript', stars: 0, forks: 0 }, bind: { name: 'github.repos.0.name', description: 'github.repos.0.description', language: 'github.repos.0.language', stars: 'github.repos.0.stars', forks: 'github.repos.0.forks' } },
+        { id: 'languages', type: 'language-bar', x: 340, y: 910, w: 520, h: 120, props: { showLegend: true, eyebrow: 'Languages' }, bind: { languages: 'github.languages' } },
+        { id: 'stats', type: 'stats-panel', x: 20, y: 1060, w: 600, h: 120, props: { eyebrow: 'Summary', title: 'Contributions' }, bind: { streak: 'github.contributions.currentStreak', total: 'github.contributions.total', activeDays: 'github.contributions.activeDays', bestDay: 'github.contributions.bestDay.count', monthly: 'github.contributions.monthly' } },
+        { id: 'title', type: 'section-title', x: 640, y: 920, w: 240, h: 60, props: { title: 'Selected', accent: 'work', index: '01' } },
+        { id: 'badge', type: 'badge', x: 640, y: 1000, w: 160, h: 30, props: { label: 'Field notes', dot: true } },
+      ],
+    };
+    const svg = renderCard(doc, { dataOverride: FIXTURE_DATA });
+    assertInvariants(svg);
+    expect(svg).toContain('data:image/png;base64,');
+    expect(svg).toContain('clip-path="url(#');
+    expect(svg).toContain('<filter');
+    expect(svg).toContain('>STREAK<');
+    expect(svg.match(/<set attributeName="opacity"/g)?.length ?? 0).toBeGreaterThan(10);
+    expect(svg).toContain('>data-analytics-core<');
+    expect(svg).toContain('TypeScript');
+    expect(svg).toContain('>CONTRIBUTIONS<');
+    expect(svg).not.toContain('>LESS<');
+    expect(svg).toContain('>Less<');
+    expect(svg).toContain('Contributions');
+    expect(svg).toContain('FIELD NOTES');
+    expect(svg).toContain('Selected');
+    expect(svg).toContain('work');
+  });
+
+  it('renders a static twin for the new blocks', () => {
+    const doc: CardDoc = {
+      version: 1,
+      name: 'static-blocks',
+      canvas: { width: 640, height: 360 },
+      timeline: { duration: 2, loop: false },
+      layers: [
+        { id: 'tile', type: 'tile', x: 20, y: 20, w: 280, h: 200, props: { variant: 'solid', label: 'Stars', value: 42, suffix: '+' } },
+        { id: 'chart', type: 'bar-chart', x: 320, y: 20, w: 300, h: 180, props: { data: [{ label: 'Jan', value: 4 }, { label: 'Feb', value: 9 }] } },
+        { id: 'stat', type: 'stat', x: 20, y: 250, w: 280, h: 90, props: { eyebrow: 'Total', value: 0, suffix: '' }, motion: { tracks: [{ property: 'countUp', keys: [{ t: 0, v: 0, ease: 'linear' }, { t: 1, v: 77 }] }] } },
+      ],
+    };
+    const svg = renderCard(doc, { static: true });
+    assertInvariants(svg);
+    expect(svg).not.toContain('animation:');
+    expect(svg).not.toContain('<set');
+    expect(svg).toContain('>77<');
+    expect(svg).toContain('>42<');
+  });
+
+  it('falls back to a placeholder avatar when the asset is not a safe data image', () => {
+    const doc: CardDoc = {
+      version: 1,
+      name: 'bad-avatar',
+      canvas: { width: 320, height: 200 },
+      layers: [
+        { id: 'avatar', type: 'avatar', x: 60, y: 40, w: 120, h: 120, props: { asset: 'https://example.com/a.png', ring: true } },
+      ],
+    };
+    const svg = renderCard(doc);
+    assertInvariants(svg);
+    expect(svg).toContain('PORTRAIT');
+    expect(svg).not.toContain('https://example.com');
+  });
+
+  it('keeps theme pairs structurally identical for new blocks', () => {
+    const doc: CardDoc = {
+      version: 1,
+      name: 'pair',
+      canvas: { width: 640, height: 320 },
+      layers: [
+        { id: 'heat', type: 'heatmap', x: 0, y: 0, w: 640, h: 200, props: { weeks: 26 }, bind: { days: 'github.contributions.days' } },
+      ],
+    };
+    const dusk = renderCard(doc, { themeOverride: 'dusk', dataOverride: FIXTURE_DATA });
+    const paper = renderCard(doc, { themeOverride: 'paper', dataOverride: FIXTURE_DATA });
+    const strip = (svg: string) => svg.replace(/#[0-9a-fA-F]{6}/g, '#COLOR');
+    expect(strip(paper)).toBe(strip(dusk));
+    expect(dusk).not.toContain('data:image');
+  });
+
+  it('renders a fixed number of heatmap cells', () => {
+    const doc: CardDoc = {
+      version: 1,
+      name: 'heat-cells',
+      canvas: { width: 880, height: 257 },
+      layers: [{ id: 'heat', type: 'heatmap', x: 0, y: 0, w: 880, h: 257, props: { weeks: 10 }, bind: { days: 'github.contributions.days' } }],
+    };
+    const svg = renderCard(doc, { dataOverride: FIXTURE_DATA });
+    expect(svg.match(/<rect[^>]*rx="3"/g)?.length ?? 0).toBeGreaterThanOrEqual(70);
+    expect(FIXTURE_DAYS.length).toBe(365);
+  });
+});

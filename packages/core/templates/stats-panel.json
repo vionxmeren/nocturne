@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "name": "stats-panel",
+  "canvas": {
+    "width": 880,
+    "height": 280,
+    "background": "card",
+    "radius": 14
+  },
+  "timeline": {
+    "duration": 4,
+    "loop": false
+  },
+  "layers": [
+    {
+      "id": "stats",
+      "type": "stats-panel",
+      "x": 36,
+      "y": 28,
+      "w": 808,
+      "h": 224,
+      "z": 1,
+      "props": {
+        "eyebrow": "Last 12 months",
+        "title": "Contribution summary",
+        "streak": 0,
+        "total": 0,
+        "activeDays": 0,
+        "bestDay": 0
+      },
+      "bind": {
+        "streak": "github.contributions.currentStreak",
+        "total": "github.contributions.total",
+        "activeDays": "github.contributions.activeDays",
+        "bestDay": "github.contributions.bestDay.count",
+        "monthly": "github.contributions.monthly"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.7,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "y",
+            "keys": [
+              {
+                "t": 0,
+                "v": 14,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.7,
+                "v": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

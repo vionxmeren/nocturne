@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "name": "build",
+  "canvas": {
+    "width": 293.333,
+    "height": 222,
+    "background": "bg",
+    "radius": 14
+  },
+  "timeline": {
+    "duration": 3.4,
+    "loop": false
+  },
+  "layers": [
+    {
+      "id": "tile",
+      "type": "tile",
+      "x": 0,
+      "y": 0,
+      "w": 293.333,
+      "h": 222,
+      "z": 1,
+      "props": {
+        "variant": "solid",
+        "label": "Repositories",
+        "value": 0,
+        "suffix": "",
+        "blurb": "Public projects maintained.",
+        "color": "accent",
+        "arrow": true,
+        "radius": 14
+      },
+      "bind": {
+        "value": "github.totals.publicRepos"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+              },
+              {
+                "t": 0.7,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "y",
+            "keys": [
+              {
+                "t": 0,
+                "v": 22,
+                "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+              },
+              {
+                "t": 1,
+                "v": 0
+              }
+            ]
+          },
+          {
+            "property": "scale",
+            "keys": [
+              {
+                "t": 0,
+                "v": 0.92,
+                "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+              },
+              {
+                "t": 1,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

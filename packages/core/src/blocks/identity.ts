@@ -24,7 +24,7 @@ export function renderIdentity(layer: IdentityLayer, context: BlockContext): str
 
   if (eyebrow) {
     let dotClass = '';
-    if (!context.static && context.loop) {
+    if (!context.static) {
       dotClass = `${prefix}-${safeIdPart(layer.id)}-live`;
       context.addCss(
         `@keyframes ${dotClass}-kf { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }\n.${dotClass} { animation: ${dotClass}-kf 2.8s ease-in-out 0s infinite both; }\n@media (prefers-reduced-motion: reduce) { .${dotClass} { animation: none !important; opacity: 1; } }`,
@@ -52,7 +52,7 @@ export function renderIdentity(layer: IdentityLayer, context: BlockContext): str
   const nameText = `<text x="0" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(nameSize)}" font-weight="500" fill="${escapeXml(nameColor)}">${nameSpans}</text>`;
   parts.push(nameText);
 
-  if (last && !context.static && context.loop && usesGradient) {
+  if (last && !context.static && usesGradient) {
     const lastWidth = estimateTextWidth(last, nameSize, 'display');
     const barWidth = Math.max(22, nameSize * 0.34);
     const sweepId = `${prefix}-${safeIdPart(layer.id)}-sheen-grad`;

@@ -1,0 +1,1130 @@
+{
+  "version": 1,
+  "name": "starter-profile",
+  "theme": "dusk",
+  "cards": [
+    {
+      "version": 1,
+      "name": "hero",
+      "canvas": {
+        "width": 880,
+        "height": 432,
+        "background": "card",
+        "radius": 14
+      },
+      "timeline": {
+        "duration": 5.2,
+        "loop": false
+      },
+      "layers": [
+        {
+          "id": "staff",
+          "type": "lines",
+          "x": 44,
+          "y": 36,
+          "w": 792,
+          "h": 360,
+          "z": 0,
+          "props": {
+            "variant": "staff",
+            "count": 5,
+            "opacity": 0.22
+          }
+        },
+        {
+          "id": "identity",
+          "type": "identity",
+          "x": 48,
+          "y": 92,
+          "w": 480,
+          "h": 248,
+          "z": 2,
+          "props": {
+            "first": "Ada",
+            "last": "Lovelace",
+            "eyebrow": "Engineer · London",
+            "bio": "Builds small systems with clear edges. Writes about type, layout and cards that compose themselves.",
+            "handle": "ada",
+            "website": "ada.example"
+          },
+          "bind": {
+            "first": "github.user.name",
+            "bio": "github.user.bio",
+            "handle": "github.user.login"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.75,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 18,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.75,
+                    "v": 0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "portrait",
+          "type": "avatar",
+          "x": 556,
+          "y": 64,
+          "w": 268,
+          "h": 272,
+          "z": 1,
+          "props": {
+            "mode": "ascii",
+            "ascii": "\n\n                   %:\n                %===%-#=\n              ##=#%+=*==@#\n             -%%+@-*+-%#*=%\n             =+-#%%:*=:**@=\n            =-:=%=@*:%*=*++=\n            +==-+=%-*-@%:@:@\n            -#-+:*-+%*%-+#*=\n            #*==-:-@%=:*-+@%\n             -=-%=+*+@*+@%+\n             ++@#=@+:+*:%=-\n             :#@#=*@%-++:+=\n           +-#*+%#+#=*@==-+**\n         -%:-@=@+=*:*=%+##+#@##\n       @=#*%-=+%##*@#*#*==%=*@#+=\n      -%=**-@*##-%*+%*%-+*+=*%+==@\n     *:-+=+-=%%*##*:=+%===*=#::+=-%\n     +**%=**-=*-=%%*@-%%:@:#-=%%%%*\n    =+=:+#-##-#*##%**--+@##%*==#-*%+\n    #:*#%=*+-=%%%%%#%#*-*@##-+**#==*\n   %-*####*##+*%@:*:+#*+#%+=@*==**+%%\n   -+*@**@#%%+=@*--+:%:+%@#*##+##-%-%",
+            "color": "accentBright"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.3,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 1.1,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "tagline",
+          "type": "text",
+          "x": 48,
+          "y": 354,
+          "w": 620,
+          "h": 40,
+          "z": 3,
+          "props": {
+            "text": "Cards that compose themselves.",
+            "variant": "heading",
+            "size": 28,
+            "italic": true,
+            "color": "accent"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.45,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 1.05,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0.45,
+                    "v": 10,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 1.05,
+                    "v": 0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "badge",
+          "type": "badge",
+          "x": 720,
+          "y": 360,
+          "w": 112,
+          "h": 28,
+          "z": 4,
+          "props": {
+            "label": "Open source",
+            "dot": true
+          },
+          "bind": {
+            "label": "github.user.company"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.75,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 1.25,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "name": "build",
+      "canvas": {
+        "width": 293.333,
+        "height": 222,
+        "background": "bg",
+        "radius": 14
+      },
+      "timeline": {
+        "duration": 3.4,
+        "loop": false
+      },
+      "layers": [
+        {
+          "id": "tile",
+          "type": "tile",
+          "x": 0,
+          "y": 0,
+          "w": 293.333,
+          "h": 222,
+          "z": 1,
+          "props": {
+            "variant": "solid",
+            "label": "Repositories",
+            "value": 0,
+            "suffix": "",
+            "blurb": "Public projects maintained.",
+            "color": "accent",
+            "arrow": true,
+            "radius": 14
+          },
+          "bind": {
+            "value": "github.totals.publicRepos"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 0,
+                    "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+                  },
+                  {
+                    "t": 0.7,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 22,
+                    "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+                  },
+                  {
+                    "t": 1,
+                    "v": 0
+                  }
+                ]
+              },
+              {
+                "property": "scale",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 0.92,
+                    "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+                  },
+                  {
+                    "t": 1,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "name": "brand",
+      "canvas": {
+        "width": 293.333,
+        "height": 222,
+        "background": "bg",
+        "radius": 14
+      },
+      "timeline": {
+        "duration": 3.4,
+        "loop": false
+      },
+      "layers": [
+        {
+          "id": "tile",
+          "type": "tile",
+          "x": 0,
+          "y": 0,
+          "w": 293.333,
+          "h": 222,
+          "z": 1,
+          "props": {
+            "variant": "solid",
+            "label": "Stars",
+            "value": 0,
+            "suffix": "+",
+            "blurb": "Across public repositories.",
+            "color": "accentBright",
+            "arrow": true,
+            "radius": 14
+          },
+          "bind": {
+            "value": "github.totals.stars"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.12,
+                    "v": 0,
+                    "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+                  },
+                  {
+                    "t": 0.82,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0.12,
+                    "v": 22,
+                    "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+                  },
+                  {
+                    "t": 1.12,
+                    "v": 0
+                  }
+                ]
+              },
+              {
+                "property": "scale",
+                "keys": [
+                  {
+                    "t": 0.12,
+                    "v": 0.92,
+                    "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+                  },
+                  {
+                    "t": 1.12,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "name": "learn",
+      "canvas": {
+        "width": 293.333,
+        "height": 222,
+        "background": "bg",
+        "radius": 14
+      },
+      "timeline": {
+        "duration": 3.4,
+        "loop": false
+      },
+      "layers": [
+        {
+          "id": "tile",
+          "type": "tile",
+          "x": 0,
+          "y": 0,
+          "w": 293.333,
+          "h": 222,
+          "z": 1,
+          "props": {
+            "variant": "solid",
+            "label": "Followers",
+            "value": 0,
+            "suffix": "",
+            "blurb": "People following the work.",
+            "color": "quiet",
+            "arrow": true,
+            "radius": 14
+          },
+          "bind": {
+            "value": "github.totals.followers"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.24,
+                    "v": 0,
+                    "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+                  },
+                  {
+                    "t": 0.94,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0.24,
+                    "v": 22,
+                    "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+                  },
+                  {
+                    "t": 1.24,
+                    "v": 0
+                  }
+                ]
+              },
+              {
+                "property": "scale",
+                "keys": [
+                  {
+                    "t": 0.24,
+                    "v": 0.92,
+                    "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+                  },
+                  {
+                    "t": 1.24,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "name": "title-dark",
+      "canvas": {
+        "width": 880,
+        "height": 64,
+        "background": "card",
+        "radius": 14
+      },
+      "timeline": {
+        "duration": 2.4,
+        "loop": false
+      },
+      "layers": [
+        {
+          "id": "title",
+          "type": "section-title",
+          "x": 44,
+          "y": 0,
+          "w": 792,
+          "h": 64,
+          "z": 1,
+          "props": {
+            "title": "Selected",
+            "accent": "work",
+            "index": "01",
+            "subtitle": "Projects",
+            "align": "start"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.6,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 10,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.6,
+                    "v": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "theme": {
+        "preset": "dusk"
+      }
+    },
+    {
+      "version": 1,
+      "name": "activity",
+      "canvas": {
+        "width": 880,
+        "height": 352,
+        "background": "card",
+        "radius": 14
+      },
+      "timeline": {
+        "duration": 4.2,
+        "loop": false
+      },
+      "layers": [
+        {
+          "id": "eyebrow",
+          "type": "text",
+          "x": 44,
+          "y": 34,
+          "w": 420,
+          "h": 22,
+          "z": 3,
+          "props": {
+            "text": "Contribution activity",
+            "variant": "mono",
+            "color": "accent"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.5,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "meta",
+          "type": "text",
+          "x": 560,
+          "y": 34,
+          "w": 276,
+          "h": 22,
+          "z": 3,
+          "props": {
+            "text": "Last 12 months",
+            "variant": "mono",
+            "align": "end",
+            "color": "muted"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.5,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "bars",
+          "type": "bar-chart",
+          "x": 44,
+          "y": 76,
+          "w": 492,
+          "h": 232,
+          "z": 2,
+          "props": {
+            "showValues": true
+          },
+          "bind": {
+            "data": "github.contributions.monthly"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.1,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.7,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "streak",
+          "type": "stat",
+          "x": 576,
+          "y": 84,
+          "w": 260,
+          "h": 84,
+          "z": 2,
+          "props": {
+            "eyebrow": "Current streak",
+            "value": 0,
+            "suffix": "d",
+            "size": 42
+          },
+          "bind": {
+            "value": "github.contributions.currentStreak"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.2,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.75,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0.2,
+                    "v": 10,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.75,
+                    "v": 0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "active",
+          "type": "stat",
+          "x": 576,
+          "y": 172,
+          "w": 260,
+          "h": 84,
+          "z": 2,
+          "props": {
+            "eyebrow": "Active days",
+            "value": 0,
+            "suffix": "d",
+            "size": 42
+          },
+          "bind": {
+            "value": "github.contributions.activeDays"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.3,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.8500000000000001,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0.3,
+                    "v": 10,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.8500000000000001,
+                    "v": 0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "best",
+          "type": "stat",
+          "x": 576,
+          "y": 258,
+          "w": 260,
+          "h": 78,
+          "z": 2,
+          "props": {
+            "eyebrow": "Best day",
+            "value": 0,
+            "size": 34,
+            "caption": ""
+          },
+          "bind": {
+            "value": "github.contributions.bestDay.count",
+            "caption": "github.contributions.bestDay.date"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.4,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.9500000000000001,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0.4,
+                    "v": 10,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.9500000000000001,
+                    "v": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "name": "heatmap",
+      "canvas": {
+        "width": 880,
+        "height": 257,
+        "background": "card",
+        "radius": 14
+      },
+      "timeline": {
+        "duration": 3.8,
+        "loop": false
+      },
+      "layers": [
+        {
+          "id": "calendar",
+          "type": "heatmap",
+          "x": 0,
+          "y": 0,
+          "w": 880,
+          "h": 257,
+          "z": 1,
+          "props": {
+            "weeks": 52,
+            "eyebrow": "Contributions",
+            "meta": "Refreshed daily",
+            "showLegend": true,
+            "showMonths": true
+          },
+          "bind": {
+            "days": "github.contributions.days"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.1,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.6,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "name": "repo-1",
+      "canvas": {
+        "width": 293.333,
+        "height": 188,
+        "background": "card",
+        "radius": 14
+      },
+      "timeline": {
+        "duration": 4,
+        "loop": false
+      },
+      "layers": [
+        {
+          "id": "repo",
+          "type": "repo-card",
+          "x": 0,
+          "y": 0,
+          "w": 293.333,
+          "h": 188,
+          "z": 1,
+          "props": {
+            "name": "repository",
+            "description": "",
+            "language": "TypeScript",
+            "stars": 0,
+            "forks": 0,
+            "variant": "soft"
+          },
+          "bind": {
+            "name": "github.repos.0.name",
+            "description": "github.repos.0.description",
+            "language": "github.repos.0.language",
+            "stars": "github.repos.0.stars",
+            "forks": "github.repos.0.forks"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.65,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 14,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.65,
+                    "v": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "name": "repo-2",
+      "canvas": {
+        "width": 293.333,
+        "height": 188,
+        "background": "card",
+        "radius": 14
+      },
+      "timeline": {
+        "duration": 4,
+        "loop": false
+      },
+      "layers": [
+        {
+          "id": "repo",
+          "type": "repo-card",
+          "x": 0,
+          "y": 0,
+          "w": 293.333,
+          "h": 188,
+          "z": 1,
+          "props": {
+            "name": "repository",
+            "description": "",
+            "language": "TypeScript",
+            "stars": 0,
+            "forks": 0,
+            "variant": "soft"
+          },
+          "bind": {
+            "name": "github.repos.1.name",
+            "description": "github.repos.1.description",
+            "language": "github.repos.1.language",
+            "stars": "github.repos.1.stars",
+            "forks": "github.repos.1.forks"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.08,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.73,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0.08,
+                    "v": 14,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.73,
+                    "v": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "name": "repo-3",
+      "canvas": {
+        "width": 293.333,
+        "height": 188,
+        "background": "card",
+        "radius": 14
+      },
+      "timeline": {
+        "duration": 4,
+        "loop": false
+      },
+      "layers": [
+        {
+          "id": "repo",
+          "type": "repo-card",
+          "x": 0,
+          "y": 0,
+          "w": 293.333,
+          "h": 188,
+          "z": 1,
+          "props": {
+            "name": "repository",
+            "description": "",
+            "language": "TypeScript",
+            "stars": 0,
+            "forks": 0,
+            "variant": "soft"
+          },
+          "bind": {
+            "name": "github.repos.2.name",
+            "description": "github.repos.2.description",
+            "language": "github.repos.2.language",
+            "stars": "github.repos.2.stars",
+            "forks": "github.repos.2.forks"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.16,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.81,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0.16,
+                    "v": 14,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.81,
+                    "v": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "name": "stats-panel",
+      "canvas": {
+        "width": 880,
+        "height": 280,
+        "background": "card",
+        "radius": 14
+      },
+      "timeline": {
+        "duration": 4,
+        "loop": false
+      },
+      "layers": [
+        {
+          "id": "stats",
+          "type": "stats-panel",
+          "x": 36,
+          "y": 28,
+          "w": 808,
+          "h": 224,
+          "z": 1,
+          "props": {
+            "eyebrow": "Last 12 months",
+            "title": "Contribution summary",
+            "streak": 0,
+            "total": 0,
+            "activeDays": 0,
+            "bestDay": 0
+          },
+          "bind": {
+            "streak": "github.contributions.currentStreak",
+            "total": "github.contributions.total",
+            "activeDays": "github.contributions.activeDays",
+            "bestDay": "github.contributions.bestDay.count",
+            "monthly": "github.contributions.monthly"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.7,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 14,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.7,
+                    "v": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -20,8 +20,8 @@ export const themeConfigSchema = z.union([
 ]);
 
 export const canvasSchema = z.strictObject({
-  width: z.number().int().min(64).max(4096),
-  height: z.number().int().min(64).max(4096),
+  width: z.number().min(64).max(4096),
+  height: z.number().min(64).max(4096),
   background: z.string().regex(/^(?:bg|card|[a-zA-Z][a-zA-Z0-9-]*|#[0-9a-fA-F]{3,8}|(?:rgb|rgba|hsl|hsla)\([^);]*\))$/).optional(),
   radius: z.number().min(0).max(200).optional(),
 });
@@ -120,11 +120,139 @@ export const panelPropsSchema = z.strictObject({
   radius: z.number().min(0).max(120).optional(),
 });
 
+export const avatarPropsSchema = z.strictObject({
+  asset: z.string().max(200000).optional(),
+  mode: z.enum(['image', 'ascii']).optional(),
+  shape: z.enum(['circle', 'squircle', 'square']).optional(),
+  ring: z.boolean().optional(),
+  statusDot: z.boolean().optional(),
+  duotone: z.boolean().optional(),
+  ascii: z.string().max(40000).optional(),
+  asciiSize: z.number().min(2).max(60).optional(),
+  color: colorRefSchema.optional(),
+});
+
+export const statPropsSchema = z.strictObject({
+  value: z.union([z.number().finite(), z.string().max(60)]).optional(),
+  suffix: z.string().max(20).optional(),
+  prefix: z.string().max(20).optional(),
+  eyebrow: z.string().max(80).optional(),
+  caption: z.string().max(160).optional(),
+  italic: z.string().max(80).optional(),
+  color: colorRefSchema.optional(),
+  size: z.number().min(6).max(200).optional(),
+});
+
+export const tilePropsSchema = z.strictObject({
+  variant: z.enum(['solid', 'outline', 'soft']).optional(),
+  label: z.string().max(80).optional(),
+  value: z.union([z.number().finite(), z.string().max(60)]).optional(),
+  suffix: z.string().max(20).optional(),
+  blurb: z.string().max(240).optional(),
+  color: colorRefSchema.optional(),
+  arrow: z.boolean().optional(),
+  radius: z.number().min(0).max(120).optional(),
+});
+
+const barDatumSchema = z.strictObject({
+  label: z.string().max(40).optional(),
+  value: z.number().finite().optional(),
+  month: z.string().max(40).optional(),
+  total: z.number().finite().optional(),
+  partial: z.boolean().optional(),
+});
+
+export const barChartPropsSchema = z.strictObject({
+  data: z.array(barDatumSchema).max(60).optional(),
+  eyebrow: z.string().max(120).optional(),
+  meta: z.string().max(120).optional(),
+  color: colorRefSchema.optional(),
+  highlightColor: colorRefSchema.optional(),
+  showValues: z.boolean().optional(),
+});
+
+const heatmapDaySchema = z.strictObject({
+  date: z.string().min(4).max(20),
+  count: z.number().finite().min(0),
+  level: z.number().int().min(0).max(5),
+});
+
+export const heatmapPropsSchema = z.strictObject({
+  days: z.array(heatmapDaySchema).max(400).optional(),
+  weeks: z.number().int().min(4).max(60).optional(),
+  eyebrow: z.string().max(120).optional(),
+  meta: z.string().max(120).optional(),
+  showLegend: z.boolean().optional(),
+  showMonths: z.boolean().optional(),
+  color: colorRefSchema.optional(),
+});
+
+export const repoCardPropsSchema = z.strictObject({
+  name: z.string().max(120).optional(),
+  description: z.string().max(600).optional(),
+  language: z.string().max(60).optional(),
+  stars: z.union([z.number().finite(), z.string().max(20)]).optional(),
+  forks: z.union([z.number().finite(), z.string().max(20)]).optional(),
+  updated: z.string().max(40).optional(),
+  color: colorRefSchema.optional(),
+  variant: z.enum(['soft', 'outline']).optional(),
+});
+
+export const languageBarPropsSchema = z.strictObject({
+  languages: z.array(z.strictObject({ name: z.string().max(60), pct: z.number().finite().min(0).max(100) })).max(20).optional(),
+  showLegend: z.boolean().optional(),
+  eyebrow: z.string().max(120).optional(),
+});
+
+const statsPanelDatumSchema = z.strictObject({
+  month: z.string().max(40).optional(),
+  label: z.string().max(40).optional(),
+  total: z.number().finite().optional(),
+  value: z.number().finite().optional(),
+});
+
+export const statsPanelPropsSchema = z.strictObject({
+  eyebrow: z.string().max(120).optional(),
+  title: z.string().max(160).optional(),
+  streak: z.union([z.number().finite(), z.string().max(30)]).optional(),
+  total: z.union([z.number().finite(), z.string().max(30)]).optional(),
+  activeDays: z.union([z.number().finite(), z.string().max(30)]).optional(),
+  bestDay: z.union([z.number().finite(), z.string().max(30)]).optional(),
+  monthly: z.array(statsPanelDatumSchema).max(60).optional(),
+  color: colorRefSchema.optional(),
+});
+
+export const sectionTitlePropsSchema = z.strictObject({
+  title: z.string().min(1).max(160),
+  accent: z.string().max(80).optional(),
+  index: z.string().max(20).optional(),
+  subtitle: z.string().max(160).optional(),
+  align: z.enum(['start', 'center', 'end']).optional(),
+  color: colorRefSchema.optional(),
+});
+
+export const badgePropsSchema = z.strictObject({
+  label: z.string().max(120).optional(),
+  dot: z.boolean().optional(),
+  color: colorRefSchema.optional(),
+  background: colorRefSchema.optional(),
+});
+
 const textLayerSchema = z.strictObject({ type: z.literal('text'), props: textPropsSchema, ...layerBase });
 const identityLayerSchema = z.strictObject({ type: z.literal('identity'), props: identityPropsSchema, ...layerBase });
 const linesLayerSchema = z.strictObject({ type: z.literal('lines'), props: linesPropsSchema, ...layerBase });
 const dividerLayerSchema = z.strictObject({ type: z.literal('divider'), props: dividerPropsSchema, ...layerBase });
 const panelLayerSchema = z.strictObject({ type: z.literal('panel'), props: panelPropsSchema, ...layerBase });
+const avatarLayerSchema = z.strictObject({ type: z.literal('avatar'), props: avatarPropsSchema, ...layerBase });
+const statLayerSchema = z.strictObject({ type: z.literal('stat'), props: statPropsSchema, ...layerBase });
+const tileLayerSchema = z.strictObject({ type: z.literal('tile'), props: tilePropsSchema, ...layerBase });
+const barChartLayerSchema = z.strictObject({ type: z.literal('bar-chart'), props: barChartPropsSchema, ...layerBase });
+const heatmapLayerSchema = z.strictObject({ type: z.literal('heatmap'), props: heatmapPropsSchema, ...layerBase });
+const repoCardLayerSchema = z.strictObject({ type: z.literal('repo-card'), props: repoCardPropsSchema, ...layerBase });
+const languageBarLayerSchema = z.strictObject({ type: z.literal('language-bar'), props: languageBarPropsSchema, ...layerBase });
+const statsPanelLayerSchema = z.strictObject({ type: z.literal('stats-panel'), props: statsPanelPropsSchema, ...layerBase });
+const sectionTitleLayerSchema = z.strictObject({ type: z.literal('section-title'), props: sectionTitlePropsSchema, ...layerBase });
+const badgeLayerSchema = z.strictObject({ type: z.literal('badge'), props: badgePropsSchema, ...layerBase });
 
 export const layerSchema = z.discriminatedUnion('type', [
   textLayerSchema,
@@ -132,6 +260,16 @@ export const layerSchema = z.discriminatedUnion('type', [
   linesLayerSchema,
   dividerLayerSchema,
   panelLayerSchema,
+  avatarLayerSchema,
+  statLayerSchema,
+  tileLayerSchema,
+  barChartLayerSchema,
+  heatmapLayerSchema,
+  repoCardLayerSchema,
+  languageBarLayerSchema,
+  statsPanelLayerSchema,
+  sectionTitleLayerSchema,
+  badgeLayerSchema,
 ]);
 
 export const timelineSchema = z.strictObject({
