@@ -22,7 +22,7 @@ Nocturne のロゴは Keyline Icons の Moon Haze グリフです。自己完結
 
 ## ライセンス
 
-完全なサードパーティ通知は [THIRD_PARTY_NOTICES.md](https://github.com/vionxmeren/nocturne/blob/production/THIRD_PARTY_NOTICES.md) を読んでください。プロジェクト自体は MIT ライセンスです。
+完全なサードパーティ通知は [THIRD_PARTY_NOTICES.md](https://github.com/vionxmeren/nocturne/blob/development/THIRD_PARTY_NOTICES.md) を読んでください。プロジェクト自体は MIT ライセンスです。
 
 ## 関連ガイド
 
