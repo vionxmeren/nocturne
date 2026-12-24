@@ -30,9 +30,9 @@ The theme uses monochrome tokens for both light and dark modes, keeps Starlight'
 
 ## Reporting a barrier
 
-Use the [documentation issue form](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/issues/new/choose) and choose **Accessibility barrier** as the kind. Include the page or file, what you were trying to do, what you expected, what happened, and the browser or assistive technology you used. Remove personal data from screenshots and logs.
+Use the [documentation issue form](https://github.com/vionxmeren/nocturne/issues/new/choose) and choose **Accessibility barrier** as the kind. Include the page or file, what you were trying to do, what you expected, what happened, and the browser or assistive technology you used. Remove personal data from screenshots and logs.
 
-Read [ACCESSIBILITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/ACCESSIBILITY.md) for goals, known barriers and testing notes. For a security or personal safety emergency, use [SECURITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SECURITY.md) instead.
+Read [ACCESSIBILITY.md](https://github.com/vionxmeren/nocturne/blob/production/ACCESSIBILITY.md) for goals, known barriers and testing notes. For a security or personal safety emergency, use [SECURITY.md](https://github.com/vionxmeren/nocturne/blob/production/SECURITY.md) instead.
 
 ## Testing
 

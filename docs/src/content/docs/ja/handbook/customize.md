@@ -9,13 +9,13 @@ description: プレースホルダー、npm run init のフラグとプロンプ
 
 | プレースホルダー | 意味 | 例 |
 | --- | --- | --- |
-| `{{PROJECT_NAME}}` | ケバブケースのリポジトリ名とパッケージ名 | `acme-widget` |
-| `{{PROJECT_TITLE}}` | 人が読むためのプロジェクトタイトル | `Acme Widget` |
-| `{{OWNER}}` | GitHub のユーザーまたは組織 | `octocat` |
-| `{{DESCRIPTION}}` | 1 行のプロジェクト説明 | `A tiny widget toolkit.` |
-| `{{EMAIL}}` | ポリシーとセキュリティファイル用の連絡先メールアドレス | `maintainer@example.com` |
-| `{{YEAR}}` | 著作権の年 | `2026` |
-| `{{TEMPLATE_REPO}}` | `owner/name` 形式のテンプレートの同期元 | `octocat/prelude` |
+| `nocturne` | ケバブケースのリポジトリ名とパッケージ名 | `acme-widget` |
+| `Nocturne` | 人が読むためのプロジェクトタイトル | `Acme Widget` |
+| `vionxmeren` | GitHub のユーザーまたは組織 | `octocat` |
+| `Procedural profile-card studio: design and export animated SVG GitHub cards.` | 1 行のプロジェクト説明 | `A tiny widget toolkit.` |
+| `xeivia@proton.me` | ポリシーとセキュリティファイル用の連絡先メールアドレス | `maintainer@example.com` |
+| `2026` | 著作権の年 | `2026` |
+| `vionxmeren/prelude` | `owner/name` 形式のテンプレートの同期元 | `octocat/prelude` |
 
 プレースホルダーの名前は変更しません。スクリプトはテキストファイル内で置き換えを行い、`{{UPPER_SNAKE}}` トークンが残っていればエラーで停止します。
 
@@ -60,4 +60,4 @@ npm run setup:github -- --yes
 
 ## テンプレートチェックリスト
 
-[TEMPLATE_CHECKLIST.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/TEMPLATE_CHECKLIST.md) には、残りの手動手順が並んでいます。ブランチ、リポジトリの基本設定、Discussions、ラベル、ルールセット、セキュリティ、Actions と Pages、トークン、ドキュメントの追加設定、プロジェクトボード、後片付けです。あわせて [GitHub 設定ガイド](github-settings/) と [テンプレート同期ガイド](template-sync/) を読み、チェックリストはセットアップの参考として残してください。設定が完了したら `plan.md` を削除してください。
+[TEMPLATE_CHECKLIST.md](https://github.com/vionxmeren/nocturne/blob/production/TEMPLATE_CHECKLIST.md) には、残りの手動手順が並んでいます。ブランチ、リポジトリの基本設定、Discussions、ラベル、ルールセット、セキュリティ、Actions と Pages、トークン、ドキュメントの追加設定、プロジェクトボード、後片付けです。あわせて [GitHub 設定ガイド](github-settings/) と [テンプレート同期ガイド](template-sync/) を読み、チェックリストはセットアップの参考として残してください。設定が完了したら `plan.md` を削除してください。

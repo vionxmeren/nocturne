@@ -2,19 +2,19 @@
 
 # ヘルプ
 
-{{PROJECT_TITLE}} をご利用いただきありがとうございます。このページでは、質問や問題の報告先を説明します。
+Nocturne をご利用いただきありがとうございます。このページでは、質問や問題の報告先を説明します。
 
 ## サポートを受ける場所
 
-- **質問と使い方のヘルプ:** [GitHub Discussions の Q&A](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/discussions/new?category=q-a) を使用してください。回答は解決策としてマークできます。
-- **自由なアイデア:** 正式な機能リクエストを作成する前に、[Ideas ディスカッション](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/discussions/new?category=ideas)を開始してください。
-- **バグと機能リクエスト:** [Issue フォーム](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/issues/new/choose)を使用してください。
+- **質問と使い方のヘルプ:** [GitHub Discussions の Q&A](https://github.com/vionxmeren/nocturne/discussions/new?category=q-a) を使用してください。回答は解決策としてマークできます。
+- **自由なアイデア:** 正式な機能リクエストを作成する前に、[Ideas ディスカッション](https://github.com/vionxmeren/nocturne/discussions/new?category=ideas)を開始してください。
+- **バグと機能リクエスト:** [Issue フォーム](https://github.com/vionxmeren/nocturne/issues/new/choose)を使用してください。
 - **ドキュメントと翻訳の問題:** ドキュメント Issue フォームを使用し、**Accessibility barrier** を含む該当する種類を選択してください。
 - **セキュリティ脆弱性:** 非公開で報告してください。公開 Issue を作成しないでください。[SECURITY.ja.md](SECURITY.ja.md) を参照してください。
 
 ## 質問する前に
 
-1. [ドキュメント](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/)と [FAQ](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/handbook/faq/) をお読みください。
+1. [ドキュメント](https://vionxmeren.github.io/nocturne/)と [FAQ](https://vionxmeren.github.io/nocturne/handbook/faq/) をお読みください。
 2. 同じ質問に二度回答しないよう、既存の Issue とディスカッションを検索してください。
 3. 実行した正確なコマンド、ファイルパス、バージョンまたはコミット、確認した結果を共有してください。
 4. ログやスクリーンショットからシークレット、トークン、個人データを削除してください。

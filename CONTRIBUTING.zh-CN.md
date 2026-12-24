@@ -1,6 +1,6 @@
 [English](CONTRIBUTING.md) · [日本語](CONTRIBUTING.ja.md) · **简体中文**
 
-# 为 {{PROJECT_TITLE}} 做贡献
+# 为 Nocturne 做贡献
 
 感谢你抽出时间参与贡献。本指南介绍开发环境设置、分支流程、提交规则、拉取请求流程和翻译工作流。
 
@@ -20,8 +20,8 @@
 你需要 Node.js 24 或更高版本以及 Git。GitHub CLI（`gh`）是可选的，仅在运行 `npm run setup:github` 时需要。
 
 ```sh
-git clone https://github.com/{{OWNER}}/{{PROJECT_NAME}}.git
-cd {{PROJECT_NAME}}
+git clone https://github.com/vionxmeren/nocturne.git
+cd nocturne
 npm install
 npm run docs:dev
 ```
@@ -116,7 +116,7 @@ npm run docs:dev
 
 ## 翻译
 
-英语是唯一事实来源。每次修改正文都必须在同一个拉取请求中更新日语和简体中文。有关文件命名、术语表和语气规则，请参阅[翻译指南](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/translations/)。
+英语是唯一事实来源。每次修改正文都必须在同一个拉取请求中更新日语和简体中文。有关文件命名、术语表和语气规则，请参阅[翻译指南](https://vionxmeren.github.io/nocturne/translations/)。
 
 - 根目录健康文件使用 `NAME.md`、`NAME.ja.md` 和 `NAME.zh-CN.md`。
 - 文档页面位于 `docs/src/content/docs/` 下，并配有对应的 `ja/` 和 `zh-cn/` 文件夹。
@@ -129,7 +129,7 @@ npm run docs:dev
 - `npm run docs:dev` 启动本地服务器。
 - `npm run docs:build` 将静态站点构建到 `docs/dist`。
 - `npm run brand:export` 从 `assets/brand/src` 刷新文档品牌资源。
-- 内容规则在 [Markdown 与文件标准](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/standards/markdown-and-files/)中说明。
+- 内容规则在 [Markdown 与文件标准](https://vionxmeren.github.io/nocturne/standards/markdown-and-files/)中说明。
 
 ## 发布流程
 
@@ -137,7 +137,7 @@ npm run docs:dev
 - 当 `development` 准备好后，维护者向 `production` 创建发布拉取请求。请使用 `feat:` 或 `fix:` 等面向用户的 Conventional Commits 标题，以便压缩合并后 release-please 能将其纳入发布。
 - 发布拉取请求合并后，release-please 会在 `production` 上创建包含版本提升和变更日志的发布拉取请求。
 - 合并 release-please 拉取请求会创建版本标签和 GitHub Release。
-- 生成的项目在变更日志和发布说明中以英语显示。请参阅[版本管理标准](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/standards/versioning/)。
+- 生成的项目在变更日志和发布说明中以英语显示。请参阅[版本管理标准](https://vionxmeren.github.io/nocturne/standards/versioning/)。
 
 ## 报告安全问题
 

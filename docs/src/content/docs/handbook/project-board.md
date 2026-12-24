@@ -3,12 +3,12 @@ title: Project board
 description: Projects v2 fields, views, built-in workflows, labels and the triage flow.
 ---
 
-The project board is a public GitHub Projects v2 board named `{{PROJECT_TITLE}} Roadmap`. Project state is not stored in git, so the setup script creates the project and fields on a best-effort basis while views and workflows are configured in the GitHub interface.
+The project board is a public GitHub Projects v2 board named `Nocturne Roadmap`. Project state is not stored in git, so the setup script creates the project and fields on a best-effort basis while views and workflows are configured in the GitHub interface.
 
 ## Project setup
 
 1. Open the repository **Projects** tab and create a public project.
-2. Link the project to the repository and name it `{{PROJECT_TITLE}} Roadmap`.
+2. Link the project to the repository and name it `Nocturne Roadmap`.
 3. Create the fields and views described below. The setup script may create the project, basic fields and repository link automatically.
 4. Configure the built-in workflows in the project settings.
 5. Link the board from the repository README or sidebar if useful.

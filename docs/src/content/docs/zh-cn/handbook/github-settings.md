@@ -7,11 +7,11 @@ description: 仓库设置、规则集、Pages 部署、Cloudflare 预览、分�
 
 ## 仓库基本设置
 
-- 把描述和网站 URL 设置为 `https://{{OWNER}}.github.io/{{PROJECT_NAME}}/`。
+- 把描述和网站 URL 设置为 `https://vionxmeren.github.io/nocturne/`。
 - 添加 `github-template`、`repository-template`、`community-health`、`issue-forms`、`github-actions`、`release-please`、`astro-starlight`、`documentation`、`i18n`、`conventional-commits` 和 `prelude` 等主题标签。
 - 开启 Issues、Discussions 和 Projects，关闭 Wiki。
 - **Template repository** 只在 Prelude 自身上开启。生成的仓库保持关闭。
-- 把拉取请求创建策略设置为 **collaborators only**（`pull_request_creation_policy: collaborators_only`）。只有协作者可以创建拉取请求。没有访问权限的用户可使用[协作者访问申请表单](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/issues/new?template=collaborator_access.yml)申请访问；维护者会授予所需的最低权限。
+- 把拉取请求创建策略设置为 **collaborators only**（`pull_request_creation_policy: collaborators_only`）。只有协作者可以创建拉取请求。没有访问权限的用户可使用[协作者访问申请表单](https://github.com/vionxmeren/nocturne/issues/new?template=collaborator_access.yml)申请访问；维护者会授予所需的最低权限。
 - 把 `assets/brand/export/social-preview.png`（1280 x 640，小于 1 MB）上传为社交预览图片。
 
 ## 合并与分支
@@ -71,7 +71,7 @@ description: 仓库设置、规则集、Pages 部署、Cloudflare 预览、分�
 
 | 设置 | 值 |
 | --- | --- |
-| Actions 权限 | 允许 `{{OWNER}}` 和非 `{{OWNER}}` 的 Actions 和可重用工作流 |
+| Actions 权限 | 允许 `vionxmeren` 和非 `vionxmeren` 的 Actions 和可重用工作流 |
 | 要求 Actions 固定到完整长度的提交 SHA | 开启 |
 
 启用 **Allow actions created by GitHub**，可选允许已验证创建者，并把工作流使用的固定第三方 Action 加入列表：`amannn/action-semantic-pull-request@*`、`AndreasAugustin/actions-template-sync@*`、`crate-ci/typos@*`、`crazy-max/ghaction-github-labeler@*`、`googleapis/release-please-action@*`、`ibiqlik/action-yamllint@*`、`lycheeverse/lychee-action@*`、`ossf/scorecard-action@*`、`pnpm/action-setup@*`、`raven-actions/actionlint@*`、`withastro/action@*` 和 `zizmorcore/zizmor-action@*`。`pnpm/action-setup` 由 `withastro/action` 在内部使用。
@@ -197,9 +197,9 @@ Full automation 会自动应用所有更改，仅在被标记为不确定的更�
 
 GitHub Pages 通过 `deploy-docs` 工作流构建，并通过 `github-pages` 环境发布 `docs/dist`。把 **Pages → Source** 设置为 **GitHub Actions**。站点通过以下 URL 提供：
 
-- 英语：`https://{{OWNER}}.github.io/{{PROJECT_NAME}}/`
-- 日语：`https://{{OWNER}}.github.io/{{PROJECT_NAME}}/ja/`
-- 简体中文：`https://{{OWNER}}.github.io/{{PROJECT_NAME}}/zh-cn/`
+- 英语：`https://vionxmeren.github.io/nocturne/`
+- 日语：`https://vionxmeren.github.io/nocturne/ja/`
+- 简体中文：`https://vionxmeren.github.io/nocturne/zh-cn/`
 
 在 Actions 中，站点和基础路径来自 `GITHUB_REPOSITORY`；在本地未初始化的构建中来自占位符。自定义域名是可选的：添加 `docs/public/CNAME`，在 `docs/astro.config.mjs` 中把 `site` 设置为域名，并移除 `base`。
 

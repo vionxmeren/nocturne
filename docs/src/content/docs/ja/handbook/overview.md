@@ -39,7 +39,7 @@ npm run setup:github -- --dry-run
 
 ## クレジット
 
-README の末尾には任意の「Generated with Prelude」クレジット行があります。礼儀として残しても、生成したプロジェクトで削除してもかまいません。テンプレートの同期元は `https://github.com/{{TEMPLATE_REPO}}` にあります。
+README の末尾には任意の「Generated with Prelude」クレジット行があります。礼儀として残しても、生成したプロジェクトで削除してもかまいません。テンプレートの同期元は `https://github.com/vionxmeren/prelude` にあります。
 
 ## 次のステップ
 

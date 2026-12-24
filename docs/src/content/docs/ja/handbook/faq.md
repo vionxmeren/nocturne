@@ -3,7 +3,7 @@ title: よくある質問
 description: リリース PR のチェック、承認数、Dependabot、署名付きコミット、バッジ、Pages のパス、Cloudflare に関するよくある問題。
 ---
 
-このページでは、セットアップでよくある質問に答えます。ここに載っていない問題は [SUPPORT.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SUPPORT.md) を読み、Discussion か Issue を開いてください。
+このページでは、セットアップでよくある質問に答えます。ここに載っていない問題は [SUPPORT.md](https://github.com/vionxmeren/nocturne/blob/production/SUPPORT.md) を読み、Discussion か Issue を開いてください。
 
 ## リリース PR のチェックが実行されない
 
@@ -29,7 +29,7 @@ git log --show-signature -1
 
 ## プレースホルダーのバッジが表示されないのはなぜですか
 
-Prelude 自身の README は、プレースホルダーのバッジ行を `prelude:generated-only` の HTML コメントで囲み、訪問者に壊れたプレースホルダー画像を見せないようにしています。通常のテンプレートファイルには `{{OWNER}}` や `{{PROJECT_NAME}}` のような純粋なプレースホルダーが残ります。生成したプロジェクトで `npm run init` を実行すると、コメントが外れてプレースホルダーが置き換わり、バッジがあなたのリポジトリを指すようになります。それでもバッジにプレースホルダーが表示される場合は、もう一度 `npm run init` を実行し、残ったプレースホルダーの報告を確認してください。実際の Prelude のバッジは、init が取り除く `prelude:template-only` ブロックの中にあります。
+Prelude 自身の README は、プレースホルダーのバッジ行を `prelude:generated-only` の HTML コメントで囲み、訪問者に壊れたプレースホルダー画像を見せないようにしています。通常のテンプレートファイルには `vionxmeren` や `nocturne` のような純粋なプレースホルダーが残ります。生成したプロジェクトで `npm run init` を実行すると、コメントが外れてプレースホルダーが置き換わり、バッジがあなたのリポジトリを指すようになります。それでもバッジにプレースホルダーが表示される場合は、もう一度 `npm run init` を実行し、残ったプレースホルダーの報告を確認してください。実際の Prelude のバッジは、init が取り除く `prelude:template-only` ブロックの中にあります。
 
 ## リポジトリのパスでドキュメントのリンクが壊れるのはなぜですか
 
@@ -37,7 +37,7 @@ GitHub Pages のプロジェクトサイトは `/<repo>/` から提供され、�
 
 ## Cloudflare のプレビューと GitHub Pages のどちらを使いますか
 
-GitHub Pages は `https://{{OWNER}}.github.io/{{PROJECT_NAME}}/` にある正規の本番サイトです。Cloudflare Pages は Git 連携で接続し、ルート `/`、コマンド `npm run docs:build`、出力 `docs/dist`、Node 24 でプルリクエストごとにプレビューをビルドします。`CF_PAGES_URL` が設定されるため、プレビューはルートから提供されます。プレビューは見た目の確認用で、プルリクエストにコメントすることがあります。Cloudflare のビルド上限でプレビューが止まっても、GitHub Pages と Lighthouse CI は動き続けます。連携を外してもリポジトリのファイルには影響しません。
+GitHub Pages は `https://vionxmeren.github.io/nocturne/` にある正規の本番サイトです。Cloudflare Pages は Git 連携で接続し、ルート `/`、コマンド `npm run docs:build`、出力 `docs/dist`、Node 24 でプルリクエストごとにプレビューをビルドします。`CF_PAGES_URL` が設定されるため、プレビューはルートから提供されます。プレビューは見た目の確認用で、プルリクエストにコメントすることがあります。Cloudflare のビルド上限でプレビューが止まっても、GitHub Pages と Lighthouse CI は動き続けます。連携を外してもリポジトリのファイルには影響しません。
 
 ## Releases ページが空なのはなぜですか
 
@@ -45,4 +45,4 @@ GitHub Pages は `https://{{OWNER}}.github.io/{{PROJECT_NAME}}/` にある正規
 
 ## どこで助けを求められますか
 
-まず [SUPPORT.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SUPPORT.md) を読み、質問は [GitHub Discussions の Q&A](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/discussions/new?category=q-a) へ、バグ、機能要望、ドキュメントの問題は [Issue フォーム](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/issues/new/choose) へ投稿してください。セキュリティの脆弱性は [SECURITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SECURITY.md) から非公開で報告し、公開の Issue には書かないでください。アクセシビリティのバリアはドキュメントの Issue フォームで受け付けています。詳細は [ACCESSIBILITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/ACCESSIBILITY.md) を読んでください。
+まず [SUPPORT.md](https://github.com/vionxmeren/nocturne/blob/production/SUPPORT.md) を読み、質問は [GitHub Discussions の Q&A](https://github.com/vionxmeren/nocturne/discussions/new?category=q-a) へ、バグ、機能要望、ドキュメントの問題は [Issue フォーム](https://github.com/vionxmeren/nocturne/issues/new/choose) へ投稿してください。セキュリティの脆弱性は [SECURITY.md](https://github.com/vionxmeren/nocturne/blob/production/SECURITY.md) から非公開で報告し、公開の Issue には書かないでください。アクセシビリティのバリアはドキュメントの Issue フォームで受け付けています。詳細は [ACCESSIBILITY.md](https://github.com/vionxmeren/nocturne/blob/production/ACCESSIBILITY.md) を読んでください。

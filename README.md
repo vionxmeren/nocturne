@@ -1,44 +1,26 @@
 **English** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-<!-- prelude:template-only:start -->
-# Prelude
-
-**Start every repository on the right note.**
-
-[![CI](https://github.com/vionxmeren/prelude/actions/workflows/ci.yml/badge.svg?branch=production)](https://github.com/vionxmeren/prelude/actions/workflows/ci.yml)
-[![Docs](https://github.com/vionxmeren/prelude/actions/workflows/deploy-docs.yml/badge.svg?branch=production)](https://github.com/vionxmeren/prelude/actions/workflows/deploy-docs.yml)
-[![Release](https://img.shields.io/github/v/release/vionxmeren/prelude?style=flat-square&label=release&color=404040)](https://github.com/vionxmeren/prelude/releases)
-[![License](https://img.shields.io/github/license/vionxmeren/prelude?style=flat-square&color=404040)](LICENSE)
-[![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20%E6%97%A5%E6%9C%AC%E8%AA%9E%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-404040?style=flat-square&labelColor=0a0a0a)](https://vionxmeren.github.io/prelude/translations/)
-[![Conventional Commits](https://img.shields.io/badge/commits-Conventional-404040?style=flat-square&labelColor=0a0a0a)](https://www.conventionalcommits.org/)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-404040?style=flat-square&labelColor=0a0a0a)](CONTRIBUTING.md)
-
-> **This is the Prelude template.** Click **Use this template** and choose **Create a new repository**, then run `npm install && npm run init`. See the [template handbook](https://vionxmeren.github.io/prelude/handbook/overview/) and [`TEMPLATE_CHECKLIST.md`](TEMPLATE_CHECKLIST.md).
-<!-- prelude:template-only:end -->
-
-<!-- prelude:generated-only:start
-[![CI](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/actions/workflows/ci.yml/badge.svg?branch=production)](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/actions/workflows/ci.yml)
-[![Docs](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/actions/workflows/deploy-docs.yml/badge.svg?branch=production)](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/actions/workflows/deploy-docs.yml)
-[![Release](https://img.shields.io/github/v/release/{{OWNER}}/{{PROJECT_NAME}}?style=flat-square&label=release&color=404040)](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/releases)
-[![License](https://img.shields.io/github/license/{{OWNER}}/{{PROJECT_NAME}}?style=flat-square&color=404040)](LICENSE)
-[![Last commit](https://img.shields.io/github/last-commit/{{OWNER}}/{{PROJECT_NAME}}?style=flat-square&label=last%20commit&color=404040)](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/commits/production)
+[![CI](https://github.com/vionxmeren/nocturne/actions/workflows/ci.yml/badge.svg?branch=production)](https://github.com/vionxmeren/nocturne/actions/workflows/ci.yml)
+[![Docs](https://github.com/vionxmeren/nocturne/actions/workflows/deploy-docs.yml/badge.svg?branch=production)](https://github.com/vionxmeren/nocturne/actions/workflows/deploy-docs.yml)
+[![Release](https://img.shields.io/github/v/release/vionxmeren/nocturne?style=flat-square&label=release&color=404040)](https://github.com/vionxmeren/nocturne/releases)
+[![License](https://img.shields.io/github/license/vionxmeren/nocturne?style=flat-square&color=404040)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/vionxmeren/nocturne?style=flat-square&label=last%20commit&color=404040)](https://github.com/vionxmeren/nocturne/commits/production)
 [![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20%E6%97%A5%E6%9C%AC%E8%AA%9E%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-404040?style=flat-square&labelColor=0a0a0a)](CONTRIBUTING.md#translations)
 [![Conventional Commits](https://img.shields.io/badge/commits-Conventional-404040?style=flat-square&labelColor=0a0a0a)](https://www.conventionalcommits.org/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-404040?style=flat-square&labelColor=0a0a0a)](CONTRIBUTING.md)
-prelude:generated-only:end -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/src/banner-dark.svg">
   <img src="assets/brand/src/banner-light.svg" alt="Prelude: Start every repository on the right note." width="100%">
 </picture>
 
-# {{PROJECT_TITLE}}
+# Nocturne
 
-{{DESCRIPTION}}
+Procedural profile-card studio: design and export animated SVG GitHub cards.
 
 ## What you get
 
-{{PROJECT_TITLE}} is a repository template that ships the parts most new projects add by hand, already wired together:
+Nocturne is a repository template that ships the parts most new projects add by hand, already wired together:
 
 - **Trilingual by default.** Community health files, guides and the documentation site ship in English, 日本語 and 简体中文, with a blocking parity check in CI.
 - **GitHub collaboration layer.** YAML issue forms, pull request templates, Discussion forms, a 23-label taxonomy and a public Projects v2 board design.
@@ -82,11 +64,11 @@ npm run docs:preview  # preview the built site
 
 ## Documentation
 
-- **Documentation site:** `https://{{OWNER}}.github.io/{{PROJECT_NAME}}/`
+- **Documentation site:** `https://vionxmeren.github.io/nocturne/`
 - **Source:** [`docs/`](docs/)
-- **Start here:** [Getting started](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/getting-started/) · [Contributing guide](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/contributing/) · [Translations](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/translations/)
-- **Standards:** [Commits](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/standards/commits/) · [Markdown and files](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/standards/markdown-and-files/) · [Versioning](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/standards/versioning/) · [Accessibility](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/standards/accessibility/)
-- **Template handbook:** [Overview](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/handbook/overview/) · [Customize](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/handbook/customize/) · [GitHub settings](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/handbook/github-settings/) · [Project board](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/handbook/project-board/) · [Template sync](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/handbook/template-sync/) · [FAQ](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/handbook/faq/)
+- **Start here:** [Getting started](https://vionxmeren.github.io/nocturne/getting-started/) · [Contributing guide](https://vionxmeren.github.io/nocturne/contributing/) · [Translations](https://vionxmeren.github.io/nocturne/translations/)
+- **Standards:** [Commits](https://vionxmeren.github.io/nocturne/standards/commits/) · [Markdown and files](https://vionxmeren.github.io/nocturne/standards/markdown-and-files/) · [Versioning](https://vionxmeren.github.io/nocturne/standards/versioning/) · [Accessibility](https://vionxmeren.github.io/nocturne/standards/accessibility/)
+- **Template handbook:** [Overview](https://vionxmeren.github.io/nocturne/handbook/overview/) · [Customize](https://vionxmeren.github.io/nocturne/handbook/customize/) · [GitHub settings](https://vionxmeren.github.io/nocturne/handbook/github-settings/) · [Project board](https://vionxmeren.github.io/nocturne/handbook/project-board/) · [Template sync](https://vionxmeren.github.io/nocturne/handbook/template-sync/) · [FAQ](https://vionxmeren.github.io/nocturne/handbook/faq/)
 
 ## Contributing
 

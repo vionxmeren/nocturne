@@ -2,7 +2,7 @@
 
 # 模板检查清单
 
-在 `npm run init` 完成 {{PROJECT_TITLE}}（`{{OWNER}}/{{PROJECT_NAME}}`）的个性化配置后，请使用本检查清单。它列出 `npm run setup:github` 仍无法自动完成的手动检查。请将 `TEMPLATE_CHECKLIST*.md` 保留作为设置参考；设置完成后删除 `plan.md`。
+在 `npm run init` 完成 Nocturne（`vionxmeren/nocturne`）的个性化配置后，请使用本检查清单。它列出 `npm run setup:github` 仍无法自动完成的手动检查。请将 `TEMPLATE_CHECKLIST*.md` 保留作为设置参考；设置完成后删除 `plan.md`。
 
 ## 1. 运行 init 和分支
 
@@ -41,7 +41,7 @@ npm run setup:github -- --yes
 ## 3. 仓库基础设置（手动缺口）
 
 - [ ] 描述为项目专属描述或默认模板描述。
-- [ ] 网站 URL 指向 GitHub Pages（`https://{{OWNER}}.github.io/{{PROJECT_NAME}}/`）。
+- [ ] 网站 URL 指向 GitHub Pages（`https://vionxmeren.github.io/nocturne/`）。
 - [ ] 已设置主题标签：`github-template`、`repository-template`、`community-health`、`issue-forms`、`github-actions`、`release-please`、`astro-starlight`、`documentation`、`i18n`、`conventional-commits`、`prelude`。
 - [ ] 已从 `assets/brand/export/social-preview.png` 上传社交预览图（Settings、General、Social preview）。
 - [ ] 功能设置：Issues 开启、Discussions 开启、Projects 开启、Wiki 关闭。
@@ -78,7 +78,7 @@ npm run setup:github -- --yes
 
 - [ ] 仓库中存在 `.github/labels.yml` 里的全部 23 个标签。
 - [ ] 首次推送后 `label-sync` 工作流已运行，或标签已由设置脚本创建。
-- [ ] 如有需要，用 `gh workflow run label-sync.yml --repo {{OWNER}}/{{PROJECT_NAME}}` 手动触发 `label-sync`。
+- [ ] 如有需要，用 `gh workflow run label-sync.yml --repo vionxmeren/nocturne` 手动触发 `label-sync`。
 
 ## 7. 规则集
 
@@ -120,11 +120,11 @@ npm run setup:github -- --yes
 - [ ] 密钥使用隐藏输入设置，其值从未被打印或写入磁盘。
 
 ```sh
-gh variable set PROJECT_TITLE --repo {{OWNER}}/{{PROJECT_NAME}} --body "{{PROJECT_TITLE}}"
-gh variable set PROJECT_DESCRIPTION --repo {{OWNER}}/{{PROJECT_NAME}} --body "{{DESCRIPTION}}"
-gh variable set TEMPLATE_REPO --repo {{OWNER}}/{{PROJECT_NAME}} --body "{{TEMPLATE_REPO}}"
-gh secret set RELEASE_PLEASE_TOKEN --repo {{OWNER}}/{{PROJECT_NAME}}
-gh secret set TEMPLATE_SYNC_TOKEN --repo {{OWNER}}/{{PROJECT_NAME}}
+gh variable set PROJECT_TITLE --repo vionxmeren/nocturne --body "Nocturne"
+gh variable set PROJECT_DESCRIPTION --repo vionxmeren/nocturne --body "Procedural profile-card studio: design and export animated SVG GitHub cards."
+gh variable set TEMPLATE_REPO --repo vionxmeren/nocturne --body "vionxmeren/prelude"
+gh secret set RELEASE_PLEASE_TOKEN --repo vionxmeren/nocturne
+gh secret set TEMPLATE_SYNC_TOKEN --repo vionxmeren/nocturne
 ```
 
 ## 11. 文档附加项
@@ -136,7 +136,7 @@ gh secret set TEMPLATE_SYNC_TOKEN --repo {{OWNER}}/{{PROJECT_NAME}}
 
 ## 12. 项目看板
 
-- [ ] 已创建公开项目 `{{PROJECT_TITLE}} Roadmap` 并链接到仓库；如果 GraphQL 失败，则手动创建。
+- [ ] 已创建公开项目 `Nocturne Roadmap` 并链接到仓库；如果 GraphQL 失败，则手动创建。
 - [ ] 字段存在：Status、Priority（P1 - High、P2 - Medium、P3 - Low）、Size（S、M、L）、Iteration（两周周期，共 6 次迭代）。
 - [ ] 已添加其余视图：Board、Triage、Roadmap、Table、My items。
 - [ ] 已启用内置工作流：自动添加条目、关闭时设为 Done、合并时设为 Done、两周后自动归档。

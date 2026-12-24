@@ -2,7 +2,7 @@
 
 # Accessibility
 
-{{PROJECT_TITLE}} aims to make its documentation and project materials usable by as many people as possible.
+Nocturne aims to make its documentation and project materials usable by as many people as possible.
 
 ## Goals
 
@@ -25,7 +25,7 @@ If you find a barrier not listed here, please report it.
 
 ## How to report an accessibility issue
 
-Use the [documentation issue form](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/issues/new/choose) and choose **Accessibility barrier** as the kind.
+Use the [documentation issue form](https://github.com/vionxmeren/nocturne/issues/new/choose) and choose **Accessibility barrier** as the kind.
 
 Please include:
 

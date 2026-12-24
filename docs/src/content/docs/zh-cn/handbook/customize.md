@@ -9,13 +9,13 @@ description: 占位符、npm run init 的标志和提示、重置发布状态、
 
 | 占位符 | 含义 | 示例 |
 | --- | --- | --- |
-| `{{PROJECT_NAME}}` | kebab-case 仓库名和包名 | `acme-widget` |
-| `{{PROJECT_TITLE}}` | 供人阅读的项目标题 | `Acme Widget` |
-| `{{OWNER}}` | GitHub 用户或组织 | `octocat` |
-| `{{DESCRIPTION}}` | 一行项目描述 | `A tiny widget toolkit.` |
-| `{{EMAIL}}` | 政策和安全文件使用的联系邮箱 | `maintainer@example.com` |
-| `{{YEAR}}` | 版权年份 | `2026` |
-| `{{TEMPLATE_REPO}}` | `owner/name` 形式的模板来源 | `octocat/prelude` |
+| `nocturne` | kebab-case 仓库名和包名 | `acme-widget` |
+| `Nocturne` | 供人阅读的项目标题 | `Acme Widget` |
+| `vionxmeren` | GitHub 用户或组织 | `octocat` |
+| `Procedural profile-card studio: design and export animated SVG GitHub cards.` | 一行项目描述 | `A tiny widget toolkit.` |
+| `xeivia@proton.me` | 政策和安全文件使用的联系邮箱 | `maintainer@example.com` |
+| `2026` | 版权年份 | `2026` |
+| `vionxmeren/prelude` | `owner/name` 形式的模板来源 | `octocat/prelude` |
 
 占位符永远不会改名。脚本会在文本文件中替换它们，如果还残留 `{{UPPER_SNAKE}}` 标记就会报错停止。
 
@@ -60,4 +60,4 @@ npm run setup:github -- --yes
 
 ## 模板检查清单
 
-[TEMPLATE_CHECKLIST.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/TEMPLATE_CHECKLIST.md) 列出了剩余的手动步骤：分支、仓库基本设置、Discussions、标签、规则集、安全、Actions 与 Pages、令牌、文档附加项、项目看板和收尾清理。请结合 [GitHub 设置指南](github-settings/)和[模板同步指南](template-sync/)一起阅读，并将检查清单保留作为设置参考。设置完成后删除 `plan.md`。
+[TEMPLATE_CHECKLIST.md](https://github.com/vionxmeren/nocturne/blob/production/TEMPLATE_CHECKLIST.md) 列出了剩余的手动步骤：分支、仓库基本设置、Discussions、标签、规则集、安全、Actions 与 Pages、令牌、文档附加项、项目看板和收尾清理。请结合 [GitHub 设置指南](github-settings/)和[模板同步指南](template-sync/)一起阅读，并将检查清单保留作为设置参考。设置完成后删除 `plan.md`。

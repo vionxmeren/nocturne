@@ -3,7 +3,7 @@ title: 常见问题
 description: 发布 PR 检查、批准数、Dependabot、签名提交、徽章、Pages 路径和 Cloudflare 的常见问题。
 ---
 
-本页面回答常见的设置问题。如果这里没有覆盖你的问题，请阅读 [SUPPORT.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SUPPORT.md)，然后打开 Discussion 或议题。
+本页面回答常见的设置问题。如果这里没有覆盖你的问题，请阅读 [SUPPORT.md](https://github.com/vionxmeren/nocturne/blob/production/SUPPORT.md)，然后打开 Discussion 或议题。
 
 ## 发布 PR 的检查没有运行
 
@@ -29,7 +29,7 @@ git log --show-signature -1
 
 ## 为什么占位符徽章不显示？
 
-Prelude 自己的 README 把占位符徽章行包在 `prelude:generated-only` HTML 注释中，这样访问者不会看到损坏的占位符图片。普通模板文件保留 `{{OWNER}}` 和 `{{PROJECT_NAME}}` 等纯占位符。在生成的仓库中运行 `npm run init` 会解开注释并替换占位符，让徽章指向你的仓库。如果徽章仍然显示占位符，请再次运行 `npm run init` 并检查残留占位符报告。Prelude 的真实徽章位于 init 会删除的 `prelude:template-only` 块中。
+Prelude 自己的 README 把占位符徽章行包在 `prelude:generated-only` HTML 注释中，这样访问者不会看到损坏的占位符图片。普通模板文件保留 `vionxmeren` 和 `nocturne` 等纯占位符。在生成的仓库中运行 `npm run init` 会解开注释并替换占位符，让徽章指向你的仓库。如果徽章仍然显示占位符，请再次运行 `npm run init` 并检查残留占位符报告。Prelude 的真实徽章位于 init 会删除的 `prelude:template-only` 块中。
 
 ## 为什么文档链接在仓库路径下会失效？
 
@@ -37,7 +37,7 @@ GitHub Pages 项目站点从 `/<repo>/` 提供服务，文档站点在 Actions �
 
 ## 选择 Cloudflare 预览还是 GitHub Pages？
 
-GitHub Pages 是位于 `https://{{OWNER}}.github.io/{{PROJECT_NAME}}/` 的正式生产站点。Cloudflare Pages 通过 Git 集成连接，使用根目录 `/`、命令 `npm run docs:build`、输出 `docs/dist` 和 Node 24，为每个拉取请求构建预览。由于设置了 `CF_PAGES_URL`，预览从根路径提供。预览用于视觉检查，并可能在拉取请求上留言。如果 Cloudflare 的构建上限导致预览暂停，GitHub Pages 和 Lighthouse CI 仍然可用。移除该集成不会影响仓库文件。
+GitHub Pages 是位于 `https://vionxmeren.github.io/nocturne/` 的正式生产站点。Cloudflare Pages 通过 Git 集成连接，使用根目录 `/`、命令 `npm run docs:build`、输出 `docs/dist` 和 Node 24，为每个拉取请求构建预览。由于设置了 `CF_PAGES_URL`，预览从根路径提供。预览用于视觉检查，并可能在拉取请求上留言。如果 Cloudflare 的构建上限导致预览暂停，GitHub Pages 和 Lighthouse CI 仍然可用。移除该集成不会影响仓库文件。
 
 ## 为什么发布记录页面是空的？
 
@@ -45,4 +45,4 @@ GitHub Pages 是位于 `https://{{OWNER}}.github.io/{{PROJECT_NAME}}/` 的正式
 
 ## 在哪里寻求帮助？
 
-请先阅读 [SUPPORT.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SUPPORT.md)，然后在 [GitHub Discussions 的 Q&A](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/discussions/new?category=q-a) 提问，或通过 [Issue 表单](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/issues/new/choose)报告缺陷、功能和文档问题。安全漏洞请通过 [SECURITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SECURITY.md) 非公开报告，不要提公开议题。欢迎通过文档议题表单报告无障碍障碍，详情请阅读 [ACCESSIBILITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/ACCESSIBILITY.md)。
+请先阅读 [SUPPORT.md](https://github.com/vionxmeren/nocturne/blob/production/SUPPORT.md)，然后在 [GitHub Discussions 的 Q&A](https://github.com/vionxmeren/nocturne/discussions/new?category=q-a) 提问，或通过 [Issue 表单](https://github.com/vionxmeren/nocturne/issues/new/choose)报告缺陷、功能和文档问题。安全漏洞请通过 [SECURITY.md](https://github.com/vionxmeren/nocturne/blob/production/SECURITY.md) 非公开报告，不要提公开议题。欢迎通过文档议题表单报告无障碍障碍，详情请阅读 [ACCESSIBILITY.md](https://github.com/vionxmeren/nocturne/blob/production/ACCESSIBILITY.md)。

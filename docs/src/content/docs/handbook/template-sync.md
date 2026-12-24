@@ -16,7 +16,7 @@ By default the workflow syncs from Prelude's latest release tag (`is_sync_to_lat
 Set the repository variable `TEMPLATE_REPO` to the template source in `owner/name` form. Use the GitHub interface under **Settings → Secrets and variables → Actions → Variables** or the GitHub CLI:
 
 ```sh
-gh variable set TEMPLATE_REPO --body "{{TEMPLATE_REPO}}"
+gh variable set TEMPLATE_REPO --body "vionxmeren/prelude"
 ```
 
 `npm run setup:github` sets this variable for generated projects and skips it when the repository is the template itself. The value is stored in the project settings, not in source files.

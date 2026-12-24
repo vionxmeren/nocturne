@@ -3,12 +3,12 @@ title: 项目看板
 description: Projects v2 的字段、视图、内置工作流、标签和分拣流程。
 ---
 
-项目看板是名为 `{{PROJECT_TITLE}} Roadmap` 的公开 GitHub Projects v2 看板。项目状态不存储在 git 中，因此设置脚本会尽力创建项目和字段，而视图和工作流需要在 GitHub 界面中配置。
+项目看板是名为 `Nocturne Roadmap` 的公开 GitHub Projects v2 看板。项目状态不存储在 git 中，因此设置脚本会尽力创建项目和字段，而视图和工作流需要在 GitHub 界面中配置。
 
 ## 项目设置
 
 1. 打开仓库的 **Projects** 标签页并创建一个公开项目。
-2. 把项目链接到仓库，并命名为 `{{PROJECT_TITLE}} Roadmap`。
+2. 把项目链接到仓库，并命名为 `Nocturne Roadmap`。
 3. 创建下面描述的字段和视图。设置脚本可能会自动创建项目、基本字段和仓库链接。
 4. 在项目设置中配置内置工作流。
 5. 如有需要，在 README 或侧边栏中添加看板链接。

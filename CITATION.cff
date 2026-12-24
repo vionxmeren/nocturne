@@ -1,10 +1,10 @@
 cff-version: 1.2.0
-message: "If you use {{PROJECT_TITLE}}, please cite it using these metadata."
-title: "{{PROJECT_TITLE}}"
-abstract: "{{DESCRIPTION}}"
+message: "If you use Nocturne, please cite it using these metadata."
+title: "Nocturne"
+abstract: "Procedural profile-card studio: design and export animated SVG GitHub cards."
 type: software
 authors:
-  - name: "{{OWNER}}"
-repository-code: "https://github.com/{{OWNER}}/{{PROJECT_NAME}}"
-url: "https://{{OWNER}}.github.io/{{PROJECT_NAME}}/"
+  - name: "vionxmeren"
+repository-code: "https://github.com/vionxmeren/nocturne"
+url: "https://vionxmeren.github.io/nocturne/"
 license: MIT

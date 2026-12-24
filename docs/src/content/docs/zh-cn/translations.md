@@ -32,7 +32,7 @@ docs/src/content/docs/zh-cn/standards/commits.md
 | 翻译的内容 | 不翻译的内容 |
 | --- | --- |
 | 标题、正文和提示文本 | 代码围栏、行内代码、命令和 URL |
-| 链接文本和图片替代文本 | 文件路径，以及 `{{OWNER}}`、`{{PROJECT_NAME}}` 等占位符 |
+| 链接文本和图片替代文本 | 文件路径，以及 `vionxmeren`、`nocturne` 等占位符 |
 | 前置元数据的 `title` 和 `description` | 前置元数据键名、标签名称和 Issue 表单字段 ID |
 | 导航标签和侧边栏翻译 | `CHANGELOG.md`、发布说明、`LICENSE` 和法律文本 |
 | 对议题、拉取请求和 Discussion 的回复 | 代码、配置、脚本和 `llms.txt` |

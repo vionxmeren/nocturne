@@ -39,7 +39,7 @@ npm run setup:github -- --dry-run
 
 ## 致谢
 
-README 末尾有一行可选的“Generated with Prelude”致谢。你可以把它当作礼貌保留，也可以在生成的仓库中删除。模板来源位于 `https://github.com/{{TEMPLATE_REPO}}`。
+README 末尾有一行可选的“Generated with Prelude”致谢。你可以把它当作礼貌保留，也可以在生成的仓库中删除。模板来源位于 `https://github.com/vionxmeren/prelude`。
 
 ## 下一步
 

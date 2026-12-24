@@ -60,7 +60,7 @@ docs(i18n): sync Japanese getting started page
 3. Answer review comments point by point and resolve a thread only after the fix is in place.
 4. A maintainer squash-merges the pull request after required checks pass. Contributors do not merge their own pull requests.
 
-While the project has one maintainer, required approvals are zero so the maintainer can merge reviewed work. Raise approvals to one and enable Code Owners review when a second maintainer joins. Read the [governance document](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/GOVERNANCE.md) for roles and decision making.
+While the project has one maintainer, required approvals are zero so the maintainer can merge reviewed work. Raise approvals to one and enable Code Owners review when a second maintainer joins. Read the [governance document](https://github.com/vionxmeren/nocturne/blob/production/GOVERNANCE.md) for roles and decision making.
 
 ## AI-assisted contributions
 
@@ -90,11 +90,11 @@ Releases follow [Semantic Versioning](https://semver.org/). When `development` i
 
 ## Community documents
 
-- [CONTRIBUTING.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CONTRIBUTING.md)
-- [CODE_OF_CONDUCT.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CODE_OF_CONDUCT.md)
-- [SECURITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SECURITY.md)
-- [SUPPORT.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SUPPORT.md)
-- [ACCESSIBILITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/ACCESSIBILITY.md)
-- [GOVERNANCE.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/GOVERNANCE.md)
-- [LICENSE](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/LICENSE)
+- [CONTRIBUTING.md](https://github.com/vionxmeren/nocturne/blob/production/CONTRIBUTING.md)
+- [CODE_OF_CONDUCT.md](https://github.com/vionxmeren/nocturne/blob/production/CODE_OF_CONDUCT.md)
+- [SECURITY.md](https://github.com/vionxmeren/nocturne/blob/production/SECURITY.md)
+- [SUPPORT.md](https://github.com/vionxmeren/nocturne/blob/production/SUPPORT.md)
+- [ACCESSIBILITY.md](https://github.com/vionxmeren/nocturne/blob/production/ACCESSIBILITY.md)
+- [GOVERNANCE.md](https://github.com/vionxmeren/nocturne/blob/production/GOVERNANCE.md)
+- [LICENSE](https://github.com/vionxmeren/nocturne/blob/production/LICENSE)
 - [Translations](translations/) and [Markdown and files](standards/markdown-and-files/)

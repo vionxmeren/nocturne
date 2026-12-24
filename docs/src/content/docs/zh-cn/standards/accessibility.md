@@ -30,9 +30,9 @@ description: 无障碍目标、编写无障碍文档、界面要求和报告障�
 
 ## 报告障碍
 
-使用[文档议题表单](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/issues/new/choose)，在类型中选择 **无障碍障碍**。请写明页面或文件、你想做的事情、期望结果、实际结果，以及使用的浏览器或辅助技术。请从截图和日志中移除个人数据。
+使用[文档议题表单](https://github.com/vionxmeren/nocturne/issues/new/choose)，在类型中选择 **无障碍障碍**。请写明页面或文件、你想做的事情、期望结果、实际结果，以及使用的浏览器或辅助技术。请从截图和日志中移除个人数据。
 
-目标、已知障碍和测试说明请阅读 [ACCESSIBILITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/ACCESSIBILITY.md)。如果是安全或人身安全紧急情况，请改用 [SECURITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SECURITY.md)。
+目标、已知障碍和测试说明请阅读 [ACCESSIBILITY.md](https://github.com/vionxmeren/nocturne/blob/production/ACCESSIBILITY.md)。如果是安全或人身安全紧急情况，请改用 [SECURITY.md](https://github.com/vionxmeren/nocturne/blob/production/SECURITY.md)。
 
 ## 测试
 
