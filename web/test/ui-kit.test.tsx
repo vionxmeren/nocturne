@@ -25,6 +25,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../src/comp
 import { Dock, DockItem } from '../src/components/ui/dock';
 import { FileTree, FileTreeFile } from '../src/components/ui/file-tree';
 import { Input } from '../src/components/ui/input';
+import { NocturneMark } from '../src/components/ui/mark';
 import { Pagination } from '../src/components/ui/pagination';
 import { RadioGroup, RadioGroupItem } from '../src/components/ui/radio';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../src/components/ui/select';
@@ -137,6 +138,16 @@ describe('Dusk UI kit', () => {
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Visible' }));
     expect(document.querySelector('[class*="bg-emerald-500"]')).toBeTruthy();
+  });
+
+  it('renders the Keyline Moon Haze logo mark', () => {
+    const { container } = render(<NocturneMark />);
+    const path = container.querySelector('svg path');
+    expect(path?.getAttribute('d')).toContain('M18.3264 13');
+    expect(path?.getAttribute('d')).toContain('M4 17H20');
+    const favicon = readFileSync(join(process.cwd(), 'public/favicon.svg'), 'utf8');
+    expect(favicon).toContain('M18.3264 13');
+    expect(favicon).toContain('Nocturne favicon');
   });
 
   it('feeds translated labels into vendored beUI components', () => {

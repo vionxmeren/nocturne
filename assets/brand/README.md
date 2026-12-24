@@ -1,8 +1,10 @@
-# Prelude brand kit
+# Nocturne brand kit
 
-Monochrome, editorial, calm. Tagline: **"Start every repository on the right note."**
+> Status (2026-12-24): Nocturne's logo is the Keyline Icons "Moon Haze" glyph (MIT). It is used by the web editor, landing page, `logo.svg`, `logo-light.svg` and `favicon.svg`. The banner, wordmark, Open Graph and social preview sources still hold the earlier template artwork and will be redrawn for Nocturne in the brand phase.
 
-All artwork here is hand-authored SVG. No AI image generation, no raster stock art, no third-party logos.
+Tagline: **"Cards that compose themselves."**
+
+The logo mark is the Keyline Icons "Moon Haze" glyph (MIT). The remaining artwork in this folder is hand-authored SVG from the template. No AI image generation, no raster stock art.
 
 ## Palette
 
@@ -17,12 +19,12 @@ Use only these tokens. No extra colors, gradients, shadows, or filters. Text pai
 
 ## Mark
 
-- Open ring on a 24 unit grid with a 2 unit stroke and round caps and joins.
-- The ring is broken at the top right, with a short vertical stem and a solid dot at the threshold.
-- Reads as a "P" monogram, a prompt caret, and a note on a staff.
-- Drawn with `currentColor` so it can sit on light or dark surfaces.
-- `logo.svg` uses Ink. `logo-light.svg` uses Paper for dark surfaces.
-- Favicon uses the Paper mark on an Ink rounded square for contrast in any browser theme.
+- Keyline Icons "Moon Haze" glyph on a 24 unit grid with a 2 unit stroke and round caps and joins.
+- Drawn with `currentColor` so it can sit on dark or light surfaces.
+- `logo.svg` uses Iris (`#8085C9`). `logo-light.svg` uses Lilac (`#A9ADE0`) for dark surfaces.
+- Favicon uses the Lilac mark on an Ink (`#13131E`) rounded square.
+- The mark is MIT licensed by Keyline Icons (<https://keylineicons.com/icons/moon-haze>); see `THIRD_PARTY_NOTICES.md` at the repository root.
+- Banner, wordmark-style text, Open Graph and social preview artwork still show the earlier template mark and copy; they will be redrawn for Nocturne in the brand phase.
 
 ## Files
 

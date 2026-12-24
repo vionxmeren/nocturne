@@ -15,7 +15,7 @@ The files under `web/src/components/beui/` are copied from the free beUI compone
 
 | Package | Version | License | Copyright notice |
 | --- | --- | --- | --- |
-| `@keyline-icons/react` | 4.0.1 | MIT | Copyright (c) Keyline Icons (<https://keylineicons.com>) |
+| `@keyline-icons/react` | 4.0.1 | MIT | Copyright (c) Keyline Icons (<https://keylineicons.com>). Nocturne's logo is the Moon Haze glyph (<https://keylineicons.com/icons/moon-haze>). |
 | `motion` | 15.0.3 | MIT | Copyright (c) 2024 Motion B.V. (<https://motion.dev>) |
 | `uisfx` | 0.4.0 | MIT code, CC0 1.0 audio | Copyright (c) 2026 Yuki Capital |
 | `tailwindcss` and `@tailwindcss/vite` | 4.3.5 | MIT | Copyright (c) Tailwind Labs, Inc. |
