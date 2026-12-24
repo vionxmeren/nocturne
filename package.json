@@ -1,8 +1,8 @@
 {
-  "name": "prelude",
+  "name": "nocturne",
   "version": "0.0.0",
   "private": true,
-  "description": "{{DESCRIPTION}}",
+  "description": "Procedural profile-card studio: design and export animated SVG GitHub cards.",
   "license": "MIT",
   "engines": {
     "node": ">=24"

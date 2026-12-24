@@ -60,7 +60,7 @@ docs(i18n): sync Japanese getting started page
 3. 逐条回复评审评论，并且只在修复完成后才解决讨论串。
 4. 必需检查通过后，由维护者压缩合并拉取请求。贡献者不要合并自己的拉取请求。
 
-在项目只有一位维护者时，必需批准数为零，方便维护者合并已评审的工作。第二位维护者加入后，把必需批准数提高到一，并启用 Code Owners 评审。有关角色和决策方式，请阅读[治理文档](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/GOVERNANCE.md)。
+在项目只有一位维护者时，必需批准数为零，方便维护者合并已评审的工作。第二位维护者加入后，把必需批准数提高到一，并启用 Code Owners 评审。有关角色和决策方式，请阅读[治理文档](https://github.com/vionxmeren/nocturne/blob/production/GOVERNANCE.md)。
 
 ## AI 辅助贡献
 
@@ -90,11 +90,11 @@ CI 还会运行 YAML 和工作流校验、拼写检查、链接检查、拉取�
 
 ## 社区文档
 
-- [CONTRIBUTING.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CONTRIBUTING.md)
-- [CODE_OF_CONDUCT.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CODE_OF_CONDUCT.md)
-- [SECURITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SECURITY.md)
-- [SUPPORT.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SUPPORT.md)
-- [ACCESSIBILITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/ACCESSIBILITY.md)
-- [GOVERNANCE.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/GOVERNANCE.md)
-- [LICENSE](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/LICENSE)
+- [CONTRIBUTING.md](https://github.com/vionxmeren/nocturne/blob/production/CONTRIBUTING.md)
+- [CODE_OF_CONDUCT.md](https://github.com/vionxmeren/nocturne/blob/production/CODE_OF_CONDUCT.md)
+- [SECURITY.md](https://github.com/vionxmeren/nocturne/blob/production/SECURITY.md)
+- [SUPPORT.md](https://github.com/vionxmeren/nocturne/blob/production/SUPPORT.md)
+- [ACCESSIBILITY.md](https://github.com/vionxmeren/nocturne/blob/production/ACCESSIBILITY.md)
+- [GOVERNANCE.md](https://github.com/vionxmeren/nocturne/blob/production/GOVERNANCE.md)
+- [LICENSE](https://github.com/vionxmeren/nocturne/blob/production/LICENSE)
 - [翻译](translations/)和 [Markdown 与文件](standards/markdown-and-files/)

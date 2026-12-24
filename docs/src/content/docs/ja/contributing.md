@@ -60,7 +60,7 @@ docs(i18n): sync Japanese getting started page
 3. レビューコメントには 1 つずつ答え、修正が入ってからスレッドを解決します。
 4. 必要なチェックが通ったら、メンテナーがプルリクエストをスカッシュマージします。コントリビューターは自分のプルリクエストをマージしません。
 
-メンテナーが 1 人の間は必須承認数を 0 にして、メンテナーがレビュー済みの変更をマージできるようにします。2 人目のメンテナーが加わったら、必須承認数を 1 に上げ、Code Owners レビューを有効にします。役割と意思決定については [ガバナンス文書](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/GOVERNANCE.md) を読んでください。
+メンテナーが 1 人の間は必須承認数を 0 にして、メンテナーがレビュー済みの変更をマージできるようにします。2 人目のメンテナーが加わったら、必須承認数を 1 に上げ、Code Owners レビューを有効にします。役割と意思決定については [ガバナンス文書](https://github.com/vionxmeren/nocturne/blob/production/GOVERNANCE.md) を読んでください。
 
 ## AI 支援によるコントリビュート
 
@@ -90,11 +90,11 @@ CI では、YAML とワークフローの検証、スペルチェック、リン
 
 ## コミュニティ文書
 
-- [CONTRIBUTING.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CONTRIBUTING.md)
-- [CODE_OF_CONDUCT.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CODE_OF_CONDUCT.md)
-- [SECURITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SECURITY.md)
-- [SUPPORT.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SUPPORT.md)
-- [ACCESSIBILITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/ACCESSIBILITY.md)
-- [GOVERNANCE.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/GOVERNANCE.md)
-- [LICENSE](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/LICENSE)
+- [CONTRIBUTING.md](https://github.com/vionxmeren/nocturne/blob/production/CONTRIBUTING.md)
+- [CODE_OF_CONDUCT.md](https://github.com/vionxmeren/nocturne/blob/production/CODE_OF_CONDUCT.md)
+- [SECURITY.md](https://github.com/vionxmeren/nocturne/blob/production/SECURITY.md)
+- [SUPPORT.md](https://github.com/vionxmeren/nocturne/blob/production/SUPPORT.md)
+- [ACCESSIBILITY.md](https://github.com/vionxmeren/nocturne/blob/production/ACCESSIBILITY.md)
+- [GOVERNANCE.md](https://github.com/vionxmeren/nocturne/blob/production/GOVERNANCE.md)
+- [LICENSE](https://github.com/vionxmeren/nocturne/blob/production/LICENSE)
 - [翻訳](translations/) と [Markdown とファイル](standards/markdown-and-files/)

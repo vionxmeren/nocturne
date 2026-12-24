@@ -3,7 +3,7 @@ title: FAQ
 description: Common issues with release PR checks, approvals, Dependabot, signed commits, badges, Pages paths and Cloudflare.
 ---
 
-This page answers common setup questions. If your problem is not covered here, read [SUPPORT.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SUPPORT.md) and open a Discussion or issue.
+This page answers common setup questions. If your problem is not covered here, read [SUPPORT.md](https://github.com/vionxmeren/nocturne/blob/production/SUPPORT.md) and open a Discussion or issue.
 
 ## Release PR checks do not run
 
@@ -29,7 +29,7 @@ git log --show-signature -1
 
 ## Why do placeholder badges not show?
 
-Prelude's own README wraps the placeholder badge row in a `prelude:generated-only` HTML comment so visitors do not see broken placeholder images. Normal template files keep pure placeholders such as `{{OWNER}}` and `{{PROJECT_NAME}}`. Running `npm run init` in a generated project unwraps that comment and replaces the placeholders, so the badges point at your repository. If badges still show placeholders, rerun `npm run init` and check the leftover placeholder report. The real Prelude badges live inside a `prelude:template-only` block that init strips.
+Prelude's own README wraps the placeholder badge row in a `prelude:generated-only` HTML comment so visitors do not see broken placeholder images. Normal template files keep pure placeholders such as `vionxmeren` and `nocturne`. Running `npm run init` in a generated project unwraps that comment and replaces the placeholders, so the badges point at your repository. If badges still show placeholders, rerun `npm run init` and check the leftover placeholder report. The real Prelude badges live inside a `prelude:template-only` block that init strips.
 
 ## Why do docs links break under a repository path?
 
@@ -37,7 +37,7 @@ GitHub Pages project sites serve from `/<repo>/`, and the docs site derives `sit
 
 ## Cloudflare preview or GitHub Pages?
 
-GitHub Pages is the canonical production site at `https://{{OWNER}}.github.io/{{PROJECT_NAME}}/`. Cloudflare Pages connects through its Git integration and builds a preview for every pull request with root `/`, command `npm run docs:build`, output `docs/dist` and Node 24. Previews serve from the root because `CF_PAGES_URL` is set. Previews are for visual review and may comment on pull requests. If Cloudflare build limits pause previews, GitHub Pages and Lighthouse CI still work. Removing the integration has no effect on repository files.
+GitHub Pages is the canonical production site at `https://vionxmeren.github.io/nocturne/`. Cloudflare Pages connects through its Git integration and builds a preview for every pull request with root `/`, command `npm run docs:build`, output `docs/dist` and Node 24. Previews serve from the root because `CF_PAGES_URL` is set. Previews are for visual review and may comment on pull requests. If Cloudflare build limits pause previews, GitHub Pages and Lighthouse CI still work. Removing the integration has no effect on repository files.
 
 ## Why is the Releases page empty?
 
@@ -45,4 +45,4 @@ The [releases page](../releases/) renders the root `CHANGELOG.md` at build time 
 
 ## Where do I ask for help?
 
-Read [SUPPORT.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SUPPORT.md) first, then use [GitHub Discussions Q&A](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/discussions/new?category=q-a) for questions or the [issue forms](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/issues/new/choose) for bugs, features and documentation problems. Report security vulnerabilities privately through [SECURITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SECURITY.md), never in a public issue. Accessibility barriers are welcome through the documentation issue form; read [ACCESSIBILITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/ACCESSIBILITY.md) for details.
+Read [SUPPORT.md](https://github.com/vionxmeren/nocturne/blob/production/SUPPORT.md) first, then use [GitHub Discussions Q&A](https://github.com/vionxmeren/nocturne/discussions/new?category=q-a) for questions or the [issue forms](https://github.com/vionxmeren/nocturne/issues/new/choose) for bugs, features and documentation problems. Report security vulnerabilities privately through [SECURITY.md](https://github.com/vionxmeren/nocturne/blob/production/SECURITY.md), never in a public issue. Accessibility barriers are welcome through the documentation issue form; read [ACCESSIBILITY.md](https://github.com/vionxmeren/nocturne/blob/production/ACCESSIBILITY.md) for details.

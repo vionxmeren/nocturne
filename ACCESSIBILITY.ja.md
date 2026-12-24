@@ -2,7 +2,7 @@
 
 # アクセシビリティ
 
-{{PROJECT_TITLE}} は、ドキュメントとプロジェクトの資料をできるだけ多くの人が利用できるようにすることを目指しています。
+Nocturne は、ドキュメントとプロジェクトの資料をできるだけ多くの人が利用できるようにすることを目指しています。
 
 ## 目標
 
@@ -25,7 +25,7 @@
 
 ## アクセシビリティ問題の報告方法
 
-[ドキュメント Issue フォーム](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/issues/new/choose)を使用し、種類として **Accessibility barrier** を選択してください。
+[ドキュメント Issue フォーム](https://github.com/vionxmeren/nocturne/issues/new/choose)を使用し、種類として **Accessibility barrier** を選択してください。
 
 次の内容を含めてください。
 

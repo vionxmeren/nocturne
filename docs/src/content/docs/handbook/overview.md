@@ -39,7 +39,7 @@ Read the [customize guide](customize/) for every placeholder and init option, an
 
 ## Credit
 
-The README ends with an optional "Generated with Prelude" credit line. Keep it as a courtesy or remove it in generated projects. The template source lives at `https://github.com/{{TEMPLATE_REPO}}`.
+The README ends with an optional "Generated with Prelude" credit line. Keep it as a courtesy or remove it in generated projects. The template source lives at `https://github.com/vionxmeren/prelude`.
 
 ## Where to go next
 

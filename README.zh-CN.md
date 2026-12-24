@@ -1,44 +1,26 @@
 [English](README.md) · [日本語](README.ja.md) · **简体中文**
 
-<!-- prelude:template-only:start -->
-# Prelude
-
-**让每个仓库都从正确的音符开始。**
-
-[![CI](https://github.com/vionxmeren/prelude/actions/workflows/ci.yml/badge.svg?branch=production)](https://github.com/vionxmeren/prelude/actions/workflows/ci.yml)
-[![Docs](https://github.com/vionxmeren/prelude/actions/workflows/deploy-docs.yml/badge.svg?branch=production)](https://github.com/vionxmeren/prelude/actions/workflows/deploy-docs.yml)
-[![Release](https://img.shields.io/github/v/release/vionxmeren/prelude?style=flat-square&label=release&color=404040)](https://github.com/vionxmeren/prelude/releases)
-[![License](https://img.shields.io/github/license/vionxmeren/prelude?style=flat-square&color=404040)](LICENSE)
-[![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20%E6%97%A5%E6%9C%AC%E8%AA%9E%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-404040?style=flat-square&labelColor=0a0a0a)](https://vionxmeren.github.io/prelude/translations/)
-[![Conventional Commits](https://img.shields.io/badge/commits-Conventional-404040?style=flat-square&labelColor=0a0a0a)](https://www.conventionalcommits.org/)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-404040?style=flat-square&labelColor=0a0a0a)](CONTRIBUTING.zh-CN.md)
-
-> **这是 Prelude 模板。** 点击 **Use this template** 并选择 **Create a new repository**，然后运行 `npm install && npm run init`。请参阅[模板手册](https://vionxmeren.github.io/prelude/handbook/overview/)和 [`TEMPLATE_CHECKLIST.zh-CN.md`](TEMPLATE_CHECKLIST.zh-CN.md)。
-<!-- prelude:template-only:end -->
-
-<!-- prelude:generated-only:start
-[![CI](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/actions/workflows/ci.yml/badge.svg?branch=production)](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/actions/workflows/ci.yml)
-[![Docs](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/actions/workflows/deploy-docs.yml/badge.svg?branch=production)](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/actions/workflows/deploy-docs.yml)
-[![Release](https://img.shields.io/github/v/release/{{OWNER}}/{{PROJECT_NAME}}?style=flat-square&label=release&color=404040)](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/releases)
-[![License](https://img.shields.io/github/license/{{OWNER}}/{{PROJECT_NAME}}?style=flat-square&color=404040)](LICENSE)
-[![Last commit](https://img.shields.io/github/last-commit/{{OWNER}}/{{PROJECT_NAME}}?style=flat-square&label=last%20commit&color=404040)](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/commits/production)
+[![CI](https://github.com/vionxmeren/nocturne/actions/workflows/ci.yml/badge.svg?branch=production)](https://github.com/vionxmeren/nocturne/actions/workflows/ci.yml)
+[![Docs](https://github.com/vionxmeren/nocturne/actions/workflows/deploy-docs.yml/badge.svg?branch=production)](https://github.com/vionxmeren/nocturne/actions/workflows/deploy-docs.yml)
+[![Release](https://img.shields.io/github/v/release/vionxmeren/nocturne?style=flat-square&label=release&color=404040)](https://github.com/vionxmeren/nocturne/releases)
+[![License](https://img.shields.io/github/license/vionxmeren/nocturne?style=flat-square&color=404040)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/vionxmeren/nocturne?style=flat-square&label=last%20commit&color=404040)](https://github.com/vionxmeren/nocturne/commits/production)
 [![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20%E6%97%A5%E6%9C%AC%E8%AA%9E%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-404040?style=flat-square&labelColor=0a0a0a)](CONTRIBUTING.zh-CN.md#translations)
 [![Conventional Commits](https://img.shields.io/badge/commits-Conventional-404040?style=flat-square&labelColor=0a0a0a)](https://www.conventionalcommits.org/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-404040?style=flat-square&labelColor=0a0a0a)](CONTRIBUTING.zh-CN.md)
-prelude:generated-only:end -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/src/banner-dark.svg">
   <img src="assets/brand/src/banner-light.svg" alt="Prelude: 让每个仓库都从正确的音符开始。" width="100%">
 </picture>
 
-# {{PROJECT_TITLE}}
+# Nocturne
 
-{{DESCRIPTION}}
+Procedural profile-card studio: design and export animated SVG GitHub cards.
 
 ## 包含内容
 
-{{PROJECT_TITLE}} 是一个仓库模板，已预先整合好大多数新项目通常需要手动添加的部分：
+Nocturne 是一个仓库模板，已预先整合好大多数新项目通常需要手动添加的部分：
 
 - **默认支持三种语言。** 社区健康文件、指南和文档站点均提供英语、日语和简体中文版本，并在 CI 中设有阻断式一致性检查。
 - **GitHub 协作层。** 包含 YAML Issue 表单、拉取请求模板、Discussion 表单、23 个标签的分类体系，以及公开 Projects v2 看板设计。
@@ -82,11 +64,11 @@ npm run docs:preview  # preview the built site
 
 ## 文档
 
-- **文档站点：** `https://{{OWNER}}.github.io/{{PROJECT_NAME}}/`
+- **文档站点：** `https://vionxmeren.github.io/nocturne/`
 - **源码：** [`docs/`](docs/)
-- **从这里开始：** [入门](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/getting-started/) · [贡献指南](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/contributing/) · [翻译](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/translations/)
-- **标准：** [提交](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/standards/commits/) · [Markdown 与文件](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/standards/markdown-and-files/) · [版本管理](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/standards/versioning/) · [无障碍](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/standards/accessibility/)
-- **模板手册：** [概览](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/handbook/overview/) · [自定义](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/handbook/customize/) · [GitHub 设置](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/handbook/github-settings/) · [项目看板](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/handbook/project-board/) · [模板同步](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/handbook/template-sync/) · [常见问题](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/handbook/faq/)
+- **从这里开始：** [入门](https://vionxmeren.github.io/nocturne/getting-started/) · [贡献指南](https://vionxmeren.github.io/nocturne/contributing/) · [翻译](https://vionxmeren.github.io/nocturne/translations/)
+- **标准：** [提交](https://vionxmeren.github.io/nocturne/standards/commits/) · [Markdown 与文件](https://vionxmeren.github.io/nocturne/standards/markdown-and-files/) · [版本管理](https://vionxmeren.github.io/nocturne/standards/versioning/) · [无障碍](https://vionxmeren.github.io/nocturne/standards/accessibility/)
+- **模板手册：** [概览](https://vionxmeren.github.io/nocturne/handbook/overview/) · [自定义](https://vionxmeren.github.io/nocturne/handbook/customize/) · [GitHub 设置](https://vionxmeren.github.io/nocturne/handbook/github-settings/) · [项目看板](https://vionxmeren.github.io/nocturne/handbook/project-board/) · [模板同步](https://vionxmeren.github.io/nocturne/handbook/template-sync/) · [常见问题](https://vionxmeren.github.io/nocturne/handbook/faq/)
 
 ## 贡献
 

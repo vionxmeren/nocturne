@@ -9,13 +9,13 @@ description: Placeholders, npm run init flags and prompts, reset release state, 
 
 | Placeholder | Meaning | Example |
 | --- | --- | --- |
-| `{{PROJECT_NAME}}` | Kebab-case repository and package name | `acme-widget` |
-| `{{PROJECT_TITLE}}` | Human-readable project title | `Acme Widget` |
-| `{{OWNER}}` | GitHub user or organization | `octocat` |
-| `{{DESCRIPTION}}` | One-line project description | `A tiny widget toolkit.` |
-| `{{EMAIL}}` | Contact email for policy and security files | `maintainer@example.com` |
-| `{{YEAR}}` | Copyright year | `2026` |
-| `{{TEMPLATE_REPO}}` | Template source in `owner/name` form | `octocat/prelude` |
+| `nocturne` | Kebab-case repository and package name | `acme-widget` |
+| `Nocturne` | Human-readable project title | `Acme Widget` |
+| `vionxmeren` | GitHub user or organization | `octocat` |
+| `Procedural profile-card studio: design and export animated SVG GitHub cards.` | One-line project description | `A tiny widget toolkit.` |
+| `xeivia@proton.me` | Contact email for policy and security files | `maintainer@example.com` |
+| `2026` | Copyright year | `2026` |
+| `vionxmeren/prelude` | Template source in `owner/name` form | `octocat/prelude` |
 
 Placeholders are never renamed. The script replaces them in text files and stops with an error if any `{{UPPER_SNAKE}}` token remains.
 
@@ -60,4 +60,4 @@ npm run setup:github -- --yes
 
 ## Template checklist
 
-[TEMPLATE_CHECKLIST.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/TEMPLATE_CHECKLIST.md) lists the remaining manual steps: branches, repository basics, Discussions, labels, rulesets, security, Actions and Pages, tokens, docs extras, the project board and cleanup. Read the [GitHub settings guide](github-settings/) and the [template sync guide](template-sync/) alongside it. Keep the checklist as a setup reference. Delete `plan.md` when setup is done.
+[TEMPLATE_CHECKLIST.md](https://github.com/vionxmeren/nocturne/blob/production/TEMPLATE_CHECKLIST.md) lists the remaining manual steps: branches, repository basics, Discussions, labels, rulesets, security, Actions and Pages, tokens, docs extras, the project board and cleanup. Read the [GitHub settings guide](github-settings/) and the [template sync guide](template-sync/) alongside it. Keep the checklist as a setup reference. Delete `plan.md` when setup is done.

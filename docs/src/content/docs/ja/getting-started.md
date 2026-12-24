@@ -30,8 +30,8 @@ description: プロジェクトをインストールし、ドキュメントサ�
 ## インストールと実行
 
 ```sh
-git clone https://github.com/{{OWNER}}/{{PROJECT_NAME}}.git
-cd {{PROJECT_NAME}}
+git clone https://github.com/vionxmeren/nocturne.git
+cd nocturne
 npm install
 npm run docs:dev
 ```
@@ -105,10 +105,10 @@ git push -u origin feature/my-change
 - [翻訳ワークフロー](translations/)
 - [コミット標準](standards/commits/)
 - [テンプレートハンドブック](handbook/overview/)
-- [CONTRIBUTING.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CONTRIBUTING.md)
-- [CODE_OF_CONDUCT.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CODE_OF_CONDUCT.md)
-- [SECURITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SECURITY.md)
-- [SUPPORT.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SUPPORT.md)
-- [ACCESSIBILITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/ACCESSIBILITY.md)
-- [GOVERNANCE.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/GOVERNANCE.md)
-- [TEMPLATE_CHECKLIST.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/TEMPLATE_CHECKLIST.md)
+- [CONTRIBUTING.md](https://github.com/vionxmeren/nocturne/blob/production/CONTRIBUTING.md)
+- [CODE_OF_CONDUCT.md](https://github.com/vionxmeren/nocturne/blob/production/CODE_OF_CONDUCT.md)
+- [SECURITY.md](https://github.com/vionxmeren/nocturne/blob/production/SECURITY.md)
+- [SUPPORT.md](https://github.com/vionxmeren/nocturne/blob/production/SUPPORT.md)
+- [ACCESSIBILITY.md](https://github.com/vionxmeren/nocturne/blob/production/ACCESSIBILITY.md)
+- [GOVERNANCE.md](https://github.com/vionxmeren/nocturne/blob/production/GOVERNANCE.md)
+- [TEMPLATE_CHECKLIST.md](https://github.com/vionxmeren/nocturne/blob/production/TEMPLATE_CHECKLIST.md)

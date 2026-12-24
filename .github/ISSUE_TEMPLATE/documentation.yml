@@ -13,14 +13,14 @@ body:
         Before you submit:
 
         - Search existing issues and the documentation to make sure this has not been reported already.
-        - For accessibility barriers, choose **Accessibility barrier** as the kind and read [ACCESSIBILITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/ACCESSIBILITY.md).
-        - Do not report security vulnerabilities here. Use [private vulnerability reporting](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/security/advisories/new) instead.
+        - For accessibility barriers, choose **Accessibility barrier** as the kind and read [ACCESSIBILITY.md](https://github.com/vionxmeren/nocturne/blob/production/ACCESSIBILITY.md).
+        - Do not report security vulnerabilities here. Use [private vulnerability reporting](https://github.com/vionxmeren/nocturne/security/advisories/new) instead.
   - type: input
     id: where
     attributes:
       label: Where is the issue?
       description: Link to the page or section, or give the file path.
-      placeholder: "https://{{OWNER}}.github.io/{{PROJECT_NAME}}/... or docs/..."
+      placeholder: "https://vionxmeren.github.io/nocturne/... or docs/..."
     validations:
       required: true
   - type: dropdown

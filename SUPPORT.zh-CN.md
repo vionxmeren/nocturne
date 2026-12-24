@@ -2,19 +2,19 @@
 
 # 获取帮助
 
-感谢你使用 {{PROJECT_TITLE}}。本页说明在哪里提问和报告问题。
+感谢你使用 Nocturne。本页说明在哪里提问和报告问题。
 
 ## 获取帮助的渠道
 
-- **问题与操作帮助：** 使用 [GitHub Discussions 问答](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/discussions/new?category=q-a)。回答可以被标记为解决方案。
-- **开放式想法：** 在提交正式功能请求之前，先发起 [Ideas 讨论](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/discussions/new?category=ideas)。
-- **错误与功能请求：** 使用 [Issue 表单](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/issues/new/choose)。
+- **问题与操作帮助：** 使用 [GitHub Discussions 问答](https://github.com/vionxmeren/nocturne/discussions/new?category=q-a)。回答可以被标记为解决方案。
+- **开放式想法：** 在提交正式功能请求之前，先发起 [Ideas 讨论](https://github.com/vionxmeren/nocturne/discussions/new?category=ideas)。
+- **错误与功能请求：** 使用 [Issue 表单](https://github.com/vionxmeren/nocturne/issues/new/choose)。
 - **文档与翻译问题：** 使用文档 Issue 表单并选择合适的问题类型，其中包括 **Accessibility barrier**。
 - **安全漏洞：** 请私下报告。切勿创建公开 Issue。请参阅 [SECURITY.zh-CN.md](SECURITY.zh-CN.md)。
 
 ## 提问之前
 
-1. 阅读[文档](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/)和 [FAQ](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/handbook/faq/)。
+1. 阅读[文档](https://vionxmeren.github.io/nocturne/)和 [FAQ](https://vionxmeren.github.io/nocturne/handbook/faq/)。
 2. 搜索现有的 Issue 和讨论，避免重复回答同一个问题。
 3. 提供确切的命令、文件路径、版本或提交，以及你看到的结果。
 4. 从日志和截图中移除密钥、令牌和私人数据。

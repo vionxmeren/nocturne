@@ -32,7 +32,7 @@ docs/src/content/docs/zh-cn/standards/commits.md
 | Translated | Never translated |
 | --- | --- |
 | Headings, prose and callout text | Code fences, inline code, commands and URLs |
-| Link text and image alt text | File paths and placeholder tokens such as `{{OWNER}}` and `{{PROJECT_NAME}}` |
+| Link text and image alt text | File paths and placeholder tokens such as `vionxmeren` and `nocturne` |
 | Frontmatter `title` and `description` | Frontmatter keys, label names and issue form field IDs |
 | Navigation labels and sidebar translations | `CHANGELOG.md`, release notes, `LICENSE` and legal text |
 | Issue, pull request and Discussion responses | Code, configuration, scripts and `llms.txt` |

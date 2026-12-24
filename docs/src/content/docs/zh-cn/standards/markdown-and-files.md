@@ -42,7 +42,7 @@ sidebar:
 ## 链接与图片
 
 - 文档站点内的页面使用相对链接，以保留访问者的语言和仓库基础路径。
-- 使用占位符 URL 链接到根目录仓库文件，例如 `https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CONTRIBUTING.md`。
+- 使用占位符 URL 链接到根目录仓库文件，例如 `https://github.com/vionxmeren/nocturne/blob/production/CONTRIBUTING.md`。
 - 当相对链接或占位符能解决问题时，不要把仓库所有者或名称写死。
 - 使用描述性的链接文本，不要写“点击这里”之类的短语。
 - 为每个有信息量的图片提供三种语言的替代文本。装饰性图片使用空替代文本。
@@ -51,20 +51,17 @@ sidebar:
 
 占位符使用 `{{UPPER_SNAKE}}` 标记，永远不要改名：
 
-- `{{PROJECT_NAME}}` 表示 kebab-case 仓库名和包名。
-- `{{PROJECT_TITLE}}` 表示供人阅读的标题。
-- `{{OWNER}}` 表示 GitHub 用户或组织。
-- `{{DESCRIPTION}}` 表示一行描述。
-- `{{EMAIL}}` 表示联系邮箱。
-- `{{YEAR}}` 表示版权年份。
-- `{{TEMPLATE_REPO}}` 表示 `owner/prelude` 形式的模板来源。
+- `nocturne` 表示 kebab-case 仓库名和包名。
+- `Nocturne` 表示供人阅读的标题。
+- `vionxmeren` 表示 GitHub 用户或组织。
+- `Procedural profile-card studio: design and export animated SVG GitHub cards.` 表示一行描述。
+- `xeivia@proton.me` 表示联系邮箱。
+- `2026` 表示版权年份。
+- `vionxmeren/prelude` 表示 `owner/prelude` 形式的模板来源。
 
 每种翻译都保留相同的占位符标记。template-only 块由成对的标记包裹，并由 `npm run init` 移除：
 
 ```text
-<!-- prelude:template-only:start -->
-Content shown only in the Prelude template.
-<!-- prelude:template-only:end -->
 ```
 
 反向的 generated-only 注释块会在 `npm run init` 解开注释之前，把占位符徽章隐藏在 Prelude 自己的 README 中。完整替换规则请阅读[翻译工作流](../translations/)和[自定义指南](../handbook/customize/)。

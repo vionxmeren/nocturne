@@ -2,7 +2,7 @@
 
 # Governance
 
-{{PROJECT_TITLE}} is a small volunteer project. This document explains who does what and how decisions are made.
+Nocturne is a small volunteer project. This document explains who does what and how decisions are made.
 
 ## Roles
 
@@ -12,7 +12,7 @@
 | Contributor | Reports bugs, proposes changes, writes code or docs, improves translations and helps other users. |
 | Translator | Keeps Japanese, Simplified Chinese and other locales accurate and in sync with English. |
 
-The repository owner `@{{OWNER}}` is the founding maintainer. Additional maintainers may be added over time.
+The repository owner `@vionxmeren` is the founding maintainer. Additional maintainers may be added over time.
 
 ## Decisions
 

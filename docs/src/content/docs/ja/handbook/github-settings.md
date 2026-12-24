@@ -7,11 +7,11 @@ description: リポジトリ設定、ルールセット、Pages のデプロイ�
 
 ## リポジトリの基本設定
 
-- 説明とウェブサイト URL を `https://{{OWNER}}.github.io/{{PROJECT_NAME}}/` に設定します。
+- 説明とウェブサイト URL を `https://vionxmeren.github.io/nocturne/` に設定します。
 - `github-template`、`repository-template`、`community-health`、`issue-forms`、`github-actions`、`release-please`、`astro-starlight`、`documentation`、`i18n`、`conventional-commits`、`prelude` などのトピックを追加します。
 - Issues、Discussions、Projects を有効にします。Wiki は無効にします。
 - **Template repository** は Prelude 自体でのみ有効にします。生成したプロジェクトでは無効のままにします。
-- プルリクエストの作成ポリシーを **collaborators only** に設定します（`pull_request_creation_policy: collaborators_only`）。プルリクエストを作成できるのはコラボレーターだけです。アクセスがない人は[コラボレーターアクセス申請フォーム](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/issues/new?template=collaborator_access.yml)でアクセスを申請してください。メンテナーは必要な最低限の権限を付与します。
+- プルリクエストの作成ポリシーを **collaborators only** に設定します（`pull_request_creation_policy: collaborators_only`）。プルリクエストを作成できるのはコラボレーターだけです。アクセスがない人は[コラボレーターアクセス申請フォーム](https://github.com/vionxmeren/nocturne/issues/new?template=collaborator_access.yml)でアクセスを申請してください。メンテナーは必要な最低限の権限を付与します。
 - `assets/brand/export/social-preview.png`（1280 x 640、1 MB 未満）をソーシャルプレビューとしてアップロードします。
 
 ## マージとブランチ
@@ -71,7 +71,7 @@ Web ベースのコミットのサインオフでは、GitHub の Web インタ�
 
 | 設定 | 値 |
 | --- | --- |
-| Actions の権限 | `{{OWNER}}` と非 `{{OWNER}}` のアクションと再利用可能なワークフローを許可する |
+| Actions の権限 | `vionxmeren` と非 `vionxmeren` のアクションと再利用可能なワークフローを許可する |
 | アクションをフルレングスのコミット SHA に固定することを必須にする | オン |
 
 **Allow actions created by GitHub** を有効にし、必要に応じて検証済み作成者を許可し、ワークフローが使う固定済みサードパーティアクションを一覧に追加します: `amannn/action-semantic-pull-request@*`、`AndreasAugustin/actions-template-sync@*`、`crate-ci/typos@*`、`crazy-max/ghaction-github-labeler@*`、`googleapis/release-please-action@*`、`ibiqlik/action-yamllint@*`、`lycheeverse/lychee-action@*`、`ossf/scorecard-action@*`、`pnpm/action-setup@*`、`raven-actions/actionlint@*`、`withastro/action@*`、`zizmorcore/zizmor-action@*`。`pnpm/action-setup` は `withastro/action` が内部で使います。
@@ -197,9 +197,9 @@ CWE の割り当てを必須にすると、報告者は新しいレポートご�
 
 GitHub Pages は `deploy-docs` ワークフローからビルドし、`github-pages` 環境を通じて `docs/dist` を公開します。**Pages → Source** を **GitHub Actions** に設定します。サイトは次の URL で提供されます。
 
-- 英語: `https://{{OWNER}}.github.io/{{PROJECT_NAME}}/`
-- 日本語: `https://{{OWNER}}.github.io/{{PROJECT_NAME}}/ja/`
-- 簡体字中国語: `https://{{OWNER}}.github.io/{{PROJECT_NAME}}/zh-cn/`
+- 英語: `https://vionxmeren.github.io/nocturne/`
+- 日本語: `https://vionxmeren.github.io/nocturne/ja/`
+- 簡体字中国語: `https://vionxmeren.github.io/nocturne/zh-cn/`
 
 サイトとベースパスは、Actions では `GITHUB_REPOSITORY` から、ローカルの未初期化ビルドではプレースホルダーから決まります。カスタムドメインは任意です。`docs/public/CNAME` を追加し、`docs/astro.config.mjs` で `site` をドメインに設定し、`base` を外します。
 

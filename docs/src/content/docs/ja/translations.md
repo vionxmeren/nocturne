@@ -32,7 +32,7 @@ docs/src/content/docs/zh-cn/standards/commits.md
 | 翻訳するもの | 翻訳しないもの |
 | --- | --- |
 | 見出し、本文、注記のテキスト | コードフェンス、インラインコード、コマンド、URL |
-| リンクテキスト、画像の代替テキスト | ファイルパス、`{{OWNER}}` や `{{PROJECT_NAME}}` などのプレースホルダー |
+| リンクテキスト、画像の代替テキスト | ファイルパス、`vionxmeren` や `nocturne` などのプレースホルダー |
 | フロントマターの `title` と `description` | フロントマターのキー、ラベル名、Issue フォームのフィールド ID |
 | ナビゲーションのラベルとサイドバーの翻訳 | `CHANGELOG.md`、リリースノート、`LICENSE`、法的文書 |
 | Issue、プルリクエスト、Discussion への返信 | コード、設定、スクリプト、`llms.txt` |

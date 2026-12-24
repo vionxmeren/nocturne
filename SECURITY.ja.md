@@ -17,8 +17,8 @@
 
 GitHub の非公開脆弱性報告を使用して非公開で報告してください。
 
-- [脆弱性を報告する](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/security/advisories/new)
-- [公開されているセキュリティアドバイザリ](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/security/advisories)
+- [脆弱性を報告する](https://github.com/vionxmeren/nocturne/security/advisories/new)
+- [公開されているセキュリティアドバイザリ](https://github.com/vionxmeren/nocturne/security/advisories)
 
 リポジトリの **Security** タブから **Report a vulnerability** を選択することもできます。
 
@@ -71,4 +71,4 @@ GitHub の非公開脆弱性報告を使用して非公開で報告してくだ�
 
 ## クレジット
 
-{{PROJECT_TITLE}} とその利用者の安全を守るためにご協力いただきありがとうございます。許可をいただければ、セキュリティアドバイザリとリリースノートに対応者として記載します。
+Nocturne とその利用者の安全を守るためにご協力いただきありがとうございます。許可をいただければ、セキュリティアドバイザリとリリースノートに対応者として記載します。

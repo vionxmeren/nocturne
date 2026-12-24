@@ -16,7 +16,7 @@ description: TEMPLATE_REPO 变量、基于发布的同步、细粒度令牌、�
 把仓库变量 `TEMPLATE_REPO` 设置为 `owner/name` 形式的模板来源。可以使用 GitHub 界面的 **Settings → Secrets and variables → Actions → Variables** 或 GitHub CLI：
 
 ```sh
-gh variable set TEMPLATE_REPO --body "{{TEMPLATE_REPO}}"
+gh variable set TEMPLATE_REPO --body "vionxmeren/prelude"
 ```
 
 `npm run setup:github` 会为生成的仓库设置该变量，并在仓库就是模板本身时跳过。该值保存在项目设置中，而不是源文件里。

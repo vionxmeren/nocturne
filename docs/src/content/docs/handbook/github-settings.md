@@ -7,11 +7,11 @@ This guide walks through the GitHub repository settings that `npm run setup:gith
 
 ## Repository basics
 
-- Set the description and the website URL to `https://{{OWNER}}.github.io/{{PROJECT_NAME}}/`.
+- Set the description and the website URL to `https://vionxmeren.github.io/nocturne/`.
 - Add topics such as `github-template`, `repository-template`, `community-health`, `issue-forms`, `github-actions`, `release-please`, `astro-starlight`, `documentation`, `i18n`, `conventional-commits` and `prelude`.
 - Turn on Issues, Discussions and Projects. Turn off the Wiki.
 - Turn on **Template repository** only for Prelude itself. Generated projects leave it off.
-- Set the pull request creation policy to **collaborators only** (`pull_request_creation_policy: collaborators_only`). Only collaborators can open pull requests. People without access use the [collaborator access issue form](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/issues/new?template=collaborator_access.yml) to request access; maintainers grant the lowest permission needed.
+- Set the pull request creation policy to **collaborators only** (`pull_request_creation_policy: collaborators_only`). Only collaborators can open pull requests. People without access use the [collaborator access issue form](https://github.com/vionxmeren/nocturne/issues/new?template=collaborator_access.yml) to request access; maintainers grant the lowest permission needed.
 - Upload `assets/brand/export/social-preview.png` (1280 by 640, under 1 MB) as the social preview.
 
 ## Merging and branches
@@ -71,7 +71,7 @@ Under **Settings → Actions → General → Actions permissions**, choose which
 
 | Setting | Value |
 | --- | --- |
-| Actions permissions | Allow `{{OWNER}}`, and select non-`{{OWNER}}`, actions and reusable workflows |
+| Actions permissions | Allow `vionxmeren`, and select non-`vionxmeren`, actions and reusable workflows |
 | Require actions to be pinned to a full-length commit SHA | On |
 
 Enable **Allow actions created by GitHub**, optionally allow verified creators, and list the pinned third-party actions used by the workflows: `amannn/action-semantic-pull-request@*`, `AndreasAugustin/actions-template-sync@*`, `crate-ci/typos@*`, `crazy-max/ghaction-github-labeler@*`, `googleapis/release-please-action@*`, `ibiqlik/action-yamllint@*`, `lycheeverse/lychee-action@*`, `ossf/scorecard-action@*`, `pnpm/action-setup@*`, `raven-actions/actionlint@*`, `withastro/action@*` and `zizmorcore/zizmor-action@*`. `pnpm/action-setup` is used internally by `withastro/action`.
@@ -197,9 +197,9 @@ Only add people you trust and who have a track record of useful reports. Trusted
 
 GitHub Pages builds from the `deploy-docs` workflow and publishes `docs/dist` through the `github-pages` environment. Set **Pages → Source** to **GitHub Actions**. The site is served at:
 
-- `https://{{OWNER}}.github.io/{{PROJECT_NAME}}/` for English.
-- `https://{{OWNER}}.github.io/{{PROJECT_NAME}}/ja/` for Japanese.
-- `https://{{OWNER}}.github.io/{{PROJECT_NAME}}/zh-cn/` for Simplified Chinese.
+- `https://vionxmeren.github.io/nocturne/` for English.
+- `https://vionxmeren.github.io/nocturne/ja/` for Japanese.
+- `https://vionxmeren.github.io/nocturne/zh-cn/` for Simplified Chinese.
 
 The site and base path come from `GITHUB_REPOSITORY` in Actions or from placeholders in local, uninitialized builds. A custom domain is optional: add `docs/public/CNAME`, set `site` to the domain and drop `base` in `docs/astro.config.mjs`.
 
