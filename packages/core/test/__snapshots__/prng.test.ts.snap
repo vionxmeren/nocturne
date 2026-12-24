@@ -1,0 +1,12 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`seeded PRNG > is deterministic for a string seed 1`] = `
+[
+  0.49509050021879375,
+  0.18751951167359948,
+  0.9110225790645927,
+  0.49718965007923543,
+  0.42334653506986797,
+  0.3142934611532837,
+]
+`;
