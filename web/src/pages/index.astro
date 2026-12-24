@@ -1,0 +1,43 @@
+---
+import { MoonHaze } from '@keyline-icons/react';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+
+<BaseLayout title="Nocturne" description="Procedural profile-card studio: design and export animated SVG GitHub cards.">
+  <main class="mx-auto flex min-h-dvh w-full max-w-5xl flex-col justify-center gap-8 px-6 py-16">
+    <header class="flex items-center justify-between gap-4">
+      <span class="flex items-center gap-2.5">
+        <MoonHaze className="size-7 text-[var(--nocturne-lilac)]" strokeWidth={1.8} aria-hidden="true" />
+        <span class="n-display text-lg font-semibold tracking-tight">nocturne</span>
+      </span>
+      <nav class="flex items-center gap-2 text-sm">
+        <a class="rounded-full border border-border px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground" href={`${base}docs/`}>Docs</a>
+        <a class="rounded-full bg-primary px-4 py-1.5 font-medium text-primary-foreground transition-colors hover:bg-primary/90" href={`${base}editor/`}>Open the editor</a>
+      </nav>
+    </header>
+
+    <section class="flex flex-col gap-5 py-10">
+      <p class="n-mono text-xs uppercase tracking-[0.22em] text-primary">Procedural profile cards</p>
+      <h1 class="n-display max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-6xl">
+        Cards that compose themselves.
+      </h1>
+      <p class="max-w-xl text-base leading-relaxed text-muted-foreground">
+        A studio for GitHub README cards. Compose animated cards from live GitHub data, then export a self-contained SVG.
+        The editor, timeline, exports and publishing are being built in phases; the studio shell is open now.
+      </p>
+      <div class="flex flex-wrap items-center gap-3">
+        <a class="inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90" href={`${base}editor/`}>
+          Open the editor
+        </a>
+        <span class="text-xs text-muted-foreground">Projects stay in this browser. Nothing is uploaded.</span>
+      </div>
+    </section>
+
+    <footer class="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-5 text-xs text-muted-foreground">
+      <span>Nocturne</span>
+      <span class="n-mono">Dusk palette · v0.1.0 in progress</span>
+    </footer>
+  </main>
+</BaseLayout>

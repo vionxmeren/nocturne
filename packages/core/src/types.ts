@@ -52,6 +52,8 @@ export interface LayerBase {
   h: number;
   z?: number;
   opacity?: number;
+  /** Base rotation in degrees around the layer center, applied before motion. */
+  rotate?: number;
   bind?: Record<string, string>;
   motion?: LayerMotion;
 }

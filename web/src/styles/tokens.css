@@ -1,0 +1,93 @@
+/*
+ * Generated from tokens.json by scripts/build-tokens.mjs. Do not edit by hand.
+ * Run `npm run tokens:build` after changing tokens.json.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Dusk raw palette */
+  --nocturne-void: #0B0B12;
+  --nocturne-ink: #13131E;
+  --nocturne-dusk: #1B1B2D;
+  --nocturne-plum: #262644;
+  --nocturne-orchid: #474A7C;
+  --nocturne-iris: #8085C9;
+  --nocturne-lilac: #A9ADE0;
+  --nocturne-mist: #DDDDF5;
+  --nocturne-fog: #8E90B8;
+
+  /* Dusk heatmap ramp */
+  --nocturne-heat-dusk-0: #1E1E32;
+  --nocturne-heat-dusk-1: #2E2F58;
+  --nocturne-heat-dusk-2: #474A86;
+  --nocturne-heat-dusk-3: #666BB4;
+  --nocturne-heat-dusk-4: #8E92D8;
+  --nocturne-heat-dusk-5: #C3C5F2;
+
+  /* Paper raw palette, scoped to card previews only */
+  --nocturne-paper: #ECECF8;
+  --nocturne-cloud: #DFDFF0;
+  --nocturne-line: #C6C7E2;
+  --nocturne-graphite: #1A1A29;
+  --nocturne-haze: #5C5E87;
+  --nocturne-violet: #4C51A0;
+  --nocturne-iris-lt: #666BBD;
+  --nocturne-paper-lilac: #A9ADE0;
+
+  /* Paper heatmap ramp */
+  --nocturne-heat-paper-0: #DADBF0;
+  --nocturne-heat-paper-1: #BFC2E8;
+  --nocturne-heat-paper-2: #9EA2DA;
+  --nocturne-heat-paper-3: #7A7FC4;
+  --nocturne-heat-paper-4: #5A5FB0;
+  --nocturne-heat-paper-5: #3F4390;
+
+  /* Dusk mapped to shadcn semantic tokens. The app chrome is Dusk only. */
+  --background: #13131E;
+  --foreground: #DDDDF5;
+  --card: #1B1B2D;
+  --card-foreground: #DDDDF5;
+  --popover: #1B1B2D;
+  --popover-foreground: #DDDDF5;
+  --primary: #8085C9;
+  --primary-foreground: #0B0B12;
+  --secondary: #262644;
+  --secondary-foreground: #DDDDF5;
+  --muted: #1B1B2D;
+  --muted-foreground: #8E90B8;
+  --accent: #474A7C;
+  --accent-foreground: #DDDDF5;
+  --destructive: #E08A96;
+  --destructive-foreground: #1F0A10;
+  --destructive-bg: #3A1822;
+  --border: #262644;
+  --input: #262644;
+  --ring: #A9ADE0;
+  --radius: 0.8750rem;
+
+  /* Editor layout */
+  --topbar-height: 56px;
+  --left-panel-width: 288px;
+  --right-panel-width: 312px;
+  --timeline-height: 168px;
+
+  /* Typography */
+  --font-display-family: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+/* Card-preview scope. Paper never restyles the app chrome. */
+[data-card-theme="paper"] {
+  --background: #ECECF8;
+  --foreground: #1A1A29;
+  --card: #DFDFF0;
+  --card-foreground: #1A1A29;
+  --muted: #DFDFF0;
+  --muted-foreground: #5C5E87;
+  --primary: #4C51A0;
+  --primary-foreground: #ECECF8;
+  --border: #C6C7E2;
+  --ring: #666BBD;
+}

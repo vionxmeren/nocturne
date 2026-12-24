@@ -9,12 +9,18 @@
   },
   "workspaces": [
     "docs",
+    "web",
     "packages/*"
   ],
   "scripts": {
     "docs:dev": "npm run dev --workspace docs",
     "docs:build": "npm run build --workspace docs",
     "docs:preview": "npm run preview --workspace docs",
+    "web:dev": "npm run build --workspace @nocturne/core && npm run dev --workspace @nocturne/web",
+    "web:build": "npm run build --workspace @nocturne/core && npm run build --workspace @nocturne/web",
+    "site:build": "npm run web:build",
+    "tokens:build": "node scripts/build-tokens.mjs",
+    "tokens:check": "node scripts/build-tokens.mjs --check",
     "lint:md": "markdownlint-cli2 \"**/*.{md,mdx}\" \"#**/node_modules\" \"#docs/dist\" \"#docs/.astro\" \"#CHANGELOG.md\"",
     "lint:yaml": "yamllint -c .yamllint.yml .github",
     "lint:actions": "zizmor .github/workflows",
@@ -26,10 +32,10 @@
     "brand:export": "node scripts/render-brand.mjs",
     "init": "node scripts/init.mjs",
     "setup:github": "node scripts/setup-github.mjs",
-    "test": "node --test scripts/check-i18n.test.mjs scripts/init.test.mjs scripts/setup-github.test.mjs && npm test --workspace @nocturne/core",
-    "typecheck": "npm run typecheck --workspace @nocturne/core",
+    "test": "npm run build --workspace @nocturne/core && node --test scripts/check-i18n.test.mjs scripts/init.test.mjs scripts/setup-github.test.mjs && npm test --workspace @nocturne/core && npm test --workspace @nocturne/web",
+    "typecheck": "npm run build --workspace @nocturne/core && npm run typecheck --workspace @nocturne/core && npm run typecheck --workspace @nocturne/web",
     "demo:core": "npm run build --workspace @nocturne/core && npm run demo --workspace @nocturne/core",
-    "check": "npm run lint:md && npm run lint:i18n && npm run typecheck && npm test && npm run docs:build"
+    "check": "npm run lint:md && npm run lint:i18n && npm run tokens:check && npm run typecheck && npm test && npm run docs:build && npm run web:build"
   },
   "devDependencies": {
     "@lhci/cli": "^0.18.0",
@@ -39,7 +45,8 @@
     "mdast-util-from-markdown": "^2.0.2",
     "opentype.js": "^2.0.2",
     "sharp": "^0.35.6",
-    "unist-util-visit": "^5.0.0"
+    "unist-util-visit": "^5.0.0",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "katex": "^0.18.2",
