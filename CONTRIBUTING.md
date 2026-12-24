@@ -1,6 +1,6 @@
 **English** · [日本語](CONTRIBUTING.ja.md) · [简体中文](CONTRIBUTING.zh-CN.md)
 
-# Contributing to {{PROJECT_TITLE}}
+# Contributing to Nocturne
 
 Thanks for taking the time to contribute. This guide covers the development setup, branch flow, commit rules, pull request process and translation workflow.
 
@@ -20,8 +20,8 @@ By participating in this project, you agree to follow the [Code of Conduct](CODE
 You need Node.js 24 or newer and Git. GitHub CLI (`gh`) is optional and is only needed for `npm run setup:github`.
 
 ```sh
-git clone https://github.com/{{OWNER}}/{{PROJECT_NAME}}.git
-cd {{PROJECT_NAME}}
+git clone https://github.com/vionxmeren/nocturne.git
+cd nocturne
 npm install
 npm run docs:dev
 ```
@@ -116,7 +116,7 @@ AI-assisted contributions are allowed for code, documentation and translations w
 
 ## Translations
 
-English is the source of truth. Every prose change must update Japanese and Simplified Chinese in the same pull request. See the [translations guide](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/translations/) for file naming, the glossary and tone rules.
+English is the source of truth. Every prose change must update Japanese and Simplified Chinese in the same pull request. See the [translations guide](https://vionxmeren.github.io/nocturne/translations/) for file naming, the glossary and tone rules.
 
 - Root health files use `NAME.md`, `NAME.ja.md` and `NAME.zh-CN.md`.
 - Docs pages live under `docs/src/content/docs/` with matching `ja/` and `zh-cn/` folders.
@@ -129,7 +129,7 @@ The docs site lives in `docs/` and uses Astro Starlight.
 - `npm run docs:dev` starts the local server.
 - `npm run docs:build` builds the static site into `docs/dist`.
 - `npm run brand:export` refreshes docs brand assets from `assets/brand/src`.
-- Content rules are described in the [Markdown and files standard](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/standards/markdown-and-files/).
+- Content rules are described in the [Markdown and files standard](https://vionxmeren.github.io/nocturne/standards/markdown-and-files/).
 
 ## Release process
 
@@ -137,7 +137,7 @@ The docs site lives in `docs/` and uses Astro Starlight.
 - When `development` is ready, a maintainer opens a release pull request to `production`. Give it a user-facing Conventional Commit title such as `feat:` or `fix:` so release-please includes it after the squash merge.
 - After the release pull request lands, release-please opens a release pull request on `production` with the version bump and changelog.
 - Merging the release-please pull request creates the version tag and GitHub Release.
-- Generated projects appear in the changelog and release notes in English. See the [versioning standard](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/standards/versioning/).
+- Generated projects appear in the changelog and release notes in English. See the [versioning standard](https://vionxmeren.github.io/nocturne/standards/versioning/).
 
 ## Reporting security issues
 

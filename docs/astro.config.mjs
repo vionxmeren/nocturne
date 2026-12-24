@@ -7,8 +7,8 @@ const cfPagesUrl = process.env.CF_PAGES_URL;
 const repository = process.env.GITHUB_REPOSITORY || '';
 const [repoOwner, repoName] = repository.split('/');
 
-const owner = repoOwner || '{{OWNER}}';
-const projectName = repoName || '{{PROJECT_NAME}}';
+const owner = repoOwner || 'vionxmeren';
+const projectName = repoName || 'nocturne';
 const hasPlaceholders = owner.includes('{{') || projectName.includes('{{');
 
 // Cloudflare Pages previews serve from the root. GitHub Pages (and production)
@@ -16,8 +16,8 @@ const hasPlaceholders = owner.includes('{{') || projectName.includes('{{');
 // site builds before npm run init replaces the placeholders.
 const site = cfPagesUrl || (hasPlaceholders ? 'http://localhost:4321' : `https://${owner}.github.io`);
 const base = cfPagesUrl || hasPlaceholders ? '/' : `/${projectName}`;
-const projectTitle = process.env.PROJECT_TITLE || '{{PROJECT_TITLE}}';
-const projectDescription = process.env.PROJECT_DESCRIPTION || '{{DESCRIPTION}}';
+const projectTitle = process.env.PROJECT_TITLE || 'Nocturne';
+const projectDescription = process.env.PROJECT_DESCRIPTION || 'Procedural profile-card studio: design and export animated SVG GitHub cards.';
 const baseForUrl = base.endsWith('/') ? base : `${base}/`;
 const ogImage = new URL(`${baseForUrl}brand/og-default.png`, site).href;
 

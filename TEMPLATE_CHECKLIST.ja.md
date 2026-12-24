@@ -2,7 +2,7 @@
 
 # テンプレートチェックリスト
 
-このチェックリストは、`npm run init` で {{PROJECT_TITLE}}（`{{OWNER}}/{{PROJECT_NAME}}`）を個人向けに設定した後に使います。`npm run setup:github` でも自動化できない手動確認をまとめています。`TEMPLATE_CHECKLIST*.md` はセットアップの参考として残し、`plan.md` は設定が完了したら削除してください。
+このチェックリストは、`npm run init` で Nocturne（`vionxmeren/nocturne`）を個人向けに設定した後に使います。`npm run setup:github` でも自動化できない手動確認をまとめています。`TEMPLATE_CHECKLIST*.md` はセットアップの参考として残し、`plan.md` は設定が完了したら削除してください。
 
 ## 1. init の実行とブランチ
 
@@ -41,7 +41,7 @@ npm run setup:github -- --yes
 ## 3. リポジトリの基本設定（手動対応）
 
 - [ ] 説明がプロジェクト固有の内容か、テンプレートの既定の説明になっています。
-- [ ] Web サイト URL が GitHub Pages（`https://{{OWNER}}.github.io/{{PROJECT_NAME}}/`）を指しています。
+- [ ] Web サイト URL が GitHub Pages（`https://vionxmeren.github.io/nocturne/`）を指しています。
 - [ ] トピックが設定されています: `github-template`、`repository-template`、`community-health`、`issue-forms`、`github-actions`、`release-please`、`astro-starlight`、`documentation`、`i18n`、`conventional-commits`、`prelude`。
 - [ ] `assets/brand/export/social-preview.png` からソーシャルプレビューをアップロードしています（Settings、General、Social preview）。
 - [ ] 機能は Issues がオン、Discussions がオン、Projects がオン、Wiki がオフです。
@@ -78,7 +78,7 @@ npm run setup:github -- --yes
 
 - [ ] `.github/labels.yml` にある 23 個のラベルがすべてリポジトリに存在します。
 - [ ] 初回プッシュ後に `label-sync` ワークフローが実行されたか、セットアップスクリプトでラベルが作成されました。
-- [ ] 必要なら `gh workflow run label-sync.yml --repo {{OWNER}}/{{PROJECT_NAME}}` で `label-sync` を手動実行します。
+- [ ] 必要なら `gh workflow run label-sync.yml --repo vionxmeren/nocturne` で `label-sync` を手動実行します。
 
 ## 7. ルールセット
 
@@ -120,11 +120,11 @@ npm run setup:github -- --yes
 - [ ] シークレットは非表示入力で設定され、値が表示されたりディスクに書き込まれたりしません。
 
 ```sh
-gh variable set PROJECT_TITLE --repo {{OWNER}}/{{PROJECT_NAME}} --body "{{PROJECT_TITLE}}"
-gh variable set PROJECT_DESCRIPTION --repo {{OWNER}}/{{PROJECT_NAME}} --body "{{DESCRIPTION}}"
-gh variable set TEMPLATE_REPO --repo {{OWNER}}/{{PROJECT_NAME}} --body "{{TEMPLATE_REPO}}"
-gh secret set RELEASE_PLEASE_TOKEN --repo {{OWNER}}/{{PROJECT_NAME}}
-gh secret set TEMPLATE_SYNC_TOKEN --repo {{OWNER}}/{{PROJECT_NAME}}
+gh variable set PROJECT_TITLE --repo vionxmeren/nocturne --body "Nocturne"
+gh variable set PROJECT_DESCRIPTION --repo vionxmeren/nocturne --body "Procedural profile-card studio: design and export animated SVG GitHub cards."
+gh variable set TEMPLATE_REPO --repo vionxmeren/nocturne --body "vionxmeren/prelude"
+gh secret set RELEASE_PLEASE_TOKEN --repo vionxmeren/nocturne
+gh secret set TEMPLATE_SYNC_TOKEN --repo vionxmeren/nocturne
 ```
 
 ## 11. ドキュメントの追加項目
@@ -136,7 +136,7 @@ gh secret set TEMPLATE_SYNC_TOKEN --repo {{OWNER}}/{{PROJECT_NAME}}
 
 ## 12. プロジェクトボード
 
-- [ ] 公開プロジェクト `{{PROJECT_TITLE}} Roadmap` が作成されてリポジトリにリンクされています。GraphQL が失敗した場合は手動で作成します。
+- [ ] 公開プロジェクト `Nocturne Roadmap` が作成されてリポジトリにリンクされています。GraphQL が失敗した場合は手動で作成します。
 - [ ] フィールドが存在します: Status、Priority（P1 - High、P2 - Medium、P3 - Low）、Size（S、M、L）、Iteration（2 週間の周期、6 イテレーション）。
 - [ ] 残りのビューを追加します: Board、Triage、Roadmap、Table、My items。
 - [ ] 組み込みワークフローを有効にします: アイテムの自動追加、クローズ時に Done、マージ時に Done、2 週間後の自動アーカイブ。

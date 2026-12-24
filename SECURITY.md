@@ -17,8 +17,8 @@ Do not open a public issue for a security vulnerability.
 
 Report it privately through GitHub private vulnerability reporting:
 
-- [Report a vulnerability](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/security/advisories/new)
-- [Published security advisories](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/security/advisories)
+- [Report a vulnerability](https://github.com/vionxmeren/nocturne/security/advisories/new)
+- [Published security advisories](https://github.com/vionxmeren/nocturne/security/advisories)
 
 You can also use the repository **Security** tab and select **Report a vulnerability**.
 
@@ -71,4 +71,4 @@ We will not pursue legal action or ask GitHub to suspend an account for good-fai
 
 ## Credits
 
-Thank you for helping keep {{PROJECT_TITLE}} and its users safe. With your permission, we will credit you in the security advisory and release notes.
+Thank you for helping keep Nocturne and its users safe. With your permission, we will credit you in the security advisory and release notes.

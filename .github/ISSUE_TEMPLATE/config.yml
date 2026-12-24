@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: 💬 Questions & help
-    url: "https://github.com/{{OWNER}}/{{PROJECT_NAME}}/discussions/new?category=q-a"
+    url: "https://github.com/vionxmeren/nocturne/discussions/new?category=q-a"
     about: "Ask questions in GitHub Discussions (Q&A), answers can be marked as the solution."
   - name: 💡 Open-ended ideas
-    url: "https://github.com/{{OWNER}}/{{PROJECT_NAME}}/discussions/new?category=ideas"
+    url: "https://github.com/vionxmeren/nocturne/discussions/new?category=ideas"
     about: "Float an idea before it becomes a formal feature request."
   - name: 🔒 Report a security vulnerability
-    url: "https://github.com/{{OWNER}}/{{PROJECT_NAME}}/security/advisories/new"
+    url: "https://github.com/vionxmeren/nocturne/security/advisories/new"
     about: "Report vulnerabilities privately, please do not open a public issue."

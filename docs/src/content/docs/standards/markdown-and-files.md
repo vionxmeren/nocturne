@@ -42,7 +42,7 @@ sidebar:
 ## Links and images
 
 - Use relative links for pages inside the docs site so the link keeps the visitor's locale and the repository base path.
-- Link to root repository files with the placeholder URL, for example `https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CONTRIBUTING.md`.
+- Link to root repository files with the placeholder URL, for example `https://github.com/vionxmeren/nocturne/blob/production/CONTRIBUTING.md`.
 - Never hard-code the repository owner or name when a relative link or placeholder works.
 - Write descriptive link text instead of phrases like "click here".
 - Give every informative image alt text translated in all three locales. Decorative images use empty alt text.
@@ -51,20 +51,17 @@ sidebar:
 
 Placeholders use `{{UPPER_SNAKE}}` tokens and are never renamed:
 
-- `{{PROJECT_NAME}}` for the kebab-case repository and package name.
-- `{{PROJECT_TITLE}}` for the human-readable title.
-- `{{OWNER}}` for the GitHub user or organization.
-- `{{DESCRIPTION}}` for the one-line description.
-- `{{EMAIL}}` for the contact email.
-- `{{YEAR}}` for the copyright year.
-- `{{TEMPLATE_REPO}}` for the template source in `owner/prelude` form.
+- `nocturne` for the kebab-case repository and package name.
+- `Nocturne` for the human-readable title.
+- `vionxmeren` for the GitHub user or organization.
+- `Procedural profile-card studio: design and export animated SVG GitHub cards.` for the one-line description.
+- `xeivia@proton.me` for the contact email.
+- `2026` for the copyright year.
+- `vionxmeren/prelude` for the template source in `owner/prelude` form.
 
 Keep the same placeholder tokens in every translation. Template-only blocks are wrapped in paired markers and stripped by `npm run init`:
 
 ```text
-<!-- prelude:template-only:start -->
-Content shown only in the Prelude template.
-<!-- prelude:template-only:end -->
 ```
 
 The inverse generated-only comment block keeps placeholder badges hidden in Prelude's own README until `npm run init` unwraps them. Read the [translation workflow](../translations/) and the [customize guide](../handbook/customize/) for the full replacement rules.

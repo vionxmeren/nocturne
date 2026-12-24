@@ -13,8 +13,8 @@ body:
         Before you submit:
 
         - Search existing issues to make sure this feature has not been requested already.
-        - For open-ended ideas, start a thread in [Discussions Ideas](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/discussions/new?category=ideas) first.
-        - Read [CONTRIBUTING.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CONTRIBUTING.md) before submitting.
+        - For open-ended ideas, start a thread in [Discussions Ideas](https://github.com/vionxmeren/nocturne/discussions/new?category=ideas) first.
+        - Read [CONTRIBUTING.md](https://github.com/vionxmeren/nocturne/blob/production/CONTRIBUTING.md) before submitting.
   - type: textarea
     id: problem
     attributes:

@@ -2,19 +2,19 @@
 
 # Getting help
 
-Thanks for using {{PROJECT_TITLE}}. This page explains where to ask questions and report problems.
+Thanks for using Nocturne. This page explains where to ask questions and report problems.
 
 ## Where to get help
 
-- **Questions and how-to help:** use [GitHub Discussions Q&A](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/discussions/new?category=q-a). Answers can be marked as the solution.
-- **Open-ended ideas:** start an [Ideas discussion](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/discussions/new?category=ideas) before opening a formal feature request.
-- **Bugs and feature requests:** use the [issue forms](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/issues/new/choose).
+- **Questions and how-to help:** use [GitHub Discussions Q&A](https://github.com/vionxmeren/nocturne/discussions/new?category=q-a). Answers can be marked as the solution.
+- **Open-ended ideas:** start an [Ideas discussion](https://github.com/vionxmeren/nocturne/discussions/new?category=ideas) before opening a formal feature request.
+- **Bugs and feature requests:** use the [issue forms](https://github.com/vionxmeren/nocturne/issues/new/choose).
 - **Documentation and translation problems:** use the documentation issue form and choose the kind that fits, including **Accessibility barrier**.
 - **Security vulnerabilities:** report them privately. Do not open a public issue. See [SECURITY.md](SECURITY.md).
 
 ## Before you ask
 
-1. Read the [documentation](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/) and the [FAQ](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/handbook/faq/).
+1. Read the [documentation](https://vionxmeren.github.io/nocturne/) and the [FAQ](https://vionxmeren.github.io/nocturne/handbook/faq/).
 2. Search existing issues and discussions so we do not answer the same question twice.
 3. Share the exact command, file path, version or commit and the result you saw.
 4. Remove secrets, tokens and personal data from logs and screenshots.

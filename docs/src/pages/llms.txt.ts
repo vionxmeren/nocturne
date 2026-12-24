@@ -46,8 +46,8 @@ export const GET: APIRoute = async ({ site }) => {
       return byOrder !== 0 ? byOrder : a.id.localeCompare(b.id);
     });
 
-  const title = process.env.PROJECT_TITLE || '{{PROJECT_TITLE}}';
-  const description = process.env.PROJECT_DESCRIPTION || '{{DESCRIPTION}}';
+  const title = process.env.PROJECT_TITLE || 'Nocturne';
+  const description = process.env.PROJECT_DESCRIPTION || 'Procedural profile-card studio: design and export animated SVG GitHub cards.';
 
   const lines = [
     `# ${title}`,

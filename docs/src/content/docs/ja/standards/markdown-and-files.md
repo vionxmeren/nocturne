@@ -42,7 +42,7 @@ sidebar:
 ## リンクと画像
 
 - ドキュメントサイト内のページには相対リンクを使い、訪問者のロケールとリポジトリのベースパスを保ちます。
-- ルートのリポジトリファイルにはプレースホルダー URL でリンクします。例: `https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CONTRIBUTING.md`。
+- ルートのリポジトリファイルにはプレースホルダー URL でリンクします。例: `https://github.com/vionxmeren/nocturne/blob/production/CONTRIBUTING.md`。
 - 相対リンクやプレースホルダーで足りる場合は、リポジトリのオーナーや名前をハードコードしないでください。
 - 「ここをクリック」のような表現ではなく、内容がわかるリンクテキストを書きます。
 - 情報を伝えるすべての画像に、3 言語すべてで翻訳した代替テキストを付けます。装飾用の画像は空の代替テキストにします。
@@ -51,20 +51,17 @@ sidebar:
 
 プレースホルダーは `{{UPPER_SNAKE}}` トークンを使い、名前を変えません。
 
-- `{{PROJECT_NAME}}` はケバブケースのリポジトリ名とパッケージ名。
-- `{{PROJECT_TITLE}}` は人が読むためのタイトル。
-- `{{OWNER}}` は GitHub のユーザーまたは組織。
-- `{{DESCRIPTION}}` は 1 行の説明。
-- `{{EMAIL}}` は連絡用メールアドレス。
-- `{{YEAR}}` は著作権の年。
-- `{{TEMPLATE_REPO}}` は `owner/prelude` 形式のテンプレートの同期元。
+- `nocturne` はケバブケースのリポジトリ名とパッケージ名。
+- `Nocturne` は人が読むためのタイトル。
+- `vionxmeren` は GitHub のユーザーまたは組織。
+- `Procedural profile-card studio: design and export animated SVG GitHub cards.` は 1 行の説明。
+- `xeivia@proton.me` は連絡用メールアドレス。
+- `2026` は著作権の年。
+- `vionxmeren/prelude` は `owner/prelude` 形式のテンプレートの同期元。
 
 すべての翻訳で同じプレースホルダートークンを保ちます。template-only ブロックは対になったマーカーで囲み、`npm run init` が取り除きます。
 
 ```text
-<!-- prelude:template-only:start -->
-Content shown only in the Prelude template.
-<!-- prelude:template-only:end -->
 ```
 
 逆方向の generated-only コメントブロックは、`npm run init` がコメントを外すまで Prelude 自身の README でプレースホルダーのバッジを隠します。置換ルールの全体は [翻訳ワークフロー](../translations/) と [カスタマイズガイド](../handbook/customize/) を読んでください。

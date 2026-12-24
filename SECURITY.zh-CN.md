@@ -17,8 +17,8 @@
 
 请通过 GitHub 非公开漏洞报告私下报告：
 
-- [报告漏洞](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/security/advisories/new)
-- [已发布的安全公告](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/security/advisories)
+- [报告漏洞](https://github.com/vionxmeren/nocturne/security/advisories/new)
+- [已发布的安全公告](https://github.com/vionxmeren/nocturne/security/advisories)
 
 你也可以使用仓库的 **Security** 标签页并选择 **Report a vulnerability**。
 
@@ -71,4 +71,4 @@
 
 ## 致谢
 
-感谢你帮助保护 {{PROJECT_TITLE}} 及其用户。经你许可，我们会在安全公告和发布说明中致谢。
+感谢你帮助保护 Nocturne 及其用户。经你许可，我们会在安全公告和发布说明中致谢。

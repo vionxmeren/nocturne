@@ -13,8 +13,8 @@ body:
         Before you submit:
 
         - Search existing issues to make sure this task has not been reported already.
-        - Do not report security vulnerabilities here. Use [private vulnerability reporting](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/security/advisories/new) instead.
-        - Read [CONTRIBUTING.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CONTRIBUTING.md) before submitting.
+        - Do not report security vulnerabilities here. Use [private vulnerability reporting](https://github.com/vionxmeren/nocturne/security/advisories/new) instead.
+        - Read [CONTRIBUTING.md](https://github.com/vionxmeren/nocturne/blob/production/CONTRIBUTING.md) before submitting.
   - type: textarea
     id: summary
     attributes:

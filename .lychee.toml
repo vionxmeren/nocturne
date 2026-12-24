@@ -2,7 +2,7 @@ exclude = [
   "\\{\\{",
   "%7B%7B",
   "%7b%7b",
-  # Generated GitHub Pages URL exclusion is inserted by init.
+  "https://vionxmeren\\.github\\.io/nocturne/",
   # Docs use extensionless Starlight routes; the docs build and i18n checker validate them.
   "docs/src/content/docs/",
   "localhost",

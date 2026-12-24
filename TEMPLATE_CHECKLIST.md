@@ -2,7 +2,7 @@
 
 # Template checklist
 
-Use this checklist after `npm run init` personalizes {{PROJECT_TITLE}} (`{{OWNER}}/{{PROJECT_NAME}}`). It covers the manual checks that remain after `npm run setup:github`. Keep `TEMPLATE_CHECKLIST*.md` as a setup reference; delete `plan.md` when setup is complete.
+Use this checklist after `npm run init` personalizes Nocturne (`vionxmeren/nocturne`). It covers the manual checks that remain after `npm run setup:github`. Keep `TEMPLATE_CHECKLIST*.md` as a setup reference; delete `plan.md` when setup is complete.
 
 ## 1. Run init and branches
 
@@ -41,7 +41,7 @@ npm run setup:github -- --yes
 ## 3. Repo basics (manual gaps)
 
 - [ ] Description is project-specific or the default template description.
-- [ ] Website URL points to GitHub Pages (`https://{{OWNER}}.github.io/{{PROJECT_NAME}}/`).
+- [ ] Website URL points to GitHub Pages (`https://vionxmeren.github.io/nocturne/`).
 - [ ] Topics are set: `github-template`, `repository-template`, `community-health`, `issue-forms`, `github-actions`, `release-please`, `astro-starlight`, `documentation`, `i18n`, `conventional-commits`, `prelude`.
 - [ ] Social preview is uploaded from `assets/brand/export/social-preview.png` (Settings, General, Social preview).
 - [ ] Features: Issues ON, Discussions ON, Projects ON, Wiki OFF.
@@ -78,7 +78,7 @@ npm run setup:github -- --yes
 
 - [ ] All 23 labels from `.github/labels.yml` exist in the repository.
 - [ ] The `label-sync` workflow ran after the first push, or labels were created by the setup script.
-- [ ] Trigger `label-sync` manually if needed with `gh workflow run label-sync.yml --repo {{OWNER}}/{{PROJECT_NAME}}`.
+- [ ] Trigger `label-sync` manually if needed with `gh workflow run label-sync.yml --repo vionxmeren/nocturne`.
 
 ## 7. Rulesets
 
@@ -120,11 +120,11 @@ npm run setup:github -- --yes
 - [ ] Secrets are set with hidden input and values are never printed or written to disk.
 
 ```sh
-gh variable set PROJECT_TITLE --repo {{OWNER}}/{{PROJECT_NAME}} --body "{{PROJECT_TITLE}}"
-gh variable set PROJECT_DESCRIPTION --repo {{OWNER}}/{{PROJECT_NAME}} --body "{{DESCRIPTION}}"
-gh variable set TEMPLATE_REPO --repo {{OWNER}}/{{PROJECT_NAME}} --body "{{TEMPLATE_REPO}}"
-gh secret set RELEASE_PLEASE_TOKEN --repo {{OWNER}}/{{PROJECT_NAME}}
-gh secret set TEMPLATE_SYNC_TOKEN --repo {{OWNER}}/{{PROJECT_NAME}}
+gh variable set PROJECT_TITLE --repo vionxmeren/nocturne --body "Nocturne"
+gh variable set PROJECT_DESCRIPTION --repo vionxmeren/nocturne --body "Procedural profile-card studio: design and export animated SVG GitHub cards."
+gh variable set TEMPLATE_REPO --repo vionxmeren/nocturne --body "vionxmeren/prelude"
+gh secret set RELEASE_PLEASE_TOKEN --repo vionxmeren/nocturne
+gh secret set TEMPLATE_SYNC_TOKEN --repo vionxmeren/nocturne
 ```
 
 ## 11. Docs extras
@@ -136,7 +136,7 @@ gh secret set TEMPLATE_SYNC_TOKEN --repo {{OWNER}}/{{PROJECT_NAME}}
 
 ## 12. Project board
 
-- [ ] Public project `{{PROJECT_TITLE}} Roadmap` is created and linked to the repository, or created manually if GraphQL failed.
+- [ ] Public project `Nocturne Roadmap` is created and linked to the repository, or created manually if GraphQL failed.
 - [ ] Fields exist: Status, Priority (P1 - High, P2 - Medium, P3 - Low), Size (S, M, L), Iteration (two-week cadence, 6 iterations).
 - [ ] Remaining views are added: Board, Triage, Roadmap, Table, My items.
 - [ ] Built-in workflows are enabled: auto-add items, closed to Done, merged to Done, auto-archive after two weeks.

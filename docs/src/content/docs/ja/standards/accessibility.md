@@ -30,9 +30,9 @@ description: アクセシビリティの目標、アクセシブルなドキュ�
 
 ## バリアの報告
 
-[ドキュメントの Issue フォーム](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/issues/new/choose) を使い、種類で **アクセシビリティのバリア** を選びます。ページまたはファイル、やろうとしていたこと、期待した結果、実際に起きたこと、使用したブラウザーや支援技術を書いてください。スクリーンショットやログから個人データを除いてください。
+[ドキュメントの Issue フォーム](https://github.com/vionxmeren/nocturne/issues/new/choose) を使い、種類で **アクセシビリティのバリア** を選びます。ページまたはファイル、やろうとしていたこと、期待した結果、実際に起きたこと、使用したブラウザーや支援技術を書いてください。スクリーンショットやログから個人データを除いてください。
 
-目標、既知のバリア、テストの記録は [ACCESSIBILITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/ACCESSIBILITY.md) を読んでください。セキュリティや個人の安全に関わる緊急の場合は、代わりに [SECURITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/SECURITY.md) を使ってください。
+目標、既知のバリア、テストの記録は [ACCESSIBILITY.md](https://github.com/vionxmeren/nocturne/blob/production/ACCESSIBILITY.md) を読んでください。セキュリティや個人の安全に関わる緊急の場合は、代わりに [SECURITY.md](https://github.com/vionxmeren/nocturne/blob/production/SECURITY.md) を使ってください。
 
 ## テスト
 

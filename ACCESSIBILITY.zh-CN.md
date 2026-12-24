@@ -2,7 +2,7 @@
 
 # 无障碍
 
-{{PROJECT_TITLE}} 致力于让其文档和项目材料尽可能方便更多人使用。
+Nocturne 致力于让其文档和项目材料尽可能方便更多人使用。
 
 ## 目标
 
@@ -25,7 +25,7 @@
 
 ## 如何报告无障碍问题
 
-使用[文档 Issue 表单](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/issues/new/choose)，并选择 **Accessibility barrier** 作为类型。
+使用[文档 Issue 表单](https://github.com/vionxmeren/nocturne/issues/new/choose)，并选择 **Accessibility barrier** 作为类型。
 
 请包含：
 

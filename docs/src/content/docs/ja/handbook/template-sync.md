@@ -16,7 +16,7 @@ description: TEMPLATE_REPO 変数、リリース基準の同期、きめ細か�
 リポジトリ変数 `TEMPLATE_REPO` に、`owner/name` 形式でテンプレートの同期元を設定します。GitHub の **Settings → Secrets and variables → Actions → Variables** か GitHub CLI を使います。
 
 ```sh
-gh variable set TEMPLATE_REPO --body "{{TEMPLATE_REPO}}"
+gh variable set TEMPLATE_REPO --body "vionxmeren/prelude"
 ```
 
 `npm run setup:github` は生成したプロジェクトにこの変数を設定し、リポジトリがテンプレート自身の場合はスキップします。値はソースファイルではなくプロジェクト設定に保存されます。

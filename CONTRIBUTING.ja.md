@@ -1,6 +1,6 @@
 [English](CONTRIBUTING.md) · **日本語** · [简体中文](CONTRIBUTING.zh-CN.md)
 
-# {{PROJECT_TITLE}} へのコントリビューション
+# Nocturne へのコントリビューション
 
 コントリビューションに時間を割いていただきありがとうございます。このガイドでは、開発環境のセットアップ、ブランチ運用、コミットのルール、プルリクエストの手順、翻訳のワークフローを説明します。
 
@@ -20,8 +20,8 @@
 Node.js 24 以降と Git が必要です。GitHub CLI（`gh`）は任意で、`npm run setup:github` を使う場合にのみ必要です。
 
 ```sh
-git clone https://github.com/{{OWNER}}/{{PROJECT_NAME}}.git
-cd {{PROJECT_NAME}}
+git clone https://github.com/vionxmeren/nocturne.git
+cd nocturne
 npm install
 npm run docs:dev
 ```
@@ -116,7 +116,7 @@ AI 支援によるコントリビューションは、次のルールに従う�
 
 ## 翻訳
 
-英語が正となる情報源です。文章を変更するたびに、同じプルリクエストで日本語と简体中文も更新する必要があります。ファイル命名、用語集、トーンのルールについては[翻訳ガイド](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/translations/)を参照してください。
+英語が正となる情報源です。文章を変更するたびに、同じプルリクエストで日本語と简体中文も更新する必要があります。ファイル命名、用語集、トーンのルールについては[翻訳ガイド](https://vionxmeren.github.io/nocturne/translations/)を参照してください。
 
 - ルートのヘルスファイルは `NAME.md`、`NAME.ja.md`、`NAME.zh-CN.md` を使用します。
 - ドキュメントページは `docs/src/content/docs/` の下にあり、対応する `ja/` と `zh-cn/` フォルダーを持ちます。
@@ -129,7 +129,7 @@ AI 支援によるコントリビューションは、次のルールに従う�
 - `npm run docs:dev` はローカルサーバーを起動します。
 - `npm run docs:build` は静的サイトを `docs/dist` にビルドします。
 - `npm run brand:export` は `assets/brand/src` からドキュメントのブランドアセットを更新します。
-- コンテンツのルールは [Markdown とファイルの標準](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/standards/markdown-and-files/)で説明しています。
+- コンテンツのルールは [Markdown とファイルの標準](https://vionxmeren.github.io/nocturne/standards/markdown-and-files/)で説明しています。
 
 ## リリースプロセス
 
@@ -137,7 +137,7 @@ AI 支援によるコントリビューションは、次のルールに従う�
 - `development` がリリース可能になったら、メンテナーが `production` へのリリースプルリクエストを作成します。スクワッシュマージ後に release-please が取り込めるよう、`feat:` や `fix:` などのユーザー向け Conventional Commits タイトルを付けてください。
 - リリースプルリクエストがマージされると、release-please がバージョン更新と変更履歴を含むリリースプルリクエストを `production` に作成します。
 - release-please のプルリクエストをマージすると、バージョンタグと GitHub Release が作成されます。
-- 生成されたプロジェクトは、変更履歴とリリースノートに英語で記載されます。[バージョニングの標準](https://{{OWNER}}.github.io/{{PROJECT_NAME}}/standards/versioning/)を参照してください。
+- 生成されたプロジェクトは、変更履歴とリリースノートに英語で記載されます。[バージョニングの標準](https://vionxmeren.github.io/nocturne/standards/versioning/)を参照してください。
 
 ## セキュリティ問題の報告
 
