@@ -1,0 +1,86 @@
+name: 📚 Documentation or translation issue
+description: Report missing, inaccurate, outdated or inaccessible documentation or translations.
+title: "[Docs]: "
+labels:
+  - type/docs
+  - status/triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve the documentation and translations. Reports in English, 日本語 and 简体中文 are welcome.
+
+        Before you submit:
+
+        - Search existing issues and the documentation to make sure this has not been reported already.
+        - For accessibility barriers, choose **Accessibility barrier** as the kind and read [ACCESSIBILITY.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/ACCESSIBILITY.md).
+        - Do not report security vulnerabilities here. Use [private vulnerability reporting](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/security/advisories/new) instead.
+  - type: input
+    id: where
+    attributes:
+      label: Where is the issue?
+      description: Link to the page or section, or give the file path.
+      placeholder: "https://{{OWNER}}.github.io/{{PROJECT_NAME}}/... or docs/..."
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      description: Which language version is affected?
+      options:
+        - English
+        - 日本語
+        - 简体中文
+        - All
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      description: What kind of documentation issue is this?
+      options:
+        - Missing
+        - Inaccurate
+        - Typo/grammar
+        - Broken link
+        - Outdated translation
+        - Accessibility barrier
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What is wrong or missing? For an accessibility barrier, include what you tried, what happened, and the browser and assistive technology you used if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: suggested_fix
+    attributes:
+      label: Suggested fix
+      description: If you have one, describe or paste the fix you suggest.
+    validations:
+      required: false
+  - type: dropdown
+    id: response_language
+    attributes:
+      label: Preferred response language
+      description: Reports in English, 日本語 and 简体中文 are welcome. Which language do you prefer for replies?
+      options:
+        - English
+        - 日本語
+        - 简体中文
+    validations:
+      required: false
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I have searched existing issues and documentation and could not find an existing report.
+          required: true
+        - label: I have read CONTRIBUTING.md.
+          required: true

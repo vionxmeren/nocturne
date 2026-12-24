@@ -1,0 +1,39 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ask a question about the project. Search existing discussions and the documentation first. Posts in English, 日本語 and 简体中文 are welcome.
+
+        Do not post security vulnerabilities here. Use [private vulnerability reporting](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/security/advisories/new) instead.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What do you want to know?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried?
+      description: Describe what you already tried and what happened.
+    validations:
+      required: false
+  - type: textarea
+    id: references
+    attributes:
+      label: Relevant links and versions
+      description: Links to pages, files or discussions, and any versions, commits or browsers that matter.
+    validations:
+      required: false
+  - type: dropdown
+    id: response_language
+    attributes:
+      label: Preferred response language
+      description: Posts in English, 日本語 and 简体中文 are welcome. Which language do you prefer for replies?
+      options:
+        - English
+        - 日本語
+        - 简体中文
+    validations:
+      required: false

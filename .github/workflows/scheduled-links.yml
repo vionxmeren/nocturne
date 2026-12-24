@@ -1,0 +1,32 @@
+name: Scheduled links
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-links
+  cancel-in-progress: true
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check links with lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          # The Prelude storefront docs links become live after the first production deploy.
+          args: --config .lychee.toml --no-progress --exclude 'https://vionxmeren\.github\.io/prelude/' "**/*.md"
+          fail: true
+          lycheeVersion: v0.24.2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

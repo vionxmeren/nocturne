@@ -1,0 +1,21 @@
+---
+title: Releases
+description: Release notes generated from Conventional Commits and the changelog.
+---
+
+Releases follow Semantic Versioning and are prepared from Conventional Commits by release-please. Release entries stay in English because the same text is committed to `CHANGELOG.md` and published in GitHub Releases.
+
+Release immutability is enabled for the repository. Once a release is published, its Git tag and assets cannot be modified or deleted. Release titles and notes can still be edited. Create the release as a draft first when you need to attach assets, then publish it.
+
+This page reads the root `CHANGELOG.md` at build time. The headings and introduction around the entries are localized, while the entries themselves remain in English.
+
+import Changelog from '../../components/Changelog.astro';
+
+<Changelog />
+
+## Release links
+
+- [GitHub Releases](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/releases) contain tags, notes and source archives.
+- [CHANGELOG.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CHANGELOG.md) is the raw changelog file rendered above.
+- [Versioning standard](standards/versioning/) explains how commits map to version bumps.
+- [Commit standard](standards/commits/) explains the Conventional Commits format used by release-please.

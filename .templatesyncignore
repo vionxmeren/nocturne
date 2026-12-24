@@ -1,0 +1,38 @@
+# Paths that generated repositories own. Template sync keeps the local version
+# of every path listed here. Patterns use gitignore-style globs.
+
+# Agent, metadata and checklist files
+AGENTS.md
+.prelude.json
+TEMPLATE_CHECKLIST*.md
+
+# Project identity and release state
+README*.md
+LICENSE
+CHANGELOG.md
+version.txt
+.release-please-manifest.json
+release-please-config.json
+package.json
+package-lock.json
+CITATION.cff
+
+# Community health files (personalized per project and translated)
+CONTRIBUTING*.md
+CODE_OF_CONDUCT*.md
+SECURITY*.md
+SUPPORT*.md
+ACCESSIBILITY*.md
+GOVERNANCE*.md
+
+# GitHub owner files
+.github/FUNDING.yml
+.github/CODEOWNERS
+
+# Brand assets, docs content and docs customizations
+assets/brand/**
+docs/public/**
+docs/src/content/docs/**
+docs/src/styles/**
+docs/astro.config.mjs
+docs/package.json

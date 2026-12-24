@@ -1,0 +1,21 @@
+---
+title: リリース
+description: Conventional Commits と変更履歴から生成されるリリースノート。
+---
+
+リリースはセマンティックバージョニングに従い、release-please が Conventional Commits から準備します。リリース項目は `CHANGELOG.md` にコミットされ GitHub Releases にも公開されるため、英語のままにします。
+
+リポジトリではリリースの変更不可が有効です。リリースを公開すると、Git タグとアセットは変更も削除もできなくなります。リリースのタイトルとノートは引き続き編集できます。アセットを添付する必要がある場合は、先にリリースを下書きとして作成してから公開します。
+
+このページはビルド時にルートの `CHANGELOG.md` を読み込みます。項目の周りの見出しと導入文は翻訳されますが、項目自体は英語のままです。
+
+import Changelog from '../../../components/Changelog.astro';
+
+<Changelog emptyMessage="リリースはまだありません。" />
+
+## リリースへのリンク
+
+- [GitHub Releases](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/releases) にはタグ、ノート、ソースアーカイブがあります。
+- [CHANGELOG.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CHANGELOG.md) は上に表示される元の変更履歴ファイルです。
+- [バージョニング標準](standards/versioning/) では、コミットがバージョン更新にどう対応するかを説明しています。
+- [コミット標準](standards/commits/) では、release-please が使う Conventional Commits の形式を説明しています。

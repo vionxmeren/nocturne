@@ -1,0 +1,22 @@
+{
+  "config": {
+    "MD013": false,
+    "MD024": { "siblings_only": true },
+    "MD041": false,
+    "MD033": {
+      "allowed_elements": [
+        "br",
+        "Card",
+        "CardGrid",
+        "Changelog",
+        "details",
+        "img",
+        "kbd",
+        "picture",
+        "source",
+        "summary"
+      ]
+    }
+  },
+  "ignores": ["CHANGELOG.md", "node_modules", "docs/dist", "docs/.astro"]
+}

@@ -1,0 +1,41 @@
+---
+title: Prelude
+description: Start every repository on the right note.
+template: splash
+hero:
+  tagline: Start every repository on the right note.
+  actions:
+    - text: Get started
+      link: getting-started/
+      icon: right-arrow
+    - text: Contributing
+      link: contributing/
+      variant: secondary
+      icon: open-book
+    - text: GitHub
+      link: https://github.com/{{OWNER}}/{{PROJECT_NAME}}
+      variant: minimal
+      icon: external
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+**Prelude** is a batteries-included GitHub repository template: community health files in English, Japanese and Simplified Chinese, issue and Discussion forms, labels, CI, a documentation site and release automation.
+
+<CardGrid>
+  <Card title="Trilingual docs" icon="open-book">
+    Every guide ships in English, 日本語 and 简体中文. A blocking parity check keeps structure, links and placeholders in sync. Read the [translation guide](translations/).
+  </Card>
+  <Card title="Issue forms" icon="list-format">
+    Structured YAML issue forms, pull request templates and Discussion forms collect the details maintainers need on the first report. See the [getting started guide](getting-started/).
+  </Card>
+  <Card title="CI and releases" icon="rocket">
+    Lint, link checks, dependency review, Lighthouse budgets and release-please turn each pull request into a predictable release. Read the [versioning standard](standards/versioning/).
+  </Card>
+  <Card title="Project board" icon="puzzle">
+    A public Projects v2 design with fields, views and built-in workflows keeps triage visible and consistent. Follow the [project board guide](handbook/project-board/).
+  </Card>
+  <Card title="Template sync" icon="translate">
+    Generated projects can pull later template improvements from the latest release while keeping their own files. See the [template sync guide](handbook/template-sync/).
+  </Card>
+</CardGrid>

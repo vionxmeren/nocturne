@@ -1,0 +1,40 @@
+name: Template sync
+
+on:
+  schedule:
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: template-sync
+  cancel-in-progress: false
+
+jobs:
+  template-sync:
+    if: ${{ vars.TEMPLATE_REPO != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: development
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Sync from the template repository
+        uses: AndreasAugustin/actions-template-sync@6e1d0089686f8940604fc15baae62367bf6ee860 # v2.6.0
+        with:
+          source_gh_token: ${{ secrets.TEMPLATE_SYNC_TOKEN }}
+          target_gh_token: ${{ secrets.TEMPLATE_SYNC_TOKEN }}
+          source_repo_path: ${{ vars.TEMPLATE_REPO }}
+          upstream_branch: development
+          pr_branch_name_prefix: feature/template-sync
+          pr_labels: template-sync
+          pr_title: "chore(template): sync with Prelude"
+          pr_commit_msg: "chore(template): merge template changes"
+          is_pr_cleanup: true
+          is_sync_to_latest_semver: true

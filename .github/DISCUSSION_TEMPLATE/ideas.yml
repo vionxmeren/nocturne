@@ -1,0 +1,44 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share an idea before it becomes a formal feature request. Posts in English, 日本語 and 简体中文 are welcome.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem or need does this idea address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Describe the idea and how it would work.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches or workarounds you have considered.
+    validations:
+      required: false
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: Who would benefit, and what would change for them?
+    validations:
+      required: true
+  - type: dropdown
+    id: response_language
+    attributes:
+      label: Preferred response language
+      description: Posts in English, 日本語 and 简体中文 are welcome. Which language do you prefer for replies?
+      options:
+        - English
+        - 日本語
+        - 简体中文
+    validations:
+      required: false

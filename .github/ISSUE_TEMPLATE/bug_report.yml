@@ -1,0 +1,93 @@
+name: 🐛 Bug report
+description: Report something that is broken or does not work as expected.
+title: "[Bug]: "
+labels:
+  - type/bug
+  - status/triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Reports in English, 日本語 and 简体中文 are welcome.
+
+        Before you submit:
+
+        - Search existing issues to make sure this bug has not been reported already.
+        - Do not report security vulnerabilities here. Use [private vulnerability reporting](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/security/advisories/new) instead.
+        - Ask questions in [Discussions Q&A](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/discussions/new?category=q-a).
+        - Read [CONTRIBUTING.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CONTRIBUTING.md) before submitting.
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened?
+      description: A clear and short description of the bug.
+      placeholder: Describe what went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: steps_to_reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the exact steps that trigger the bug.
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual_logs
+    attributes:
+      label: Actual behavior and logs
+      description: What happened instead? Paste relevant logs or error messages and attach screenshots if useful. Remove secrets and personal data first.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the project does this bug affect?
+      options:
+        - Docs site
+        - CI/workflows
+        - Templates/forms
+        - Translations
+        - Scripts/init
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment and versions
+      description: Operating system, Node.js version, browser, commit or release tag, or anything else that helps.
+      placeholder: "Example: Windows 11, Node.js 24, Firefox 140, commit a1b2c3d"
+    validations:
+      required: false
+  - type: dropdown
+    id: response_language
+    attributes:
+      label: Preferred response language
+      description: Reports in English, 日本語 and 简体中文 are welcome. Which language do you prefer for replies?
+      options:
+        - English
+        - 日本語
+        - 简体中文
+    validations:
+      required: false
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I have searched existing issues and this bug has not been reported already.
+          required: true
+        - label: I have read CONTRIBUTING.md.
+          required: true

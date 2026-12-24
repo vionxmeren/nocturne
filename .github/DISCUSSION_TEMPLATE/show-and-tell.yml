@@ -1,0 +1,38 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Show what you built with the project. Posts in English, 日本語 and 简体中文 are welcome.
+  - type: textarea
+    id: built
+    attributes:
+      label: What did you build?
+      description: Describe your project, site or workflow and what it does.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: A link to your project or a screenshot, if it is public.
+      placeholder: "https://..."
+    validations:
+      required: false
+  - type: textarea
+    id: feedback
+    attributes:
+      label: How did the template help, and what could improve?
+      description: Tell us what worked well and what could be better.
+    validations:
+      required: false
+  - type: dropdown
+    id: response_language
+    attributes:
+      label: Preferred response language
+      description: Posts in English, 日本語 and 简体中文 are welcome. Which language do you prefer for replies?
+      options:
+        - English
+        - 日本語
+        - 简体中文
+    validations:
+      required: false

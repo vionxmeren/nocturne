@@ -1,0 +1,41 @@
+---
+title: Prelude
+description: 让每个仓库都从正确的音符开始。
+template: splash
+hero:
+  tagline: 让每个仓库都从正确的音符开始。
+  actions:
+    - text: 开始使用
+      link: getting-started/
+      icon: right-arrow
+    - text: 参与贡献
+      link: contributing/
+      variant: secondary
+      icon: open-book
+    - text: GitHub
+      link: https://github.com/{{OWNER}}/{{PROJECT_NAME}}
+      variant: minimal
+      icon: external
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+**Prelude** 是一个开箱即用的 GitHub 仓库模板，内置英语、日语和简体中文社区健康文件，Issue 与 Discussion 表单，标签，CI，文档站点和发布自动化。
+
+<CardGrid>
+  <Card title="三语文档" icon="open-book">
+    所有指南均以英语、日本語和简体中文提供。阻断式一致性检查会让结构、链接和占位符保持同步。阅读[翻译指南](translations/)。
+  </Card>
+  <Card title="Issue 表单" icon="list-format">
+    结构化的 YAML Issue 表单、拉取请求模板和 Discussion 表单，在第一次报告时就收集维护者需要的细节。查看[快速开始](getting-started/)。
+  </Card>
+  <Card title="CI 与发布" icon="rocket">
+    Lint、链接检查、依赖审查、Lighthouse 预算和 release-please 把每次拉取请求变成可预期的发布。阅读[版本管理标准](standards/versioning/)。
+  </Card>
+  <Card title="项目看板" icon="puzzle">
+    包含字段、视图和内置工作流的公开 Projects v2 设计，让分拣清晰且一致。按照[项目看板指南](handbook/project-board/)操作。
+  </Card>
+  <Card title="模板同步" icon="translate">
+    生成的仓库可以在保留自己文件的同时，从最新发布中获取后续模板改进。查看[模板同步指南](handbook/template-sync/)。
+  </Card>
+</CardGrid>

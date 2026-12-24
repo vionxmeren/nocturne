@@ -1,0 +1,29 @@
+{
+  "rootFiles": [
+    "README",
+    "CONTRIBUTING",
+    "CODE_OF_CONDUCT",
+    "SECURITY",
+    "SUPPORT",
+    "ACCESSIBILITY",
+    "GOVERNANCE",
+    "TEMPLATE_CHECKLIST"
+  ],
+  "rootFileSuffixes": {
+    "en": ".md",
+    "ja": ".ja.md",
+    "zh-CN": ".zh-CN.md"
+  },
+  "optionalRootFiles": [
+    "TEMPLATE_CHECKLIST"
+  ],
+  "docs": {
+    "root": "docs/src/content/docs",
+    "localeDirs": {
+      "en": "",
+      "ja": "ja",
+      "zh-CN": "zh-cn"
+    }
+  },
+  "ignore": []
+}

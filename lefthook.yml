@@ -1,0 +1,42 @@
+pre-commit:
+  parallel: true
+  commands:
+    markdownlint:
+      glob:
+        - "*.{md,mdx}"
+        - "**/*.{md,mdx}"
+      run: npx markdownlint-cli2 {staged_files}
+    typos:
+      glob:
+        - "*.{md,mdx,yml,yaml,toml,cff,js,mjs,ts,astro,css,txt,html}"
+        - "**/*.{md,mdx,yml,yaml,toml,cff,js,mjs,ts,astro,css,txt,html}"
+      run: typos {staged_files}
+    i18n:
+      glob:
+        - "README*.md"
+        - "CONTRIBUTING*.md"
+        - "CODE_OF_CONDUCT*.md"
+        - "SECURITY*.md"
+        - "SUPPORT*.md"
+        - "ACCESSIBILITY*.md"
+        - "GOVERNANCE*.md"
+        - "TEMPLATE_CHECKLIST*.md"
+        - "docs/src/content/docs/**"
+      run: node scripts/check-i18n.mjs --staged
+    yamllint:
+      glob:
+        - "*.{yml,yaml}"
+        - "**/*.{yml,yaml}"
+      run: |
+        if command -v yamllint >/dev/null 2>&1; then
+          yamllint -c .yamllint.yml {staged_files}
+        else
+          echo "yamllint not installed; skipping (run in the Dev Container or CI to validate YAML)."
+        fi
+
+pre-push:
+  commands:
+    test:
+      run: npm test
+    i18n:
+      run: npm run lint:i18n

@@ -1,0 +1,7 @@
+# Default owners for everything in the repository.
+* @{{OWNER}}
+
+# Docs site, workflows and automation scripts.
+/docs/ @{{OWNER}}
+/.github/ @{{OWNER}}
+/scripts/ @{{OWNER}}

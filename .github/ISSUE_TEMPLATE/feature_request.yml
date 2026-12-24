@@ -1,0 +1,83 @@
+name: ✨ Feature request
+description: Suggest a new feature or an improvement.
+title: "[Feature]: "
+labels:
+  - type/feature
+  - status/triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing your idea. Reports in English, 日本語 and 简体中文 are welcome.
+
+        Before you submit:
+
+        - Search existing issues to make sure this feature has not been requested already.
+        - For open-ended ideas, start a thread in [Discussions Ideas](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/discussions/new?category=ideas) first.
+        - Read [CONTRIBUTING.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CONTRIBUTING.md) before submitting.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What problem are you trying to solve? Who does it affect?
+    validations:
+      required: true
+  - type: textarea
+    id: proposed_solution
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior or change you want.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other solutions or workarounds you have considered.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the project would this change affect?
+      options:
+        - Docs site
+        - CI/workflows
+        - Templates/forms
+        - Translations
+        - Scripts/init
+        - Other
+    validations:
+      required: false
+  - type: dropdown
+    id: contribution
+    attributes:
+      label: Willingness to contribute
+      description: Would you like to work on this change?
+      options:
+        - Yes
+        - With guidance
+        - No
+    validations:
+      required: false
+  - type: dropdown
+    id: response_language
+    attributes:
+      label: Preferred response language
+      description: Reports in English, 日本語 and 简体中文 are welcome. Which language do you prefer for replies?
+      options:
+        - English
+        - 日本語
+        - 简体中文
+    validations:
+      required: false
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I have searched existing issues and discussions and this feature has not been requested already.
+          required: true
+        - label: I have read CONTRIBUTING.md.
+          required: true

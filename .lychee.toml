@@ -1,0 +1,20 @@
+exclude = [
+  "\\{\\{",
+  "%7B%7B",
+  "%7b%7b",
+  # Generated GitHub Pages URL exclusion is inserted by init.
+  # Docs use extensionless Starlight routes; the docs build and i18n checker validate them.
+  "docs/src/content/docs/",
+  "localhost",
+  "127\\.0\\.0\\.1",
+  "example\\.com",
+  # Release PRs contain compare links to tags that do not exist until the release PR merges.
+  "https://github\\.com/[^/]+/[^/]+/compare/",
+]
+exclude_path = [
+  "node_modules",
+  "docs/dist",
+  "docs/.astro",
+]
+max_retries = 2
+retry_wait_time = 2

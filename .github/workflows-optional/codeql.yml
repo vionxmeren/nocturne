@@ -1,0 +1,55 @@
+# Sample advanced CodeQL workflow.
+# This folder is not read by GitHub Actions. Prelude has no application source
+# code yet, so CodeQL stays inactive. When real code exists, prefer CodeQL
+# default setup (Settings -> Advanced Security -> Code scanning). Move this
+# file to .github/workflows/codeql.yml only if a custom advanced setup is needed.
+
+name: CodeQL
+
+on:
+  push:
+    branches: [production, development]
+  pull_request:
+    branches: [production, development]
+  schedule:
+    - cron: "23 5 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # Replace with the languages used by the project.
+        # Supported values: c-cpp, csharp, go, java-kotlin,
+        # javascript-typescript, python, ruby, swift
+        language: [javascript-typescript]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: "/language:${{ matrix.language }}"

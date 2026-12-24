@@ -1,0 +1,43 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import { marked } from 'marked';
+
+interface Props {
+  /** Localized fallback shown when CHANGELOG.md is missing or empty. */
+  emptyMessage?: string;
+}
+
+const { emptyMessage = 'No releases yet.' } = Astro.props;
+
+// npm workspace scripts run with the docs/ folder as cwd; tolerate builds from
+// the repository root or docs/ as well. The root CHANGELOG.md is read at build
+// time and never fetched at runtime.
+const candidates = [
+  path.resolve(process.cwd(), 'CHANGELOG.md'),
+  path.resolve(process.cwd(), '..', 'CHANGELOG.md'),
+  path.resolve(process.cwd(), 'docs', 'CHANGELOG.md'),
+];
+
+let markdown = '';
+for (const candidate of candidates) {
+  try {
+    if (fs.existsSync(candidate)) {
+      markdown = fs.readFileSync(candidate, 'utf8').trim();
+      break;
+    }
+  } catch {
+    // Keep looking; a missing or unreadable changelog renders the fallback.
+  }
+}
+
+// Starlight already renders the localized page title as the single H1, so drop
+// a leading "# Changelog" heading from the raw file before rendering entries.
+markdown = markdown.replace(/^#\s+Changelog\s*(?:\r?\n)+/i, '').trim();
+
+const html = markdown ? (marked.parse(markdown, { gfm: true }) as string) : '';
+---
+
+<div class="changelog">
+  {html ? <Fragment set:html={html} /> : <p class="changelog-empty">{emptyMessage}</p>}
+</div>

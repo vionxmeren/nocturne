@@ -1,0 +1,38 @@
+name: Welcome
+
+on:
+  issues:
+    types: [opened]
+  pull_request:
+    types: [opened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: welcome-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  welcome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Greet first-time contributors
+        if: github.event_name == 'issues' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/first-interaction@1c4688942c71f71d4f5502a26ea67c331730fa4d # v3.1.0
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          issue_message: |
+            Thanks for opening your first issue. Please read [CONTRIBUTING.md](${{ github.server_url }}/${{ github.repository }}/blob/production/CONTRIBUTING.md) and the [Code of Conduct](${{ github.server_url }}/${{ github.repository }}/blob/production/CODE_OF_CONDUCT.md) first. You can write in English, Japanese, or Simplified Chinese.
+
+            初めての Issue を作成していただきありがとうございます。先に [CONTRIBUTING.md](${{ github.server_url }}/${{ github.repository }}/blob/production/CONTRIBUTING.md) と[行動規範](${{ github.server_url }}/${{ github.repository }}/blob/production/CODE_OF_CONDUCT.md)をご確認ください。英語・日本語・簡体字中国語のいずれで記述していただいても構いません。
+
+            感谢你提交第一个议题。请先阅读 [CONTRIBUTING.md](${{ github.server_url }}/${{ github.repository }}/blob/production/CONTRIBUTING.md) 和[行为准则](${{ github.server_url }}/${{ github.repository }}/blob/production/CODE_OF_CONDUCT.md)。你可以使用英语、日语或简体中文填写。
+          pr_message: |
+            Thanks for your first pull request. Please fill in the pull request checklist, use a Conventional Commits title, and update English, Japanese, and Simplified Chinese together when you change prose. See [CONTRIBUTING.md](${{ github.server_url }}/${{ github.repository }}/blob/production/CONTRIBUTING.md) for the commit convention and translations workflow.
+
+            初めてのプルリクエストを作成していただきありがとうございます。プルリクエストのチェックリストを記入し、Conventional Commits に沿ったタイトルを付けてください。文章を変更した場合は、英語・日本語・簡体字中国語をあわせて更新してください。コミット規約と翻訳の手順は [CONTRIBUTING.md](${{ github.server_url }}/${{ github.repository }}/blob/production/CONTRIBUTING.md) をご確認ください。
+
+            感谢你提交第一个拉取请求。请填写拉取请求检查清单，标题使用 Conventional Commits 格式，并在修改正文时同时更新英语、日语和简体中文。提交规范和翻译流程请见 [CONTRIBUTING.md](${{ github.server_url }}/${{ github.repository }}/blob/production/CONTRIBUTING.md)。

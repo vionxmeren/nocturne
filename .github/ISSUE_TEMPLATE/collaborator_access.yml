@@ -1,0 +1,53 @@
+name: 🔑 Collaborator access request
+description: Request collaborator access so you can open pull requests.
+title: "[Access]: "
+labels:
+  - type/chore
+  - status/triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Only collaborators can open pull requests in this repository. Use this form to request collaborator access. A maintainer reviews requests and grants the lowest permission needed. Reports in English, 日本語 and 简体中文 are welcome.
+  - type: input
+    id: github_username
+    attributes:
+      label: GitHub username
+      description: The username that needs access, if different from yours.
+    validations:
+      required: true
+  - type: dropdown
+    id: permission
+    attributes:
+      label: Permission requested
+      description: Maintainers grant the lowest permission that fits the work. Read lets you open pull requests. Write also lets you push branches.
+      options:
+        - Read
+        - Write
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: What do you plan to contribute?
+      description: Describe the work you want to do, and link related issues, discussions or pull requests if any.
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: Relevant experience or links
+      description: Optional. Link to previous contributions or examples of your work.
+    validations:
+      required: false
+  - type: dropdown
+    id: response_language
+    attributes:
+      label: Preferred response language
+      description: Reports in English, 日本語 and 简体中文 are welcome. Which language do you prefer for replies?
+      options:
+        - English
+        - 日本語
+        - 简体中文
+    validations:
+      required: false

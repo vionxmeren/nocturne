@@ -1,0 +1,41 @@
+---
+title: Prelude
+description: すべてのリポジトリを正しい音符から始める。
+template: splash
+hero:
+  tagline: すべてのリポジトリを正しい音符から始める。
+  actions:
+    - text: はじめる
+      link: getting-started/
+      icon: right-arrow
+    - text: コントリビュート
+      link: contributing/
+      variant: secondary
+      icon: open-book
+    - text: GitHub
+      link: https://github.com/{{OWNER}}/{{PROJECT_NAME}}
+      variant: minimal
+      icon: external
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+**Prelude** は、すぐに使える GitHub リポジトリテンプレートです。英語・日本語・簡体字中国語のコミュニティヘルスファイル、Issue と Discussion のフォーム、ラベル、CI、ドキュメントサイト、リリース自動化をまとめて提供します。
+
+<CardGrid>
+  <Card title="3 言語のドキュメント" icon="open-book">
+    すべてのガイドを英語・日本語・简体中文で提供します。ブロッキングのパリティチェックが構成、リンク、プレースホルダーを同期します。[翻訳ガイド](translations/) を読んでください。
+  </Card>
+  <Card title="Issue フォーム" icon="list-format">
+    構造化された YAML の Issue フォーム、プルリクエストテンプレート、Discussion フォームが、最初の報告に必要な情報を集めます。[はじめかた](getting-started/) をご覧ください。
+  </Card>
+  <Card title="CI とリリース" icon="rocket">
+    Lint、リンクチェック、依存関係レビュー、Lighthouse の予算、release-please が、各プルリクエストを予測可能なリリースにつなげます。[バージョニング標準](standards/versioning/) を読んでください。
+  </Card>
+  <Card title="プロジェクトボード" icon="puzzle">
+    フィールド、ビュー、組み込みワークフローを備えた公開 Projects v2 の設計で、トリアージを見やすく一貫させます。[プロジェクトボードガイド](handbook/project-board/) に従ってください。
+  </Card>
+  <Card title="テンプレート同期" icon="translate">
+    生成したプロジェクトは、独自のファイルを保ちながら、最新リリースから今後のテンプレート改善を取り込めます。[テンプレート同期ガイド](handbook/template-sync/) をご覧ください。
+  </Card>
+</CardGrid>

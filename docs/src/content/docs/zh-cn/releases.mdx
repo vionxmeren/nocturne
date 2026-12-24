@@ -1,0 +1,21 @@
+---
+title: 发布记录
+description: 由 Conventional Commits 和更新日志生成的发布说明。
+---
+
+发布遵循语义化版本，并由 release-please 根据 Conventional Commits 准备。发布条目保持英语，因为同样的文本会提交到 `CHANGELOG.md` 并发布在 GitHub Releases 中。
+
+仓库已开启发布不可变性。发布发布记录后，其 Git 标签和资源无法修改或删除。发布标题和说明仍可编辑。需要附加资源时，请先创建草稿发布，再将其发布。
+
+本页面在构建时读取根目录的 `CHANGELOG.md`。条目周围的标题和介绍会翻译，条目本身保持英语。
+
+import Changelog from '../../../components/Changelog.astro';
+
+<Changelog emptyMessage="暂无发布记录。" />
+
+## 发布相关链接
+
+- [GitHub Releases](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/releases) 包含标签、说明和源代码归档。
+- [CHANGELOG.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CHANGELOG.md) 是上方显示的原始更新日志文件。
+- [版本管理标准](standards/versioning/) 说明提交如何对应版本更新。
+- [提交规范](standards/commits/) 说明 release-please 使用的 Conventional Commits 格式。

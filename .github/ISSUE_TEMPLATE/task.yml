@@ -1,0 +1,63 @@
+name: 🧹 Task / chore
+description: Track maintenance work, tooling or housekeeping.
+title: "[Task]: "
+labels:
+  - type/chore
+  - status/triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for maintenance work, tooling or housekeeping. Reports in English, 日本語 and 简体中文 are welcome.
+
+        Before you submit:
+
+        - Search existing issues to make sure this task has not been reported already.
+        - Do not report security vulnerabilities here. Use [private vulnerability reporting](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/security/advisories/new) instead.
+        - Read [CONTRIBUTING.md](https://github.com/{{OWNER}}/{{PROJECT_NAME}}/blob/production/CONTRIBUTING.md) before submitting.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: A short description of the task.
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation and context
+      description: Why is this task needed now? Include links to related issues or pull requests.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and definition of done
+      description: What needs to change, and how will we know the task is complete?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the project does this task affect?
+      options:
+        - CI/workflows
+        - Tooling/dev env
+        - Templates/labels
+        - Docs infrastructure
+        - Releases/deps
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: response_language
+    attributes:
+      label: Preferred response language
+      description: Reports in English, 日本語 and 简体中文 are welcome. Which language do you prefer for replies?
+      options:
+        - English
+        - 日本語
+        - 简体中文
+    validations:
+      required: false
