@@ -1,0 +1,155 @@
+import { useEffect } from 'react';
+import { playSound } from '@/lib/sound';
+import { detectLocale, readStoredLocale, translate } from '@/i18n/catalog';
+import { showToast, showUndoToast } from './feedback';
+import { isGestureActive, useEditorStore } from './store';
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
+}
+
+/**
+ * Global editor shortcuts. Text fields keep their native editing keys; modals
+ * and the command palette own their own focus traps. Ctrl/Cmd+K is handled by
+ * the command palette component itself.
+ */
+export function useEditorShortcuts(): void {
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const t = (key: string, values?: Record<string, string | number>) =>
+      translate(readStoredLocale() ?? detectLocale(), key, values);
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      const state = useEditorStore.getState();
+      const key = event.key;
+      const lower = key.toLowerCase();
+      const mod = event.metaKey || event.ctrlKey;
+      const editable = isEditableTarget(event.target);
+
+      if (key === 'Escape') {
+        if (editable) return;
+        if (state.modal || state.commandOpen) return;
+        if (state.editingLayerId) {
+          state.setEditingLayerId(null);
+          return;
+        }
+        if (state.selectedLayerIds.length > 0) state.clearSelection();
+        else if (state.handTool) state.setHandTool(false);
+        return;
+      }
+
+      if (state.modal || state.commandOpen || editable || isGestureActive()) return;
+
+      if (mod && lower === 'z') {
+        event.preventDefault();
+        if (event.shiftKey) state.redo();
+        else state.undo();
+        return;
+      }
+      if (mod && lower === 'y') {
+        event.preventDefault();
+        state.redo();
+        return;
+      }
+      if (mod && lower === 's') {
+        event.preventDefault();
+        const ok = state.persistNow();
+        showToast(t(ok ? 'status.saved' : 'status.error'), ok ? 'success' : 'error');
+        return;
+      }
+      if (mod && lower === 'd') {
+        event.preventDefault();
+        const ids = state.selectedLayerIds;
+        if (ids.length === 0) return;
+        const created = state.duplicateLayers(ids);
+        if (created.length > 0) {
+          playSound('copy');
+          showUndoToast(t('toast.duplicated', { count: created.length }));
+        }
+        return;
+      }
+      if (mod && lower === 'c') {
+        if (state.selectedLayerIds.length === 0) return;
+        event.preventDefault();
+        const count = state.copySelection();
+        if (count > 0) playSound('copy');
+        return;
+      }
+      if (mod && lower === 'v') {
+        event.preventDefault();
+        const ids = state.pasteClipboard();
+        if (ids.length > 0) {
+          playSound('paste');
+          showUndoToast(t('toast.pastedLayers', { count: ids.length }));
+        }
+        return;
+      }
+      if (mod && lower === 'a') {
+        event.preventDefault();
+        state.selectAllLayers();
+        return;
+      }
+      if (mod && key === ']') {
+        event.preventDefault();
+        if (state.selectedLayerIds.length === 1) {
+          if (event.shiftKey) state.bringToFront();
+          else state.bringForward();
+          playSound('reorder');
+        }
+        return;
+      }
+      if (mod && key === '[') {
+        event.preventDefault();
+        if (state.selectedLayerIds.length === 1) {
+          if (event.shiftKey) state.sendToBack();
+          else state.sendBackward();
+          playSound('reorder');
+        }
+        return;
+      }
+      if (mod && (key === '=' || key === '+')) {
+        event.preventDefault();
+        state.zoomBy(1.2);
+        return;
+      }
+      if (mod && key === '-') {
+        event.preventDefault();
+        state.zoomBy(1 / 1.2);
+        return;
+      }
+      if (event.shiftKey && (key === '!' || key === '1')) {
+        event.preventDefault();
+        state.fitStage();
+        return;
+      }
+      if (key === '?') {
+        event.preventDefault();
+        state.setModal('shortcuts');
+        return;
+      }
+      if (key === 'Delete' || key === 'Backspace') {
+        if (state.selectedLayerIds.length === 0) return;
+        event.preventDefault();
+        const count = state.deleteLayers();
+        if (count > 0) {
+          playSound('delete');
+          showUndoToast(t('toast.deletedLayers', { count }));
+        }
+        return;
+      }
+      if (key.startsWith('Arrow')) {
+        if (state.selectedLayerIds.length === 0) return;
+        event.preventDefault();
+        const step = event.shiftKey ? 10 : 1;
+        const dx = key === 'ArrowLeft' ? -step : key === 'ArrowRight' ? step : 0;
+        const dy = key === 'ArrowUp' ? -step : key === 'ArrowDown' ? step : 0;
+        state.nudgeSelection(dx, dy);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+}

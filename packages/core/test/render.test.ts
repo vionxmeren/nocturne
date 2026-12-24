@@ -2,6 +2,7 @@ import { DOMParser } from '@xmldom/xmldom';
 import { describe, expect, it } from 'vitest';
 import { createDemoDoc } from '../src/demo.js';
 import { renderCard, renderCardPair } from '../src/renderCard.js';
+import { parseCardDoc } from '../src/schema.js';
 import type { CardDoc } from '../src/types.js';
 
 function parseSvg(svg: string) {
@@ -167,6 +168,23 @@ describe('renderCard', () => {
     expect(svg).toContain('Outline panel');
     expect(svg).toContain('Soft panel');
     expect(svg).toContain('Solid panel');
+  });
+
+  it('applies base rotation around the layer center in animated and static output', () => {
+    const doc: CardDoc = {
+      version: 1,
+      name: 'rotated',
+      canvas: { width: 320, height: 200 },
+      layers: [
+        { id: 'badge-rotated', type: 'badge', x: 60, y: 80, w: 120, h: 28, rotate: 15, props: { label: 'Rotated' } },
+      ],
+    };
+    const animated = renderCard(doc);
+    const still = renderCard(doc, { static: true });
+    assertInvariants(animated);
+    expect(animated).toContain('transform="translate(60 80) rotate(15 60 14)"');
+    expect(still).toContain('transform="translate(60 80) rotate(15 60 14)"');
+    expect(() => parseCardDoc({ ...doc, layers: [{ ...doc.layers[0], rotate: 400 }] })).toThrow(/rotate/);
   });
 
   it('matches the render snapshots', () => {

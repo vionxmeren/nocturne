@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+import {
+  STORAGE_KEY,
+  appendTemplateCards,
+  buildBackup,
+  createBlankProject,
+  createProjectFromTemplate,
+  createStarterProject,
+  parseProjectBackup,
+  projectData,
+  readStoredProjects,
+  sanitizeProject,
+  templateCardCount,
+  templateById,
+  uniqueCardName,
+  writeStoredProjects,
+} from '../src/editor/project';
+import { validateCardDoc } from '@nocturne/core';
+
+function memoryStorage() {
+  const data = new Map<string, string>();
+  return {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      data.set(key, value);
+    },
+    dump: () => data,
+  };
+}
+
+describe('projects and templates', () => {
+  it('creates a starter project with 11 validated cards', () => {
+    const project = createStarterProject();
+    expect(project.cards).toHaveLength(11);
+    expect(project.theme).toBe('dusk');
+    expect(project.github.snapshot.user.login).toBe('ada');
+    for (const card of project.cards) {
+      expect(validateCardDoc(card).success, card.name).toBe(true);
+    }
+    expect(projectData(project).github).toBe(project.github.snapshot);
+  });
+
+  it('creates blank projects with one blank card', () => {
+    const project = createBlankProject('Empty');
+    expect(project.name).toBe('Empty');
+    expect(project.cards).toHaveLength(1);
+    expect(project.cards[0]!.layers).toEqual([]);
+    expect(project.cards[0]!.timeline).toEqual({ duration: 3, loop: false });
+  });
+
+  it('turns every core template into a valid project', () => {
+    for (const id of ['hero', 'title-dark', 'title-light', 'editorial', 'stats-panel', 'activity', 'heatmap', 'ascii-portrait', 'languages', 'blank', 'starter-profile']) {
+      const project = createProjectFromTemplate(id);
+      expect(project, id).not.toBeNull();
+      expect(project!.cards.length).toBe(templateCardCount(id));
+      for (const card of project!.cards) expect(validateCardDoc(card).success, `${id}/${card.name}`).toBe(true);
+    }
+    expect(createProjectFromTemplate('missing-template')).toBeNull();
+    const light = createProjectFromTemplate('title-light')!;
+    expect(light.theme).toBe('paper');
+    const starter = createProjectFromTemplate('starter-profile')!;
+    expect(starter.cards).toHaveLength(11);
+    expect(starter.theme).toBe('dusk');
+  });
+
+  it('appends template cards with unique names', () => {
+    const project = createBlankProject();
+    project.cards = [createProjectFromTemplate('hero')!.cards[0]!];
+    const added = appendTemplateCards(project, 'hero');
+    expect(added).toHaveLength(1);
+    expect(added[0]!.name).toBe('hero-2');
+    expect(uniqueCardName(project.cards, 'hero')).toBe('hero-2');
+    expect(templateById('hero')?.build()).toHaveLength(1);
+  });
+
+  it('sanitizes projects and rejects broken data', () => {
+    const project = createBlankProject('Valid');
+    const cleaned = sanitizeProject({ ...project, theme: 'paper', layerState: { card: { ghost: { locked: true, hidden: false } } } });
+    expect(cleaned?.theme).toBe('paper');
+    expect(cleaned?.layerState).toEqual({ card: { ghost: { locked: true } } });
+    expect(sanitizeProject({ ...project, cards: [{ ...project.cards[0], layers: [{ id: 'bad' }] }] })).toBeNull();
+    expect(sanitizeProject(null)).toBeNull();
+    expect(sanitizeProject({ version: 2, cards: project.cards })).toBeNull();
+    expect(sanitizeProject({ ...project, cards: [] })).toBeNull();
+  });
+
+  it('renames duplicate card names while sanitizing', () => {
+    const project = createBlankProject('Dup');
+    const clone = { ...project.cards[0]!, name: 'card' };
+    const cleaned = sanitizeProject({ ...project, cards: [project.cards[0], clone] });
+    expect(cleaned?.cards.map((card) => card.name)).toEqual(['card', 'card-2']);
+  });
+
+  it('round-trips backups through JSON', () => {
+    const project = createProjectFromTemplate('hero')!;
+    const backup = JSON.parse(buildBackup(project));
+    expect(backup.kind).toBe('nocturne-project');
+    const parsed = parseProjectBackup(backup);
+    expect(parsed?.name).toBe(project.name);
+    expect(parsed?.cards).toHaveLength(1);
+    expect(parseProjectBackup({ kind: 'nocturne-project', project: { version: 1, cards: [] } })).toBeNull();
+    expect(parseProjectBackup('nope')).toBeNull();
+  });
+
+  it('reads and writes stored projects and container migration', () => {
+    const storage = memoryStorage();
+    const starter = createStarterProject();
+    expect(readStoredProjects(storage)).toBeNull();
+    expect(writeStoredProjects({ version: 1, projects: [starter], activeProjectId: 'missing' }, storage)).toBe(true);
+    const stored = readStoredProjects(storage);
+    expect(stored?.projects).toHaveLength(1);
+    expect(stored?.activeProjectId).toBe(starter.id);
+    expect(storage.dump().has(STORAGE_KEY)).toBe(true);
+    storage.setItem(STORAGE_KEY, '{not json');
+    expect(readStoredProjects(storage)).toBeNull();
+  });
+
+  it('reports write failures when storage throws', () => {
+    const broken = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('quota');
+      },
+    };
+    expect(writeStoredProjects({ version: 1, projects: [], activeProjectId: 'x' }, broken)).toBe(false);
+  });
+});

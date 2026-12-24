@@ -73,6 +73,7 @@ const layerBase = {
   h: z.number().positive().max(4096),
   z: z.number().int().min(-999).max(999).optional(),
   opacity: z.number().min(0).max(1).optional(),
+  rotate: z.number().min(-360).max(360).optional(),
   bind: z.record(z.string().min(1), z.string().min(1)).optional(),
   motion: layerMotionSchema.optional(),
 };

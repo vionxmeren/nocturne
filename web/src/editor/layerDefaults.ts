@@ -1,0 +1,302 @@
+import { DEMO_ASCII, type CardDoc, type Layer } from '@nocturne/core';
+import { cloneValue } from './project';
+
+export const LAYER_TYPES: Layer['type'][] = [
+  'identity',
+  'text',
+  'avatar',
+  'stat',
+  'tile',
+  'panel',
+  'bar-chart',
+  'heatmap',
+  'repo-card',
+  'language-bar',
+  'stats-panel',
+  'section-title',
+  'badge',
+  'divider',
+  'lines',
+];
+
+type LayerOf<K extends Layer['type']> = Extract<Layer, { type: K }>;
+
+const DEFAULTS: { [K in Layer['type']]: () => LayerOf<K> } = {
+  text: () =>
+    ({
+      id: 'text',
+      type: 'text',
+      x: 0,
+      y: 0,
+      w: 360,
+      h: 56,
+      props: { text: 'New text', variant: 'heading', size: 40 },
+    }) as LayerOf<'text'>,
+  identity: () =>
+    ({
+      id: 'identity',
+      type: 'identity',
+      x: 0,
+      y: 0,
+      w: 460,
+      h: 240,
+      props: {
+        first: 'Ada',
+        last: 'Lovelace',
+        eyebrow: 'Engineer · London',
+        bio: 'Builds small systems with clear edges.',
+        handle: 'ada',
+        website: 'ada.example',
+      },
+    }) as LayerOf<'identity'>,
+  lines: () =>
+    ({
+      id: 'lines',
+      type: 'lines',
+      x: 0,
+      y: 0,
+      w: 400,
+      h: 160,
+      props: { variant: 'staff', count: 5, opacity: 0.32 },
+    }) as LayerOf<'lines'>,
+  divider: () =>
+    ({
+      id: 'divider',
+      type: 'divider',
+      x: 0,
+      y: 0,
+      w: 320,
+      h: 24,
+      props: { label: 'Divider' },
+    }) as LayerOf<'divider'>,
+  panel: () =>
+    ({
+      id: 'panel',
+      type: 'panel',
+      x: 0,
+      y: 0,
+      w: 280,
+      h: 150,
+      props: { variant: 'outline', eyebrow: 'Panel', title: 'Title', caption: 'Caption text.' },
+    }) as LayerOf<'panel'>,
+  avatar: () =>
+    ({
+      id: 'avatar',
+      type: 'avatar',
+      x: 0,
+      y: 0,
+      w: 160,
+      h: 160,
+      props: { mode: 'ascii', ascii: DEMO_ASCII, color: 'accentBright', ring: true, shape: 'circle' },
+    }) as LayerOf<'avatar'>,
+  stat: () =>
+    ({
+      id: 'stat',
+      type: 'stat',
+      x: 0,
+      y: 0,
+      w: 260,
+      h: 130,
+      props: { eyebrow: 'Stat', value: 42, suffix: '', caption: 'Caption' },
+    }) as LayerOf<'stat'>,
+  tile: () =>
+    ({
+      id: 'tile',
+      type: 'tile',
+      x: 0,
+      y: 0,
+      w: 280,
+      h: 200,
+      props: { variant: 'solid', label: 'Stars', value: 0, suffix: '+', blurb: 'Short description.', arrow: true },
+      bind: { value: 'github.totals.stars' },
+    }) as LayerOf<'tile'>,
+  'bar-chart': () =>
+    ({
+      id: 'bar-chart',
+      type: 'bar-chart',
+      x: 0,
+      y: 0,
+      w: 460,
+      h: 220,
+      props: { eyebrow: 'Activity', meta: 'Last 12 months', showValues: false },
+      bind: { data: 'github.contributions.monthly' },
+    }) as LayerOf<'bar-chart'>,
+  heatmap: () =>
+    ({
+      id: 'heatmap',
+      type: 'heatmap',
+      x: 0,
+      y: 0,
+      w: 600,
+      h: 220,
+      props: { weeks: 26, eyebrow: 'Contributions', meta: 'Refreshed daily', showLegend: true, showMonths: true },
+      bind: { days: 'github.contributions.days' },
+    }) as LayerOf<'heatmap'>,
+  'repo-card': () =>
+    ({
+      id: 'repo-card',
+      type: 'repo-card',
+      x: 0,
+      y: 0,
+      w: 293.333,
+      h: 188,
+      props: { name: 'repository', description: '', language: 'TypeScript', stars: 0, forks: 0, variant: 'soft' },
+      bind: {
+        name: 'github.repos.0.name',
+        description: 'github.repos.0.description',
+        language: 'github.repos.0.language',
+        stars: 'github.repos.0.stars',
+        forks: 'github.repos.0.forks',
+      },
+    }) as LayerOf<'repo-card'>,
+  'language-bar': () =>
+    ({
+      id: 'language-bar',
+      type: 'language-bar',
+      x: 0,
+      y: 0,
+      w: 420,
+      h: 120,
+      props: { eyebrow: 'Languages', showLegend: true },
+      bind: { languages: 'github.languages' },
+    }) as LayerOf<'language-bar'>,
+  'stats-panel': () =>
+    ({
+      id: 'stats-panel',
+      type: 'stats-panel',
+      x: 0,
+      y: 0,
+      w: 560,
+      h: 240,
+      props: { eyebrow: 'Last 12 months', title: 'Contribution summary' },
+      bind: {
+        streak: 'github.contributions.currentStreak',
+        total: 'github.contributions.total',
+        activeDays: 'github.contributions.activeDays',
+        bestDay: 'github.contributions.bestDay.count',
+        monthly: 'github.contributions.monthly',
+      },
+    }) as LayerOf<'stats-panel'>,
+  'section-title': () =>
+    ({
+      id: 'section-title',
+      type: 'section-title',
+      x: 0,
+      y: 0,
+      w: 620,
+      h: 68,
+      props: { title: 'Selected', accent: 'work', index: '01', subtitle: 'Projects', align: 'start' },
+    }) as LayerOf<'section-title'>,
+  badge: () =>
+    ({
+      id: 'badge',
+      type: 'badge',
+      x: 0,
+      y: 0,
+      w: 140,
+      h: 28,
+      props: { label: 'Badge', dot: true },
+    }) as LayerOf<'badge'>,
+};
+
+/** Layers in paint order (lowest z first, then array order). */
+export function orderedLayers(card: CardDoc): Layer[] {
+  return card.layers
+    .map((layer, index) => ({ layer, index }))
+    .sort((a, b) => (a.layer.z ?? 0) - (b.layer.z ?? 0) || a.index - b.index)
+    .map((entry) => entry.layer);
+}
+
+/** Layers in panel order: topmost first. */
+export function layersTopDown(card: CardDoc): Layer[] {
+  return orderedLayers(card).reverse();
+}
+
+export function uniqueLayerId(card: CardDoc, type: Layer['type']): string {
+  const existing = new Set(card.layers.map((layer) => layer.id));
+  if (!existing.has(type)) return type;
+  let index = 2;
+  while (existing.has(`${type}-${index}`)) index += 1;
+  return `${type}-${index}`;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+export function clampLayerToCanvas(canvas: CardDoc['canvas'], x: number, y: number, w: number, h: number): { x: number; y: number } {
+  const maxX = Math.max(0, canvas.width - w);
+  const maxY = Math.max(0, canvas.height - h);
+  return {
+    x: Math.round(clamp(x, -Math.min(w, canvas.width), Math.max(maxX, 0)) * 100) / 100,
+    y: Math.round(clamp(y, -Math.min(h, canvas.height), Math.max(maxY, 0)) * 100) / 100,
+  };
+}
+
+export function createDefaultLayer(type: Layer['type'], card: CardDoc, point?: { x: number; y: number }): Layer {
+  const draft = cloneValue(DEFAULTS[type]());
+  const id = uniqueLayerId(card, type);
+  const offset = (card.layers.length % 5) * 16;
+  const position = point
+    ? { x: point.x - draft.w / 2, y: point.y - draft.h / 2 }
+    : { x: (card.canvas.width - draft.w) / 2 + offset - 32, y: (card.canvas.height - draft.h) / 2 + offset - 32 };
+  const clamped = clampLayerToCanvas(card.canvas, position.x, position.y, draft.w, draft.h);
+  const maxZ = card.layers.reduce((max, layer) => Math.max(max, layer.z ?? 0), 0);
+  draft.id = id;
+  draft.x = clamped.x;
+  draft.y = clamped.y;
+  draft.z = Math.max(0, maxZ + 1);
+  return draft;
+}
+
+export const BINDING_SUGGESTIONS: string[] = [
+  'github.user.login',
+  'github.user.name',
+  'github.user.bio',
+  'github.user.location',
+  'github.user.company',
+  'github.user.blog',
+  'github.user.followers',
+  'github.user.publicRepos',
+  'github.totals.stars',
+  'github.totals.forks',
+  'github.totals.followers',
+  'github.totals.publicRepos',
+  'github.contributions.total',
+  'github.contributions.activeDays',
+  'github.contributions.currentStreak',
+  'github.contributions.longestStreak',
+  'github.contributions.bestDay.count',
+  'github.contributions.bestDay.date',
+  'github.contributions.monthly',
+  'github.contributions.days',
+  'github.languages',
+  ...Array.from({ length: 6 }, (_, index) => [`github.repos.${index}.name`, `github.repos.${index}.description`, `github.repos.${index}.stars`, `github.repos.${index}.forks`, `github.repos.${index}.language`]).flat(),
+];
+
+export function layerSummary(layer: Layer): string {
+  const props = layer.props as Record<string, unknown>;
+  const pick = (key: string): string => (typeof props[key] === 'string' || typeof props[key] === 'number' ? String(props[key]) : '');
+  switch (layer.type) {
+    case 'text':
+      return pick('text');
+    case 'identity':
+      return [pick('first'), pick('last')].filter(Boolean).join(' ');
+    case 'section-title':
+      return pick('title');
+    case 'tile':
+      return pick('label');
+    case 'stat':
+      return pick('eyebrow') || pick('value');
+    case 'repo-card':
+      return pick('name');
+    case 'badge':
+      return pick('label');
+    case 'panel':
+      return pick('title') || pick('eyebrow');
+    case 'divider':
+      return pick('label');
+    default:
+      return '';
+  }
+}

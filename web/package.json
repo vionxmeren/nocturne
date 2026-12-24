@@ -1,0 +1,43 @@
+{
+  "name": "@nocturne/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Nocturne site and procedural profile-card editor.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.11",
+    "@floating-ui/dom": "^1.8.1",
+    "@keyline-icons/react": "^4.0.1",
+    "@nocturne/core": "*",
+    "@tanstack/react-virtual": "^3.15.4",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "uisfx": "^0.4.0",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.3.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

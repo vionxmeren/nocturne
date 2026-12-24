@@ -132,7 +132,8 @@ function renderTheme(doc: CardDoc, themeConfig: ThemeConfig | ThemeName | undefi
     const inner = renderLayerContent(layer, context);
     const wrapped = wrapWithMotion(inner, motion);
     const opacity = layer.opacity !== undefined ? ` opacity="${formatNumber(layer.opacity)}"` : '';
-    return `<g data-layer="${escapeXml(layer.id)}" transform="translate(${formatNumber(layer.x)} ${formatNumber(layer.y)})"${opacity}>${wrapped}</g>`;
+    const rotate = layer.rotate ? ` rotate(${formatNumber(layer.rotate)} ${formatNumber(layer.w / 2)} ${formatNumber(layer.h / 2)})` : '';
+    return `<g data-layer="${escapeXml(layer.id)}" transform="translate(${formatNumber(layer.x)} ${formatNumber(layer.y)})${rotate}"${opacity}>${wrapped}</g>`;
   });
 
   const styleBlock = css.length > 0 ? `<style>${css.join('\n')}</style>` : '';
