@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="460" viewBox="0 0 880 460" role="img" aria-labelledby="n-91e47610-title n-91e47610-desc"><title id="n-91e47610-title">nocturne-core-demo</title><desc id="n-91e47610-desc">Nocturne card &quot;nocturne-core-demo&quot; with 5 layers on a 880 by 460 canvas.</desc><defs><clipPath id="n-91e47610-frame-clip"><rect x="0" y="0" width="880" height="460" rx="14"/></clipPath><clipPath id="n-91e47610-rule-lines-lines-clip"><rect x="0" y="0" width="792" height="388"/></clipPath><linearGradient id="n-91e47610-identity-name-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#666BBD"/><stop offset="0.55" stop-color="#1A1A29"/><stop offset="1" stop-color="#666BBD"/></linearGradient><linearGradient id="n-91e47610-identity-sheen-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#666BBD" stop-opacity="0"/><stop offset="0.5" stop-color="#1A1A29" stop-opacity="0.85"/><stop offset="1" stop-color="#666BBD" stop-opacity="0"/></linearGradient><clipPath id="n-91e47610-identity-name-clip"><text x="0" y="84.4" font-family="Fraunces, Georgia, &apos;Times New Roman&apos;, serif" font-size="60" font-weight="500"><tspan>Ada</tspan><tspan dx="10.8" font-style="italic">Lovelace</tspan></text></clipPath></defs><style>@keyframes n-91e47610-rule-lines-drift-kf { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(4px); } }
+.n-91e47610-rule-lines-drift { animation: n-91e47610-rule-lines-drift-kf 14s ease-in-out 0s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-91e47610-rule-lines-drift { animation: none !important; } }
+@keyframes n-91e47610-tile-opacity-kf {
+  0% { opacity: 0; animation-timing-function: ease-out; }
+  7.1429% { opacity: 0; animation-timing-function: ease-out; }
+  22.619% { opacity: 1; }
+  100% { opacity: 1; }
+}
+.n-91e47610-tile-opacity { animation: n-91e47610-tile-opacity-kf 4.2s linear 0s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-91e47610-tile-opacity { animation: none !important; } }
+@keyframes n-91e47610-tile-scale-kf {
+  0% { transform: scale(0.96); animation-timing-function: ease-out; }
+  7.1429% { transform: scale(0.96); animation-timing-function: ease-out; }
+  22.619% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+.n-91e47610-tile-scale { animation: n-91e47610-tile-scale-kf 4.2s linear 0s infinite both; transform-origin: center; transform-box: fill-box; }
+@media (prefers-reduced-motion: reduce) { .n-91e47610-tile-scale { animation: none !important; } }
+@keyframes n-91e47610-identity-opacity-kf {
+  0% { opacity: 0; animation-timing-function: ease-out; }
+  17.8571% { opacity: 1; }
+  100% { opacity: 1; }
+}
+.n-91e47610-identity-opacity { animation: n-91e47610-identity-opacity-kf 4.2s linear 0s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-91e47610-identity-opacity { animation: none !important; } }
+@keyframes n-91e47610-identity-y-kf {
+  0% { transform: translateY(18px); animation-timing-function: ease-out; }
+  17.8571% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+.n-91e47610-identity-y { animation: n-91e47610-identity-y-kf 4.2s linear 0s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-91e47610-identity-y { animation: none !important; } }
+@keyframes n-91e47610-identity-live-kf { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.n-91e47610-identity-live { animation: n-91e47610-identity-live-kf 2.8s ease-in-out 0s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-91e47610-identity-live { animation: none !important; opacity: 1; } }
+@keyframes n-91e47610-identity-sheen-kf { 0% { transform: translateX(0px); } 60%, 100% { transform: translateX(267.5px); } }
+.n-91e47610-identity-sheen { animation: n-91e47610-identity-sheen-kf 4.2s ease-in-out 0.9s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-91e47610-identity-sheen { animation: none !important; visibility: hidden; } }
+@keyframes n-91e47610-divider-opacity-kf {
+  0% { opacity: 0; animation-timing-function: ease-out; }
+  8.3333% { opacity: 0; animation-timing-function: ease-out; }
+  22.619% { opacity: 1; }
+  100% { opacity: 1; }
+}
+.n-91e47610-divider-opacity { animation: n-91e47610-divider-opacity-kf 4.2s linear 0s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-91e47610-divider-opacity { animation: none !important; } }
+@keyframes n-91e47610-statement-fill-kf {
+  0% { color: #4C51A0; animation-timing-function: linear; }
+  11.9048% { color: #4C51A0; animation-timing-function: linear; }
+  26.1905% { color: #666BBD; }
+  100% { color: #666BBD; }
+}
+.n-91e47610-statement-fill { animation: n-91e47610-statement-fill-kf 4.2s linear 0s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-91e47610-statement-fill { animation: none !important; } }
+@keyframes n-91e47610-statement-opacity-kf {
+  0% { opacity: 0; animation-timing-function: ease-out; }
+  11.9048% { opacity: 0; animation-timing-function: ease-out; }
+  26.1905% { opacity: 1; }
+  100% { opacity: 1; }
+}
+.n-91e47610-statement-opacity { animation: n-91e47610-statement-opacity-kf 4.2s linear 0s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-91e47610-statement-opacity { animation: none !important; } }
+@keyframes n-91e47610-statement-y-kf {
+  0% { transform: translateY(12px); animation-timing-function: ease-out; }
+  11.9048% { transform: translateY(12px); animation-timing-function: ease-out; }
+  26.1905% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+.n-91e47610-statement-y { animation: n-91e47610-statement-y-kf 4.2s linear 0s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-91e47610-statement-y { animation: none !important; } }</style><rect x="0" y="0" width="880" height="460" rx="14" fill="#ECECF8"/><g clip-path="url(#n-91e47610-frame-clip)"><g data-layer="rule-lines" transform="translate(44 36)"><g clip-path="url(#n-91e47610-rule-lines-lines-clip)" opacity="0.28" class="n-91e47610-rule-lines-drift"><line x1="0" y1="64.67" x2="792" y2="64.67" stroke="#C6C7E2" stroke-width="1"/><line x1="0" y1="129.33" x2="792" y2="129.33" stroke="#C6C7E2" stroke-width="1"/><line x1="0" y1="194" x2="792" y2="194" stroke="#C6C7E2" stroke-width="1"/><line x1="0" y1="258.67" x2="792" y2="258.67" stroke="#C6C7E2" stroke-width="1"/><line x1="0" y1="323.33" x2="792" y2="323.33" stroke="#C6C7E2" stroke-width="1"/></g></g><g data-layer="tile" transform="translate(576 76)"><g class="n-91e47610-tile-opacity" style="opacity: 1"><g class="n-91e47610-tile-scale" style="transform: scale(1)"><rect x="0.5" y="0.5" width="235" height="151" rx="14" fill="#DFDFF0" stroke="#C6C7E2" stroke-width="1"/><text x="22" y="32" font-family="JetBrains Mono, ui-monospace, &apos;SFMono-Regular&apos;, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="1.6" fill="#4C51A0">CORE PROFILE</text><text x="22" y="65.84" font-family="Fraunces, Georgia, &apos;Times New Roman&apos;, serif" font-size="26" font-weight="500" fill="#1A1A29">Dusk</text><text x="22" y="93.12" font-family="Inter, system-ui, -apple-system, &apos;Segoe UI&apos;, sans-serif" font-size="14" fill="#5C5E87">Token-driven surfaces,</text><text x="22" y="114.12" font-family="Inter, system-ui, -apple-system, &apos;Segoe UI&apos;, sans-serif" font-size="14" fill="#5C5E87">rules and quiet motion.</text></g></g></g><g data-layer="identity" transform="translate(66 70)"><g class="n-91e47610-identity-opacity" style="opacity: 1"><g class="n-91e47610-identity-y" style="transform: translateY(0px)"><circle cx="4" cy="10" r="3" fill="#4C51A0" class="n-91e47610-identity-live"/><text x="15" y="14" font-family="JetBrains Mono, ui-monospace, &apos;SFMono-Regular&apos;, Menlo, monospace" font-size="10.5" font-weight="500" letter-spacing="1.6" fill="#5C5E87">ENGINEER · LONDON</text><text x="0" y="84.4" font-family="Fraunces, Georgia, &apos;Times New Roman&apos;, serif" font-size="60" font-weight="500" fill="#1A1A29"><tspan>Ada</tspan><tspan dx="10.8" font-style="italic" fill="url(#n-91e47610-identity-name-grad)">Lovelace</tspan></text><g clip-path="url(#n-91e47610-identity-name-clip)"><rect class="n-91e47610-identity-sheen" x="120.8" y="34" width="22" height="72" fill="url(#n-91e47610-identity-sheen-grad)"/></g><text x="0" y="118.7" font-family="Inter, system-ui, -apple-system, &apos;Segoe UI&apos;, sans-serif" font-size="15" fill="#5C5E87">Builds small systems with clear edges. Writes about type, layout</text><text x="0" y="141.7" font-family="Inter, system-ui, -apple-system, &apos;Segoe UI&apos;, sans-serif" font-size="15" fill="#5C5E87">and cards that compose themselves.</text><g><text x="0" y="248" font-family="JetBrains Mono, ui-monospace, &apos;SFMono-Regular&apos;, Menlo, monospace" font-size="12.5" font-weight="500" fill="#4C51A0">@octocat</text><text x="81.67" y="248" font-family="JetBrains Mono, ui-monospace, &apos;SFMono-Regular&apos;, Menlo, monospace" font-size="12" fill="#5C5E87">ada.example</text><path d="M 0 6 L 6 0 M 0 0 H 6 V 6" transform="translate(163.14 240)" fill="none" stroke="#4C51A0" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g><g data-layer="divider" transform="translate(66 336)"><g class="n-91e47610-divider-opacity" style="opacity: 1"><g><line x1="0" y1="11" x2="325.64" y2="11" stroke="#C6C7E2" stroke-width="1"/><line x1="420.36" y1="11" x2="746" y2="11" stroke="#C6C7E2" stroke-width="1"/><rect x="329.64" y="2" width="86.72" height="18" fill="#ECECF8"/><text x="373" y="14.5" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, &apos;SFMono-Regular&apos;, Menlo, monospace" font-size="10" font-weight="500" letter-spacing="0.16em" fill="#5C5E87">FIELD NOTES</text></g></g></g><g data-layer="statement" transform="translate(66 374)"><g class="n-91e47610-statement-fill" style="color: #666BBD"><g class="n-91e47610-statement-opacity" style="opacity: 1"><g class="n-91e47610-statement-y" style="transform: translateY(0px)"><text font-family="Fraunces, Georgia, &apos;Times New Roman&apos;, serif" font-size="30" font-weight="500" fill="currentColor" text-anchor="start"><tspan x="0" y="24.6">Cards that compose themselves.</tspan></text></g></g></g></g></g></svg>

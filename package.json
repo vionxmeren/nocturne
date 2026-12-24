@@ -8,13 +8,14 @@
     "node": ">=24"
   },
   "workspaces": [
-    "docs"
+    "docs",
+    "packages/*"
   ],
   "scripts": {
     "docs:dev": "npm run dev --workspace docs",
     "docs:build": "npm run build --workspace docs",
     "docs:preview": "npm run preview --workspace docs",
-    "lint:md": "markdownlint-cli2 \"**/*.{md,mdx}\" \"#node_modules\" \"#docs/dist\" \"#docs/.astro\" \"#CHANGELOG.md\"",
+    "lint:md": "markdownlint-cli2 \"**/*.{md,mdx}\" \"#**/node_modules\" \"#docs/dist\" \"#docs/.astro\" \"#CHANGELOG.md\"",
     "lint:yaml": "yamllint -c .yamllint.yml .github",
     "lint:actions": "zizmor .github/workflows",
     "lint:spell": "typos",
@@ -25,8 +26,10 @@
     "brand:export": "node scripts/render-brand.mjs",
     "init": "node scripts/init.mjs",
     "setup:github": "node scripts/setup-github.mjs",
-    "test": "node --test scripts/check-i18n.test.mjs scripts/init.test.mjs scripts/setup-github.test.mjs",
-    "check": "npm run lint:md && npm run lint:i18n && npm test && npm run docs:build"
+    "test": "node --test scripts/check-i18n.test.mjs scripts/init.test.mjs scripts/setup-github.test.mjs && npm test --workspace @nocturne/core",
+    "typecheck": "npm run typecheck --workspace @nocturne/core",
+    "demo:core": "npm run build --workspace @nocturne/core && npm run demo --workspace @nocturne/core",
+    "check": "npm run lint:md && npm run lint:i18n && npm run typecheck && npm test && npm run docs:build"
   },
   "devDependencies": {
     "@lhci/cli": "^0.18.0",

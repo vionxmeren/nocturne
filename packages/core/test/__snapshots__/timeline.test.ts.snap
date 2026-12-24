@@ -1,0 +1,240 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`timeline compiler > compiles tracks to CSS keyframes, loops, transforms and SMIL samples 1`] = `
+{
+  "countUp": {
+    "finalValue": 120,
+    "frames": [
+      {
+        "t": 0,
+        "v": 0,
+      },
+      {
+        "t": 0.08333333333333333,
+        "v": 16.178223820985572,
+      },
+      {
+        "t": 0.16666666666666666,
+        "v": 31.240832253641706,
+      },
+      {
+        "t": 0.25,
+        "v": 45.37658497956501,
+      },
+      {
+        "t": 0.3333333333333333,
+        "v": 58.60187336051852,
+      },
+      {
+        "t": 0.4166666666666667,
+        "v": 70.88385317291387,
+      },
+      {
+        "t": 0.5,
+        "v": 82.1571696944831,
+      },
+      {
+        "t": 0.5833333333333334,
+        "v": 92.32619745994779,
+      },
+      {
+        "t": 0.6666666666666666,
+        "v": 101.26032008807402,
+      },
+      {
+        "t": 0.75,
+        "v": 108.78424308657797,
+      },
+      {
+        "t": 0.8333333333333334,
+        "v": 114.66021233888316,
+      },
+      {
+        "t": 0.9166666666666666,
+        "v": 118.55792750842352,
+      },
+      {
+        "t": 1,
+        "v": 120,
+      },
+      {
+        "t": 1.0833333333333333,
+        "v": 120,
+      },
+      {
+        "t": 1.1666666666666667,
+        "v": 120,
+      },
+      {
+        "t": 1.25,
+        "v": 120,
+      },
+      {
+        "t": 1.3333333333333333,
+        "v": 120,
+      },
+      {
+        "t": 1.4166666666666667,
+        "v": 120,
+      },
+      {
+        "t": 1.5,
+        "v": 120,
+      },
+      {
+        "t": 1.5833333333333333,
+        "v": 120,
+      },
+      {
+        "t": 1.6666666666666667,
+        "v": 120,
+      },
+      {
+        "t": 1.75,
+        "v": 120,
+      },
+      {
+        "t": 1.8333333333333333,
+        "v": 120,
+      },
+      {
+        "t": 1.9166666666666667,
+        "v": 120,
+      },
+      {
+        "t": 2,
+        "v": 120,
+      },
+    ],
+    "smil": "<set begin="0s" to="0"/><set begin="0.08s" to="16.18"/><set begin="0.17s" to="31.24"/><set begin="0.25s" to="45.38"/><set begin="0.33s" to="58.6"/><set begin="0.42s" to="70.88"/><set begin="0.5s" to="82.16"/><set begin="0.58s" to="92.33"/><set begin="0.67s" to="101.26"/><set begin="0.75s" to="108.78"/><set begin="0.83s" to="114.66"/><set begin="0.92s" to="118.56"/><set begin="1s" to="120"/><set begin="1.08s" to="120"/><set begin="1.17s" to="120"/><set begin="1.25s" to="120"/><set begin="1.33s" to="120"/><set begin="1.42s" to="120"/><set begin="1.5s" to="120"/><set begin="1.58s" to="120"/><set begin="1.67s" to="120"/><set begin="1.75s" to="120"/><set begin="1.83s" to="120"/><set begin="1.92s" to="120"/><set begin="2s" to="120"/>",
+  },
+  "css": "@keyframes n-test-hero-fill-kf {
+  0% { color: accent; }
+  30% { color: accentBright; }
+  100% { color: accentBright; }
+}
+.n-test-hero-fill { animation: n-test-hero-fill-kf 2s linear 0s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-test-hero-fill { animation: none !important; } }
+@keyframes n-test-hero-opacity-kf {
+  0% { opacity: 0; animation-timing-function: ease-out; }
+  30% { opacity: 1; }
+  100% { opacity: 1; }
+}
+.n-test-hero-opacity { animation: n-test-hero-opacity-kf 2s linear 0s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-test-hero-opacity { animation: none !important; } }
+@keyframes n-test-hero-x-kf {
+  0% { transform: translateX(-12px); animation-timing-function: linear; }
+  30% { transform: translateX(0px); }
+  100% { transform: translateX(0px); }
+}
+.n-test-hero-x { animation: n-test-hero-x-kf 2s linear 0s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-test-hero-x { animation: none !important; } }
+@keyframes n-test-hero-y-kf {
+  0% { transform: translateY(16px); animation-timing-function: ease-out; }
+  30% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+.n-test-hero-y { animation: n-test-hero-y-kf 2s linear 0s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-test-hero-y { animation: none !important; } }
+@keyframes n-test-hero-scale-kf {
+  0% { transform: scale(0.9); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  10% { transform: scale(0.9); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  40% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+.n-test-hero-scale { animation: n-test-hero-scale-kf 2s linear 0s infinite both; transform-origin: center; transform-box: fill-box; }
+@media (prefers-reduced-motion: reduce) { .n-test-hero-scale { animation: none !important; } }
+@keyframes n-test-hero-rotate-kf {
+  0% { transform: rotate(-4deg); animation-timing-function: ease-in-out; }
+  30% { transform: rotate(0deg); }
+  100% { transform: rotate(0deg); }
+}
+.n-test-hero-rotate { animation: n-test-hero-rotate-kf 2s linear 0s infinite both; transform-origin: center; transform-box: fill-box; }
+@media (prefers-reduced-motion: reduce) { .n-test-hero-rotate { animation: none !important; } }",
+  "wrappers": [
+    {
+      "animationName": "n-test-hero-fill-kf",
+      "baseStyle": "color: accentBright",
+      "className": "n-test-hero-fill",
+      "css": "@keyframes n-test-hero-fill-kf {
+  0% { color: accent; }
+  30% { color: accentBright; }
+  100% { color: accentBright; }
+}
+.n-test-hero-fill { animation: n-test-hero-fill-kf 2s linear 0s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-test-hero-fill { animation: none !important; } }",
+      "property": "fill",
+    },
+    {
+      "animationName": "n-test-hero-opacity-kf",
+      "baseStyle": "opacity: 1",
+      "className": "n-test-hero-opacity",
+      "css": "@keyframes n-test-hero-opacity-kf {
+  0% { opacity: 0; animation-timing-function: ease-out; }
+  30% { opacity: 1; }
+  100% { opacity: 1; }
+}
+.n-test-hero-opacity { animation: n-test-hero-opacity-kf 2s linear 0s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-test-hero-opacity { animation: none !important; } }",
+      "property": "opacity",
+    },
+    {
+      "animationName": "n-test-hero-x-kf",
+      "baseStyle": "transform: translateX(0px)",
+      "className": "n-test-hero-x",
+      "css": "@keyframes n-test-hero-x-kf {
+  0% { transform: translateX(-12px); animation-timing-function: linear; }
+  30% { transform: translateX(0px); }
+  100% { transform: translateX(0px); }
+}
+.n-test-hero-x { animation: n-test-hero-x-kf 2s linear 0s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-test-hero-x { animation: none !important; } }",
+      "property": "x",
+    },
+    {
+      "animationName": "n-test-hero-y-kf",
+      "baseStyle": "transform: translateY(0px)",
+      "className": "n-test-hero-y",
+      "css": "@keyframes n-test-hero-y-kf {
+  0% { transform: translateY(16px); animation-timing-function: ease-out; }
+  30% { transform: translateY(0px); }
+  100% { transform: translateY(0px); }
+}
+.n-test-hero-y { animation: n-test-hero-y-kf 2s linear 0s infinite both; }
+@media (prefers-reduced-motion: reduce) { .n-test-hero-y { animation: none !important; } }",
+      "property": "y",
+    },
+    {
+      "animationName": "n-test-hero-scale-kf",
+      "baseStyle": "transform: scale(1)",
+      "className": "n-test-hero-scale",
+      "css": "@keyframes n-test-hero-scale-kf {
+  0% { transform: scale(0.9); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  10% { transform: scale(0.9); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  40% { transform: scale(1); }
+  100% { transform: scale(1); }
+}
+.n-test-hero-scale { animation: n-test-hero-scale-kf 2s linear 0s infinite both; transform-origin: center; transform-box: fill-box; }
+@media (prefers-reduced-motion: reduce) { .n-test-hero-scale { animation: none !important; } }",
+      "property": "scale",
+    },
+    {
+      "animationName": "n-test-hero-rotate-kf",
+      "baseStyle": "transform: rotate(0deg)",
+      "className": "n-test-hero-rotate",
+      "css": "@keyframes n-test-hero-rotate-kf {
+  0% { transform: rotate(-4deg); animation-timing-function: ease-in-out; }
+  30% { transform: rotate(0deg); }
+  100% { transform: rotate(0deg); }
+}
+.n-test-hero-rotate { animation: n-test-hero-rotate-kf 2s linear 0s infinite both; transform-origin: center; transform-box: fill-box; }
+@media (prefers-reduced-motion: reduce) { .n-test-hero-rotate { animation: none !important; } }",
+      "property": "rotate",
+    },
+  ],
+}
+`;
+
+exports[`timeline compiler > samples countUp frames at a fixed rate 1`] = `"<set begin="0s" to="0"/><set begin="0.08s" to="1"/><set begin="0.17s" to="2"/><set begin="0.25s" to="3"/><set begin="0.33s" to="4"/><set begin="0.42s" to="5"/><set begin="0.5s" to="6"/><set begin="0.58s" to="7"/><set begin="0.67s" to="8"/><set begin="0.75s" to="9"/><set begin="0.83s" to="10"/><set begin="0.92s" to="11"/><set begin="1s" to="12"/>"`;
+
+exports[`timeline compiler > wraps content in deterministic nested groups 1`] = `"<g class="n-test-hero-fill" style="color: accentBright"><g class="n-test-hero-opacity" style="opacity: 1"><g class="n-test-hero-x" style="transform: translateX(0px)"><g class="n-test-hero-y" style="transform: translateY(0px)"><g class="n-test-hero-scale" style="transform: scale(1)"><g class="n-test-hero-rotate" style="transform: rotate(0deg)"><rect/></g></g></g></g></g></g>"`;
