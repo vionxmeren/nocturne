@@ -331,3 +331,147 @@ describe('editor store: cards, projects and persistence', () => {
     state().zoomToSelection();
   });
 });
+
+describe('editor store: B4 timeline, themes and remix', () => {
+  it('adds, edits, eases, and deletes keyframes with validated values', () => {
+    const layer = state().addLayer('badge');
+    const added = state().addKeyframe(layer.id, 'opacity', 0.4, 0.5);
+    expect(added).toEqual({ layerId: layer.id, property: 'opacity', index: 0 });
+    expect(card().layers[0]!.motion?.tracks[0]).toEqual({ property: 'opacity', keys: [{ t: 0.4, v: 0.5 }] });
+    expect(state().keySelection).toEqual([added]);
+
+    // Values are clamped to schema limits: opacity 0..1, scale > 0.
+    const clampedOpacity = state().addKeyframe(layer.id, 'opacity', 1.2, 9);
+    expect(clampedOpacity).toEqual({ layerId: layer.id, property: 'opacity', index: 1 });
+    expect(card().layers[0]!.motion?.tracks[0]!.keys[1]).toEqual({ t: 1.2, v: 1 });
+    const scaleRef = state().addKeyframe(layer.id, 'scale', 0.2, -3)!;
+    expect(card().layers[0]!.motion?.tracks.find((track) => track.property === 'scale')!.keys[0]!.v).toBe(0.01);
+    const fillRef = state().addKeyframe(layer.id, 'fill', 0.1, 'not a color')!;
+    expect(card().layers[0]!.motion?.tracks.find((track) => track.property === 'fill')!.keys[0]!.v).toBe('accent');
+    state().deleteKeyframes([fillRef]);
+    expect(card().layers[0]!.motion?.tracks.some((track) => track.property === 'fill')).toBe(false);
+
+    // Moving the middle key reorders the track and returns the new index.
+    const moved = state().updateKeyframe(added!, { time: 2.5, value: 0.25 });
+    expect(moved).toEqual({ layerId: layer.id, property: 'opacity', index: 1 });
+    expect(card().layers[0]!.motion!.tracks[0]!.keys).toEqual([
+      { t: 1.2, v: 1 },
+      { t: 2.5, v: 0.25 },
+    ]);
+    // Time is clamped to the timeline duration.
+    const clampedTime = state().updateKeyframe(moved!, { time: 99 })!;
+    expect(card().layers[0]!.motion!.tracks[0]!.keys.at(-1)!.t).toBe(3);
+
+    state().setKeyframeEase([clampedTime], 'ease-out');
+    expect(card().layers[0]!.motion!.tracks[0]!.keys.at(-1)!.ease).toBe('ease-out');
+    state().setKeyframeEase([clampedTime], null);
+    expect('ease' in card().layers[0]!.motion!.tracks[0]!.keys.at(-1)!).toBe(false);
+    state().setKeyframeEase([clampedTime], 'not-an-easing' as never);
+    expect('ease' in card().layers[0]!.motion!.tracks[0]!.keys.at(-1)!).toBe(false);
+
+    expect(state().deleteKeyframes()).toBe(1);
+    expect(card().layers[0]!.motion?.tracks.find((track) => track.property === 'opacity')!.keys).toEqual([{ t: 1.2, v: 1 }]);
+    expect(scaleRef.index).toBe(0);
+    state().setKeySelection([
+      { layerId: layer.id, property: 'opacity', index: 0 },
+      { layerId: layer.id, property: 'scale', index: 0 },
+    ]);
+    expect(state().deleteKeyframes()).toBe(2);
+    expect(card().layers[0]!.motion).toBeUndefined();
+    expect(state().keySelection).toEqual([]);
+    expect(state().undo()).toBe(true);
+    const restoredTracks = card().layers[0]!.motion?.tracks ?? [];
+    expect(restoredTracks.flatMap((track) => track.keys)).toHaveLength(2);
+  });
+
+  it('applies motion presets to selected layers and expands the timeline rows', () => {
+    const a = state().addLayer('badge');
+    const b = state().addLayer('text');
+    state().setSelection([a.id, b.id]);
+    state().setPlayhead(0.5);
+    const count = state().applyPresetToSelection('pop');
+    expect(count).toBe(2);
+    for (const layer of card().layers) {
+      const properties = layer.motion?.tracks.map((track) => track.property).sort();
+      expect(properties).toEqual(['opacity', 'scale']);
+      for (const track of layer.motion!.tracks) {
+        for (const key of track.keys) {
+          expect(key.t).toBeGreaterThanOrEqual(0.5);
+          expect(key.t).toBeLessThanOrEqual(3);
+        }
+      }
+    }
+    // Staggered: the second selected layer starts after the first.
+    const firstStart = Math.min(...card().layers[0]!.motion!.tracks[0]!.keys.map((key) => key.t));
+    const secondStart = Math.min(...card().layers[1]!.motion!.tracks[0]!.keys.map((key) => key.t));
+    expect(secondStart).toBeGreaterThan(firstStart);
+    state().undo();
+    expect(card().layers.every((layer) => layer.motion === undefined)).toBe(true);
+    state().toggleTimelineLayer(a.id);
+    expect(state().expandedTimelineLayers).toContain(a.id);
+  });
+
+  it('overrides and resets theme tokens per theme with undo history', () => {
+    expect(state().updateThemeToken('dusk', 'iris', '#ff00aa', 'theme-token:dusk:iris')).toBe(true);
+    expect(state().updateThemeToken('dusk', 'iris', '#FF00AB', 'theme-token:dusk:iris')).toBe(true);
+    expect(project().themeOverrides.dusk.iris).toBe('#FF00AB');
+    expect(state().past.filter((entry) => entry.label === 'Edit theme')).toHaveLength(1);
+    expect(state().updateThemeToken('dusk', 'unknown', '#ffffff')).toBe(false);
+    expect(state().updateThemeToken('paper', 'violet', 'url(javascript:1)')).toBe(false);
+    expect(state().updateThemeToken('paper', 'violet', 'rgb(80, 90, 180)')).toBe(true);
+    expect(project().themeOverrides.paper.violet).toBe('rgb(80, 90, 180)');
+    state().updateThemeToken('dusk', 'iris', null);
+    expect(project().themeOverrides.dusk.iris).toBeUndefined();
+    state().resetTheme('paper');
+    expect(project().themeOverrides.paper).toEqual({});
+    expect(state().undo()).toBe(true);
+    expect(project().themeOverrides.paper.violet).toBe('rgb(80, 90, 180)');
+  });
+
+  it('remixes style deterministically and undoes in one step', () => {
+    state().addLayer('badge');
+    state().addLayer('text');
+    const snapshot = () => JSON.stringify({ cards: project().cards, themeOverrides: project().themeOverrides, remixSeed: project().remixSeed });
+    const before = snapshot();
+    const seed = state().remixProject();
+    expect(seed).toBe(1);
+    expect(project().remixSeed).toBe(1);
+    expect(Object.keys(project().themeOverrides.dusk).length).toBeGreaterThan(0);
+    expect(Object.keys(project().themeOverrides.paper).length).toBeGreaterThan(0);
+    expect(snapshot()).not.toBe(before);
+    for (const layer of card().layers) expect(layer.motion?.tracks.length).toBeGreaterThan(0);
+    expect(state().past.at(-1)?.label).toBe('Remix project');
+    const after = snapshot();
+    let seenDifferent = false;
+    for (let next = 2; next <= 6; next += 1) {
+      state().remixProject(next);
+      expect(project().remixSeed).toBe(next);
+      if (snapshot() !== after) seenDifferent = true;
+    }
+    expect(seenDifferent).toBe(true);
+    for (let step = 0; step < 6; step += 1) state().undo();
+    expect(snapshot()).toBe(before);
+  });
+
+  it('creates a starter project from live GitHub data', () => {
+    const id = state().createProjectFromStarter({
+      username: 'grace',
+      snapshot: { ...project().github.snapshot, user: { ...project().github.snapshot.user, login: 'grace', name: 'Grace Hopper' } },
+      template: 'portrait',
+      theme: 'paper',
+      density: 'compact',
+      cardSet: 'compact',
+      seed: 3,
+    });
+    expect(state().activeProjectId).toBe(id);
+    expect(project().name).toContain('starter');
+    const heroIdentity = project().cards[0]!.layers.find((layer) => layer.type === 'identity');
+    expect(heroIdentity?.type === 'identity' ? heroIdentity.props.first : '').toBe('Grace Hopper');
+    expect(project().theme).toBe('paper');
+    expect(project().github.username).toBe('grace');
+    expect(project().remixSeed).toBe(3);
+    expect(project().cards.length).toBeGreaterThanOrEqual(6);
+    expect(state().playing).toBe(true);
+    expect(state().modal).toBeNull();
+  });
+});

@@ -154,26 +154,15 @@ export interface ContrastCheck {
   passesAA: boolean;
 }
 
+export function contrastChecksForTheme(config?: ThemeConfig | ThemeName): ContrastCheck[] {
+  const theme = resolveTheme(config);
+  const check = (foreground: string, background: string): ContrastCheck => {
+    const ratio = contrastRatio(theme.color(foreground), theme.color(background));
+    return { foreground, background, ratio, passesAA: ratio >= 4.5 };
+  };
+  return [check('text', 'card'), check('muted', 'card'), check('accent', 'card')];
+}
+
 export function themeContrastChecks(theme: ThemeName): ContrastCheck[] {
-  const themeColor = (role: string) => resolveTheme(theme).color(role);
-  return [
-    {
-      foreground: 'text',
-      background: 'card',
-      ratio: contrastRatio(themeColor('text'), themeColor('card')),
-      passesAA: contrastRatio(themeColor('text'), themeColor('card')) >= 4.5,
-    },
-    {
-      foreground: 'muted',
-      background: 'card',
-      ratio: contrastRatio(themeColor('muted'), themeColor('card')),
-      passesAA: contrastRatio(themeColor('muted'), themeColor('card')) >= 4.5,
-    },
-    {
-      foreground: 'accent',
-      background: 'card',
-      ratio: contrastRatio(themeColor('accent'), themeColor('card')),
-      passesAA: contrastRatio(themeColor('accent'), themeColor('card')) >= 4.5,
-    },
-  ];
+  return contrastChecksForTheme(theme);
 }

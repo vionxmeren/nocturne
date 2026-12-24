@@ -7,6 +7,7 @@ import {
   Language,
   Moon,
   PanelsTopLeft as Layout,
+  Paintbrush,
   PanelLeft,
   PanelRight,
   Play,
@@ -14,6 +15,7 @@ import {
   Redo,
   Search,
   Settings,
+  Shuffle,
   Sun,
   Undo,
   Upload,
@@ -64,8 +66,8 @@ export function TopBar() {
   const undo = useEditorStore((state) => state.undo);
   const redo = useEditorStore((state) => state.redo);
   const replayCard = useEditorStore((state) => state.replayCard);
-  const createStarterProjectAction = useEditorStore((state) => state.createStarterProjectAction);
   const createBlankProjectAction = useEditorStore((state) => state.createBlankProjectAction);
+  const remixProject = useEditorStore((state) => state.remixProject);
   const exportProjectJson = useEditorStore((state) => state.exportProjectJson);
   const importProjectFromJson = useEditorStore((state) => state.importProjectFromJson);
   const zoom = useEditorStore((state) => state.zoom);
@@ -209,9 +211,8 @@ export function TopBar() {
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() => {
-              createStarterProjectAction(t('left.templateStarter'));
-              playSound('success');
-              showToast(t('toast.templateOpened', { name: t('left.templateStarter') }), 'success');
+              setModal('starter');
+              playSound('open');
             }}
           >
             <Plus className="size-4" aria-hidden="true" />
@@ -234,6 +235,26 @@ export function TopBar() {
           >
             <Layout className="size-4" aria-hidden="true" />
             {t('topbar.newFromTemplate')}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            onSelect={() => {
+              setModal('theme');
+              playSound('open');
+            }}
+          >
+            <Paintbrush className="size-4" aria-hidden="true" />
+            {t('topbar.themeStudio')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() => {
+              const seed = remixProject();
+              showToast(t('toast.remixed', { seed }), 'success');
+              playSound('drop');
+            }}
+          >
+            <Shuffle className="size-4" aria-hidden="true" />
+            {t('topbar.remix')}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={handleExport}>

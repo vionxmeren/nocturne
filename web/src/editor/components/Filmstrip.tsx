@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
 import { activeProjectOf, activeCardOf, useEditorStore } from '../store';
-import { projectData } from '../project';
+import { projectData, projectThemeConfig } from '../project';
 import { TemplateThumb } from './TemplateThumb';
 
 function reorderNames(cards: { name: string }[], next: string[]): { from: number; to: number } | null {
@@ -142,7 +142,7 @@ export function CardFilmstrip() {
                 <TemplateThumb
                   doc={item}
                   data={data}
-                  theme={previewTheme}
+                  theme={projectThemeConfig(project, previewTheme)}
                   className="rounded-md border-border/60"
                 />
                 <span className={cn('truncate px-0.5 text-[11px] font-medium', active ? 'text-foreground' : 'text-muted-foreground')}>

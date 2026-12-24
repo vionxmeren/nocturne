@@ -33,12 +33,14 @@
     "init": "node scripts/init.mjs",
     "setup:github": "node scripts/setup-github.mjs",
     "test": "npm run build --workspace @nocturne/core && node --test scripts/check-i18n.test.mjs scripts/init.test.mjs scripts/setup-github.test.mjs && npm test --workspace @nocturne/core && npm test --workspace @nocturne/web",
+    "test:e2e": "playwright test",
     "typecheck": "npm run build --workspace @nocturne/core && npm run typecheck --workspace @nocturne/core && npm run typecheck --workspace @nocturne/web",
     "demo:core": "npm run build --workspace @nocturne/core && npm run demo --workspace @nocturne/core",
     "check": "npm run lint:md && npm run lint:i18n && npm run tokens:check && npm run typecheck && npm test && npm run docs:build && npm run web:build"
   },
   "devDependencies": {
     "@lhci/cli": "^0.18.0",
+    "@playwright/test": "^1.66.1",
     "cookie": "^2.0.2",
     "lefthook": "^2.3.3",
     "markdownlint-cli2": "^0.25.0",

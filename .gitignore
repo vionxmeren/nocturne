@@ -8,6 +8,9 @@ dist/
 .env.*
 !.env.example
 coverage/
+test-results/
+playwright-report/
+blob-report/
 *.log
 npm-debug.log*
 .DS_Store

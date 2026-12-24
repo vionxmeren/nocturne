@@ -60,7 +60,8 @@ import {
 } from '../geometry';
 import { inlineTextProp, inlineTextValue } from '../inline';
 import { LAYER_TYPES, layersTopDown } from '../layerDefaults';
-import { projectData } from '../project';
+import { timelineDurationOf } from '../motion';
+import { projectData, projectThemeConfig } from '../project';
 import {
   activeCardOf,
   activeProjectOf,
@@ -77,6 +78,40 @@ import { SelectionOverlay } from './SelectionOverlay';
 
 const BLOCK_MIME = 'application/x-nocturne-block';
 const EMPTY_LAYER_STATE: Record<string, { locked?: boolean; hidden?: boolean }> = {};
+
+function getCssAnimations(svg: SVGSVGElement): Animation[] {
+  if (typeof svg.getAnimations !== 'function') return [];
+  try {
+    return svg.getAnimations({ subtree: true }) as Animation[];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Drives count-up SMIL frames from the editor playhead without relying on the
+ * browser's SVG timeline clock, so scrubbing and looping stay deterministic.
+ */
+function applyCountUpFrames(svg: SVGSVGElement, time: number): void {
+  try {
+    (svg as SVGSVGElement & { pauseAnimations?: () => void }).pauseAnimations?.();
+  } catch {
+    // SVG SMIL APIs are not available everywhere.
+  }
+  const texts = Array.from(svg.querySelectorAll('text[opacity="0"]'));
+  for (const text of texts) {
+    const sets = Array.from(text.children).filter(
+      (child) => child.tagName.toLowerCase() === 'set' && (child.getAttribute('attributeName') ?? '') === 'opacity',
+    );
+    if (sets.length === 0) continue;
+    let visible = false;
+    for (const set of sets) {
+      const begin = Number.parseFloat(set.getAttribute('begin') ?? '0') || 0;
+      if (time + 0.0005 >= begin) visible = set.getAttribute('to') === '1';
+    }
+    (text as SVGElement).style.opacity = visible ? '1' : '0';
+  }
+}
 
 type PinchSession = {
   pointerIds: [number, number];
@@ -352,6 +387,9 @@ export function CanvasStage() {
   const editingLayerId = useEditorStore((state) => state.editingLayerId);
   const replayNonce = useEditorStore((state) => state.replayNonce);
   const staticPreview = useEditorStore((state) => state.staticPreview);
+  const playhead = useEditorStore((state) => state.playhead);
+  const playing = useEditorStore((state) => state.playing);
+  const cardSvgRef = useRef<HTMLDivElement>(null);
   const handTool = useEditorStore((state) => state.handTool);
   const setHandTool = useEditorStore((state) => state.setHandTool);
   const zoomBy = useEditorStore((state) => state.zoomBy);
@@ -378,6 +416,7 @@ export function CanvasStage() {
     [ui],
   );
   const data = useMemo(() => projectData(project), [project]);
+  const themeConfig = useMemo(() => projectThemeConfig(project, previewTheme), [project, previewTheme]);
   const visibleDoc = useMemo<CardDoc>(
     () => ({ ...card, layers: card.layers.filter((layer) => !hiddenSet.has(layer.id)) }),
     [card, hiddenSet],
@@ -387,7 +426,7 @@ export function CanvasStage() {
       return {
         svg: renderCard(visibleDoc, {
           static: staticPreview,
-          themeOverride: previewTheme,
+          themeOverride: themeConfig,
           dataOverride: data,
         }),
         error: null as string | null,
@@ -395,7 +434,7 @@ export function CanvasStage() {
     } catch (error) {
       return { svg: '', error: error instanceof Error ? error.message : 'Render error' };
     }
-  }, [visibleDoc, staticPreview, previewTheme, data]);
+  }, [visibleDoc, staticPreview, themeConfig, data]);
 
   const visibleSorted = useMemo(() => visibleLayers(card, project), [card, project]);
   const visibleTopDown = useMemo(() => [...visibleSorted].reverse(), [visibleSorted]);
@@ -436,6 +475,71 @@ export function CanvasStage() {
     state.selectLayer(layer.id, 'replace');
     state.setEditingLayerId(layer.id);
     playSound('open');
+  }, []);
+
+  const applyStageTime = useCallback(
+    (time: number, animations?: Animation[]) => {
+      const svg = cardSvgRef.current?.querySelector('svg') as SVGSVGElement | null;
+      if (!svg) return;
+      const list = animations ?? getCssAnimations(svg);
+      const ms = time * 1000;
+      for (const anim of list) {
+        try {
+          anim.pause();
+          anim.currentTime = ms;
+        } catch {
+          // Ignore animations that have already been replaced or detached.
+        }
+      }
+      applyCountUpFrames(svg, time);
+    },
+    [],
+  );
+
+  // Seek the compiled CSS and SMIL animations whenever the playhead, card or
+  // rendered document changes. While playing, the loop below advances it.
+  useEffect(() => {
+    if (staticPreview) return;
+    applyStageTime(playhead);
+  }, [playhead, staticPreview, replayNonce, rendered.svg, card.name, project.id, applyStageTime]);
+
+  useEffect(() => {
+    if (!playing || staticPreview) return;
+    let frame = 0;
+    let last = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const tick = (now: number) => {
+      const state = useEditorStore.getState();
+      const cardNow = activeCardOf(state);
+      const duration = timelineDurationOf(cardNow);
+      const delta = Math.max(0, (now - last) / 1000) * state.playbackSpeed;
+      last = now;
+      let next = state.playhead + delta;
+      if (next >= duration) {
+        if (cardNow.timeline?.loop) {
+          next = next % Math.max(0.1, duration);
+        } else {
+          state.setPlayhead(duration);
+          applyStageTime(duration);
+          state.setPlaying(false);
+          return;
+        }
+      }
+      state.setPlayhead(next);
+      applyStageTime(next);
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [playing, staticPreview, card.name, replayNonce, project.id, applyStageTime]);
+
+  // Respect the system reduced motion preference: pause on the final frame
+  // instead of autoplaying compiled CSS and SMIL animations.
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const state = useEditorStore.getState();
+    state.setPlaying(false);
+    state.setPlayhead(timelineDurationOf(activeCardOf(state)));
   }, []);
 
   // Keep the store viewport size in sync with the real stage element.
@@ -946,6 +1050,7 @@ export function CanvasStage() {
               data-testid="card-frame"
             >
               <div
+                ref={cardSvgRef}
                 key={`${project.id}:${card.name}:${replayNonce}:${staticPreview ? 'static' : 'live'}`}
                 data-testid="card-svg"
                 className="pointer-events-none h-full w-full [&_svg]:block [&_svg]:h-full [&_svg]:w-full"

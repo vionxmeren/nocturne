@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
-import { renderCard, type CardDoc, type ThemeName } from '@nocturne/core';
+import { renderCard, type CardDoc, type ThemeConfig, type ThemeName } from '@nocturne/core';
 import { cn } from '@/lib/utils';
 
 export interface TemplateThumbProps {
   doc: CardDoc;
   data?: Record<string, unknown>;
-  theme?: ThemeName;
+  theme?: ThemeName | ThemeConfig;
   className?: string;
   animated?: boolean;
 }

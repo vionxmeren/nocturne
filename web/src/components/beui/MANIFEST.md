@@ -5,7 +5,7 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 ## Local adaptations
 
 1. Registry paths under `components/motion/` are flattened into `web/src/components/beui/`; registry `lib/` helpers live in `web/src/components/beui/lib/`. Imports are rewritten from `@/lib/` and `@/components/motion/` to `@/components/beui/`.
-2. Every `lucide-react` import is swapped to `@keyline-icons/react/shadcn` (Keyline's shadcn-compatible entry point). The `LucideIcon` type is replaced with `IconComponent` from `web/src/lib/icons.ts`; the breadcrumb `Ellipsis` icon maps to Keyline's `MoreHorizontal`.
+2. Every `lucide-react` import is swapped to `@keyline-icons/react/shadcn` (Keyline's shadcn-compatible entry point). The `LucideIcon` type is replaced with `IconComponent` from `web/src/lib/icons.ts`; the breadcrumb `Ellipsis` icon maps to Keyline's `MoreHorizontal`. The color picker's `Pipette` icon is not exported from that entry point, so `color-picker.tsx` imports `Pipette` from the base `@keyline-icons/react` package instead.
 3. Unused transitive copies of `button/index.tsx`, `button/magnetic.tsx`, `button/metallic.tsx` and `magnetic.tsx` were dropped. The metallic button variant is out of scope for Nocturne.
 4. beUI's own sound props keep their `false` defaults, and `<SoundProvider enabled={false}>` (`web/src/components/ui/sound.tsx`, used in `web/src/editor/EditorApp.tsx`) mutes every beUI internal sound. Audible cues go through `web/src/lib/sound.ts` (uisfx, Studio pack, off by default).
 5. App code imports vendored components only through `web/src/components/ui/*`. Shared helpers `useFocusTrap` and `useScrollLock` are re-exported from `web/src/components/ui/focus.ts`; `LocaleProvider` is wired in `web/src/i18n/provider.tsx` with the `beui` catalog namespace.
@@ -26,6 +26,7 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 | `card` | `ui/card.tsx` | Project cards in the project manager |
 | `checkbox` | `ui/checkbox.tsx` | Layer and option checkboxes |
 | `collapsible` | `ui/collapsible.tsx` | Inspector sections |
+| `color-picker` | `ui/color-picker.tsx` | Theme studio token color pickers |
 | `command-palette` | `ui/command.tsx` | Ctrl/Cmd+K command palette |
 | `context-menu` | `ui/context-menu.tsx` | Canvas right-click and long-press menu |
 | `dock` | `ui/dock.tsx` | Stage tool rail and phone bottom tab bar |
@@ -71,6 +72,7 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 | `card.tsx` | `card` | 2026-12-24 |
 | `checkbox.tsx` | `checkbox` | 2026-11-10 |
 | `collapsible.tsx` | `collapsible` | 2026-12-23 |
+| `color-picker.tsx` | `color-picker` | 2026-12-24 |
 | `command-palette.tsx` | `command-palette` | 2026-11-30 |
 | `context-menu.tsx` | `context-menu` | 2026-11-30 |
 | `dock.tsx` | `dock` | 2026-10-18 |
@@ -102,6 +104,7 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 | `tooltip/positioner.tsx` | `animated-toast-stack` | 2026-12-24 |
 | `tooltip/use-position.ts` | `animated-toast-stack` | 2026-12-24 |
 | `lib/audio-context.ts` | `alert` | 2026-12-24 |
+| `lib/color.ts` | `color-picker` | 2026-12-24 |
 | `lib/command-search.ts` | `command-palette` | 2026-11-30 |
 | `lib/dev-warn.ts` | `animated-toast-stack` | 2026-12-24 |
 | `lib/ease.ts` | `action-swap-blur` | 2026-12-24 |

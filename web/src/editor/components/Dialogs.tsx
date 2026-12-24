@@ -19,10 +19,12 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toaster';
 import { downloadTextFile, showToast, slugifyFilePart } from '../feedback';
-import { TEMPLATE_META, projectData, templateById, type NocturneProject } from '../project';
+import { TEMPLATE_META, projectData, projectThemeConfig, templateById, type NocturneProject } from '../project';
 import { activeProjectOf, useEditorStore } from '../store';
 import { useBreakpoint } from '../hooks/useMediaQuery';
+import { StarterDialogContent } from './StarterDialog';
 import { TemplateThumb } from './TemplateThumb';
+import { ThemeDialogContent } from './ThemeDialog';
 
 function relativeTime(iso: string, t: (key: string, values?: Record<string, string | number>) => string): string {
   const diff = Date.now() - Date.parse(iso);
@@ -119,8 +121,8 @@ function ProjectsContent() {
           size="sm"
           className="h-9"
           onClick={() => {
-            createStarterProjectAction(t('left.templateStarter'));
-            playSound('success');
+            useEditorStore.getState().setModal('starter');
+            playSound('open');
           }}
         >
           <Plus className="size-4" aria-hidden="true" />
@@ -285,7 +287,7 @@ function TemplatesContent() {
           const label = t(meta.labelKey);
           return (
             <article key={meta.id} className="flex flex-col rounded-xl border border-border bg-card/60 p-2.5" data-testid={`template-card-${meta.id}`}>
-              <TemplateThumb doc={first} data={data} theme={previewTheme} className="border-border/60" />
+              <TemplateThumb doc={first} data={data} theme={projectThemeConfig(project, previewTheme)} className="border-border/60" />
               <div className="mt-2.5 flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h3 className="truncate text-sm font-semibold text-foreground">{label}</h3>
@@ -534,6 +536,8 @@ export function Dialogs() {
     templates: { title: t('templates.modalTitle'), subtitle: t('templates.subtitle'), className: 'max-w-4xl' },
     settings: { title: t('settings.title'), className: 'max-w-lg' },
     shortcuts: { title: t('shortcuts.title'), className: 'max-w-2xl' },
+    starter: { title: t('starter.modalTitle'), subtitle: t('starter.subtitle'), className: 'max-w-3xl' },
+    theme: { title: t('theme.modalTitle'), subtitle: t('theme.subtitle'), className: 'max-w-5xl' },
   };
   const current = modal ? titles[modal] : null;
 
@@ -553,6 +557,8 @@ export function Dialogs() {
       {modal === 'templates' ? <TemplatesContent /> : null}
       {modal === 'settings' ? <SettingsContent /> : null}
       {modal === 'shortcuts' ? <ShortcutsContent /> : null}
+      {modal === 'starter' ? <StarterDialogContent /> : null}
+      {modal === 'theme' ? <ThemeDialogContent /> : null}
     </AppModal>
   );
 }

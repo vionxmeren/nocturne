@@ -1,5 +1,21 @@
 import { create } from 'zustand';
-import type { CardDoc, Layer, ThemeName } from '@nocturne/core';
+import {
+  applyMotionPreset,
+  createPrng,
+  generateStarterProject,
+  remixThemeVariant,
+  type CardDoc,
+  type Easing,
+  type GitHubSnapshot,
+  type Layer,
+  type LayerMotion,
+  type MotionPresetName,
+  type MotionProperty,
+  type StarterCardSet,
+  type StarterDensity,
+  type StarterTemplate,
+  type ThemeName,
+} from '@nocturne/core';
 import { playSound } from '@/lib/sound';
 import { applyOps, clone, createEntry, mergeEntries, pushHistory, type HistoryEntry } from './history';
 import {
@@ -10,14 +26,18 @@ import {
   orderedLayers,
   uniqueLayerId,
 } from './layerDefaults';
+import { baseMotionValue, clampMotionValue, MOTION_PROPERTIES, roundTime, timelineDurationOf } from './motion';
 import {
+  THEME_TOKEN_KEYS,
   appendTemplateCards,
   blankCard,
   buildBackup,
   cloneValue,
   createBlankProject,
+  createProject,
   createProjectFromTemplate,
   createStarterProject,
+  isSafeThemeColor,
   parseProjectBackup,
   readStoredProjects,
   uniqueCardName,
@@ -29,7 +49,25 @@ import {
 export type SaveStatus = 'saved' | 'saving' | 'error';
 export type LeftTab = 'blocks' | 'layers' | 'templates';
 export type MobilePanel = 'blocks' | 'layers' | 'inspector' | 'timeline' | null;
-export type EditorModal = 'templates' | 'projects' | 'settings' | 'shortcuts' | null;
+export type EditorModal = 'templates' | 'projects' | 'settings' | 'shortcuts' | 'starter' | 'theme' | null;
+
+export interface KeyframeRef {
+  layerId: string;
+  property: MotionProperty;
+  index: number;
+}
+
+export interface StarterProjectOptions {
+  username: string;
+  snapshot: GitHubSnapshot;
+  template: StarterTemplate;
+  theme: ThemeName;
+  density: StarterDensity;
+  cardSet: StarterCardSet;
+  seed?: number;
+  avatarDataUrl?: string;
+  name?: string;
+}
 
 export interface Guide {
   axis: 'x' | 'y';
@@ -82,9 +120,35 @@ export interface EditorState {
   handTool: boolean;
   replayNonce: number;
   staticPreview: boolean;
+  playhead: number;
+  playing: boolean;
+  playbackSpeed: number;
+  timelineZoom: number;
+  timelineHeight: number;
+  keySelection: KeyframeRef[];
+  expandedTimelineLayers: string[];
 
   replayCard: () => void;
   setStaticPreview: (value: boolean) => void;
+  setPlayhead: (time: number) => void;
+  setPlaying: (playing: boolean) => void;
+  setPlaybackSpeed: (speed: number) => void;
+  setTimelineZoom: (zoom: number) => void;
+  setTimelineHeight: (height: number) => void;
+  setKeySelection: (refs: KeyframeRef[]) => void;
+  toggleTimelineLayer: (layerId: string) => void;
+  applyPresetToSelection: (name: MotionPresetName) => number;
+  addKeyframe: (layerId: string, property: MotionProperty, time: number, value?: number | string, ease?: Easing | null) => KeyframeRef | null;
+  updateKeyframe: (ref: KeyframeRef, patch: { time?: number; value?: number | string; ease?: Easing | null }, coalesceKey?: string) => KeyframeRef | null;
+  deleteKeyframes: (refs?: KeyframeRef[]) => number;
+  setKeyframeEase: (refs: KeyframeRef[], ease: Easing | null) => void;
+  removeMotionTrack: (layerId: string, property: MotionProperty) => void;
+
+  updateThemeToken: (theme: ThemeName, token: string, value: string | null, coalesceKey?: string) => boolean;
+  resetTheme: (theme: ThemeName) => void;
+  remixProject: (seed?: number) => number;
+  createProjectFromStarter: (options: StarterProjectOptions) => string;
+
   selectLayer: (id: string, mode?: 'replace' | 'toggle' | 'add') => void;
   setSelection: (ids: string[]) => void;
   clearSelection: () => void;
@@ -212,6 +276,17 @@ function normalizeRotation(value: number): number {
   return Math.round(next * 100) / 100;
 }
 
+const REMIX_ENTRANCE: MotionPresetName[] = ['rise', 'fade', 'grow', 'pop', 'tilein', 'slidein', 'arrowin', 'roll'];
+const REMIX_SOFT: MotionPresetName[] = ['fade', 'rise', 'grow', 'tilein'];
+const REMIX_STRUCTURAL = new Set<Layer['type']>(['lines', 'heatmap', 'bar-chart', 'stats-panel', 'repo-card', 'panel']);
+
+function remixPresetFor(layer: Layer, rng: () => number): MotionPresetName {
+  const pool = REMIX_STRUCTURAL.has(layer.type) ? REMIX_SOFT : REMIX_ENTRANCE;
+  return pool[Math.floor(rng() * pool.length) % pool.length]!;
+}
+
+const EASING_RE = /^(?:linear|ease|ease-in|ease-out|ease-in-out|cubic-bezier\(\s*-?\d*\.?\d+\s*,\s*-?\d*\.?\d+\s*,\s*-?\d*\.?\d+\s*,\s*-?\d*\.?\d+\s*\))$/;
+
 function maxKeyTime(card: CardDoc): number {
   let max = 0;
   for (const layer of card.layers) {
@@ -301,6 +376,10 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       activeCardIndex: cardIndex,
       selectedLayerIds: state.selectedLayerIds.filter((id) => ids.has(id)),
       editingLayerId: state.editingLayerId && ids.has(state.editingLayerId) ? state.editingLayerId : null,
+      playhead: Math.min(state.playhead, timelineDurationOf(card)),
+      playing: false,
+      keySelection: [],
+      expandedTimelineLayers: state.expandedTimelineLayers.filter((id) => ids.has(id)),
     };
   };
 
@@ -330,13 +409,423 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     handTool: false,
     replayNonce: 0,
     staticPreview: false,
+    playhead: 0,
+    playing: true,
+    playbackSpeed: 1,
+    timelineZoom: 1,
+    timelineHeight: 168,
+    keySelection: [],
+    expandedTimelineLayers: [],
 
     replayCard() {
-      set((state) => ({ replayNonce: state.replayNonce + 1, staticPreview: false }));
+      set((state) => ({
+        replayNonce: state.replayNonce + 1,
+        staticPreview: false,
+        playhead: 0,
+        playing: true,
+        keySelection: [],
+        editingLayerId: null,
+      }));
     },
 
     setStaticPreview(value) {
-      set({ staticPreview: value });
+      if (value) {
+        set({ staticPreview: true, playing: false });
+      } else {
+        set({ staticPreview: false, playing: true, playhead: 0 });
+      }
+    },
+
+    setPlayhead(time) {
+      const duration = timelineDurationOf(activeCardOf(get()));
+      const next = Number.isFinite(time) ? Math.min(duration, Math.max(0, roundTime(time))) : 0;
+      set({ playhead: next });
+    },
+
+    setPlaying(playing) {
+      const state = get();
+      if (!playing) {
+        set({ playing: false });
+        return;
+      }
+      const duration = timelineDurationOf(activeCardOf(state));
+      set({
+        playing: true,
+        staticPreview: false,
+        playhead: state.playhead >= duration - 0.001 ? 0 : state.playhead,
+      });
+    },
+
+    setPlaybackSpeed(speed) {
+      set({ playbackSpeed: Math.min(2, Math.max(0.25, Number.isFinite(speed) ? speed : 1)) });
+    },
+
+    setTimelineZoom(zoom) {
+      set({ timelineZoom: Math.min(4, Math.max(0.5, Number.isFinite(zoom) ? zoom : 1)) });
+    },
+
+    setTimelineHeight(height) {
+      set({ timelineHeight: Math.min(440, Math.max(120, Number.isFinite(height) ? Math.round(height) : 168)) });
+    },
+
+    setKeySelection(refs) {
+      set({ keySelection: refs });
+    },
+
+    toggleTimelineLayer(layerId) {
+      const current = get().expandedTimelineLayers;
+      set({
+        expandedTimelineLayers: current.includes(layerId)
+          ? current.filter((id) => id !== layerId)
+          : [...current, layerId],
+      });
+    },
+
+    applyPresetToSelection(name) {
+      const state = get();
+      const card = activeCardOf(state);
+      const selected = selectedLayersOf(state);
+      if (selected.length === 0) return 0;
+      const duration = timelineDurationOf(card);
+      const selectedIds = new Set(selected.map((layer) => layer.id));
+      let applied = 0;
+      commit(
+        'Apply motion preset',
+        ({ card: draftCard }) => {
+          const start = Math.min(Math.max(0, state.playhead), Math.max(0, duration - 0.2));
+          let index = 0;
+          for (const layer of draftCard.layers) {
+            if (!selectedIds.has(layer.id)) continue;
+            const stagger = Math.min(index * 0.08, Math.max(0, duration - start - 0.2));
+            const begin = start + stagger;
+            const length = Math.max(0.08, Math.min(0.8, duration - begin));
+            layer.motion = applyMotionPreset(layer.motion, name, { start: begin, duration: length });
+            applied += 1;
+            index += 1;
+          }
+        },
+        { extra: { keySelection: [], playing: !state.staticPreview } },
+      );
+      return applied;
+    },
+
+    addKeyframe(layerId, property, time, value, ease) {
+      const state = get();
+      const card = activeCardOf(state);
+      const layer = card.layers.find((item) => item.id === layerId);
+      if (!layer || !MOTION_PROPERTIES.includes(property)) return null;
+      const duration = timelineDurationOf(card);
+      const t = roundTime(Math.min(duration, Math.max(0, time)));
+      const motion: LayerMotion = layer.motion ? cloneValue(layer.motion) : { tracks: [] };
+      let track = motion.tracks.find((item) => item.property === property);
+      if (!track) {
+        track = { property, keys: [] };
+        motion.tracks.push(track);
+      }
+      const resolved = clampMotionValue(layer, property, value ?? baseMotionValue(layer, property));
+      const existingIndex = track.keys.findIndex((key) => Math.abs(key.t - t) < 0.0005);
+      let index: number;
+      if (existingIndex >= 0) {
+        const existing = track.keys[existingIndex]!;
+        const nextKey = { ...existing, v: resolved };
+        if (ease === null) delete nextKey.ease;
+        else if (ease) nextKey.ease = ease;
+        track.keys[existingIndex] = nextKey;
+        index = existingIndex;
+      } else {
+        if (track.keys.length >= 240) return null;
+        const key: { t: number; v: number | string; ease?: Easing } = { t, v: resolved };
+        if (ease) key.ease = ease;
+        track.keys.push(key);
+        track.keys.sort((a, b) => a.t - b.t);
+        index = track.keys.findIndex((item) => item.t === t && item.v === resolved);
+        if (index < 0) return null;
+      }
+      const ref: KeyframeRef = { layerId, property, index };
+      commit(
+        'Add keyframe',
+        ({ card: draftCard }) => {
+          const target = draftCard.layers.find((item) => item.id === layerId);
+          if (!target) return;
+          target.motion = cloneValue(motion);
+        },
+        { extra: { keySelection: [ref], selectedLayerIds: [layerId], playing: false } },
+      );
+      return ref;
+    },
+
+    updateKeyframe(ref, patch, coalesceKey) {
+      const state = get();
+      const card = activeCardOf(state);
+      const layer = card.layers.find((item) => item.id === ref.layerId);
+      const track = layer?.motion?.tracks.find((item) => item.property === ref.property);
+      if (!layer || !track || !track.keys[ref.index]) return null;
+      const duration = timelineDurationOf(card);
+      const motion = cloneValue(layer.motion!);
+      const targetTrack = motion.tracks.find((item) => item.property === ref.property)!;
+      const key = targetTrack.keys[ref.index]!;
+      if (patch.time !== undefined) {
+        key.t = roundTime(Math.min(duration, Math.max(0, Number.isFinite(patch.time) ? patch.time : key.t)));
+      }
+      if (patch.value !== undefined) key.v = clampMotionValue(layer, ref.property, patch.value);
+      if (patch.ease !== undefined) {
+        if (patch.ease === null) delete key.ease;
+        else if (EASING_RE.test(patch.ease)) key.ease = patch.ease;
+      }
+      const sorted = [...targetTrack.keys].sort((a, b) => a.t - b.t);
+      targetTrack.keys = sorted;
+      const newIndex = sorted.indexOf(key);
+      const newRef: KeyframeRef = { layerId: ref.layerId, property: ref.property, index: Math.max(0, newIndex) };
+      commit(
+        'Edit keyframe',
+        ({ card: draftCard }) => {
+          const target = draftCard.layers.find((item) => item.id === ref.layerId);
+          if (!target) return;
+          target.motion = cloneValue(motion);
+        },
+        {
+          ...(coalesceKey ? { coalesceKey } : {}),
+          extra: { keySelection: [newRef], playing: false },
+        },
+      );
+      return newRef;
+    },
+
+    deleteKeyframes(refs) {
+      const state = get();
+      const targets = refs ?? state.keySelection;
+      if (targets.length === 0) return 0;
+      const card = activeCardOf(state);
+      const duration = timelineDurationOf(card);
+      const draftLayers = cloneValue(card.layers);
+      let removed = 0;
+      const byLayer = new Map<string, KeyframeRef[]>();
+      for (const ref of targets) {
+        if (!MOTION_PROPERTIES.includes(ref.property)) continue;
+        const list = byLayer.get(ref.layerId) ?? [];
+        list.push(ref);
+        byLayer.set(ref.layerId, list);
+      }
+      for (const [layerId, list] of byLayer) {
+        const layer = draftLayers.find((item) => item.id === layerId);
+        if (!layer?.motion) continue;
+        for (const ref of list) {
+          const track = layer.motion.tracks.find((item) => item.property === ref.property);
+          if (!track || !track.keys[ref.index]) continue;
+          track.keys.splice(ref.index, 1);
+          removed += 1;
+        }
+        layer.motion.tracks = layer.motion.tracks.filter((track) => track.keys.length > 0);
+        if (layer.motion.tracks.length === 0) delete layer.motion;
+      }
+      if (removed === 0) return 0;
+      commit(
+        'Delete keyframes',
+        ({ card: draftCard }) => {
+          draftCard.layers = draftLayers;
+        },
+        { extra: { keySelection: [], playing: false, playhead: Math.min(state.playhead, duration) } },
+      );
+      return removed;
+    },
+
+    setKeyframeEase(refs, ease) {
+      if (ease !== null && !EASING_RE.test(ease)) return;
+      const state = get();
+      const card = activeCardOf(state);
+      const layers = cloneValue(card.layers);
+      let changed = 0;
+      for (const ref of refs) {
+        const layer = layers.find((item) => item.id === ref.layerId);
+        const track = layer?.motion?.tracks.find((item) => item.property === ref.property);
+        const key = track?.keys[ref.index];
+        if (!key) continue;
+        if (ease === null) delete key.ease;
+        else key.ease = ease;
+        changed += 1;
+      }
+      if (changed === 0) return;
+      commit(
+        'Set keyframe easing',
+        ({ card: draftCard }) => {
+          draftCard.layers = layers;
+        },
+        { extra: { playing: false } },
+      );
+    },
+
+    removeMotionTrack(layerId, property) {
+      const state = get();
+      const card = activeCardOf(state);
+      const layer = card.layers.find((item) => item.id === layerId);
+      if (!layer?.motion) return;
+      commit(
+        'Remove motion track',
+        ({ card: draftCard }) => {
+          const target = draftCard.layers.find((item) => item.id === layerId);
+          if (!target?.motion) return;
+          target.motion.tracks = target.motion.tracks.filter((track) => track.property !== property);
+          if (target.motion.tracks.length === 0) delete target.motion;
+        },
+        { extra: { keySelection: [], playing: false } },
+      );
+      const remaining = (get().keySelection ?? []).filter((ref) => !(ref.layerId === layerId && ref.property === property));
+      set({ keySelection: remaining });
+    },
+
+    updateThemeToken(theme, token, value, coalesceKey) {
+      if (!THEME_TOKEN_KEYS[theme].includes(token)) return false;
+      const cleaned = value === null ? null : value.trim();
+      if (cleaned !== null && cleaned !== '' && !isSafeThemeColor(cleaned)) return false;
+      const state = get();
+      const project = activeProjectOf(state);
+      const current = project.themeOverrides?.[theme]?.[token] ?? null;
+      const nextValue = cleaned === null || cleaned === '' ? null : cleaned.startsWith('#') ? cleaned.toUpperCase() : cleaned;
+      if (current === nextValue) return true;
+      commit(
+        'Edit theme',
+        ({ project: draftProject }) => {
+          const overrides = draftProject.themeOverrides ?? { dusk: {}, paper: {} };
+          draftProject.themeOverrides = overrides;
+          const tokens = { ...(overrides[theme] ?? {}) };
+          if (nextValue === null) delete tokens[token];
+          else tokens[token] = nextValue;
+          overrides[theme] = tokens;
+        },
+        coalesceKey ? { coalesceKey } : undefined,
+      );
+      return true;
+    },
+
+    resetTheme(theme) {
+      const state = get();
+      const project = activeProjectOf(state);
+      if (Object.keys(project.themeOverrides?.[theme] ?? {}).length === 0) return;
+      commit('Reset theme', ({ project: draftProject }) => {
+        draftProject.themeOverrides = {
+          dusk: { ...(draftProject.themeOverrides?.dusk ?? {}) },
+          paper: { ...(draftProject.themeOverrides?.paper ?? {}) },
+          [theme]: {},
+        };
+      });
+    },
+
+    remixProject(seed) {
+      const state = get();
+      const project = activeProjectOf(state);
+      const nextSeed =
+        seed !== undefined && Number.isFinite(seed) ? Math.max(0, Math.trunc(seed)) : Math.max(0, Math.trunc(project.remixSeed ?? 0)) + 1;
+      commit(
+        'Remix project',
+        ({ project: draftProject }) => {
+          const prng = createPrng(`nocturne-remix:${draftProject.id}:${nextSeed}`);
+          draftProject.remixSeed = nextSeed;
+          draftProject.themeOverrides = {
+            dusk: remixThemeVariant('dusk', nextSeed),
+            paper: remixThemeVariant('paper', nextSeed),
+          };
+          draftProject.cards.forEach((card, cardIndex) => {
+            const duration = timelineDurationOf(card);
+            // Texture seeds and counts.
+            for (const layer of card.layers) {
+              if (layer.type !== 'lines') continue;
+              const count = typeof layer.props.count === 'number' ? layer.props.count : 5;
+              (layer as unknown as { props: Record<string, unknown> }).props = {
+                ...(layer.props as Record<string, unknown>),
+                seed: `remix:${nextSeed}:${cardIndex}:${layer.id}`,
+                count: Math.max(1, Math.min(400, Math.round(count * (0.85 + prng() * 0.35)))),
+              };
+            }
+            // Seeded motion set, staggered in paint order.
+            let motionIndex = 0;
+            for (const layer of [...card.layers].sort((a, b) => (a.z ?? 0) - (b.z ?? 0))) {
+              const preset = remixPresetFor(layer, prng);
+              const delay = Math.min(motionIndex * 0.06 + prng() * 0.06, Math.max(0, duration - 0.25));
+              const length = Math.max(0.08, Math.min(0.8, duration - delay));
+              layer.motion = applyMotionPreset(layer.motion, preset, { start: delay, duration: length });
+              motionIndex += 1;
+            }
+            // Slight seeded layout variation: rotate equal-size sibling slots and nudge light layers.
+            const groups = new Map<string, Layer[]>();
+            for (const layer of card.layers) {
+              if (!['tile', 'repo-card', 'badge', 'section-title'].includes(layer.type)) continue;
+              const key = `${layer.type}:${Math.round(layer.w)}x${Math.round(layer.h)}`;
+              const list = groups.get(key) ?? [];
+              list.push(layer);
+              groups.set(key, list);
+            }
+            for (const group of groups.values()) {
+              if (group.length < 2) continue;
+              const slots = group.map((layer) => ({ x: layer.x, y: layer.y }));
+              const shift = 1 + (Math.floor(prng() * (group.length - 1)) % Math.max(1, group.length - 1));
+              group.forEach((layer, index) => {
+                const slot = slots[(index + shift) % slots.length]!;
+                layer.x = slot.x;
+                layer.y = slot.y;
+              });
+            }
+            for (const layer of card.layers) {
+              if (!['text', 'badge', 'divider', 'stat'].includes(layer.type)) continue;
+              const maxX = Math.max(0, card.canvas.width - layer.w);
+              const maxY = Math.max(0, card.canvas.height - layer.h);
+              const dx = Math.round((prng() * 2 - 1) * 6);
+              const dy = Math.round((prng() * 2 - 1) * 4);
+              layer.x = Math.round(Math.min(maxX, Math.max(0, layer.x + dx)) * 100) / 100;
+              layer.y = Math.round(Math.min(maxY, Math.max(0, layer.y + dy)) * 100) / 100;
+            }
+          });
+        },
+        {
+          extra: {
+            playhead: 0,
+            playing: !state.staticPreview,
+            keySelection: [],
+            editingLayerId: null,
+            expandedTimelineLayers: [],
+          },
+        },
+      );
+      return nextSeed;
+    },
+
+    createProjectFromStarter(options) {
+      const seed = Math.max(0, Math.trunc(options.seed ?? 1));
+      const starter = generateStarterProject(options.snapshot, {
+        theme: options.theme,
+        density: options.density,
+        cardSet: options.cardSet,
+        template: options.template,
+        seed,
+        ...(options.avatarDataUrl ? { avatarDataUrl: options.avatarDataUrl } : {}),
+      });
+      const project = createProject({
+        name: options.name?.trim() || starter.name,
+        theme: options.theme,
+        cards: starter.cards,
+        github: { username: options.username, snapshot: options.snapshot },
+        remixSeed: seed,
+      });
+      set((state) => ({
+        projects: [...state.projects, project],
+        activeProjectId: project.id,
+        activeCardIndex: 0,
+        selectedLayerIds: [],
+        editingLayerId: null,
+        past: [],
+        future: [],
+        previewTheme: options.theme,
+        zoom: 1,
+        pan: { x: 0, y: 0 },
+        guides: [],
+        modal: null,
+        playhead: 0,
+        playing: true,
+        staticPreview: false,
+        keySelection: [],
+        expandedTimelineLayers: [],
+      }));
+      schedulePersist();
+      return project.id;
     },
 
     selectLayer(id, mode = 'replace') {
@@ -386,6 +875,11 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         guides: [],
         leftTab: 'blocks',
         modal: null,
+        playhead: 0,
+        playing: true,
+        staticPreview: false,
+        keySelection: [],
+        expandedTimelineLayers: [],
       });
       schedulePersist();
       return true;
@@ -407,6 +901,11 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         pan: { x: 0, y: 0 },
         guides: [],
         modal: null,
+        playhead: 0,
+        playing: true,
+        staticPreview: false,
+        keySelection: [],
+        expandedTimelineLayers: [],
       }));
       schedulePersist();
       return project.id;
@@ -427,6 +926,11 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         pan: { x: 0, y: 0 },
         guides: [],
         modal: null,
+        playhead: 0,
+        playing: true,
+        staticPreview: false,
+        keySelection: [],
+        expandedTimelineLayers: [],
       }));
       schedulePersist();
       return project.id;
@@ -448,6 +952,11 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         pan: { x: 0, y: 0 },
         guides: [],
         modal: null,
+        playhead: 0,
+        playing: true,
+        staticPreview: false,
+        keySelection: [],
+        expandedTimelineLayers: [],
       }));
       schedulePersist();
       return true;
@@ -516,6 +1025,11 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         pan: { x: 0, y: 0 },
         guides: [],
         modal: null,
+        playhead: 0,
+        playing: true,
+        staticPreview: false,
+        keySelection: [],
+        expandedTimelineLayers: [],
       });
       schedulePersist();
       return copy.id;
@@ -549,6 +1063,10 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         zoom: 1,
         pan: { x: 0, y: 0 },
         guides: [],
+        playhead: 0,
+        playing: false,
+        keySelection: [],
+        expandedTimelineLayers: [],
       });
       schedulePersist();
       return snapshot;
@@ -569,6 +1087,11 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         zoom: 1,
         pan: { x: 0, y: 0 },
         guides: [],
+        playhead: 0,
+        playing: true,
+        staticPreview: false,
+        keySelection: [],
+        expandedTimelineLayers: [],
       });
       schedulePersist();
     },
@@ -599,6 +1122,11 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         pan: { x: 0, y: 0 },
         guides: [],
         modal: null,
+        playhead: 0,
+        playing: true,
+        staticPreview: false,
+        keySelection: [],
+        expandedTimelineLayers: [],
       });
       schedulePersist();
       return true;
@@ -610,10 +1138,20 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     },
 
     setActiveCard(index) {
-      const project = activeProjectOf(get());
+      const state = get();
+      const project = activeProjectOf(state);
       const next = clamp(index, 0, project.cards.length - 1);
-      if (next === get().activeCardIndex) return;
-      set({ activeCardIndex: next, selectedLayerIds: [], editingLayerId: null, guides: [] });
+      if (next === state.activeCardIndex) return;
+      set({
+        activeCardIndex: next,
+        selectedLayerIds: [],
+        editingLayerId: null,
+        guides: [],
+        playhead: 0,
+        playing: !state.staticPreview,
+        keySelection: [],
+        expandedTimelineLayers: [],
+      });
     },
 
     addBlankCard() {
@@ -626,7 +1164,17 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         ({ project: draftProject }) => {
           draftProject.cards.push(card);
         },
-        { extra: { activeCardIndex: project.cards.length, selectedLayerIds: [], editingLayerId: null } },
+        {
+          extra: {
+            activeCardIndex: project.cards.length,
+            selectedLayerIds: [],
+            editingLayerId: null,
+            playhead: 0,
+            playing: !state.staticPreview,
+            keySelection: [],
+            expandedTimelineLayers: [],
+          },
+        },
       );
       return name;
     },
@@ -645,7 +1193,17 @@ export const useEditorStore = create<EditorState>()((set, get) => {
           draftProject.cards.splice(sourceIndex + 1, 0, copy);
           if (sourceState) draftProject.layerState[copy.name] = cloneValue(sourceState);
         },
-        { extra: { activeCardIndex: sourceIndex + 1, selectedLayerIds: [], editingLayerId: null } },
+        {
+          extra: {
+            activeCardIndex: sourceIndex + 1,
+            selectedLayerIds: [],
+            editingLayerId: null,
+            playhead: 0,
+            playing: !state.staticPreview,
+            keySelection: [],
+            expandedTimelineLayers: [],
+          },
+        },
       );
       return copy.name;
     },
@@ -663,7 +1221,17 @@ export const useEditorStore = create<EditorState>()((set, get) => {
           draftProject.cards.splice(targetIndex, 1);
           delete draftProject.layerState[target.name];
         },
-        { extra: { activeCardIndex: nextActive, selectedLayerIds: [], editingLayerId: null } },
+        {
+          extra: {
+            activeCardIndex: nextActive,
+            selectedLayerIds: [],
+            editingLayerId: null,
+            playhead: 0,
+            playing: !state.staticPreview,
+            keySelection: [],
+            expandedTimelineLayers: [],
+          },
+        },
       );
       return 1;
     },
@@ -757,6 +1325,10 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         },
         coalesceKey ? { coalesceKey } : undefined,
       );
+      if (patch.timeline) {
+        const duration = timelineDurationOf(activeCardOf(get()));
+        if (get().playhead > duration) set({ playhead: duration, playing: false });
+      }
     },
 
     setPreviewTheme(theme) {
@@ -818,6 +1390,8 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         },
         coalesceKey ? { coalesceKey } : undefined,
       );
+      const updatedDuration = timelineDurationOf(activeCardOf(get()));
+      if (get().playhead > updatedDuration) set({ playhead: updatedDuration, playing: false });
     },
 
     setLayerBind(layerId, prop, path) {
@@ -1379,6 +1953,13 @@ export function resetEditorForTests(): void {
     handTool: false,
     replayNonce: 0,
     staticPreview: false,
+    playhead: 0,
+    playing: false,
+    playbackSpeed: 1,
+    timelineZoom: 1,
+    timelineHeight: 168,
+    keySelection: [],
+    expandedTimelineLayers: [],
   });
 }
 
