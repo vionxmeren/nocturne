@@ -1,5 +1,5 @@
 import { escapeXml, formatNumber } from '../text.js';
-import { FONT_STACKS } from '../tokens.js';
+import { FONT_STACKS, parseHexColor } from '../tokens.js';
 import type { AvatarLayer } from '../types.js';
 import { resolveColor, safeIdPart, type BlockContext } from './context.js';
 
@@ -34,13 +34,11 @@ export function renderAvatar(layer: AvatarLayer, context: BlockContext): string 
       context.addDef(`<clipPath id="${id}-clip"><rect x="${formatNumber(pad)}" y="${formatNumber(pad)}" width="${formatNumber(layer.w - pad * 2)}" height="${formatNumber(layer.h - pad * 2)}" rx="${formatNumber(radius)}"/></clipPath>`);
     }
     if (props.duotone) {
-      const a = theme.color('accent').replace('#', '');
-      const b = theme.color('accentBright').replace('#', '');
+      const stops = ['card', 'accent', 'accentBright'].map((key) => parseHexColor(theme.color(key as 'card' | 'accent' | 'accentBright')) ?? [0, 0, 0]);
+      const table = (channel: 0 | 1 | 2): string => stops.map((rgb) => ((rgb[channel] ?? 0) / 255).toFixed(3)).join(' ');
       context.addDef(
-        `<filter id="${id}-duo" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.05 0.5 0.8"/><feFuncG type="table" tableValues="0.05 0.37 0.68"/><feFuncB type="table" tableValues="0.08 0.61 0.95"/></feComponentTransfer></filter>`,
+        `<filter id="${id}-duo" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="${table(0)}"/><feFuncG type="table" tableValues="${table(1)}"/><feFuncB type="table" tableValues="${table(2)}"/></feComponentTransfer></filter>`,
       );
-      void a;
-      void b;
     }
     const filterAttr = props.duotone ? ` filter="url(#${id}-duo)"` : '';
     parts.push(
