@@ -13,11 +13,8 @@ import {
   Grid3x3,
   Image as ImageIcon,
   Language,
-  Layers,
   Lock,
   Minus,
-  PanelsTopLeft as Layout,
-  Plus,
   SlidersHorizontal,
   Sparkles,
   Square,
@@ -75,7 +72,7 @@ export function BlocksPanel() {
   return (
     <div className="flex flex-col gap-3 p-3">
       <p className="text-xs leading-relaxed text-muted-foreground">{t('left.blocksHint')}</p>
-      <div className="grid grid-cols-2 gap-1.5" role="list">
+      <div className="grid grid-cols-2 gap-1" role="list">
         {LAYER_TYPES.map((type) => {
           const Icon = BLOCK_ICONS[type];
           return (
@@ -93,16 +90,15 @@ export function BlocksPanel() {
               }}
               onClick={() => onAdd(type)}
               className={cn(
-                'group flex min-h-11 cursor-grab items-center gap-2 rounded-xl border border-border bg-card/60 px-2.5 py-2 text-left text-xs font-medium text-foreground transition-colors outline-none',
+                'group flex min-h-10 cursor-grab items-center gap-1.5 rounded-xl border border-border bg-card/70 px-2 py-1.5 text-left text-[11px] font-medium text-foreground transition-colors outline-none',
                 'hover:border-primary/50 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing pointer-coarse:min-h-12',
               )}
               title={t(`blocks.${type}`)}
             >
-              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-muted text-primary">
-                <Icon className="size-4" aria-hidden="true" />
+              <span className="grid size-6 shrink-0 place-items-center rounded-md bg-muted text-primary">
+                <Icon className="size-3.5" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1 truncate">{t(`blocks.${type}`)}</span>
-              <Plus className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
             </button>
           );
         })}
@@ -416,19 +412,16 @@ export function LeftPanel() {
     {
       id: 'blocks',
       label: t('left.blocks'),
-      icon: <Plus className="size-4" aria-hidden="true" />,
       content: <BlocksPanel />,
     },
     {
       id: 'layers',
       label: t('left.layers'),
-      icon: <Layers className="size-4" aria-hidden="true" />,
       content: <LayersPanel />,
     },
     {
       id: 'templates',
       label: t('left.templates'),
-      icon: <Layout className="size-4" aria-hidden="true" />,
       content: <TemplatesPanel />,
     },
   ];
@@ -445,13 +438,12 @@ export function LeftPanel() {
           }
         }}
         ariaLabel={t('left.tabsLabel')}
-        className="flex h-full min-h-0 flex-col gap-0"
+        className="flex h-full min-h-0 flex-col"
         classNames={{
-          root: 'flex h-full min-h-0 flex-col',
-          rail: 'mx-3 mt-3 mb-1 border-border bg-card/60',
-          tab: 'text-xs pointer-coarse:min-h-11',
-          label: 'text-xs',
-          content: 'n-scroll min-h-0 flex-1 overflow-y-auto',
+          root: 'flex h-full min-h-0 flex-col rounded-none bg-background text-foreground [&>div:first-child]:shrink-0',
+          tab: 'px-2 text-xs pointer-coarse:min-h-11',
+          label: 'text-[11px]',
+          content: 'n-scroll mx-0 min-h-0 flex-1 overflow-y-auto rounded-none bg-background text-foreground',
         }}
       />
     </div>
