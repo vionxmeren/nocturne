@@ -14,27 +14,32 @@ test.describe('theme studio and remix', () => {
     await expect(dialog.getByTestId('theme-token-dusk-void')).toBeVisible();
     await screenshot(page, testInfo, 'theme-studio');
 
-    const irisTrigger = dialog.getByTestId('theme-color-trigger-dusk-iris');
+    const irisRow = dialog.getByTestId('theme-token-dusk-iris');
+    const irisTrigger = irisRow.getByTestId('theme-color-trigger-dusk-iris');
     await expect(irisTrigger).toContainText('#8085C9');
     await irisTrigger.click();
-    const picker = page.getByRole('dialog', { name: 'Color picker' });
-    await expect(picker).toBeVisible();
-    const hexInput = picker.getByLabel('Hex color');
+    const irisPicker = irisRow.getByRole('dialog', { name: 'Color picker' });
+    await expect(irisPicker).toBeVisible();
+    const hexInput = irisPicker.getByLabel('Hex color');
     await hexInput.fill('FF88CC');
     await hexInput.press('Enter');
     await page.keyboard.press('Escape');
+    await expect(irisPicker).toBeHidden();
     await expect(irisTrigger).toContainText('#FF88CC');
-    await expect(dialog.getByTestId('theme-token-dusk-iris')).toContainText('Custom');
+    await expect(irisRow).toContainText('Custom');
 
-    await dialog.getByTestId('theme-reset-token-dusk-iris').click();
+    await irisRow.getByTestId('theme-reset-token-dusk-iris').click();
     await expect(irisTrigger).toContainText('#8085C9');
 
     // Low contrast value produces a live warning.
-    const textTrigger = dialog.getByTestId('theme-color-trigger-dusk-mist');
-    await textTrigger.click();
-    await picker.getByLabel('Hex color').fill('13131E');
-    await picker.getByLabel('Hex color').press('Enter');
+    const mistRow = dialog.getByTestId('theme-token-dusk-mist');
+    await mistRow.getByTestId('theme-color-trigger-dusk-mist').click();
+    const mistPicker = mistRow.getByRole('dialog', { name: 'Color picker' });
+    await expect(mistPicker).toBeVisible();
+    await mistPicker.getByLabel('Hex color').fill('13131E');
+    await mistPicker.getByLabel('Hex color').press('Enter');
     await page.keyboard.press('Escape');
+    await expect(mistPicker).toBeHidden();
     await expect(dialog.getByTestId('theme-contrast')).toContainText('below 4.5:1');
     await dialog.getByTestId('theme-reset-all').click();
     await expect(dialog.getByTestId('theme-contrast')).toContainText('All contrast checks pass AA.');
