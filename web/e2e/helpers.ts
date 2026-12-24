@@ -7,7 +7,7 @@ export function projectName(testInfo: TestInfo): ProjectName {
 }
 
 export async function screenshot(page: Page, testInfo: TestInfo, name: string): Promise<void> {
-  const body = await page.screenshot({ animations: 'disabled' });
+  const body = await page.screenshot();
   await testInfo.attach(`${testInfo.project.name}-${name}.png`, { body, contentType: 'image/png' });
 }
 

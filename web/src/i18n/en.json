@@ -210,7 +210,9 @@
     "updated": "Updated",
     "highlightColor": "Highlight color",
     "background": "Background",
-    "invalidName": "Use letters, digits, dash or underscore. Names must be unique on the card."
+    "invalidName": "Use letters, digits, dash or underscore. Names must be unique on the card.",
+    "fontMode": "Font mode",
+    "fontModeHint": "Embedded fonts make each exported SVG self-contained. System fonts keep files smaller."
   },
   "timeline": {
     "title": "Timeline",
@@ -671,5 +673,97 @@
     "reviewSummary": "{count} cards: {cards}…",
     "cardCount": "{count} cards",
     "ariaStep": "Starter progress"
+  },
+  "landing": {
+    "meta": {
+      "title": "Nocturne: animated SVG profile cards for GitHub READMEs",
+      "description": "Compose animated profile cards from live GitHub data. Edit the timeline, tune Dusk and Paper themes, embed fonts and export one self-contained SVG."
+    },
+    "skip": "Skip to content",
+    "nav": {
+      "templates": "Templates",
+      "features": "Features",
+      "docs": "Docs",
+      "editor": "Open the editor",
+      "language": "Language",
+      "home": "Nocturne home"
+    },
+    "hero": {
+      "eyebrow": "Procedural profile cards",
+      "title": "Cards that compose themselves.",
+      "blurb": "Design animated GitHub README cards from live data. Tune every keyframe, theme and font, then export one self-contained SVG.",
+      "handleLabel": "GitHub username",
+      "handlePlaceholder": "octocat",
+      "start": "Start with GitHub",
+      "openEditor": "Open the editor",
+      "hint": "Opens the editor with the starter flow prefilled for your handle.",
+      "errorInvalid": "Enter a valid GitHub username.",
+      "previewLabel": "Live card preview",
+      "themeDusk": "Dusk",
+      "themePaper": "Paper",
+      "previewNote": "Every preview runs the same renderer as the exported SVG. 880 px README grid.",
+      "stats": {
+        "templates": {
+          "value": "19",
+          "label": "Templates"
+        },
+        "tracks": {
+          "value": "7",
+          "label": "Motion tracks"
+        },
+        "languages": {
+          "value": "3",
+          "label": "Languages"
+        }
+      }
+    },
+    "features": {
+      "eyebrow": "Inside the studio",
+      "title": "Everything is editable",
+      "hint": "From the first GitHub fetch to the final SVG, nothing is locked.",
+      "items": {
+        "data": {
+          "title": "Live GitHub data",
+          "body": "Fetch your profile, repositories and contribution calendar, with a six hour cache and a sample data fallback."
+        },
+        "timeline": {
+          "title": "Full keyframe timeline",
+          "body": "Scrub, replay and edit seven property tracks with easing presets, snapping and editable keyframes."
+        },
+        "theme": {
+          "title": "Theme studio and typography",
+          "body": "Tune Dusk and Paper tokens with live contrast checks, then embed subset fonts or switch to system fonts."
+        },
+        "export": {
+          "title": "Self-contained SVG",
+          "body": "Each card exports as one deterministic file with CSS and SMIL motion, a reduced-motion fallback and no scripts."
+        }
+      }
+    },
+    "gallery": {
+      "eyebrow": "Template gallery",
+      "title": "Start from a finished card",
+      "hint": "Live previews rendered by the same engine that exports your SVG. Every template opens as an editable project.",
+      "themeLabel": "Preview theme",
+      "open": "Open in editor",
+      "count": "{count} templates",
+      "repoSlot": "Repo card {index}"
+    },
+    "cta": {
+      "title": "Ready to compose your cards?",
+      "body": "Open the studio, load a GitHub profile and start editing. Projects stay in this browser.",
+      "open": "Open the editor",
+      "docs": "Read the docs",
+      "start": "Start with GitHub"
+    },
+    "footer": {
+      "tagline": "Cards that compose themselves.",
+      "docs": "Docs",
+      "editor": "Editor",
+      "credits": "Stack and credits",
+      "license": "MIT licensed",
+      "privacy": "Projects stay in this browser.",
+      "source": "Source on GitHub"
+    }
   }
 }

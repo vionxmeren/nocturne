@@ -71,7 +71,12 @@ export function StarterDialogContent() {
   const setModal = useEditorStore((state) => state.setModal);
 
   const [step, setStep] = useState<Step>(1);
-  const [handle, setHandle] = useState('');
+  const [handle, setHandle] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    const raw = new URLSearchParams(window.location.search).get('starter');
+    if (!raw || raw === '1') return '';
+    return normalizeUsername(raw);
+  });
   const [token, setToken] = useState(() => getGitHubToken());
   const [rememberToken, setRememberToken] = useState(() => {
     try {

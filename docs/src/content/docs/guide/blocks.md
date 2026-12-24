@@ -1,0 +1,45 @@
+---
+title: Blocks
+description: The fifteen card blocks, their bindings and how layers compose a card.
+---
+Every card is a stack of layers. Each layer has one block type, a rectangle on the 880 px README grid, optional data bindings and optional motion tracks.
+
+## Block catalog
+
+| Block | What it renders | Typical bindings |
+| --- | --- | --- |
+| `identity` | Eyebrow with live dot, serif name, bio, handle and website | `github.user.name`, `github.user.bio` |
+| `text` | Heading, body or mono text with wrapping | Any text field |
+| `avatar` | Photo frame or ASCII portrait | Avatar asset |
+| `stat` | Single big number with optional count-up | `github.contributions.currentStreak` |
+| `tile` | Soft or outline tile with label, value and blurb | Any metric |
+| `panel` | Surface panel with eyebrow, title and caption | Any text |
+| `bar-chart` | Monthly contribution bars | `github.contributions.monthly` |
+| `heatmap` | Contribution heatmap with tooltips | `github.contributions.days` |
+| `repo-card` | Repository card with language, stars and forks | `github.repos.0.name` |
+| `language-bar` | Stacked language bar and legend | `github.languages` |
+| `stats-panel` | Grid of summary stats | `github.totals` |
+| `section-title` | Indexed section heading with italic accent | Text fields |
+| `badge` | Small mono pill | Text fields |
+| `divider` | Rule with optional centered label | Text fields |
+| `lines` | Seeded texture lines for editorial depth | None |
+
+## Layers and geometry
+
+Select a layer to edit X, Y, width, height, rotation, opacity and Z order in the inspector. Lock or hide layers from the Layers tab. Hidden layers stay in the document but are skipped when the card renders. Locked layers cannot be moved on the stage.
+
+Canvas templates use an 880 px width so cards align with a GitHub README body. Tiles and cards use 12 px gutters, so three 293.33 px tiles or two wider tiles line up cleanly.
+
+## Data bindings
+
+Each block can bind a prop to a path inside the GitHub snapshot, for example `github.repos.0.stars` or `github.user.location`. Literal values remain as fallbacks and are replaced when the snapshot is present. Unbind a field from the inspector to keep its literal value forever.
+
+## Motion tracks
+
+Any layer can carry tracks for opacity, x, y, scale, rotate, fill and countUp. New layers start static. Add keyframes by clicking a track lane, use the preset menu for editable starting points, or type exact values in the keyframe bar.
+
+## Related guides
+
+- [Editor](editor/)
+- [Themes and typography](themes/)
+- [Data and GitHub](data/)

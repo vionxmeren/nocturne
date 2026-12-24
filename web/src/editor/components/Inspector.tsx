@@ -587,6 +587,18 @@ function CardSettingsPanel() {
           step={1}
           onCommit={(value) => updateCardSettings({ canvas: { radius: value } }, `canvas-r:${card.name}`)}
         />
+        <SelectField
+          label={t('inspector.fontMode')}
+          value={card.export?.fonts ?? 'embedded'}
+          options={['embedded', 'system']}
+          onValueChange={(value) => {
+            if (value === 'embedded' || value === 'system') {
+              updateCardSettings({ export: { fonts: value } });
+              playSound('select');
+            }
+          }}
+        />
+        <p className="text-[11px] leading-relaxed text-muted-foreground">{t('inspector.fontModeHint')}</p>
       </Section>
       <Section title={t('timeline.title')}>
         <div className="grid grid-cols-2 gap-2">

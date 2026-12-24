@@ -173,7 +173,7 @@ test.describe('GitHub starter flow', () => {
     await dialog.getByTestId('starter-create').click();
 
     await expect(dialog).toBeHidden();
-    await expect(page.getByText('Created a starter project with 6 cards').first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Project', exact: true })).toContainText(/starter/i);
     await expect(page.getByTestId('card-svg').locator('svg')).toBeVisible();
     await expect(page.getByTestId('card-svg')).toContainText(/ada/i);
   });

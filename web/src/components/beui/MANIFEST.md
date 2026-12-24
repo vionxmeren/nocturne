@@ -11,6 +11,9 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 5. App code imports vendored components only through `web/src/components/ui/*`. Shared helpers `useFocusTrap` and `useScrollLock` are re-exported from `web/src/components/ui/focus.ts`; `LocaleProvider` is wired in `web/src/i18n/provider.tsx` with the `beui` catalog namespace.
 6. All components render inside the `client:only="react"` editor island and under `<MotionConfig reducedMotion="user">` and `<TooltipProvider>`.
 7. A per-file attribution header was prepended: `// Vendored from beUI (...), MIT. Source slug: ...`.
+8. `scroll-progress.tsx` skips beUI's Lenis smooth-scroll provider and reads window scroll with a native listener, matching the locked decision against scroll hijacking.
+9. `shader-background.tsx` keeps only the `mesh-gradient` and `grain-gradient` variants used by the landing hero, so the other paper-design shaders are not bundled.
+10. Landing motion files keep their built-in `useReducedMotion` paths. `wave-reveal.tsx` is used with `distortion={0}` on the landing gallery so the SVG displacement filter is never applied to animated previews.
 
 ## Component mapping
 
@@ -23,6 +26,7 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 | `animated-toast-stack` | `ui/toaster.tsx` | Undo toasts and notifications |
 | `breadcrumb` | `ui/breadcrumb.tsx` | Inspector path |
 | `button-base` / `button-stateful` | `ui/button.tsx` | Buttons, Publish stateful button |
+| `button-magnetic` | `ui/magnetic.tsx` | Landing CTA button and secondary link hover |
 | `card` | `ui/card.tsx` | Project cards in the project manager |
 | `checkbox` | `ui/checkbox.tsx` | Layer and option checkboxes |
 | `collapsible` | `ui/collapsible.tsx` | Inspector sections |
@@ -39,7 +43,11 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 | `pagination` | `ui/pagination.tsx` | Template picker pages |
 | `radio` | `ui/radio.tsx` | Language radio group in settings |
 | `range-slider` / `range-slider-bubble` | `ui/slider.tsx` | Opacity and volume sliders; bubble variant reserved for the timeline step |
+| `scroll-animation` | `ui/scroll.tsx` | Landing reading progress bar and section reveals |
 | `select` | `ui/select.tsx` | Inspector and settings selects |
+| `shader-background` | `ui/shader-background.tsx` | Desktop landing hero background, Dusk mesh gradient |
+| `text-animation` | `ui/text-motion.tsx` | Landing heading shimmer, gallery count cascade and CTA reveal |
+| `wave-reveal` | `ui/wave-reveal.tsx` | Gallery Dusk and Paper preview transition |
 | `switch` | `ui/switch.tsx` | Visible, locked, snap, loop, static and sound switches |
 | `tabs` | `ui/tabs.tsx` | Preview theme toggle and template categories |
 | `tooltip` | `ui/tooltip.tsx`, `ui/icon-button.tsx` | Icon button tooltips |
@@ -68,6 +76,7 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 | `animated-toast-stack/use-toast-timers.ts` | `animated-toast-stack` | 2026-12-24 |
 | `breadcrumb.tsx` | `breadcrumb` | 2026-11-30 |
 | `button/base.tsx` | `button-base` | 2026-12-24 |
+| `button/magnetic.tsx` | `button-magnetic` | 2026-12-24 |
 | `button/stateful.tsx` | `button-stateful` | 2026-12-24 |
 | `card.tsx` | `card` | 2026-12-24 |
 | `checkbox.tsx` | `checkbox` | 2026-11-10 |
@@ -84,6 +93,7 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 | `expandable-control.tsx` | `expandable-control` | 2026-12-24 |
 | `file-tree.tsx` | `file-tree` | 2026-12-24 |
 | `input.tsx` | `input` | 2026-11-24 |
+| `magnetic.tsx` | `button-magnetic` | 2026-12-24 |
 | `menu/menu-item-highlight.tsx` | `select` | 2026-12-23 |
 | `menu/use-menu-navigation.ts` | `context-menu` | 2026-11-30 |
 | `morphing-modal.tsx` | `morphing-modal` | 2026-11-30 |
@@ -94,12 +104,19 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 | `radio.tsx` | `radio` | 2026-12-23 |
 | `range-slider-bubble.tsx` | `range-slider-bubble` | 2026-12-24 |
 | `range-slider.tsx` | `range-slider` | 2026-12-24 |
+| `scroll-progress.tsx` | `scroll-progress` | 2026-12-24 |
+| `scroll-reveal.tsx` | `scroll-reveal` | 2026-12-24 |
 | `select.tsx` | `select` | 2026-12-23 |
+| `shader-background.tsx` | `shader-background` | 2026-12-14 |
 | `shared-layout-bg.tsx` | `file-tree` | 2026-12-24 |
 | `switch.tsx` | `switch` | 2026-11-25 |
 | `tabs.tsx` | `tabs` | 2026-12-14 |
+| `text-cascade.tsx` | `text-cascade` | 2026-12-24 |
+| `text-reveal.tsx` | `text-reveal` | 2026-12-24 |
+| `text-shimmer.tsx` | `text-shimmer` | 2026-12-24 |
 | `tooltip-surface.tsx` | `animated-toast-stack` | 2026-12-24 |
 | `tooltip.tsx` | `tooltip` | 2026-12-24 |
+| `wave-reveal.tsx` | `wave-reveal` | 2026-12-14 |
 | `tooltip/grace.ts` | `animated-toast-stack` | 2026-12-24 |
 | `tooltip/positioner.tsx` | `animated-toast-stack` | 2026-12-24 |
 | `tooltip/use-position.ts` | `animated-toast-stack` | 2026-12-24 |
@@ -125,6 +142,7 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 | `lib/merge-refs.ts` | `animated-toast-stack` | 2026-12-24 |
 | `lib/presence-gate.tsx` | `alert` | 2026-12-24 |
 | `lib/scroll-lock.ts` | `animated-sidebar` | 2026-12-19 |
+| `lib/text-shimmer.ts` | `text-shimmer` | 2026-12-24 |
 | `lib/sound.tsx` | `alert` | 2026-12-24 |
 | `lib/sounds/close.ts` | `select` | 2026-12-23 |
 | `lib/sounds/engine.ts` | `alert` | 2026-12-24 |

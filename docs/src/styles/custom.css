@@ -1,117 +1,166 @@
 /*
- * Prelude docs theme: monochrome ink, paper, muted and line tokens.
- * Light and dark modes follow Starlight's data-theme attribute; the built-in
- * theme toggle keeps working because both themes are defined here.
+ * Nocturne docs theme: Dusk dark mode and Paper light mode, matched to the
+ * landing page and editor tokens. Starlight's theme toggle keeps working
+ * because both themes are defined here.
  */
 
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/fraunces-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/fraunces-500-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/inter-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/jetbrains-mono-500-normal.woff2') format('woff2');
+}
+
 :root {
-  /* Brand tokens (dark mode) */
-  --prelude-ink: #fafafa;
-  --prelude-paper: #0a0a0a;
-  --prelude-muted: #a3a3a3;
-  --prelude-line: #262626;
-  --prelude-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
-    'Courier New', monospace;
+  --nocturne-void: #0b0b12;
+  --nocturne-ink: #13131e;
+  --nocturne-dusk: #1b1b2d;
+  --nocturne-plum: #262644;
+  --nocturne-orchid: #474a7c;
+  --nocturne-iris: #8085c9;
+  --nocturne-lilac: #a9ade0;
+  --nocturne-mist: #ddddf5;
+  --nocturne-fog: #8e90b8;
+  --nocturne-font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --nocturne-font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --nocturne-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Starlight color scale (dark mode) */
-  --sl-color-accent-low: #262626;
-  --sl-color-accent: #d4d4d4;
-  --sl-color-accent-high: #fafafa;
-  --sl-color-white: #fafafa;
-  --sl-color-black: #0a0a0a;
-  --sl-color-gray-1: #f5f5f5;
-  --sl-color-gray-2: #e5e5e5;
-  --sl-color-gray-3: #d4d4d4;
-  --sl-color-gray-4: #a3a3a3;
-  --sl-color-gray-5: #737373;
-  --sl-color-gray-6: #262626;
-  --sl-color-gray-7: #171717;
-  --sl-color-gray-8: #111111;
+  /* Starlight color scale (Dusk) */
+  --sl-color-accent-low: #262644;
+  --sl-color-accent: #8085c9;
+  --sl-color-accent-high: #ddddf5;
+  --sl-color-white: #ddddf5;
+  --sl-color-black: #0b0b12;
+  --sl-color-gray-1: #ddddf5;
+  --sl-color-gray-2: #c5c6e6;
+  --sl-color-gray-3: #a9ade0;
+  --sl-color-gray-4: #8e90b8;
+  --sl-color-gray-5: #474a7c;
+  --sl-color-gray-6: #262644;
+  --sl-color-gray-7: #1b1b2d;
+  --sl-color-gray-8: #13131e;
 
-  /* Semantic surfaces (dark mode) */
-  --sl-color-bg: var(--prelude-paper);
-  --sl-color-bg-nav: #101010;
-  --sl-color-bg-sidebar: #0d0d0d;
-  --sl-color-bg-inline-code: #1c1c1c;
-  --sl-color-bg-accent: var(--prelude-ink);
-  --sl-color-text: #e5e5e5;
-  --sl-color-text-accent: var(--prelude-ink);
-  --sl-color-text-invert: var(--prelude-paper);
-  --sl-color-hairline: var(--prelude-line);
-  --sl-color-hairline-light: var(--prelude-line);
-  --sl-color-hairline-shade: var(--prelude-paper);
-  --sl-color-backdrop-overlay: rgba(10, 10, 10, 0.72);
+  /* Semantic surfaces (Dusk) */
+  --sl-color-bg: var(--nocturne-void);
+  --sl-color-bg-nav: rgba(19, 19, 30, 0.86);
+  --sl-color-bg-sidebar: var(--nocturne-ink);
+  --sl-color-bg-inline-code: var(--nocturne-dusk);
+  --sl-color-bg-accent: var(--nocturne-iris);
+  --sl-color-text: var(--nocturne-mist);
+  --sl-color-text-accent: var(--nocturne-lilac);
+  --sl-color-text-invert: var(--nocturne-void);
+  --sl-color-hairline: var(--nocturne-plum);
+  --sl-color-hairline-light: var(--nocturne-plum);
+  --sl-color-hairline-shade: var(--nocturne-void);
+  --sl-color-backdrop-overlay: rgba(11, 11, 18, 0.72);
 
-  /* Monochrome asides (dark mode) */
-  --sl-color-blue-low: #171717;
-  --sl-color-blue: #737373;
-  --sl-color-blue-high: #fafafa;
-  --sl-color-purple-low: #171717;
-  --sl-color-purple: #737373;
-  --sl-color-purple-high: #fafafa;
-  --sl-color-orange-low: #171717;
-  --sl-color-orange: #737373;
-  --sl-color-orange-high: #fafafa;
-  --sl-color-red-low: #171717;
-  --sl-color-red: #737373;
-  --sl-color-red-high: #fafafa;
+  /* Asides (Dusk) */
+  --sl-color-blue-low: var(--nocturne-dusk);
+  --sl-color-blue: var(--nocturne-iris);
+  --sl-color-blue-high: var(--nocturne-mist);
+  --sl-color-purple-low: var(--nocturne-dusk);
+  --sl-color-purple: var(--nocturne-lilac);
+  --sl-color-purple-high: var(--nocturne-mist);
+  --sl-color-orange-low: var(--nocturne-dusk);
+  --sl-color-orange: var(--nocturne-lilac);
+  --sl-color-orange-high: var(--nocturne-mist);
+  --sl-color-red-low: var(--nocturne-dusk);
+  --sl-color-red: #e0a3b8;
+  --sl-color-red-high: var(--nocturne-mist);
+  --sl-color-green-low: var(--nocturne-dusk);
+  --sl-color-green: #a5d6c0;
+  --sl-color-green-high: var(--nocturne-mist);
 
-  --sl-font: var(--sl-font-system);
-  --sl-font-mono: var(--prelude-font-mono);
+  --sl-font: var(--nocturne-font-sans);
+  --sl-font-mono: var(--nocturne-font-mono);
 }
 
 :root[data-theme='light'] {
-  /* Brand tokens (light mode) */
-  --prelude-ink: #0a0a0a;
-  --prelude-paper: #fafafa;
-  --prelude-muted: #737373;
-  --prelude-line: #e5e5e5;
+  --nocturne-paper: #ececf8;
+  --nocturne-cloud: #dfdfF0;
+  --nocturne-line: #c6c7e2;
+  --nocturne-graphite: #1a1a29;
+  --nocturne-haze: #5c5e87;
+  --nocturne-violet: #4c51a0;
+  --nocturne-iris-lt: #666bbd;
 
-  /* Starlight color scale (light mode) */
-  --sl-color-accent-low: #f5f5f5;
-  --sl-color-accent: #404040;
-  --sl-color-accent-high: #0a0a0a;
-  --sl-color-white: #0a0a0a;
-  --sl-color-black: #fafafa;
-  --sl-color-gray-1: #171717;
-  --sl-color-gray-2: #262626;
-  --sl-color-gray-3: #404040;
-  --sl-color-gray-4: #737373;
-  --sl-color-gray-5: #a3a3a3;
-  --sl-color-gray-6: #e5e5e5;
-  --sl-color-gray-7: #f5f5f5;
-  --sl-color-gray-8: #fafafa;
+  /* Starlight color scale (Paper) */
+  --sl-color-accent-low: #dfdfF0;
+  --sl-color-accent: #4c51a0;
+  --sl-color-accent-high: #1a1a29;
+  --sl-color-white: #1a1a29;
+  --sl-color-black: #ececf8;
+  --sl-color-gray-1: #1a1a29;
+  --sl-color-gray-2: #2b2b40;
+  --sl-color-gray-3: #44466b;
+  --sl-color-gray-4: #5c5e87;
+  --sl-color-gray-5: #9a9cc2;
+  --sl-color-gray-6: #c6c7e2;
+  --sl-color-gray-7: #dfdfF0;
+  --sl-color-gray-8: #ececf8;
 
-  /* Semantic surfaces (light mode) */
-  --sl-color-bg: var(--prelude-paper);
-  --sl-color-bg-nav: #f5f5f5;
-  --sl-color-bg-sidebar: var(--prelude-paper);
-  --sl-color-bg-inline-code: #efefef;
-  --sl-color-bg-accent: var(--prelude-ink);
-  --sl-color-text: #202020;
-  --sl-color-text-accent: var(--prelude-ink);
-  --sl-color-text-invert: var(--prelude-paper);
-  --sl-color-hairline: var(--prelude-line);
-  --sl-color-hairline-light: var(--prelude-line);
-  --sl-color-hairline-shade: var(--prelude-line);
-  --sl-color-backdrop-overlay: rgba(10, 10, 10, 0.5);
+  /* Semantic surfaces (Paper) */
+  --sl-color-bg: var(--nocturne-paper);
+  --sl-color-bg-nav: rgba(236, 236, 248, 0.88);
+  --sl-color-bg-sidebar: var(--nocturne-paper);
+  --sl-color-bg-inline-code: var(--nocturne-cloud);
+  --sl-color-bg-accent: var(--nocturne-violet);
+  --sl-color-text: var(--nocturne-graphite);
+  --sl-color-text-accent: var(--nocturne-violet);
+  --sl-color-text-invert: var(--nocturne-paper);
+  --sl-color-hairline: var(--nocturne-line);
+  --sl-color-hairline-light: var(--nocturne-line);
+  --sl-color-hairline-shade: var(--nocturne-paper);
+  --sl-color-backdrop-overlay: rgba(26, 26, 41, 0.45);
 
-  /* Monochrome asides (light mode) */
-  --sl-color-blue-low: #f5f5f5;
-  --sl-color-blue: #a3a3a3;
-  --sl-color-blue-high: #0a0a0a;
-  --sl-color-purple-low: #f5f5f5;
-  --sl-color-purple: #a3a3a3;
-  --sl-color-purple-high: #0a0a0a;
-  --sl-color-orange-low: #f5f5f5;
-  --sl-color-orange: #a3a3a3;
-  --sl-color-orange-high: #0a0a0a;
-  --sl-color-red-low: #f5f5f5;
-  --sl-color-red: #a3a3a3;
-  --sl-color-red-high: #0a0a0a;
+  /* Asides (Paper) */
+  --sl-color-blue-low: var(--nocturne-cloud);
+  --sl-color-blue: var(--nocturne-violet);
+  --sl-color-blue-high: var(--nocturne-graphite);
+  --sl-color-purple-low: var(--nocturne-cloud);
+  --sl-color-purple: var(--nocturne-iris-lt);
+  --sl-color-purple-high: var(--nocturne-graphite);
+  --sl-color-orange-low: var(--nocturne-cloud);
+  --sl-color-orange: var(--nocturne-iris-lt);
+  --sl-color-orange-high: var(--nocturne-graphite);
+  --sl-color-red-low: var(--nocturne-cloud);
+  --sl-color-red: #8d3a58;
+  --sl-color-red-high: var(--nocturne-graphite);
+  --sl-color-green-low: var(--nocturne-cloud);
+  --sl-color-green: #2f6b55;
+  --sl-color-green-high: var(--nocturne-graphite);
 }
 
-/* Display typography: monospace headings, labels and navigation */
+body {
+  font-family: var(--sl-font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
 
 h1,
 h2,
@@ -119,242 +168,40 @@ h3,
 h4,
 h5,
 h6,
-.site-title,
-.sl-label,
-.card .title,
-.sidebar-content summary,
-.sidebar-content a,
-.mobile-menu-toggle,
-starlight-toc h2,
-starlight-toc a,
-.pagination-links a {
-  font-family: var(--prelude-font-mono);
+.site-title {
+  font-family: var(--nocturne-font-display);
+  letter-spacing: -0.02em;
 }
 
 h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-weight: 700;
-  letter-spacing: -0.02em;
+h2 {
+  font-weight: 600;
 }
 
 .site-title {
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-weight: 600;
 }
 
-.site-title:hover {
-  color: var(--sl-color-text-accent);
+code,
+pre,
+kbd,
+.sl-label {
+  font-family: var(--nocturne-font-mono);
 }
 
-body {
-  font-family: var(--sl-font-system);
-  font-size: var(--sl-text-base);
-  line-height: 1.75;
-  text-rendering: optimizeLegibility;
+header.header {
+  backdrop-filter: blur(16px);
 }
 
-/* Links and focus rings */
-
-.sl-markdown-content a:not(:where(.not-content *)) {
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
-.sl-markdown-content a:not(:where(.not-content *)):hover {
-  text-decoration-thickness: 2px;
-}
-
-:where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+:focus-visible {
   outline: 2px solid var(--sl-color-text-accent);
-  outline-offset: 3px;
-  border-radius: 0.2rem;
+  outline-offset: 2px;
 }
-
-::selection {
-  background: var(--sl-color-white);
-  color: var(--sl-color-black);
-}
-
-/* Reading layout */
-
-.sl-markdown-content {
-  line-height: 1.78;
-}
-
-.sl-markdown-content h2:not(:where(.not-content *)) {
-  margin-top: 2.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--sl-color-hairline);
-}
-
-.sl-markdown-content h3:not(:where(.not-content *)) {
-  margin-top: 2rem;
-}
-
-.sl-markdown-content p:not(:where(.not-content *)) {
-  max-width: 68ch;
-}
-
-.sl-markdown-content code:not(pre code):not(:where(.not-content *)) {
-  border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.25rem;
-  padding: 0.1em 0.35em;
-  font-family: var(--sl-font-mono);
-}
-
-.sl-markdown-content pre:not(:where(.not-content *)) {
-  border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.35rem;
-}
-
-.sl-markdown-content blockquote:not(:where(.not-content *)) {
-  border-inline-start: 2px solid var(--sl-color-gray-4);
-  padding-inline-start: 1rem;
-  color: var(--sl-color-gray-3);
-}
-
-.sl-markdown-content table:not(:where(.not-content *)) {
-  border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.35rem;
-  font-size: var(--sl-text-sm);
-}
-
-.sl-markdown-content th:not(:where(.not-content *)) {
-  font-family: var(--sl-font-mono);
-  font-size: var(--sl-text-xs);
-  letter-spacing: 0.02em;
-  text-align: left;
-  background-color: var(--sl-color-gray-7);
-}
-
-.sl-markdown-content :is(th, td):not(:where(.not-content *)) {
-  border-color: var(--sl-color-hairline);
-  padding: 0.55rem 0.75rem;
-}
-
-.sl-markdown-content hr:not(:where(.not-content *)) {
-  border-color: var(--sl-color-hairline);
-}
-
-/* Navigation and sidebar */
-
-.sidebar-content .large {
-  font-family: var(--prelude-font-mono);
-  font-size: var(--sl-text-xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--sl-color-gray-4);
-}
-
-.sidebar-content a {
-  font-size: var(--sl-text-sm);
-}
-
-.sidebar-content a[aria-current='page'] {
-  font-weight: 700;
-  color: var(--sl-color-text-accent);
-}
-
-.sidebar-content a:hover {
-  color: var(--sl-color-text-accent);
-}
-
-starlight-toc h2 {
-  font-size: var(--sl-text-xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--sl-color-gray-4);
-}
-
-/* Splash hero and cards */
-
-.hero h1 {
-  font-family: var(--prelude-font-mono);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-
-.hero .tagline {
-  color: var(--sl-color-gray-3);
-  font-size: var(--sl-text-xl);
-}
-
-.hero .actions a {
-  font-family: var(--prelude-font-mono);
-  font-size: var(--sl-text-sm);
-  letter-spacing: 0.01em;
-}
-
-.card {
-  border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.35rem;
-  background-color: var(--sl-color-gray-7);
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
-}
-
-.card:hover {
-  border-color: var(--sl-color-gray-4);
-  background-color: var(--sl-color-gray-6);
-}
-
-.card .title {
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-/* Generated changelog entries */
-
-.changelog {
-  margin-top: 1.5rem;
-}
-
-.changelog h2 {
-  margin-top: 2.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--sl-color-hairline);
-  font-family: var(--prelude-font-mono);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.changelog h3 {
-  font-family: var(--prelude-font-mono);
-  font-weight: 700;
-}
-
-.changelog ul {
-  padding-inline-start: 1.25rem;
-}
-
-.changelog a {
-  color: var(--sl-color-text-accent);
-}
-
-.changelog-empty {
-  border: 1px dashed var(--sl-color-hairline);
-  border-radius: 0.35rem;
-  padding: 1rem 1.25rem;
-  color: var(--sl-color-gray-3);
-  font-family: var(--prelude-font-mono);
-  font-size: var(--sl-text-sm);
-}
-
-/* Reduced motion: the theme has no required animations. */
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
   }
 }

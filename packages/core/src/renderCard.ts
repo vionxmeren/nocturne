@@ -1,4 +1,5 @@
 import { renderLayerContent } from './blocks/index.js';
+import { embeddedFontStyles } from './fonts.js';
 import { shortHash, stableStringify } from './prng.js';
 import { parseCardDoc } from './schema.js';
 import { escapeXml, formatNumber } from './text.js';
@@ -136,7 +137,10 @@ function renderTheme(doc: CardDoc, themeConfig: ThemeConfig | ThemeName | undefi
     return `<g data-layer="${escapeXml(layer.id)}" transform="translate(${formatNumber(layer.x)} ${formatNumber(layer.y)})${rotate}"${opacity}>${wrapped}</g>`;
   });
 
-  const styleBlock = css.length > 0 ? `<style>${css.join('\n')}</style>` : '';
+  const fontMode = options.fonts ?? 'embedded';
+  const fontStyle = fontMode === 'embedded' ? embeddedFontStyles(layerMarkup.join('')) : '';
+  const styleParts = [fontStyle, ...css].filter((part) => part !== '');
+  const styleBlock = styleParts.length > 0 ? `<style>${styleParts.join('\n')}</style>` : '';
   const background = resolveBackground(theme, doc.canvas.background);
   const desc = `Nocturne card "${doc.name}" with ${doc.layers.length} layers on a ${doc.canvas.width} by ${doc.canvas.height} canvas.`;
 
@@ -161,7 +165,8 @@ export function renderCard(doc: CardDoc, options: RenderOptions = {}): string {
     : parsed.data;
   const hydrated: CardDoc = mergedData !== undefined ? { ...parsed, data: mergedData } : parsed;
   const themeConfig = options.themeOverride ?? hydrated.theme;
-  return renderTheme(hydrated, themeConfig, options);
+  const fonts = options.fonts ?? hydrated.export?.fonts ?? 'embedded';
+  return renderTheme(hydrated, themeConfig, { ...options, fonts });
 }
 
 export function renderCardPair(doc: CardDoc, options: Omit<RenderOptions, 'themeOverride'> = {}): ThemePairRender {

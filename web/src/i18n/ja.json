@@ -210,7 +210,9 @@
     "updated": "更新日",
     "highlightColor": "強調色",
     "background": "背景",
-    "invalidName": "英数字、ハイフン、アンダースコアのみ使用できます。名前はカード内で一意にしてください。"
+    "invalidName": "英数字、ハイフン、アンダースコアのみ使用できます。名前はカード内で一意にしてください。",
+    "fontMode": "フォントモード",
+    "fontModeHint": "埋め込みフォントは書き出す SVG を自己完結にします。システムフォントはファイルを小さく保ちます。"
   },
   "timeline": {
     "title": "タイムライン",
@@ -671,5 +673,97 @@
     "reviewSummary": "{count} 枚: {cards}…",
     "cardCount": "{count} 枚",
     "ariaStep": "スターターの進行状況"
+  },
+  "landing": {
+    "meta": {
+      "title": "Nocturne: GitHub README 用のアニメーション SVG プロフィールカード",
+      "description": "GitHub のライブデータからアニメーションプロフィールカードを作成します。タイムラインを編集し、Dusk と Paper のテーマを調整し、フォントを埋め込んで、自己完結した 1 つの SVG として書き出せます。"
+    },
+    "skip": "本文へスキップ",
+    "nav": {
+      "templates": "テンプレート",
+      "features": "機能",
+      "docs": "ドキュメント",
+      "editor": "エディターを開く",
+      "language": "言語",
+      "home": "Nocturne ホーム"
+    },
+    "hero": {
+      "eyebrow": "プロシージャル・プロフィールカード",
+      "title": "カードが自分で組み上がる。",
+      "blurb": "GitHub のライブデータから README 用のアニメーションカードをデザインします。キーフレーム、テーマ、フォントを自由に調整し、自己完結した SVG として書き出せます。",
+      "handleLabel": "GitHub ユーザー名",
+      "handlePlaceholder": "octocat",
+      "start": "GitHub から始める",
+      "openEditor": "エディターを開く",
+      "hint": "ユーザー名を入れた状態でスターターフローを開きます。",
+      "errorInvalid": "有効な GitHub ユーザー名を入力してください。",
+      "previewLabel": "ライブカードプレビュー",
+      "themeDusk": "Dusk",
+      "themePaper": "Paper",
+      "previewNote": "すべてのプレビューは書き出される SVG と同じレンダラーで描画されます。880 px の README グリッド。",
+      "stats": {
+        "templates": {
+          "value": "19",
+          "label": "テンプレート"
+        },
+        "tracks": {
+          "value": "7",
+          "label": "モーショントラック"
+        },
+        "languages": {
+          "value": "3",
+          "label": "言語"
+        }
+      }
+    },
+    "features": {
+      "eyebrow": "スタジオの中身",
+      "title": "すべて編集できます",
+      "hint": "最初の GitHub 取得から最後の SVG まで、何も固定されていません。",
+      "items": {
+        "data": {
+          "title": "GitHub のライブデータ",
+          "body": "プロフィール、リポジトリ、コントリビューションカレンダーを取得します。6 時間のキャッシュとサンプルデータのフォールバック付きです。"
+        },
+        "timeline": {
+          "title": "本格的なキーフレームタイムライン",
+          "body": "7 つのプロパティトラックをスクラブ、再生、編集できます。イージングプリセット、スナップ、編集可能なキーフレームを備えています。"
+        },
+        "theme": {
+          "title": "テーマスタジオとタイポグラフィ",
+          "body": "Dusk と Paper のトークンをライブのコントラストチェックで調整し、サブセットフォントを埋め込むかシステムフォントに切り替えます。"
+        },
+        "export": {
+          "title": "自己完結した SVG",
+          "body": "カードは CSS と SMIL のモーション、動きを減らす設定へのフォールバック、スクリプトなしを備えた決定的な 1 ファイルとして書き出されます。"
+        }
+      }
+    },
+    "gallery": {
+      "eyebrow": "テンプレートギャラリー",
+      "title": "完成したカードから始める",
+      "hint": "書き出しと同じエンジンで描画したライブプレビューです。どのテンプレートも編集可能なプロジェクトとして開けます。",
+      "themeLabel": "プレビューテーマ",
+      "open": "エディターで開く",
+      "count": "{count} 個のテンプレート",
+      "repoSlot": "リポジトリカード {index}"
+    },
+    "cta": {
+      "title": "カードを作る準備はできましたか？",
+      "body": "スタジオを開き、GitHub プロフィールを読み込んで編集を始めましょう。プロジェクトはこのブラウザに保存されます。",
+      "open": "エディターを開く",
+      "docs": "ドキュメントを読む",
+      "start": "GitHub から始める"
+    },
+    "footer": {
+      "tagline": "カードが自分で組み上がる。",
+      "docs": "ドキュメント",
+      "editor": "エディター",
+      "credits": "スタックとクレジット",
+      "license": "MIT ライセンス",
+      "privacy": "プロジェクトはこのブラウザに保存されます。",
+      "source": "GitHub でソースを見る"
+    }
   }
 }

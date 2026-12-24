@@ -263,6 +263,8 @@ export interface RenderOptions {
   themeOverride?: ThemeName | ThemeConfig;
   dataOverride?: Record<string, unknown>;
   idSalt?: string;
+  /** Overrides the document export.fonts setting for this render. */
+  fonts?: 'embedded' | 'system';
 }
 
 export interface ThemePair {
