@@ -8,6 +8,8 @@ import {
   createStarterProject,
   parseProjectBackup,
   projectData,
+  projectThemeConfig,
+  projectThemeConfigs,
   readStoredProjects,
   sanitizeProject,
   templateCardCount,
@@ -113,6 +115,32 @@ describe('projects and templates', () => {
     expect(storage.dump().has(STORAGE_KEY)).toBe(true);
     storage.setItem(STORAGE_KEY, '{not json');
     expect(readStoredProjects(storage)).toBeNull();
+  });
+
+  it('sanitizes theme overrides and remix seeds and round-trips them', () => {
+    const project = createBlankProject('Themed');
+    expect(project.themeOverrides).toEqual({ dusk: {}, paper: {} });
+    expect(project.remixSeed).toBe(0);
+    expect(projectThemeConfig(project, 'dusk')).toBe('dusk');
+    const cleaned = sanitizeProject({
+      ...project,
+      themeOverrides: {
+        dusk: { iris: '#aabbcc', mist: '#12345', bogus: '#ffffff', lilac: 'url(javascript:alert(1))' },
+        paper: { violet: '#445599', cloud: '#fff', graphite: 'rgb(10, 20, 30)' },
+      },
+      remixSeed: 7.9,
+    })!;
+    expect(cleaned.themeOverrides).toEqual({
+      dusk: { iris: '#AABBCC' },
+      paper: { violet: '#445599', cloud: '#FFF', graphite: 'rgb(10, 20, 30)' },
+    });
+    expect(cleaned.remixSeed).toBe(7);
+    expect(projectThemeConfig(cleaned, 'dusk')).toEqual({ preset: 'dusk', tokens: { iris: '#AABBCC' } });
+    expect(projectThemeConfigs(cleaned).paper).toEqual({ preset: 'paper', tokens: { violet: '#445599', cloud: '#FFF', graphite: 'rgb(10, 20, 30)' } });
+    const roundTrip = parseProjectBackup(JSON.parse(buildBackup(cleaned)))!;
+    expect(roundTrip.themeOverrides).toEqual(cleaned.themeOverrides);
+    expect(roundTrip.remixSeed).toBe(7);
+    expect(sanitizeProject({ ...project, themeOverrides: 'nope', remixSeed: -4 })!.themeOverrides).toEqual({ dusk: {}, paper: {} });
   });
 
   it('reports write failures when storage throws', () => {

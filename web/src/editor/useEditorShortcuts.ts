@@ -35,6 +35,10 @@ export function useEditorShortcuts(): void {
           state.setEditingLayerId(null);
           return;
         }
+        if (state.keySelection.length > 0) {
+          state.setKeySelection([]);
+          return;
+        }
         if (state.selectedLayerIds.length > 0) state.clearSelection();
         else if (state.handTool) state.setHandTool(false);
         return;
@@ -130,6 +134,12 @@ export function useEditorShortcuts(): void {
         return;
       }
       if (key === 'Delete' || key === 'Backspace') {
+        if (state.keySelection.length > 0) {
+          event.preventDefault();
+          const removed = state.deleteKeyframes(state.keySelection);
+          if (removed > 0) playSound('delete');
+          return;
+        }
         if (state.selectedLayerIds.length === 0) return;
         event.preventDefault();
         const count = state.deleteLayers();

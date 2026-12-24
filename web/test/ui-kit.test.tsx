@@ -202,7 +202,7 @@ describe('Dusk UI kit', () => {
       .filter(({ file }) => file.includes(`${join('src', 'components', 'ui')}`) || file.includes(`${join('src', 'i18n')}`))
       .map(({ text }) => text)
       .join('\n');
-    for (const name of ['action-swap-blur', 'alert', 'animated-badge', 'card', 'checkbox', 'collapsible', 'command-palette', 'context-menu', 'dock', 'dropdown-menu', 'expandable-control', 'file-tree', 'input', 'pagination', 'radio', 'range-slider', 'select', 'switch', 'tabs', 'tooltip', 'animated-toast-stack', 'breadcrumb', 'animated-sidebar', 'morphing-modal']) {
+    for (const name of ['action-swap-blur', 'alert', 'animated-badge', 'card', 'checkbox', 'collapsible', 'command-palette', 'context-menu', 'dock', 'dropdown-menu', 'expandable-control', 'file-tree', 'input', 'pagination', 'radio', 'range-slider', 'select', 'switch', 'tabs', 'tooltip', 'animated-toast-stack', 'breadcrumb', 'animated-sidebar', 'morphing-modal', 'color-picker']) {
       expect(wrapperText, name).toContain(name);
     }
   });

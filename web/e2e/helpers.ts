@@ -1,0 +1,88 @@
+import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
+
+export type ProjectName = 'desktop' | 'tablet' | 'phone';
+
+export function projectName(testInfo: TestInfo): ProjectName {
+  return testInfo.project.name as ProjectName;
+}
+
+export async function screenshot(page: Page, testInfo: TestInfo, name: string): Promise<void> {
+  const body = await page.screenshot({ animations: 'disabled' });
+  await testInfo.attach(`${testInfo.project.name}-${name}.png`, { body, contentType: 'image/png' });
+}
+
+export function editorRoot(page: Page): Locator {
+  return page.getByTestId('editor-root');
+}
+
+export async function gotoEditor(page: Page): Promise<void> {
+  await page.goto('/editor/');
+  await expect(editorRoot(page)).toBeVisible();
+  await expect(page.getByTestId('card-svg').locator('svg')).toBeVisible();
+}
+
+export async function openProjectMenu(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Project', exact: true }).click();
+}
+
+export async function openMenuItem(page: Page, name: string | RegExp): Promise<void> {
+  await openProjectMenu(page);
+  await page.getByRole('menuitem', { name }).click();
+}
+
+/** The editor boots with a starter profile. Tests start from a blank card for deterministic layers. */
+export async function newBlankProject(page: Page): Promise<void> {
+  await openMenuItem(page, 'Blank project');
+  await expect(page.getByTestId('card-svg').locator('svg')).toBeVisible();
+  await expect(page.getByTestId('card-svg')).not.toContainText('Ada Lovelace');
+}
+
+/**
+ * Opens the Blocks panel and adds one block. Works across the desktop
+ * three-pane layout, tablet drawers and phone bottom sheets.
+ */
+export async function addBlock(page: Page, testInfo: TestInfo, type: string): Promise<void> {
+  const mode = projectName(testInfo);
+  if (mode === 'desktop') {
+    await page.getByTestId(`block-item-${type}`).click();
+    return;
+  }
+  if (mode === 'tablet') {
+    await page.getByRole('button', { name: 'Editor panels' }).click();
+    const drawer = page.getByTestId('tablet-drawer-left');
+    await expect(drawer).toBeVisible();
+    await drawer.getByTestId(`block-item-${type}`).click();
+    await drawer.getByRole('button', { name: 'Close' }).click();
+    await expect(drawer).toBeHidden();
+    return;
+  }
+  await page.getByRole('button', { name: 'Blocks', exact: true }).click();
+  const sheet = page.getByTestId('bottom-sheet');
+  await expect(sheet).toBeVisible();
+  await sheet.getByTestId(`block-item-${type}`).click();
+  await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(sheet).toBeHidden();
+}
+
+export function timelineDock(page: Page): Locator {
+  return page.getByTestId('timeline-dock');
+}
+
+export async function ensureTimelineVisible(page: Page, testInfo: TestInfo): Promise<Locator> {
+  if (projectName(testInfo) === 'phone') {
+    await page.getByRole('button', { name: 'Timeline', exact: true }).click();
+    await expect(page.getByTestId('bottom-sheet')).toBeVisible();
+  }
+  const dock = timelineDock(page);
+  await expect(dock).toBeVisible();
+  return dock;
+}
+
+export async function closeOverlayIfPhone(page: Page, testInfo: TestInfo): Promise<void> {
+  if (projectName(testInfo) !== 'phone') return;
+  const sheet = page.getByTestId('bottom-sheet');
+  if (await sheet.isVisible().catch(() => false)) {
+    await sheet.getByRole('button', { name: 'Close' }).click();
+    await expect(sheet).toBeHidden();
+  }
+}

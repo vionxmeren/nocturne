@@ -5,8 +5,43 @@ import {
   validateCardDoc,
   type CardDoc,
   type GitHubSnapshot,
+  type ThemeConfig,
   type ThemeName,
 } from '@nocturne/core';
+
+export type ThemeOverrides = {
+  dusk: Record<string, string>;
+  paper: Record<string, string>;
+};
+
+export const THEME_TOKEN_KEYS: Record<ThemeName, string[]> = {
+  dusk: ['void', 'ink', 'dusk', 'plum', 'orchid', 'iris', 'lilac', 'mist', 'fog'],
+  paper: ['paper', 'cloud', 'line', 'graphite', 'haze', 'violet', 'iris-lt', 'lilac'],
+};
+
+const SAFE_COLOR_RE = /^(?:[a-zA-Z][a-zA-Z0-9-]*|#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|(?:rgb|rgba|hsl|hsla)\([^);]*\))$/;
+
+export function emptyThemeOverrides(): ThemeOverrides {
+  return { dusk: {}, paper: {} };
+}
+
+export function isSafeThemeColor(value: unknown): value is string {
+  return typeof value === 'string' && SAFE_COLOR_RE.test(value.trim());
+}
+
+/** Theme config for a card render: preset plus any custom token overrides. */
+export function projectThemeConfig(project: Pick<NocturneProject, 'themeOverrides'>, theme: ThemeName): ThemeName | ThemeConfig {
+  const tokens = project.themeOverrides?.[theme];
+  if (!tokens || Object.keys(tokens).length === 0) return theme;
+  return { preset: theme, tokens };
+}
+
+export function projectThemeConfigs(project: Pick<NocturneProject, 'themeOverrides'>): { dusk: ThemeConfig; paper: ThemeConfig } {
+  return {
+    dusk: { preset: 'dusk', tokens: { ...(project.themeOverrides?.dusk ?? {}) } },
+    paper: { preset: 'paper', tokens: { ...(project.themeOverrides?.paper ?? {}) } },
+  };
+}
 
 export interface LayerUiState {
   locked?: boolean;
@@ -18,12 +53,14 @@ export interface NocturneProject {
   id: string;
   name: string;
   theme: ThemeName;
+  themeOverrides: ThemeOverrides;
   cards: CardDoc[];
   github: {
     username: string;
     snapshot: GitHubSnapshot;
   };
   layerState: Record<string, Record<string, LayerUiState>>;
+  remixSeed: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -152,23 +189,29 @@ export interface CreateProjectOptions {
   name?: string;
   theme?: ThemeName;
   cards?: CardDoc[];
+  github?: { username: string; snapshot: GitHubSnapshot };
+  themeOverrides?: Partial<ThemeOverrides>;
+  remixSeed?: number;
   now?: string;
 }
 
 export function createProject(options: CreateProjectOptions = {}): NocturneProject {
   const now = options.now ?? new Date().toISOString();
   const cards = cloneValue(options.cards ?? [blankCard()]);
+  const github = options.github ?? { username: FIXTURE_SNAPSHOT.user.login, snapshot: cloneValue(FIXTURE_SNAPSHOT) };
   return {
     version: 1,
     id: options.id ?? newId(),
     name: options.name ?? 'Untitled project',
     theme: options.theme ?? themeOfCard(cards[0]),
-    cards,
-    github: {
-      username: FIXTURE_SNAPSHOT.user.login,
-      snapshot: cloneValue(FIXTURE_SNAPSHOT),
+    themeOverrides: {
+      dusk: { ...(options.themeOverrides?.dusk ?? {}) },
+      paper: { ...(options.themeOverrides?.paper ?? {}) },
     },
+    cards,
+    github: { username: github.username, snapshot: cloneValue(github.snapshot) },
     layerState: {},
+    remixSeed: options.remixSeed ?? 0,
     createdAt: now,
     updatedAt: now,
   };
@@ -281,14 +324,30 @@ export function sanitizeProject(raw: unknown, now = new Date().toISOString()): N
       if (Object.keys(clean).length > 0) layerState[cardName] = clean;
     }
   }
+  const themeOverrides: ThemeOverrides = emptyThemeOverrides();
+  const rawOverrides = input.themeOverrides as Partial<ThemeOverrides> | undefined;
+  if (rawOverrides && typeof rawOverrides === 'object') {
+    for (const themeKey of ['dusk', 'paper'] as const) {
+      const rawTokens = rawOverrides[themeKey];
+      if (!rawTokens || typeof rawTokens !== 'object' || Array.isArray(rawTokens)) continue;
+      const allowed = new Set(THEME_TOKEN_KEYS[themeKey]);
+      for (const [token, value] of Object.entries(rawTokens)) {
+        if (!allowed.has(token) || !isSafeThemeColor(value)) continue;
+        const cleaned = value.trim();
+        themeOverrides[themeKey][token] = cleaned.startsWith('#') ? cleaned.toUpperCase() : cleaned;
+      }
+    }
+  }
   return {
     version: 1,
     id: typeof input.id === 'string' && input.id ? input.id : newId(),
     name: typeof input.name === 'string' && input.name.trim() ? input.name : 'Untitled project',
     theme,
+    themeOverrides,
     cards,
     github: { username, snapshot },
     layerState,
+    remixSeed: typeof input.remixSeed === 'number' && Number.isFinite(input.remixSeed) ? Math.max(0, Math.trunc(input.remixSeed)) : 0,
     createdAt: typeof input.createdAt === 'string' ? input.createdAt : now,
     updatedAt: typeof input.updatedAt === 'string' ? input.updatedAt : now,
   };

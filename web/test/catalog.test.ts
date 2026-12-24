@@ -83,6 +83,7 @@ describe('UI catalog parity', () => {
       'morphingTabs',
       'pagination',
       'breadcrumb',
+      'colorPicker',
     ];
     const expectedKeys = flattenKeys(CATALOGS.en.beui);
     for (const locale of LOCALES) {

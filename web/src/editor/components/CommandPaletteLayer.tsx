@@ -9,10 +9,12 @@ import {
   Layers,
   PanelsTopLeft as Layout,
   Moon,
+  Paintbrush,
   Play,
   Plus,
   Redo,
   Settings,
+  Shuffle,
   Sun,
   Bin as Trash,
   Undo,
@@ -164,6 +166,26 @@ export function CommandPaletteLayer() {
         icon: Play,
         onSelect: () => state().replayCard(),
       },
+      {
+        id: 'action-theme-studio',
+        label: t('commands.openTheme'),
+        group: t('commands.groupActions'),
+        keywords: ['theme', 'color', 'palette', 'tokens', 'contrast', 'dusk', 'paper'],
+        icon: Paintbrush,
+        onSelect: () => state().setModal('theme'),
+      },
+      {
+        id: 'action-remix',
+        label: t('commands.remixProject'),
+        group: t('commands.groupActions'),
+        keywords: ['remix', 'shuffle', 'variant', 'palette', 'motion'],
+        icon: Shuffle,
+        onSelect: () => {
+          const seed = state().remixProject();
+          showToast(t('toast.remixed', { seed }), 'success');
+          playSound('drop');
+        },
+      },
     );
 
     // Projects --------------------------------------------------------
@@ -178,13 +200,13 @@ export function CommandPaletteLayer() {
       },
       {
         id: 'project-new-starter',
-        label: t('commands.newStarter'),
+        label: t('commands.startGithub'),
         group: t('commands.groupProjects'),
-        keywords: ['new', 'starter', 'template'],
+        keywords: ['new', 'starter', 'template', 'github', 'profile', 'username'],
         icon: Plus,
         onSelect: () => {
-          state().createStarterProjectAction(t('left.templateStarter'));
-          playSound('success');
+          state().setModal('starter');
+          playSound('open');
         },
       },
       {

@@ -34,7 +34,7 @@ import { IconButton } from '@/components/ui/icon-button';
 import { MorphingTabs, type MorphingTabsItem } from '@/components/ui/tabs';
 import { showUndoToast } from '../feedback';
 import { LAYER_TYPES, layerSummary, layersTopDown } from '../layerDefaults';
-import { TEMPLATE_META, projectData, templateById } from '../project';
+import { TEMPLATE_META, projectData, projectThemeConfig, templateById } from '../project';
 import { activeCardOf, activeProjectOf, useEditorStore } from '../store';
 import { CardFilmstrip } from './Filmstrip';
 import { TemplateThumb } from './TemplateThumb';
@@ -355,7 +355,7 @@ export function TemplatesPanel() {
           const label = t(meta.labelKey);
           return (
             <article key={meta.id} className="rounded-xl border border-border bg-card/50 p-2">
-              <TemplateThumb doc={first} data={data} theme={previewTheme} className="border-border/60" />
+              <TemplateThumb doc={first} data={data} theme={projectThemeConfig(project, previewTheme)} className="border-border/60" />
               <div className="mt-2 flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h3 className="truncate text-xs font-semibold text-foreground">{label}</h3>
