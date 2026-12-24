@@ -195,17 +195,17 @@ Full automation 会自动应用所有更改，仅在被标记为不确定的更�
 
 ## Pages 与文档部署
 
-GitHub Pages 通过 `deploy-docs` 工作流构建，并通过 `github-pages` 环境发布 `docs/dist`。把 **Pages → Source** 设置为 **GitHub Actions**。站点通过以下 URL 提供：
+GitHub Pages 通过 `deploy-site` 工作流构建，并通过 `github-pages` 环境发布 `web/dist`。把 **Pages → Source** 设置为 **GitHub Actions**。站点通过以下 URL 提供：
 
-- 英语：`https://vionxmeren.github.io/nocturne/`
-- 日语：`https://vionxmeren.github.io/nocturne/ja/`
-- 简体中文：`https://vionxmeren.github.io/nocturne/zh-cn/`
+- 英语：`https://vionxmeren.github.io/nocturne/` 和 `https://vionxmeren.github.io/nocturne/docs/`
+- 日语：`https://vionxmeren.github.io/nocturne/ja/` 和 `https://vionxmeren.github.io/nocturne/docs/ja/`
+- 简体中文：`https://vionxmeren.github.io/nocturne/zh-cn/` 和 `https://vionxmeren.github.io/nocturne/docs/zh-cn/`
 
-在 Actions 中，站点和基础路径来自 `GITHUB_REPOSITORY`；在本地未初始化的构建中来自占位符。自定义域名是可选的：添加 `docs/public/CNAME`，在 `docs/astro.config.mjs` 中把 `site` 设置为域名，并移除 `base`。
+在 Actions 中，站点和基础路径来自 `GITHUB_REPOSITORY`；在本地未初始化的构建中来自占位符。自定义域名是可选的：添加 `docs/public/CNAME`，在 `web/astro.config.mjs` 和 `docs/astro.config.mjs` 中把 `site` 设置为域名，并移除 `base`。
 
 ## Cloudflare Pages 预览
 
-通过 Git 集成把仓库连接到 Cloudflare Pages，为每个拉取请求构建预览。使用根目录 `/`、构建命令 `npm run docs:build`、输出目录 `docs/dist` 和 Node 24。`astro.config.mjs` 会检测 `CF_PAGES_URL`，并从根路径提供预览。GitHub Pages 仍然是正式站点，移除该集成不会影响仓库文件。
+通过 Git 集成把仓库连接到 Cloudflare Pages，为每个拉取请求构建预览。使用根目录 `/`、构建命令 `npm run site:build`、输出目录 `web/dist` 和 Node 24。两个 Astro 配置都会检测 `CF_PAGES_URL`，并从根路径提供落地页和文档。GitHub Pages 仍然是正式站点，移除该集成不会影响仓库文件。
 
 ## Cloudflare Web Analytics
 

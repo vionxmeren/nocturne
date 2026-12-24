@@ -195,17 +195,17 @@ Only add people you trust and who have a track record of useful reports. Trusted
 
 ## Pages and docs deploy
 
-GitHub Pages builds from the `deploy-docs` workflow and publishes `docs/dist` through the `github-pages` environment. Set **Pages → Source** to **GitHub Actions**. The site is served at:
+GitHub Pages builds from the `deploy-site` workflow and publishes `web/dist` through the `github-pages` environment. Set **Pages → Source** to **GitHub Actions**. The site is served at:
 
-- `https://vionxmeren.github.io/nocturne/` for English.
-- `https://vionxmeren.github.io/nocturne/ja/` for Japanese.
-- `https://vionxmeren.github.io/nocturne/zh-cn/` for Simplified Chinese.
+- `https://vionxmeren.github.io/nocturne/` and `https://vionxmeren.github.io/nocturne/docs/` for English.
+- `https://vionxmeren.github.io/nocturne/ja/` and `https://vionxmeren.github.io/nocturne/docs/ja/` for Japanese.
+- `https://vionxmeren.github.io/nocturne/zh-cn/` and `https://vionxmeren.github.io/nocturne/docs/zh-cn/` for Simplified Chinese.
 
-The site and base path come from `GITHUB_REPOSITORY` in Actions or from placeholders in local, uninitialized builds. A custom domain is optional: add `docs/public/CNAME`, set `site` to the domain and drop `base` in `docs/astro.config.mjs`.
+The site and base paths come from `GITHUB_REPOSITORY` in Actions or from placeholders in local, uninitialized builds. A custom domain is optional: add `docs/public/CNAME`, set `site` to the domain and drop `base` in `web/astro.config.mjs` and `docs/astro.config.mjs`.
 
 ## Cloudflare Pages previews
 
-Connect the repository to Cloudflare Pages through its Git integration for a preview build on every pull request. Use root `/`, build command `npm run docs:build`, output directory `docs/dist` and Node 24. `astro.config.mjs` detects `CF_PAGES_URL` and serves previews from the root path. GitHub Pages stays canonical, and removing the integration has no effect on the repository files.
+Connect the repository to Cloudflare Pages through its Git integration for a preview build on every pull request. Use root `/`, build command `npm run site:build`, output directory `web/dist` and Node 24. Both Astro configs detect `CF_PAGES_URL` and serve the landing page and docs from the root path. GitHub Pages stays canonical, and removing the integration has no effect on the repository files.
 
 ## Cloudflare Web Analytics
 

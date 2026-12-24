@@ -1,7 +1,7 @@
 [English](README.md) · [日本語](README.ja.md) · **简体中文**
 
 [![CI](https://github.com/vionxmeren/nocturne/actions/workflows/ci.yml/badge.svg?branch=production)](https://github.com/vionxmeren/nocturne/actions/workflows/ci.yml)
-[![Docs](https://github.com/vionxmeren/nocturne/actions/workflows/deploy-docs.yml/badge.svg?branch=production)](https://github.com/vionxmeren/nocturne/actions/workflows/deploy-docs.yml)
+[![Docs](https://github.com/vionxmeren/nocturne/actions/workflows/deploy-site.yml/badge.svg?branch=production)](https://github.com/vionxmeren/nocturne/actions/workflows/deploy-site.yml)
 [![Release](https://img.shields.io/github/v/release/vionxmeren/nocturne?style=flat-square&label=release&color=404040)](https://github.com/vionxmeren/nocturne/releases)
 [![License](https://img.shields.io/github/license/vionxmeren/nocturne?style=flat-square&color=404040)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/vionxmeren/nocturne?style=flat-square&label=last%20commit&color=404040)](https://github.com/vionxmeren/nocturne/commits/production)

@@ -11,6 +11,7 @@ coverage/
 test-results/
 playwright-report/
 blob-report/
+.lighthouseci/
 *.log
 npm-debug.log*
 .DS_Store

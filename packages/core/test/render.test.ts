@@ -46,7 +46,7 @@ function assertInvariants(svg: string) {
   expect(svg).not.toMatch(/\shref\s*=\s*["'](?!data:image\/)/i);
   expect(svg).not.toMatch(/xlink:href/i);
   expect(svg).not.toMatch(/@import/i);
-  expect(svg).not.toMatch(/url\(\s*['"]?(?!#)/i);
+  expect(svg).not.toMatch(/url\(\s*['"]?(?!#|data:font\/woff2;base64,)/i);
 }
 
 describe('renderCard', () => {
@@ -98,6 +98,42 @@ describe('renderCard', () => {
     expect(staticSvg).toContain('style="color: #A9ADE0"');
     const animated = renderCard(createDemoDoc(), { themeOverride: 'dusk', static: false });
     expect(animated).toContain('@media (prefers-reduced-motion: reduce)');
+  });
+
+  it('embeds subset fonts only for referenced families and supports system mode', () => {
+    const doc = createDemoDoc();
+    const embedded = renderCard(doc, { themeOverride: 'dusk', fonts: 'embedded' });
+    assertInvariants(embedded);
+    expect(embedded).toContain("font-family:'Fraunces'");
+    expect(embedded).toContain("font-family:'Inter'");
+    expect(embedded).toContain("font-family:'JetBrains Mono'");
+    expect(embedded).toContain('data:font/woff2;base64,');
+    expect(embedded).toContain("font-style:italic");
+    expect(embedded.length).toBeLessThan(160000);
+    expect(embedded.length).toBeGreaterThan(40000);
+
+    const system = renderCard(doc, { themeOverride: 'dusk', fonts: 'system' });
+    assertInvariants(system);
+    expect(system).not.toContain('@font-face');
+    expect(system).not.toContain('data:font/woff2');
+    expect(system.length).toBeLessThan(40000);
+
+    const monoOnly: CardDoc = {
+      version: 1,
+      name: 'mono',
+      canvas: { width: 320, height: 120 },
+      layers: [{ id: 'label', type: 'badge', x: 20, y: 20, w: 120, h: 28, props: { label: 'LABEL' } }],
+    };
+    const monoEmbedded = renderCard(monoOnly);
+    expect(monoEmbedded).toContain("font-family:'JetBrains Mono'");
+    expect(monoEmbedded).not.toContain("font-family:'Fraunces'");
+    expect(monoEmbedded).not.toContain("font-family:'Inter'");
+    expect(renderCard(monoOnly, { fonts: 'system' }).length).toBeLessThan(monoEmbedded.length);
+
+    const systemDoc: CardDoc = { ...monoOnly, export: { fonts: 'system' } };
+    expect(renderCard(systemDoc)).not.toContain('@font-face');
+    expect(renderCard(systemDoc, { fonts: 'embedded' })).toContain('@font-face');
+    expect(renderCard({ ...monoOnly, export: { fonts: 'embedded' } })).toContain('@font-face');
   });
 
   it('resolves token names in fill keyframes', () => {

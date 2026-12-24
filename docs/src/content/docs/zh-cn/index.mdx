@@ -1,15 +1,15 @@
 ---
-title: Prelude
-description: 让每个仓库都从正确的音符开始。
+title: Nocturne
+description: 为 GitHub README 制作的程序化个人卡片，导出为自包含的动画 SVG。
 template: splash
 hero:
-  tagline: 让每个仓库都从正确的音符开始。
+  tagline: 卡片会自己组合成形。
   actions:
-    - text: 开始使用
-      link: getting-started/
+    - text: 打开编辑器
+      link: ../../editor/
       icon: right-arrow
-    - text: 参与贡献
-      link: contributing/
+    - text: 阅读指南
+      link: guide/editor/
       variant: secondary
       icon: open-book
     - text: GitHub
@@ -20,22 +20,25 @@ hero:
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
-**Prelude** 是一个开箱即用的 GitHub 仓库模板，内置英语、日语和简体中文社区健康文件，Issue 与 Discussion 表单，标签，CI，文档站点和发布自动化。
+**Nocturne** 是一个制作 GitHub README 动画卡片的工作室。用 GitHub 实时数据组合卡片，在完整的时间轴上编辑关键帧，调整 Dusk 和 Paper 主题，然后导出为自包含的 SVG。
 
 <CardGrid>
-  <Card title="三语文档" icon="open-book">
-    所有指南均以英语、日本語和简体中文提供。阻断式一致性检查会让结构、链接和占位符保持同步。阅读[翻译指南](translations/)。
+  <Card title="编辑器" icon="pencil">
+    三栏工作室，适配桌面、平板和手机。从 [编辑器指南](guide/editor/) 开始。
   </Card>
-  <Card title="Issue 表单" icon="list-format">
-    结构化的 YAML Issue 表单、拉取请求模板和 Discussion 表单，在第一次报告时就收集维护者需要的细节。查看[快速开始](getting-started/)。
+  <Card title="区块与数据" icon="list-format">
+    十五个可编辑区块，绑定到 GitHub 快照。查看 [区块](guide/blocks/) 和 [数据与 GitHub](guide/data/)。
   </Card>
-  <Card title="CI 与发布" icon="rocket">
-    Lint、链接检查、依赖审查、Lighthouse 预算和 release-please 把每次拉取请求变成可预期的发布。阅读[版本管理标准](standards/versioning/)。
+  <Card title="主题与字体" icon="brush">
+    Dusk 和 Paper 令牌、对比度检查、主题工作室和嵌入子集字体。阅读 [主题与字体](guide/themes/)。
   </Card>
-  <Card title="项目看板" icon="puzzle">
-    包含字段、视图和内置工作流的公开 Projects v2 设计，让分拣清晰且一致。按照[项目看板指南](handbook/project-board/)操作。
+  <Card title="时间轴" icon="rocket">
+    七条属性轨道、关键帧编辑、缓动菜单和可编辑预设。播放效果与导出的 CSS 和 SMIL 动效一致。
   </Card>
-  <Card title="模板同步" icon="translate">
-    生成的仓库可以在保留自己文件的同时，从最新发布中获取后续模板改进。查看[模板同步指南](handbook/template-sync/)。
+  <Card title="入门流程" icon="star">
+    分三步加载 GitHub 个人资料、预览模板并创建多卡片入门项目。
+  </Card>
+  <Card title="技术栈与致谢" icon="open-book">
+    所有内置组件、运行时库和字体都列在 [技术栈与致谢](stack/) 中。
   </Card>
 </CardGrid>

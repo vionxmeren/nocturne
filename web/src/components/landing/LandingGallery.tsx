@@ -1,0 +1,274 @@
+import { ArrowRight, Shapes } from '@keyline-icons/react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  createRepoDocs,
+  FIXTURE_SNAPSHOT,
+  renderCard,
+  TEMPLATES,
+  type CardDoc,
+} from '@nocturne/core';
+import { Pagination } from '@/components/ui/pagination';
+import { ScrollReveal } from '@/components/ui/scroll';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TextCascade } from '@/components/ui/text-motion';
+import { WaveReveal } from '@/components/ui/wave-reveal';
+
+export interface GalleryLabels {
+  eyebrow: string;
+  title: string;
+  hint: string;
+  themeLabel: string;
+  open: string;
+  count: string;
+  repoSlot: string;
+  themeDusk: string;
+  themePaper: string;
+  templates: Record<string, string>;
+  categories: Record<string, string>;
+  pagination: Record<string, string>;
+}
+
+export interface LandingGalleryProps {
+  base: string;
+  labels: GalleryLabels;
+}
+
+interface GalleryEntry {
+  id: string;
+  category: string;
+  label: string;
+  templateId: string;
+  doc: CardDoc;
+}
+
+const PAGE_SIZE = 6;
+const CATEGORY_IDS = ['all', 'profile', 'tiles', 'stats', 'repos', 'titles', 'utility'] as const;
+const WAVE_COLORS = ['#8085C9', '#A9ADE0', '#474A7C', '#262644'];
+
+function buildEntries(labels: GalleryLabels): GalleryEntry[] {
+  const entries: GalleryEntry[] = [];
+  for (const entry of TEMPLATES) {
+    if (entry.id === 'starter-profile') continue;
+    const doc = entry.build()[0];
+    if (!doc) continue;
+    entries.push({
+      id: entry.id,
+      category: entry.category,
+      label: labels.templates[entry.id] ?? entry.name,
+      templateId: entry.id,
+      doc,
+    });
+  }
+  // The core repo builder produces six repo slots. The editor template picker
+  // opens slot one; the landing gallery shows all six so every card template
+  // in packages/core/templates is represented.
+  const repoDocs = createRepoDocs();
+  for (let index = 1; index < repoDocs.length; index += 1) {
+    const doc = repoDocs[index]!;
+    entries.push({
+      id: `repo-slot-${index + 1}`,
+      category: 'repos',
+      label: labels.repoSlot.replace('{index}', String(index + 1)),
+      templateId: 'repo-data-analytics-core',
+      doc,
+    });
+  }
+  return entries;
+}
+
+function GalleryGrid({
+  entries,
+  theme,
+  base,
+  labels,
+  animate,
+  enhanced,
+}: {
+  entries: GalleryEntry[];
+  theme: 'dusk' | 'paper';
+  base: string;
+  labels: GalleryLabels;
+  animate: boolean;
+  enhanced: boolean;
+}) {
+  const rendered = useMemo(
+    () =>
+      entries.map((entry) => ({
+        entry,
+        svg: enhanced
+          ? renderCard(entry.doc, {
+              themeOverride: theme,
+              dataOverride: { github: FIXTURE_SNAPSHOT },
+              fonts: 'system',
+              static: !animate,
+              idSalt: `landing-${entry.id}-${theme}`,
+            })
+          : '',
+      })),
+    [entries, theme, animate, enhanced],
+  );
+
+  if (entries.length === 0) return null;
+
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" data-theme={theme}>
+      {rendered.map(({ entry, svg }) => (
+        <article
+          key={entry.id}
+          data-testid={`gallery-card-${entry.id}`}
+          className="group flex min-w-0 flex-col rounded-2xl border border-border bg-card/55 p-3 transition-colors hover:border-primary/40"
+        >
+          {enhanced ? (
+            <div
+              className="n-landing-card pointer-events-none overflow-hidden rounded-xl border border-border/60 bg-background"
+              dangerouslySetInnerHTML={{ __html: svg }}
+            />
+          ) : (
+            <div
+              className="pointer-events-none w-full rounded-xl border border-border/60 bg-background"
+              style={{ aspectRatio: `${entry.doc.canvas.width} / ${entry.doc.canvas.height}` }}
+              aria-hidden="true"
+            />
+          )}
+          <div className="mt-3 flex flex-1 items-end justify-between gap-3">
+            <div className="min-w-0">
+              <h3 className="truncate text-sm font-semibold text-foreground">{entry.label}</h3>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">{labels.categories[entry.category] ?? entry.category}</p>
+            </div>
+            <a
+              href={`${base}editor/?template=${encodeURIComponent(entry.templateId)}`}
+              aria-label={`${labels.open}: ${entry.label}`}
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-background/70 px-3 text-[11px] font-medium text-foreground outline-none transition-colors hover:border-primary/50 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {labels.open}
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+export function LandingGallery({ base, labels }: LandingGalleryProps) {
+  const entries = useMemo(() => buildEntries(labels), [labels]);
+  const [theme, setTheme] = useState<'dusk' | 'paper'>('dusk');
+  const [category, setCategory] = useState<string>('all');
+  const [page, setPage] = useState(1);
+  // Server-rendered previews stay static and single-theme. Once the island
+  // hydrates in view, they switch to live playback and the wave transition.
+  const [enhanced, setEnhanced] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setEnhanced(true), 250);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const filtered = useMemo(
+    () => (category === 'all' ? entries : entries.filter((entry) => entry.category === category)),
+    [entries, category],
+  );
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const visible = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  const grid = (gridTheme: 'dusk' | 'paper') => (
+    <GalleryGrid
+      entries={visible}
+      theme={gridTheme}
+      base={base}
+      labels={labels}
+      animate={enhanced}
+      enhanced={enhanced}
+    />
+  );
+
+  return (
+    <div className="flex flex-col gap-6" data-testid="landing-gallery">
+      <ScrollReveal y={16} blur={5}>
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex max-w-2xl flex-col gap-3">
+            <p className="n-mono flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-primary">
+              <Shapes className="size-3.5" aria-hidden="true" />
+              {labels.eyebrow}
+            </p>
+            <h2 className="n-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{labels.title}</h2>
+            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">{labels.hint}</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="text-[11px] text-muted-foreground">{labels.themeLabel}</span>
+            <Tabs
+              value={theme}
+              onValueChange={(value) => {
+                if (value === 'dusk' || value === 'paper') setTheme(value);
+              }}
+              variant="segment"
+            >
+              <TabsList className="h-9">
+                <TabsTrigger value="dusk" data-testid="gallery-theme-dusk">
+                  {labels.themeDusk}
+                </TabsTrigger>
+                <TabsTrigger value="paper" data-testid="gallery-theme-paper">
+                  {labels.themePaper}
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+        </div>
+      </ScrollReveal>
+
+      <div className="flex flex-col gap-4">
+        <Tabs
+          value={category}
+          onValueChange={(value) => {
+            setCategory(value);
+            setPage(1);
+          }}
+          variant="pill"
+          className="min-w-0"
+        >
+          <TabsList className="w-full justify-start overflow-x-auto">
+            {CATEGORY_IDS.map((id) => (
+              <TabsTrigger key={id} value={id} data-testid={`gallery-category-${id}`}>
+                {labels.categories[id] ?? id}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+
+        <p className="n-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground" data-testid="gallery-count">
+          <TextCascade text={labels.count.replace('{count}', String(filtered.length))} />
+        </p>
+
+        {enhanced ? (
+          <WaveReveal
+            revealed={theme === 'paper'}
+            type="vertical"
+            duration={0.8}
+            distortion={0}
+            colors={WAVE_COLORS}
+            className="rounded-[1.5rem]"
+            revealedContent={grid('paper')}
+          >
+            {grid('dusk')}
+          </WaveReveal>
+        ) : (
+          grid(theme)
+        )}
+
+        {totalPages > 1 ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+            <span className="n-mono text-[11px] text-muted-foreground">
+              {safePage} / {totalPages}
+            </span>
+            <Pagination
+              totalPages={totalPages}
+              page={safePage}
+              onPageChange={(next) => setPage(next)}
+              labels={labels.pagination}
+            />
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}

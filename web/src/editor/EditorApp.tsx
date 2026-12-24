@@ -11,10 +11,12 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { I18nProvider, useI18n } from '@/i18n/provider';
 import { SPRING_PANEL } from '@/lib/ease';
 import { cn } from '@/lib/utils';
+import { playSound } from '@/lib/sound';
 import { showToast } from './feedback';
 import { useBreakpoint, type Breakpoint } from './hooks/useMediaQuery';
 import { useEditorShortcuts } from './useEditorShortcuts';
 import { useEditorStore, type MobilePanel } from './store';
+import { TEMPLATE_META } from './project';
 import { CanvasStage } from './components/CanvasStage';
 import { CommandPaletteLayer } from './components/CommandPaletteLayer';
 import { Dialogs } from './components/Dialogs';
@@ -295,6 +297,28 @@ function EditorShell() {
       quotaWarnedRef.current = false;
     }
   }, [saveStatus, t]);
+
+  // Landing deep links: ?starter=handle opens the starter flow with the handle
+  // prefilled and ?template=id opens that template as a new project.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const starter = params.get('starter');
+    const template = params.get('template');
+    if (starter !== null) {
+      useEditorStore.getState().setModal('starter');
+      return;
+    }
+    if (!template) return;
+    const state = useEditorStore.getState();
+    const meta = TEMPLATE_META.find((item) => item.id === template);
+    if (!meta) return;
+    if (state.openTemplateAsNewProject(template, t(meta.labelKey))) {
+      showToast(t('toast.templateOpened', { name: t(meta.labelKey) }), 'success');
+      playSound('success');
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.hash}`);
+    }
+  }, []);
 
   useEffect(() => {
     if (previousRef.current === breakpoint) return;

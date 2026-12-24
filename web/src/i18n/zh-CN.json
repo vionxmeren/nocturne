@@ -210,7 +210,9 @@
     "updated": "更新时间",
     "highlightColor": "强调色",
     "background": "背景",
-    "invalidName": "只能使用字母、数字、连字符或下划线。同一卡片内名称不能重复。"
+    "invalidName": "只能使用字母、数字、连字符或下划线。同一卡片内名称不能重复。",
+    "fontMode": "字体模式",
+    "fontModeHint": "嵌入字体会让导出的 SVG 自包含。系统字体可让文件更小。"
   },
   "timeline": {
     "title": "时间轴",
@@ -671,5 +673,97 @@
     "reviewSummary": "{count} 张：{cards}…",
     "cardCount": "{count} 张",
     "ariaStep": "入门进度"
+  },
+  "landing": {
+    "meta": {
+      "title": "Nocturne：为 GitHub README 制作动画 SVG 个人卡片",
+      "description": "用 GitHub 的实时数据组合动画个人卡片。编辑时间轴、调整 Dusk 和 Paper 主题、嵌入字体，并导出一个自包含的 SVG。"
+    },
+    "skip": "跳到正文",
+    "nav": {
+      "templates": "模板",
+      "features": "功能",
+      "docs": "文档",
+      "editor": "打开编辑器",
+      "language": "语言",
+      "home": "Nocturne 首页"
+    },
+    "hero": {
+      "eyebrow": "程序化个人卡片",
+      "title": "卡片会自己组合成形。",
+      "blurb": "用实时数据设计 GitHub README 动画卡片。调整每个关键帧、主题和字体，然后导出一个自包含的 SVG。",
+      "handleLabel": "GitHub 用户名",
+      "handlePlaceholder": "octocat",
+      "start": "从 GitHub 开始",
+      "openEditor": "打开编辑器",
+      "hint": "打开编辑器，并在入门流程中预填你的用户名。",
+      "errorInvalid": "请输入有效的 GitHub 用户名。",
+      "previewLabel": "实时卡片预览",
+      "themeDusk": "Dusk",
+      "themePaper": "Paper",
+      "previewNote": "每个预览都使用与导出 SVG 相同的渲染器。880 px README 网格。",
+      "stats": {
+        "templates": {
+          "value": "19",
+          "label": "模板"
+        },
+        "tracks": {
+          "value": "7",
+          "label": "动效轨道"
+        },
+        "languages": {
+          "value": "3",
+          "label": "语言"
+        }
+      }
+    },
+    "features": {
+      "eyebrow": "工作室内部",
+      "title": "一切都可以编辑",
+      "hint": "从第一次获取 GitHub 数据到最终的 SVG，没有任何内容被锁定。",
+      "items": {
+        "data": {
+          "title": "GitHub 实时数据",
+          "body": "获取个人资料、仓库和贡献日历，带有六小时缓存和示例数据回退。"
+        },
+        "timeline": {
+          "title": "完整关键帧时间轴",
+          "body": "拖动、回放并编辑七条属性轨道，支持缓动预设、吸附和可编辑关键帧。"
+        },
+        "theme": {
+          "title": "主题工作室与字体",
+          "body": "用实时对比度检查调整 Dusk 和 Paper 令牌，然后嵌入子集字体或切换到系统字体。"
+        },
+        "export": {
+          "title": "自包含 SVG",
+          "body": "每张卡片导出一个确定性的文件，包含 CSS 与 SMIL 动效、减少动态效果回退，且不含脚本。"
+        }
+      }
+    },
+    "gallery": {
+      "eyebrow": "模板画廊",
+      "title": "从完成的卡片开始",
+      "hint": "实时预览由导出 SVG 的同一引擎渲染。每个模板都会作为可编辑项目打开。",
+      "themeLabel": "预览主题",
+      "open": "在编辑器中打开",
+      "count": "{count} 个模板",
+      "repoSlot": "仓库卡片 {index}"
+    },
+    "cta": {
+      "title": "准备好组合你的卡片了吗？",
+      "body": "打开工作室，加载 GitHub 个人资料并开始编辑。项目会留在这个浏览器中。",
+      "open": "打开编辑器",
+      "docs": "阅读文档",
+      "start": "从 GitHub 开始"
+    },
+    "footer": {
+      "tagline": "卡片会自己组合成形。",
+      "docs": "文档",
+      "editor": "编辑器",
+      "credits": "技术栈与致谢",
+      "license": "MIT 许可",
+      "privacy": "项目会留在这个浏览器中。",
+      "source": "在 GitHub 查看源码"
+    }
   }
 }

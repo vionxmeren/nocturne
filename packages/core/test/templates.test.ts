@@ -33,7 +33,7 @@ function assertValidSvg(svg: string) {
   expect(document.getElementsByTagName('script')).toHaveLength(0);
   expect(svg).not.toMatch(/javascript:/i);
   expect(svg).not.toMatch(/\shref\s*=\s*["'](?!data:image\/)/i);
-  expect(svg).not.toMatch(/url\(\s*['"]?(?!#)/i);
+  expect(svg).not.toMatch(/url\(\s*['"]?(?!#|data:font\/woff2;base64,)/i);
 }
 
 describe('templates', () => {
@@ -72,7 +72,7 @@ describe('templates', () => {
         const parsed = parseCardDoc(doc);
         const svg = renderCard(parsed, { dataOverride: FIXTURE_DATA });
         assertValidSvg(svg);
-        expect(svg.length, `${entry.id}/${doc.name}`).toBeLessThan(95000);
+        expect(svg.length, `${entry.id}/${doc.name}`).toBeLessThan(160000);
         count += 1;
       }
     }

@@ -411,6 +411,18 @@ describe('editor store: B4 timeline, themes and remix', () => {
     expect(state().expandedTimelineLayers).toContain(a.id);
   });
 
+  it('switches the card font mode between embedded and system', () => {
+    expect(card().export?.fonts).toBeUndefined();
+    state().updateCardSettings({ export: { fonts: 'system' } });
+    expect(card().export?.fonts).toBe('system');
+    state().updateCardSettings({ export: { fonts: 'invalid' as never } });
+    expect(card().export?.fonts).toBe('system');
+    state().updateCardSettings({ export: { fonts: 'embedded' } });
+    expect(card().export?.fonts).toBe('embedded');
+    expect(state().undo()).toBe(true);
+    expect(card().export?.fonts).toBe('system');
+  });
+
   it('overrides and resets theme tokens per theme with undo history', () => {
     expect(state().updateThemeToken('dusk', 'iris', '#ff00aa', 'theme-token:dusk:iris')).toBe(true);
     expect(state().updateThemeToken('dusk', 'iris', '#FF00AB', 'theme-token:dusk:iris')).toBe(true);

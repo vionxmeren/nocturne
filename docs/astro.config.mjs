@@ -11,18 +11,16 @@ const owner = repoOwner || 'vionxmeren';
 const projectName = repoName || 'nocturne';
 const hasPlaceholders = owner.includes('{{') || projectName.includes('{{');
 
-// Cloudflare Pages previews serve from the root. GitHub Pages (and production)
-// use the repository base path. Uninitialized local builds use localhost so the
-// site builds before npm run init replaces the placeholders.
+const rawRootBase = process.env.SITE_BASE || (cfPagesUrl || hasPlaceholders ? '/' : `/${projectName}/`);
+const rootBase = rawRootBase.endsWith('/') ? rawRootBase : `${rawRootBase}/`;
+const docsBase = `${rootBase}docs/`;
 const site = cfPagesUrl || (hasPlaceholders ? 'http://localhost:4321' : `https://${owner}.github.io`);
-const base = cfPagesUrl || hasPlaceholders ? '/' : `/${projectName}`;
 const projectTitle = process.env.PROJECT_TITLE || 'Nocturne';
-const projectDescription = process.env.PROJECT_DESCRIPTION || 'Procedural profile-card studio: design and export animated SVG GitHub cards.';
-const baseForUrl = base.endsWith('/') ? base : `${base}/`;
-const ogImage = new URL(`${baseForUrl}brand/og-default.png`, site).href;
+const projectDescription =
+  process.env.PROJECT_DESCRIPTION || 'Procedural profile-card studio for animated SVG GitHub README cards.';
+const ogImage = new URL(`${docsBase}brand/og-default.png`, site).href;
 
 // Cloudflare Web Analytics: optional, public site token, never a secret.
-// When the variable is unset no beacon script is emitted.
 const cfAnalyticsToken = process.env.PUBLIC_CF_ANALYTICS_TOKEN?.trim();
 const analyticsHead = cfAnalyticsToken
   ? [
@@ -42,20 +40,30 @@ const sidebar = [
     label: 'Start here',
     translations: { ja: 'はじめに', 'zh-CN': '开始使用' },
     items: [
+      { slug: 'index', label: 'Home', translations: { ja: 'ホーム', 'zh-CN': '首页' } },
+      { slug: 'getting-started', label: 'Getting started', translations: { ja: 'はじめに', 'zh-CN': '快速开始' } },
+      { slug: 'releases', label: 'Releases', translations: { ja: 'リリース', 'zh-CN': '发布记录' } },
+    ],
+  },
+  {
+    label: 'Guide',
+    translations: { ja: 'ガイド', 'zh-CN': '指南' },
+    items: [
+      { slug: 'guide/editor', label: 'Editor', translations: { ja: 'エディター', 'zh-CN': '编辑器' } },
+      { slug: 'guide/blocks', label: 'Blocks', translations: { ja: 'ブロック', 'zh-CN': '区块' } },
       {
-        slug: 'index',
-        label: 'Home',
-        translations: { ja: 'ホーム', 'zh-CN': '首页' },
+        slug: 'guide/themes',
+        label: 'Themes and typography',
+        translations: { ja: 'テーマとタイポグラフィ', 'zh-CN': '主题与字体' },
       },
+      { slug: 'guide/data', label: 'Data and GitHub', translations: { ja: 'データと GitHub', 'zh-CN': '数据与 GitHub' } },
+      { slug: 'guide/publish', label: 'Publish and share', translations: { ja: '公開と共有', 'zh-CN': '发布与分享' } },
+      { slug: 'guide/action', label: 'Action and CLI', translations: { ja: 'Action と CLI', 'zh-CN': 'Action 与 CLI' } },
+      { slug: 'guide/faq', label: 'FAQ', translations: { ja: 'よくある質問', 'zh-CN': '常见问题' } },
       {
-        slug: 'getting-started',
-        label: 'Getting started',
-        translations: { ja: 'はじめかた', 'zh-CN': '快速开始' },
-      },
-      {
-        slug: 'releases',
-        label: 'Releases',
-        translations: { ja: 'リリース', 'zh-CN': '发布记录' },
+        slug: 'stack',
+        label: 'Stack and credits',
+        translations: { ja: 'スタックとクレジット', 'zh-CN': '技术栈与致谢' },
       },
     ],
   },
@@ -63,27 +71,15 @@ const sidebar = [
     label: 'Contributing',
     translations: { ja: 'コントリビュート', 'zh-CN': '参与贡献' },
     items: [
-      {
-        slug: 'contributing',
-        label: 'Contributing',
-        translations: { ja: 'コントリビュートガイド', 'zh-CN': '贡献指南' },
-      },
-      {
-        slug: 'translations',
-        label: 'Translations',
-        translations: { ja: '翻訳', 'zh-CN': '翻译' },
-      },
+      { slug: 'contributing', label: 'Contributing', translations: { ja: 'コントリビュート', 'zh-CN': '参与贡献' } },
+      { slug: 'translations', label: 'Translations', translations: { ja: '翻訳', 'zh-CN': '翻译' } },
     ],
   },
   {
     label: 'Standards',
-    translations: { ja: '標準', 'zh-CN': '标准' },
+    translations: { ja: '標準', 'zh-CN': '规范' },
     items: [
-      {
-        slug: 'standards/commits',
-        label: 'Commits',
-        translations: { ja: 'コミット', 'zh-CN': '提交规范' },
-      },
+      { slug: 'standards/commits', label: 'Commits', translations: { ja: 'コミット', 'zh-CN': '提交' } },
       {
         slug: 'standards/markdown-and-files',
         label: 'Markdown and files',
@@ -105,16 +101,8 @@ const sidebar = [
     label: 'Template handbook',
     translations: { ja: 'テンプレートハンドブック', 'zh-CN': '模板手册' },
     items: [
-      {
-        slug: 'handbook/overview',
-        label: 'Overview',
-        translations: { ja: '概要', 'zh-CN': '概览' },
-      },
-      {
-        slug: 'handbook/customize',
-        label: 'Customize',
-        translations: { ja: 'カスタマイズ', 'zh-CN': '自定义' },
-      },
+      { slug: 'handbook/overview', label: 'Overview', translations: { ja: '概要', 'zh-CN': '概览' } },
+      { slug: 'handbook/customize', label: 'Customize', translations: { ja: 'カスタマイズ', 'zh-CN': '自定义' } },
       {
         slug: 'handbook/github-settings',
         label: 'GitHub settings',
@@ -130,18 +118,14 @@ const sidebar = [
         label: 'Template sync',
         translations: { ja: 'テンプレート同期', 'zh-CN': '模板同步' },
       },
-      {
-        slug: 'handbook/faq',
-        label: 'FAQ',
-        translations: { ja: 'よくある質問', 'zh-CN': '常见问题' },
-      },
+      { slug: 'handbook/faq', label: 'FAQ', translations: { ja: 'よくある質問', 'zh-CN': '常见问题' } },
     ],
   },
 ];
 
 export default defineConfig({
   site,
-  base,
+  base: docsBase,
   integrations: [
     starlight({
       title: projectTitle,
@@ -168,7 +152,7 @@ export default defineConfig({
         { tag: 'meta', attrs: { property: 'og:image', content: ogImage } },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
-        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Prelude: Start every repository on the right note.' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Nocturne: cards that compose themselves.' } },
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
         { tag: 'meta', attrs: { name: 'twitter:image', content: ogImage } },
         ...analyticsHead,

@@ -92,6 +92,7 @@ export interface CardSettingsPatch {
   name?: string;
   canvas?: Partial<CardDoc['canvas']>;
   timeline?: Partial<NonNullable<CardDoc['timeline']>>;
+  export?: Partial<NonNullable<CardDoc['export']>>;
 }
 
 export interface EditorState {
@@ -1321,6 +1322,13 @@ export const useEditorStore = create<EditorState>()((set, get) => {
             }
             if (typeof patch.timeline.loop === 'boolean') timeline.loop = patch.timeline.loop;
             draftCard.timeline = timeline;
+          }
+          if (patch.export) {
+            const current = draftCard.export ?? {};
+            const nextExport = { ...current };
+            if (patch.export.fonts === 'embedded' || patch.export.fonts === 'system') nextExport.fonts = patch.export.fonts;
+            if (typeof patch.export.themePair === 'boolean') nextExport.themePair = patch.export.themePair;
+            draftCard.export = nextExport;
           }
         },
         coalesceKey ? { coalesceKey } : undefined,

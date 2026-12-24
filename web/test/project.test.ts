@@ -143,6 +143,15 @@ describe('projects and templates', () => {
     expect(sanitizeProject({ ...project, themeOverrides: 'nope', remixSeed: -4 })!.themeOverrides).toEqual({ dusk: {}, paper: {} });
   });
 
+  it('preserves per-card export settings through sanitize and backups', () => {
+    const project = createBlankProject('Export settings');
+    project.cards[0]!.export = { fonts: 'system', themePair: true };
+    const cleaned = sanitizeProject(JSON.parse(JSON.stringify(project)))!;
+    expect(cleaned.cards[0]!.export).toEqual({ fonts: 'system', themePair: true });
+    const backup = parseProjectBackup(JSON.parse(buildBackup(cleaned)))!;
+    expect(backup.cards[0]!.export).toEqual({ fonts: 'system', themePair: true });
+  });
+
   it('reports write failures when storage throws', () => {
     const broken = {
       getItem: () => null,

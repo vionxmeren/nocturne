@@ -29,7 +29,7 @@ function assertInvariants(svg: string) {
   expect(document.getElementsByTagName('script')).toHaveLength(0);
   expect(svg).not.toMatch(/javascript:/i);
   expect(svg).not.toMatch(/@import/i);
-  expect(svg).not.toMatch(/url\(\s*['"]?(?!#)/i);
+  expect(svg).not.toMatch(/url\(\s*['"]?(?!#|data:font\/woff2;base64,)/i);
 }
 
 const PNG_1X1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';

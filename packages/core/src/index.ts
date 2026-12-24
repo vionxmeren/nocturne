@@ -1,6 +1,7 @@
 export * from './types.js';
 export * from './schema.js';
 export * from './tokens.js';
+export * from './fonts.js';
 export * from './prng.js';
 export * from './text.js';
 export * from './timeline.js';

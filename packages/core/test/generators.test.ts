@@ -43,7 +43,7 @@ describe('starter generator', () => {
               expect(() => parseCardDoc(doc), `${template}/${density}/${cardSet}/${doc.name}`).not.toThrow();
               const svg = renderCard(doc, { dataOverride: { github: FIXTURE_SNAPSHOT }, themeOverride: theme });
               expect(svg).toContain('<svg');
-              expect(svg.length).toBeLessThan(95000);
+              expect(svg.length).toBeLessThan(160000);
             }
           }
         }

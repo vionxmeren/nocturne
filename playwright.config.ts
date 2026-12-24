@@ -21,7 +21,7 @@ export default defineConfig({
     reducedMotion: 'no-preference',
   },
   webServer: {
-    command: `npm run web:build && npm run preview --workspace @nocturne/web -- --host 127.0.0.1 --port ${PORT}`,
+    command: `npm run site:build && npm run preview --workspace @nocturne/web -- --host 127.0.0.1 --port ${PORT}`,
     url: `${BASE_URL}/editor/`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
