@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "name": "hero",
+  "canvas": {
+    "width": 880,
+    "height": 432,
+    "background": "card",
+    "radius": 14
+  },
+  "timeline": {
+    "duration": 5.2,
+    "loop": false
+  },
+  "layers": [
+    {
+      "id": "staff",
+      "type": "lines",
+      "x": 44,
+      "y": 36,
+      "w": 792,
+      "h": 360,
+      "z": 0,
+      "props": {
+        "variant": "staff",
+        "count": 5,
+        "opacity": 0.22
+      }
+    },
+    {
+      "id": "identity",
+      "type": "identity",
+      "x": 48,
+      "y": 92,
+      "w": 480,
+      "h": 248,
+      "z": 2,
+      "props": {
+        "first": "Ada",
+        "last": "Lovelace",
+        "eyebrow": "Engineer · London",
+        "bio": "Builds small systems with clear edges. Writes about type, layout and cards that compose themselves.",
+        "handle": "ada",
+        "website": "ada.example"
+      },
+      "bind": {
+        "first": "github.user.name",
+        "bio": "github.user.bio",
+        "handle": "github.user.login"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.75,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "y",
+            "keys": [
+              {
+                "t": 0,
+                "v": 18,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.75,
+                "v": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "portrait",
+      "type": "avatar",
+      "x": 556,
+      "y": 64,
+      "w": 268,
+      "h": 272,
+      "z": 1,
+      "props": {
+        "mode": "ascii",
+        "ascii": "\n\n                   %:\n                %===%-#=\n              ##=#%+=*==@#\n             -%%+@-*+-%#*=%\n             =+-#%%:*=:**@=\n            =-:=%=@*:%*=*++=\n            +==-+=%-*-@%:@:@\n            -#-+:*-+%*%-+#*=\n            #*==-:-@%=:*-+@%\n             -=-%=+*+@*+@%+\n             ++@#=@+:+*:%=-\n             :#@#=*@%-++:+=\n           +-#*+%#+#=*@==-+**\n         -%:-@=@+=*:*=%+##+#@##\n       @=#*%-=+%##*@#*#*==%=*@#+=\n      -%=**-@*##-%*+%*%-+*+=*%+==@\n     *:-+=+-=%%*##*:=+%===*=#::+=-%\n     +**%=**-=*-=%%*@-%%:@:#-=%%%%*\n    =+=:+#-##-#*##%**--+@##%*==#-*%+\n    #:*#%=*+-=%%%%%#%#*-*@##-+**#==*\n   %-*####*##+*%@:*:+#*+#%+=@*==**+%%\n   -+*@**@#%%+=@*--+:%:+%@#*##+##-%-%",
+        "color": "accentBright"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.3,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 1.1,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "tagline",
+      "type": "text",
+      "x": 48,
+      "y": 354,
+      "w": 620,
+      "h": 40,
+      "z": 3,
+      "props": {
+        "text": "Cards that compose themselves.",
+        "variant": "heading",
+        "size": 28,
+        "italic": true,
+        "color": "accent"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.45,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 1.05,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "y",
+            "keys": [
+              {
+                "t": 0.45,
+                "v": 10,
+                "ease": "ease-out"
+              },
+              {
+                "t": 1.05,
+                "v": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "badge",
+      "type": "badge",
+      "x": 720,
+      "y": 360,
+      "w": 112,
+      "h": 28,
+      "z": 4,
+      "props": {
+        "label": "Open source",
+        "dot": true
+      },
+      "bind": {
+        "label": "github.user.company"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.75,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 1.25,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "name": "title-dark",
+  "canvas": {
+    "width": 880,
+    "height": 64,
+    "background": "card",
+    "radius": 14
+  },
+  "timeline": {
+    "duration": 2.4,
+    "loop": false
+  },
+  "layers": [
+    {
+      "id": "title",
+      "type": "section-title",
+      "x": 44,
+      "y": 0,
+      "w": 792,
+      "h": 64,
+      "z": 1,
+      "props": {
+        "title": "Selected",
+        "accent": "work",
+        "index": "01",
+        "subtitle": "Projects",
+        "align": "start"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.6,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "y",
+            "keys": [
+              {
+                "t": 0,
+                "v": 10,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.6,
+                "v": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "theme": {
+    "preset": "dusk"
+  }
+}

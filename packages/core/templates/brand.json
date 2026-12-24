@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "name": "brand",
+  "canvas": {
+    "width": 293.333,
+    "height": 222,
+    "background": "bg",
+    "radius": 14
+  },
+  "timeline": {
+    "duration": 3.4,
+    "loop": false
+  },
+  "layers": [
+    {
+      "id": "tile",
+      "type": "tile",
+      "x": 0,
+      "y": 0,
+      "w": 293.333,
+      "h": 222,
+      "z": 1,
+      "props": {
+        "variant": "solid",
+        "label": "Stars",
+        "value": 0,
+        "suffix": "+",
+        "blurb": "Across public repositories.",
+        "color": "accentBright",
+        "arrow": true,
+        "radius": 14
+      },
+      "bind": {
+        "value": "github.totals.stars"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.12,
+                "v": 0,
+                "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+              },
+              {
+                "t": 0.82,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "y",
+            "keys": [
+              {
+                "t": 0.12,
+                "v": 22,
+                "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+              },
+              {
+                "t": 1.12,
+                "v": 0
+              }
+            ]
+          },
+          {
+            "property": "scale",
+            "keys": [
+              {
+                "t": 0.12,
+                "v": 0.92,
+                "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+              },
+              {
+                "t": 1.12,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

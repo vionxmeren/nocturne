@@ -21,7 +21,7 @@ export function renderLines(layer: LinesLayer, context: BlockContext): string {
       lines.push(`<line x1="0" y1="${formatNumber(y)}" x2="${formatNumber(layer.w)}" y2="${formatNumber(y)}" stroke="${escapeAttr(color)}" stroke-width="1"/>`);
     }
     shapes = lines.join('');
-    if (!context.static && context.loop) {
+    if (!context.static) {
       const className = `${context.prefix}-${safeIdPart(layer.id)}-drift`;
       context.addCss(
         `@keyframes ${className}-kf { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(4px); } }\n.${className} { animation: ${className}-kf 14s ease-in-out 0s infinite both; }\n@media (prefers-reduced-motion: reduce) { .${className} { animation: none !important; } }`,

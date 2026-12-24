@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "name": "blank",
+  "canvas": {
+    "width": 880,
+    "height": 300,
+    "background": "card",
+    "radius": 14
+  },
+  "timeline": {
+    "duration": 2,
+    "loop": false
+  },
+  "layers": []
+}

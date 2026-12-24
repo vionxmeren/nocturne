@@ -28,8 +28,13 @@ function deepMerge(base: Record<string, unknown>, override: Record<string, unkno
 function resolvePath(data: unknown, path: string): unknown {
   let current: unknown = data;
   for (const part of path.split('.')) {
-    if (!isPlainObject(current)) return undefined;
-    current = current[part];
+    if (Array.isArray(current)) {
+      current = current[Number(part)];
+    } else if (isPlainObject(current)) {
+      current = current[part];
+    } else {
+      return undefined;
+    }
   }
   return current;
 }
@@ -39,8 +44,13 @@ function applyBindings(layer: Layer, data: Record<string, unknown> | undefined):
   const props: Record<string, unknown> = { ...(layer.props as Record<string, unknown>) };
   for (const [prop, path] of Object.entries(layer.bind)) {
     const value = resolvePath(data, path);
-    if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-      props[prop] = String(value);
+    if (
+      typeof value === 'string' ||
+      typeof value === 'number' ||
+      typeof value === 'boolean' ||
+      (value !== null && typeof value === 'object')
+    ) {
+      props[prop] = value;
     }
   }
   return { ...layer, props } as Layer;
@@ -110,6 +120,8 @@ function renderTheme(doc: CardDoc, themeConfig: ThemeConfig | ThemeName | undefi
       static: staticMode,
       loop,
       useCurrentColor: motion.wrappers.some((wrapper) => wrapper.property === 'fill'),
+      assets: doc.assets,
+      countUp: motion.countUp,
       addDef(markup: string) {
         defs.push(markup);
       },

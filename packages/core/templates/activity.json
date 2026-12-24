@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "name": "activity",
+  "canvas": {
+    "width": 880,
+    "height": 352,
+    "background": "card",
+    "radius": 14
+  },
+  "timeline": {
+    "duration": 4.2,
+    "loop": false
+  },
+  "layers": [
+    {
+      "id": "eyebrow",
+      "type": "text",
+      "x": 44,
+      "y": 34,
+      "w": 420,
+      "h": 22,
+      "z": 3,
+      "props": {
+        "text": "Contribution activity",
+        "variant": "mono",
+        "color": "accent"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.5,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "meta",
+      "type": "text",
+      "x": 560,
+      "y": 34,
+      "w": 276,
+      "h": 22,
+      "z": 3,
+      "props": {
+        "text": "Last 12 months",
+        "variant": "mono",
+        "align": "end",
+        "color": "muted"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.5,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bars",
+      "type": "bar-chart",
+      "x": 44,
+      "y": 76,
+      "w": 492,
+      "h": 232,
+      "z": 2,
+      "props": {
+        "showValues": true
+      },
+      "bind": {
+        "data": "github.contributions.monthly"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.1,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.7,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "streak",
+      "type": "stat",
+      "x": 576,
+      "y": 84,
+      "w": 260,
+      "h": 84,
+      "z": 2,
+      "props": {
+        "eyebrow": "Current streak",
+        "value": 0,
+        "suffix": "d",
+        "size": 42
+      },
+      "bind": {
+        "value": "github.contributions.currentStreak"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.2,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.75,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "y",
+            "keys": [
+              {
+                "t": 0.2,
+                "v": 10,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.75,
+                "v": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "active",
+      "type": "stat",
+      "x": 576,
+      "y": 172,
+      "w": 260,
+      "h": 84,
+      "z": 2,
+      "props": {
+        "eyebrow": "Active days",
+        "value": 0,
+        "suffix": "d",
+        "size": 42
+      },
+      "bind": {
+        "value": "github.contributions.activeDays"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.3,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.8500000000000001,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "y",
+            "keys": [
+              {
+                "t": 0.3,
+                "v": 10,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.8500000000000001,
+                "v": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "best",
+      "type": "stat",
+      "x": 576,
+      "y": 258,
+      "w": 260,
+      "h": 78,
+      "z": 2,
+      "props": {
+        "eyebrow": "Best day",
+        "value": 0,
+        "size": 34,
+        "caption": ""
+      },
+      "bind": {
+        "value": "github.contributions.bestDay.count",
+        "caption": "github.contributions.bestDay.date"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.4,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.9500000000000001,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "y",
+            "keys": [
+              {
+                "t": 0.4,
+                "v": 10,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.9500000000000001,
+                "v": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
