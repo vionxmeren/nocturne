@@ -59,6 +59,8 @@ import {
   FILL_COLOR_TOKENS,
   MOTION_PROPERTIES,
   baseMotionValue,
+  bezierOf,
+  bezierString,
   clampMotionValue,
   currentTrackValue,
   formatMotionValue,
@@ -870,6 +872,28 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
                   </Select>
                 </div>
               </label>
+              {(() => {
+                const curve = bezierOf(selectedKeyInfo.key.ease);
+                const commitCurve = (index: number, value: number) => {
+                  const next: [number, number, number, number] = [...curve] as [number, number, number, number];
+                  next[index] = value;
+                  const nextRef = updateKeyframe(selectedRef, { ease: bezierString(next) });
+                  if (nextRef) setKeySelection([nextRef]);
+                };
+                const px = (value: number) => Math.round(value * 40 * 100) / 100;
+                const py = (value: number) => Math.round((32 - value * 32) * 100) / 100;
+                return (
+                  <div className="flex shrink-0 items-center gap-1 text-muted-foreground" data-testid="curve-editor">
+                    <svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true" className="shrink-0 rounded border border-border bg-card">
+                      <path d={`M 0 32 C ${px(curve[0])} ${py(curve[1])}, ${px(curve[2])} ${py(curve[3])}, 40 0`} fill="none" stroke="var(--primary)" strokeWidth="1.5" />
+                    </svg>
+                    <SmallNumberInput label={t('timeline.curveX1')} value={curve[0]} min={0} max={1} step={0.01} testId="curve-x1" onCommit={(value) => commitCurve(0, value)} />
+                    <SmallNumberInput label={t('timeline.curveY1')} value={curve[1]} min={-5} max={5} step={0.01} testId="curve-y1" onCommit={(value) => commitCurve(1, value)} />
+                    <SmallNumberInput label={t('timeline.curveX2')} value={curve[2]} min={0} max={1} step={0.01} testId="curve-x2" onCommit={(value) => commitCurve(2, value)} />
+                    <SmallNumberInput label={t('timeline.curveY2')} value={curve[3]} min={-5} max={5} step={0.01} testId="curve-y2" onCommit={(value) => commitCurve(3, value)} />
+                  </div>
+                );
+              })()}
               <IconButton label={t('timeline.deleteKey')} size="sm" tone="danger" onClick={onDeleteKeys}>
                 <Trash className="size-4" aria-hidden="true" />
               </IconButton>

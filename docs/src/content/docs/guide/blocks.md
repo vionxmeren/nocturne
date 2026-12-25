@@ -51,7 +51,9 @@ Each block can bind a prop to a path inside the GitHub snapshot, for example `gi
 
 ## Motion tracks
 
-Any layer can carry tracks for opacity, x, y, scale, rotate, fill and countUp. New layers start static. Add keyframes by clicking a track lane, use the preset menu for editable starting points, or type exact values in the keyframe bar.
+Any layer can carry tracks for opacity, x, y, scale, rotate, fill and countUp. New layers start static. Add keyframes by clicking a track lane, use the preset menu for editable starting points, or type exact values in the keyframe bar. Each keyframe has an easing value; select a preset or edit the four cubic-bezier fields in the curve editor.
+
+A layer can also have a spatial motion path from the Motion section of the inspector. A path has two to sixty time-stamped points with x and y offsets plus per-point easing. Exports compile the path to sampled translate keyframes so playback matches the editor in Chromium, Firefox and WebKit, and static twins sit at the final path point.
 
 ## Related guides
 

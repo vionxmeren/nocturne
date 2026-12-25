@@ -263,7 +263,18 @@
     "collapseLayer": "Collapse layer tracks",
     "expandLayer": "Expand layer tracks",
     "addKeyAtPlayhead": "Add or select keyframe at playhead",
-    "keyTime": "Time"
+    "keyTime": "Time",
+    "motionPath": "Motion path",
+    "addPath": "Add motion path",
+    "removePath": "Remove path",
+    "pathPoint": "Point {index}",
+    "pathTime": "Time",
+    "addPoint": "Add point",
+    "removePoint": "Remove point",
+    "curveX1": "Curve x1",
+    "curveY1": "Curve y1",
+    "curveX2": "Curve x2",
+    "curveY2": "Curve y2"
   },
   "stage": {
     "canvasLabel": "Card canvas",

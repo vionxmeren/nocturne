@@ -263,7 +263,18 @@
     "collapseLayer": "收起图层轨道",
     "expandLayer": "展开图层轨道",
     "addKeyAtPlayhead": "在播放头处添加或选择关键帧",
-    "keyTime": "时间"
+    "keyTime": "时间",
+    "motionPath": "????",
+    "addPath": "??????",
+    "removePath": "????",
+    "pathPoint": "? {index}",
+    "pathTime": "??",
+    "addPoint": "???",
+    "removePoint": "???",
+    "curveX1": "?? x1",
+    "curveY1": "?? y1",
+    "curveX2": "?? x2",
+    "curveY2": "?? y2"
   },
   "stage": {
     "canvasLabel": "卡片画布",

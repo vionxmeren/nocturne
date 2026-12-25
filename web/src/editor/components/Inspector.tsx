@@ -12,7 +12,7 @@ import {
   Copy,
 } from '@keyline-icons/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ICON_NAMES, type Layer } from '@nocturne/core';
+import { ICON_NAMES, type Easing, type Layer } from '@nocturne/core';
 import { useI18n } from '@/i18n/provider';
 import { playSound } from '@/lib/sound';
 import { cn } from '@/lib/utils';
@@ -33,6 +33,7 @@ import { Switch } from '@/components/ui/switch';
 import { showUndoToast } from '../feedback';
 import { selectionBounds } from '../geometry';
 import { BINDING_SUGGESTIONS } from '../layerDefaults';
+import { EASING_OPTIONS } from '../motion';
 import { activeCardOf, activeProjectOf, layerUiStateOf, useEditorStore } from '../store';
 
 type FieldSection = 'content' | 'style';
@@ -831,6 +832,114 @@ function MultiSelectionPanel({ layers }: { layers: Layer[] }) {
   );
 }
 
+function MotionPathEditor({ layer }: { layer: Layer }) {
+  const { t } = useI18n();
+  const card = useEditorStore(activeCardOf);
+  const setLayerPath = useEditorStore((state) => state.setLayerPath);
+  const duration = card.timeline?.duration ?? 3;
+  const points = layer.motion?.path?.points ?? [];
+  const update = (next: typeof points) => setLayerPath(layer.id, { points: next });
+  if (points.length < 2) {
+    return (
+      <Button
+        variant="secondary"
+        size="sm"
+        className="h-8 w-full text-[11px]"
+        onClick={() =>
+          setLayerPath(layer.id, {
+            points: [
+              { t: 0, x: 0, y: 0, ease: 'ease-out' },
+              { t: Math.min(duration, 1), x: 60, y: -24 },
+            ],
+          })
+        }
+      >
+        {t('timeline.addPath')}
+      </Button>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border border-border bg-card/50 p-2" data-testid="motion-path-editor">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-medium text-foreground">{t('timeline.motionPath')}</span>
+        <Button variant="ghost" size="sm" className="h-7 px-2 text-[10px]" onClick={() => setLayerPath(layer.id, null)}>
+          {t('timeline.removePath')}
+        </Button>
+      </div>
+      {points.map((point, index) => (
+        <div key={index} className="flex flex-col gap-1 rounded-md border border-border/70 p-1.5">
+          <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+            <span>{t('timeline.pathPoint', { index: index + 1 })}</span>
+            <IconButton
+              label={t('timeline.removePoint')}
+              size="sm"
+              tone="danger"
+              disabled={points.length <= 2}
+              onClick={() => update(points.filter((_, itemIndex) => itemIndex !== index))}
+            >
+              <Trash className="size-3.5" aria-hidden="true" />
+            </IconButton>
+          </div>
+          <div className="grid grid-cols-3 gap-1">
+            <NumberField
+              label={t('timeline.pathTime')}
+              value={point.t}
+              min={0}
+              max={duration}
+              step={0.05}
+              onCommit={(value) => update(points.map((item, itemIndex) => (itemIndex === index ? { ...item, t: Math.min(duration, Math.max(0, value)) } : item)))}
+            />
+            <NumberField
+              label="X"
+              value={point.x}
+              step={1}
+              onCommit={(value) => update(points.map((item, itemIndex) => (itemIndex === index ? { ...item, x: value } : item)))}
+            />
+            <NumberField
+              label="Y"
+              value={point.y}
+              step={1}
+              onCommit={(value) => update(points.map((item, itemIndex) => (itemIndex === index ? { ...item, y: value } : item)))}
+            />
+          </div>
+          <Select
+            value={point.ease ?? 'linear'}
+            onValueChange={(value) =>
+              update(
+                points.map((item, itemIndex) =>
+                  itemIndex === index ? { ...item, ...(value === 'linear' ? { ease: undefined } : { ease: value as Easing }) } : item,
+                ),
+              )
+            }
+          >
+            <SelectTrigger className="h-7 w-full rounded-md text-[10px]" aria-label={t('timeline.easing')}>
+              <SelectValue placeholder={t('easing.linear')} />
+            </SelectTrigger>
+            <SelectContent>
+              {EASING_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {t(option.labelKey)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      ))}
+      <Button
+        variant="secondary"
+        size="sm"
+        className="h-7 text-[10px]"
+        onClick={() => {
+          const last = points[points.length - 1]!;
+          update([...points, { t: Math.min(duration, last.t + 0.5), x: last.x + 30, y: last.y - 12 }]);
+        }}
+      >
+        {t('timeline.addPoint')}
+      </Button>
+    </div>
+  );
+}
+
 function SingleLayerInspector({ layer }: { layer: Layer }) {
   const { t } = useI18n();
   const project = useEditorStore(activeProjectOf);
@@ -1055,6 +1164,7 @@ function SingleLayerInspector({ layer }: { layer: Layer }) {
 
       <Section title={t('inspector.motion')} defaultOpen={false}>
         <p className="text-[11px] leading-relaxed text-muted-foreground">{t('inspector.motionHint')}</p>
+        <MotionPathEditor layer={layer} />
         {tracks.length === 0 ? (
           <p className="text-[11px] text-muted-foreground">{t('timeline.noTracks')}</p>
         ) : (

@@ -376,7 +376,15 @@ export function createEditorialDoc(): CardDoc {
       h: 102,
       z: 2,
       props: { variant: 'outline', eyebrow: 'Template', title: 'Editorial', caption: 'Quiet type, lots of air.' },
-      motion: rise(0.55, 0.6, 10),
+      motion: {
+        ...rise(0.55, 0.6, 10),
+        path: {
+          points: [
+            { t: 0, x: 0, y: -12, ease: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+            { t: 0.9, x: 0, y: 0 },
+          ],
+        },
+      },
     },
   ], { timeline: { duration: 4.4, loop: false } });
 }

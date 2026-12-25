@@ -19797,8 +19797,31 @@ var motionTrackSchema = external_exports.strictObject({
     }
   }
 });
+var motionPathPointSchema = external_exports.strictObject({
+  t: external_exports.number().min(0).max(120),
+  x: external_exports.number().finite().min(-1e4).max(1e4),
+  y: external_exports.number().finite().min(-1e4).max(1e4),
+  ease: easingSchema.optional()
+});
+var motionPathSchema = external_exports.strictObject({
+  points: external_exports.array(motionPathPointSchema).min(2).max(60)
+}).superRefine((path2, ctx) => {
+  let previous = -1;
+  for (let index = 0; index < path2.points.length; index += 1) {
+    const point = path2.points[index];
+    if (point.t < previous) {
+      ctx.addIssue({ code: "custom", path: ["points", index, "t"], message: "Path points must be ordered by time" });
+    }
+    previous = point.t;
+  }
+});
 var layerMotionSchema = external_exports.strictObject({
-  tracks: external_exports.array(motionTrackSchema).min(1).max(12)
+  tracks: external_exports.array(motionTrackSchema).max(12),
+  path: motionPathSchema.optional()
+}).superRefine((motion, ctx) => {
+  if (motion.tracks.length === 0 && !motion.path) {
+    ctx.addIssue({ code: "custom", path: ["tracks"], message: "Motion requires at least one track or a path" });
+  }
 });
 var layerBase = {
   id: external_exports.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/, "Layer ids use letters, digits, dash or underscore"),
@@ -20108,6 +20131,17 @@ var cardDocSchema = external_exports.strictObject({
             ctx.addIssue({
               code: "custom",
               path: ["layers", index, "motion", "tracks", trackIndex, "keys", keyIndex, "t"],
+              message: `Keyframe time exceeds timeline duration (${duration3}s)`
+            });
+          }
+        }
+      }
+      if (layer.motion.path) {
+        for (let pointIndex = 0; pointIndex < layer.motion.path.points.length; pointIndex += 1) {
+          if (layer.motion.path.points[pointIndex].t > duration3) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["layers", index, "motion", "path", "points", pointIndex, "t"],
               message: `Keyframe time exceeds timeline duration (${duration3}s)`
             });
           }
@@ -20453,6 +20487,7 @@ function formatNumber(value) {
 
 // packages/core/src/timeline.ts
 var WRAPPER_ORDER = ["fill", "opacity", "x", "y", "scale", "rotate"];
+var FULL_WRAPPER_ORDER = ["fill", "opacity", "x", "y", "path", "scale", "rotate"];
 function parseCubicBezier(easing) {
   if (easing === "ease") return [0.25, 0.1, 0.25, 1];
   if (easing === "ease-in") return [0.42, 0, 1, 1];
@@ -20503,6 +20538,25 @@ function evaluateNumericTrack(track, time3) {
     }
   }
   return Number(last.v);
+}
+function evaluateMotionPath(path2, time3) {
+  const points = path2?.points ?? [];
+  const first = points[0];
+  if (!first) return { x: 0, y: 0 };
+  if (time3 <= first.t || points.length === 1) return { x: first.x, y: first.y };
+  const last = points[points.length - 1];
+  if (time3 >= last.t) return { x: last.x, y: last.y };
+  for (let index = 0; index < points.length - 1; index += 1) {
+    const a = points[index];
+    const b = points[index + 1];
+    if (time3 >= a.t && time3 <= b.t) {
+      const span = b.t - a.t;
+      const progress = span === 0 ? 1 : (time3 - a.t) / span;
+      const eased = applyEasing(a.ease, progress);
+      return { x: a.x + (b.x - a.x) * eased, y: a.y + (b.y - a.y) * eased };
+    }
+  }
+  return { x: last.x, y: last.y };
 }
 function evaluateTrackValue(track, time3) {
   if (track.property === "fill") {
@@ -20596,13 +20650,47 @@ function compileCountUp(track, options) {
   const smil = frames.map((frame) => `<set begin="${formatNumber(frame.t)}s" to="${formatNumber(frame.v)}"/>`).join("");
   return { frames, finalValue, smil };
 }
+function compilePathTrack(path2, options) {
+  const { duration: duration3, loop, prefix, layerId } = options;
+  const safeId = normalizeLayerId(layerId);
+  const animationName = `${prefix}-${safeId}-path-kf`;
+  const className = `${prefix}-${safeId}-path`;
+  const finalPoint = evaluateMotionPath(path2, duration3);
+  const baseStyle = `transform: translate(${formatNumber(finalPoint.x)}px, ${formatNumber(finalPoint.y)}px)`;
+  const steps = Math.max(2, Math.min(240, Math.ceil(duration3 * 24)));
+  const blocks = [];
+  for (let step = 0; step <= steps; step += 1) {
+    const time3 = step === steps ? duration3 : step / steps * duration3;
+    const point = evaluateMotionPath(path2, time3);
+    blocks.push(
+      `  ${formatPercent(time3 / duration3 * 100)} { transform: translate(${formatNumber(point.x)}px, ${formatNumber(point.y)}px); }`
+    );
+  }
+  const iterations = loop ? "infinite" : "1";
+  const keyframesCss = `@keyframes ${animationName} {
+${blocks.join("\n")}
+}`;
+  const ruleCss = `.${className} { animation: ${animationName} ${formatNumber(duration3)}s linear 0s ${iterations} both; }`;
+  const reducedCss = `@media (prefers-reduced-motion: reduce) { .${className} { animation: none !important; } }`;
+  return {
+    property: "path",
+    animationName,
+    className,
+    baseStyle,
+    css: `${keyframesCss}
+${ruleCss}
+${reducedCss}`
+  };
+}
 function compileMotion(motion, options) {
-  if (!motion || motion.tracks.length === 0) return { css: "", wrappers: [] };
+  const tracks = motion?.tracks ?? [];
+  const path2 = motion?.path;
+  if (!motion || tracks.length === 0 && (!path2 || path2.points.length < 2)) return { css: "", wrappers: [] };
   const wrappers = [];
   let countUp;
   const cssParts = [];
   for (const property of WRAPPER_ORDER) {
-    const track = motion.tracks.find((candidate) => candidate.property === property);
+    const track = tracks.find((candidate) => candidate.property === property);
     if (!track) continue;
     if (options.static) {
       const safeId = normalizeLayerId(options.layerId);
@@ -20621,7 +20709,25 @@ function compileMotion(motion, options) {
     wrappers.push(compiled);
     cssParts.push(compiled.css);
   }
-  const countUpTrack = motion.tracks.find((candidate) => candidate.property === "countUp");
+  if (path2 && path2.points.length >= 2) {
+    const safeId = normalizeLayerId(options.layerId);
+    if (options.static) {
+      const finalPoint = evaluateMotionPath(path2, options.duration);
+      wrappers.push({
+        property: "path",
+        animationName: `${options.prefix}-${safeId}-path-kf`,
+        className: `${options.prefix}-${safeId}-path`,
+        baseStyle: `transform: translate(${formatNumber(finalPoint.x)}px, ${formatNumber(finalPoint.y)}px)`,
+        css: ""
+      });
+    } else {
+      const compiledPath = compilePathTrack(path2, options);
+      wrappers.push(compiledPath);
+      cssParts.push(compiledPath.css);
+    }
+  }
+  wrappers.sort((a, b) => FULL_WRAPPER_ORDER.indexOf(a.property) - FULL_WRAPPER_ORDER.indexOf(b.property));
+  const countUpTrack = tracks.find((candidate) => candidate.property === "countUp");
   if (countUpTrack) {
     countUp = compileCountUp(countUpTrack, { duration: options.duration, static: options.static });
   }
@@ -22234,6 +22340,7 @@ function maxKeyTime(layers) {
     for (const track of layer.motion?.tracks ?? []) {
       for (const key of track.keys) max = Math.max(max, key.t);
     }
+    for (const point of layer.motion?.path?.points ?? []) max = Math.max(max, point.t);
   }
   return max;
 }

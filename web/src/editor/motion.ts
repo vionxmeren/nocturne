@@ -25,12 +25,40 @@ export function easingLabelKey(easing: Easing | undefined): string {
   return EASING_OPTIONS.find((option) => option.value === easing)?.labelKey ?? 'easing.custom';
 }
 
+const NAMED_BEZIERS: Record<string, [number, number, number, number]> = {
+  linear: [0, 0, 1, 1],
+  ease: [0.25, 0.1, 0.25, 1],
+  'ease-in': [0.42, 0, 1, 1],
+  'ease-out': [0, 0, 0.58, 1],
+  'ease-in-out': [0.42, 0, 0.58, 1],
+};
+
+export function bezierOf(easing: Easing | undefined): [number, number, number, number] {
+  if (!easing) return [0, 0, 1, 1];
+  if (NAMED_BEZIERS[easing]) return [...NAMED_BEZIERS[easing]!] as [number, number, number, number];
+  const match = /^cubic-bezier\(\s*([^,]+),\s*([^,]+),\s*([^,]+),\s*([^)]+)\)$/.exec(easing);
+  if (!match) return [0.25, 0.1, 0.25, 1];
+  const values = [match[1]!, match[2]!, match[3]!, match[4]!].map((part) => Number(part)) as [number, number, number, number];
+  return values.every(Number.isFinite) ? values : [0.25, 0.1, 0.25, 1];
+}
+
+export function bezierString(values: [number, number, number, number]): Easing {
+  const round = (value: number, min: number, max: number) => Math.round(Math.min(max, Math.max(min, value)) * 100) / 100;
+  const [x1, y1, x2, y2] = [round(values[0], 0, 1), round(values[1], -5, 5), round(values[2], 0, 1), round(values[3], -5, 5)];
+  return `cubic-bezier(${x1}, ${y1}, ${x2}, ${y2})`;
+}
+
+export function isCustomBezier(easing: Easing | undefined): boolean {
+  return Boolean(easing && easing.startsWith('cubic-bezier('));
+}
+
 export function timelineDurationOf(card: Pick<CardDoc, 'timeline' | 'layers'>): number {
   let max = 0;
   for (const layer of card.layers) {
     for (const track of layer.motion?.tracks ?? []) {
       for (const key of track.keys) max = Math.max(max, key.t);
     }
+    for (const point of layer.motion?.path?.points ?? []) max = Math.max(max, point.t);
   }
   return Math.max(card.timeline?.duration ?? 3, max);
 }

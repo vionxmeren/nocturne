@@ -40,8 +40,21 @@ export interface MotionTrack {
   keys: Keyframe[];
 }
 
+export interface MotionPathPoint {
+  t: number;
+  x: number;
+  y: number;
+  ease?: Easing;
+}
+
+export interface MotionPath {
+  points: MotionPathPoint[];
+}
+
 export interface LayerMotion {
   tracks: MotionTrack[];
+  /** Optional spatial path animated as sampled translate keyframes. */
+  path?: MotionPath;
 }
 
 export interface LayerBase {

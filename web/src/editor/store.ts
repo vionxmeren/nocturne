@@ -9,6 +9,7 @@ import {
   type GitHubSnapshot,
   type Layer,
   type LayerMotion,
+  type MotionPath,
   type MotionPresetName,
   type MotionProperty,
   type StarterCardSet,
@@ -149,6 +150,7 @@ export interface EditorState {
   deleteKeyframes: (refs?: KeyframeRef[]) => number;
   setKeyframeEase: (refs: KeyframeRef[], ease: Easing | null) => void;
   removeMotionTrack: (layerId: string, property: MotionProperty) => void;
+  setLayerPath: (layerId: string, path: MotionPath | null) => void;
 
   updateThemeToken: (theme: ThemeName, token: string, value: string | null, coalesceKey?: string) => boolean;
   resetTheme: (theme: ThemeName) => void;
@@ -716,6 +718,35 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       );
       const remaining = (get().keySelection ?? []).filter((ref) => !(ref.layerId === layerId && ref.property === property));
       set({ keySelection: remaining });
+    },
+
+    setLayerPath(layerId, path) {
+      commit(
+        'Edit motion path',
+        ({ card }) => {
+          const layer = card.layers.find((item) => item.id === layerId);
+          if (!layer) return;
+          const tracks = layer.motion?.tracks ?? [];
+          if (!path || path.points.length < 2) {
+            if (tracks.length === 0) delete layer.motion;
+            else if (layer.motion) {
+              delete layer.motion.path;
+            }
+            return;
+          }
+          const points = [...path.points]
+            .map((point) => ({
+              ...point,
+              t: Math.round(clamp(point.t, 0, timelineDurationOf(card)) * 1000) / 1000,
+              x: Math.round(point.x * 100) / 100,
+              y: Math.round(point.y * 100) / 100,
+            }))
+            .sort((a, b) => a.t - b.t);
+          layer.motion = { tracks: cloneValue(tracks), path: { points } };
+        },
+      );
+      const updatedDuration = timelineDurationOf(activeCardOf(get()));
+      if (get().playhead > updatedDuration) set({ playhead: updatedDuration, playing: false });
     },
 
     updateThemeToken(theme, token, value, coalesceKey) {
