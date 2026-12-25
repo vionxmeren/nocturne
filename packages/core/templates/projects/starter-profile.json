@@ -32,6 +32,85 @@
           }
         },
         {
+          "id": "accent-bar",
+          "type": "shape",
+          "x": 28,
+          "y": 96,
+          "w": 4,
+          "h": 168,
+          "z": 2,
+          "props": {
+            "kind": "rect",
+            "fill": "accent",
+            "radius": 2,
+            "filled": true
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.2,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.8,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "portrait-group",
+          "type": "group",
+          "x": 556,
+          "y": 28,
+          "w": 266,
+          "h": 308,
+          "z": 1,
+          "props": {
+            "variant": "plain",
+            "label": "Portrait"
+          }
+        },
+        {
+          "id": "spark",
+          "type": "icon",
+          "x": 792,
+          "y": 28,
+          "w": 30,
+          "h": 30,
+          "z": 4,
+          "parentId": "portrait-group",
+          "props": {
+            "name": "sparkles",
+            "color": "accentBright",
+            "label": "Sparkles"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.6,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 1.1,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
           "id": "identity",
           "type": "identity",
           "x": 48,
@@ -93,6 +172,7 @@
           "w": 268,
           "h": 272,
           "z": 1,
+          "parentId": "portrait-group",
           "props": {
             "mode": "ascii",
             "ascii": "\n\n                   %:\n                %===%-#=\n              ##=#%+=*==@#\n             -%%+@-*+-%#*=%\n             =+-#%%:*=:**@=\n            =-:=%=@*:%*=*++=\n            +==-+=%-*-@%:@:@\n            -#-+:*-+%*%-+#*=\n            #*==-:-@%=:*-+@%\n             -=-%=+*+@*+@%+\n             ++@#=@+:+*:%=-\n             :#@#=*@%-++:+=\n           +-#*+%#+#=*@==-+**\n         -%:-@=@+=*:*=%+##+#@##\n       @=#*%-=+%##*@#*#*==%=*@#+=\n      -%=**-@*##-%*+%*%-+*+=*%+==@\n     *:-+=+-=%%*##*:=+%===*=#::+=-%\n     +**%=**-=*-=%%*@-%%:@:#-=%%%%*\n    =+=:+#-##-#*##%**--+@##%*==#-*%+\n    #:*#%=*+-=%%%%%#%#*-*@##-+**#==*\n   %-*####*##+*%@:*:+#*+#%+=@*==**+%%\n   -+*@**@#%%+=@*--+:%:+%@#*##+##-%-%",
@@ -1059,7 +1139,7 @@
       "name": "stats-panel",
       "canvas": {
         "width": 880,
-        "height": 280,
+        "height": 360,
         "background": "card",
         "radius": 14
       },
@@ -1118,6 +1198,88 @@
                   {
                     "t": 0.7,
                     "v": 0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "momentum",
+          "type": "sparkline",
+          "x": 36,
+          "y": 258,
+          "w": 392,
+          "h": 66,
+          "z": 1,
+          "props": {
+            "eyebrow": "Momentum",
+            "meta": "Last 12 months",
+            "values": [
+              3,
+              5,
+              4,
+              8,
+              6,
+              9,
+              7,
+              11,
+              9,
+              12,
+              10,
+              14
+            ],
+            "showDot": true
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.2,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.8,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "active-progress",
+          "type": "progress",
+          "x": 456,
+          "y": 270,
+          "w": 388,
+          "h": 44,
+          "z": 1,
+          "props": {
+            "label": "Active days",
+            "value": 0,
+            "max": 365,
+            "showValue": true
+          },
+          "bind": {
+            "value": "github.contributions.activeDays"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.3,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.8999999999999999,
+                    "v": 1
                   }
                 ]
               }

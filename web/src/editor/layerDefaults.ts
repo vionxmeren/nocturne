@@ -15,6 +15,12 @@ export const LAYER_TYPES: Layer['type'][] = [
   'stats-panel',
   'section-title',
   'badge',
+  'group',
+  'shape',
+  'icon',
+  'quote',
+  'sparkline',
+  'progress',
   'divider',
   'lines',
 ];
@@ -197,6 +203,74 @@ const DEFAULTS: { [K in Layer['type']]: () => LayerOf<K> } = {
       h: 28,
       props: { label: 'Badge', dot: true },
     }) as LayerOf<'badge'>,
+  group: () =>
+    ({
+      id: 'group',
+      type: 'group',
+      x: 0,
+      y: 0,
+      w: 300,
+      h: 200,
+      props: { variant: 'plain', label: 'Group' },
+    }) as LayerOf<'group'>,
+  shape: () =>
+    ({
+      id: 'shape',
+      type: 'shape',
+      x: 0,
+      y: 0,
+      w: 220,
+      h: 120,
+      props: { kind: 'rect', fill: 'accent', stroke: 'accent', strokeWidth: 2, radius: 16, filled: true },
+    }) as LayerOf<'shape'>,
+  icon: () =>
+    ({
+      id: 'icon',
+      type: 'icon',
+      x: 0,
+      y: 0,
+      w: 64,
+      h: 64,
+      props: { name: 'sparkles', label: 'Sparkles', color: 'accentBright', strokeWidth: 2 },
+    }) as LayerOf<'icon'>,
+  quote: () =>
+    ({
+      id: 'quote',
+      type: 'quote',
+      x: 0,
+      y: 0,
+      w: 420,
+      h: 160,
+      props: { text: 'Quiet systems, composed with care.', author: 'Ada Lovelace', source: 'Field notes', size: 22 },
+    }) as LayerOf<'quote'>,
+  sparkline: () =>
+    ({
+      id: 'sparkline',
+      type: 'sparkline',
+      x: 0,
+      y: 0,
+      w: 360,
+      h: 120,
+      props: {
+        eyebrow: 'Momentum',
+        meta: 'Last 12 months',
+        values: [3, 5, 4, 8, 6, 9, 7, 11],
+        stroke: 'accent',
+        fill: 'accentBright',
+        strokeWidth: 2,
+        showDot: true,
+      },
+    }) as LayerOf<'sparkline'>,
+  progress: () =>
+    ({
+      id: 'progress',
+      type: 'progress',
+      x: 0,
+      y: 0,
+      w: 340,
+      h: 44,
+      props: { label: 'Progress', value: 64, max: 100, suffix: '%', showValue: true, color: 'accent', track: 'surface' },
+    }) as LayerOf<'progress'>,
 };
 
 /** Layers in paint order (lowest z first, then array order). */
@@ -210,6 +284,89 @@ export function orderedLayers(card: CardDoc): Layer[] {
 /** Layers in panel order: topmost first. */
 export function layersTopDown(card: CardDoc): Layer[] {
   return orderedLayers(card).reverse();
+}
+
+export function directChildren(card: CardDoc, parentId: string | undefined): Layer[] {
+  return orderedLayers(card).filter((layer) => layer.parentId === parentId);
+}
+
+export function rootLayers(card: CardDoc): Layer[] {
+  return orderedLayers(card).filter((layer) => layer.parentId === undefined || !card.layers.some((candidate) => candidate.id === layer.parentId));
+}
+
+export function descendantIds(card: CardDoc, layerId: string): string[] {
+  const result: string[] = [];
+  const byParent = new Map<string, string[]>();
+  for (const layer of card.layers) {
+    if (!layer.parentId) continue;
+    const list = byParent.get(layer.parentId) ?? [];
+    list.push(layer.id);
+    byParent.set(layer.parentId, list);
+  }
+  const stack = [...(byParent.get(layerId) ?? [])];
+  while (stack.length > 0) {
+    const id = stack.pop()!;
+    if (result.includes(id)) continue;
+    result.push(id);
+    stack.push(...(byParent.get(id) ?? []));
+  }
+  return result;
+}
+
+export function isDescendant(card: CardDoc, layerId: string, ancestorId: string): boolean {
+  let current = card.layers.find((layer) => layer.id === layerId);
+  const seen = new Set<string>();
+  while (current?.parentId) {
+    if (current.parentId === ancestorId) return true;
+    if (seen.has(current.parentId)) return false;
+    seen.add(current.parentId);
+    current = card.layers.find((layer) => layer.id === current!.parentId);
+  }
+  return false;
+}
+
+export function layerDepth(card: CardDoc, layer: Layer): number {
+  let depth = 0;
+  let current: Layer | undefined = layer;
+  const seen = new Set<string>([layer.id]);
+  while (current?.parentId) {
+    if (seen.has(current.parentId)) break;
+    seen.add(current.parentId);
+    const parent: Layer | undefined = card.layers.find((candidate) => candidate.id === current!.parentId);
+    if (!parent) break;
+    depth += 1;
+    current = parent;
+  }
+  return depth;
+}
+
+export function expandSelectionWithDescendants(card: CardDoc, ids: string[]): string[] {
+  const expanded = new Set(ids.filter((id) => card.layers.some((layer) => layer.id === id)));
+  for (const id of [...expanded]) {
+    const layer = card.layers.find((candidate) => candidate.id === id);
+    if (layer?.type !== 'group') continue;
+    for (const childId of descendantIds(card, id)) expanded.add(childId);
+  }
+  return [...expanded];
+}
+
+/** Keeps group bounds equal to the union of their direct children after edits. */
+export function syncGroupBounds(card: CardDoc): void {
+  const groups = card.layers.filter((layer): layer is LayerOf<'group'> => layer.type === 'group');
+  if (groups.length === 0) return;
+  groups.sort((a, b) => layerDepth(card, b) - layerDepth(card, a));
+  for (const group of groups) {
+    const children = card.layers.filter((layer) => layer.parentId === group.id);
+    if (children.length === 0) continue;
+    const left = Math.min(...children.map((layer) => layer.x));
+    const top = Math.min(...children.map((layer) => layer.y));
+    const right = Math.max(...children.map((layer) => layer.x + layer.w));
+    const bottom = Math.max(...children.map((layer) => layer.y + layer.h));
+    group.x = Math.round(left * 100) / 100;
+    group.y = Math.round(top * 100) / 100;
+    group.w = Math.max(4, Math.round((right - left) * 100) / 100);
+    group.h = Math.max(4, Math.round((bottom - top) * 100) / 100);
+  }
 }
 
 export function uniqueLayerId(card: CardDoc, type: Layer['type']): string {
@@ -292,6 +449,18 @@ export function layerSummary(layer: Layer): string {
       return pick('name');
     case 'badge':
       return pick('label');
+    case 'group':
+      return pick('label');
+    case 'shape':
+      return pick('kind');
+    case 'icon':
+      return pick('label') || pick('name');
+    case 'quote':
+      return pick('text');
+    case 'sparkline':
+      return pick('eyebrow') || (Array.isArray(props.values) ? `${props.values.length} pts` : '');
+    case 'progress':
+      return pick('label') || pick('value');
     case 'panel':
       return pick('title') || pick('eyebrow');
     case 'divider':

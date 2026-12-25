@@ -10,7 +10,7 @@
 - [ ] 确认 `development` 存在。如果缺失，从 `production` 创建。
 - [ ] 从 `development` 创建 `feature/initial-setup` 并在其上工作。不要直接向 `production` 或 `development` 提交。
 - [ ] 运行 `npm install`（init 会改写保留的锁文件中的包名），如果尚未运行则执行 `npm run init`，然后再次运行 `npm install`。
-- [ ] 运行 `npm run check` 和 `npm run docs:build`。
+- [ ] 运行 `npm run check` 和 `npm run site:build`。
 - [ ] 确认本地提交已签名（GPG 或 SSH），并且公钥已上传到 GitHub。两个受保护分支都要求签名提交。
 
 ```sh
@@ -23,7 +23,7 @@ npm install
 npm run init
 npm install
 npm run check
-npm run docs:build
+npm run site:build
 ```
 
 ## 2. 自动设置
@@ -64,8 +64,8 @@ npm run setup:github -- --yes
 ### 拉取请求限制
 
 - [ ] 在 Settings、Moderation options、Interaction limits 中开启拉取请求限制，每位用户的开放拉取请求上限为 5，并将草稿拉取请求计入上限。
-- [ ] 豁免规则：账户年龄豁免关闭（最少 30 天），已合并拉取请求豁免开启（此仓库中至少 10 个已合并拉取请求）。
-- [ ] 默认保持豁免列表为空。将值得信赖的贡献者加入豁免列表，而不是授予写权限。
+- [ ] 在同一 Pull request limits 区域中，基于账户年龄的豁免关闭（最少 30 天），基于已合并拉取请求的豁免开启（此仓库中至少 10 个已合并拉取请求）。
+- [ ] 在同一区域中，豁免列表（绕过列表）默认保持为空。将值得信赖的贡献者加入豁免列表，而不是授予写权限。
 
 ## 5. Discussions
 
@@ -90,9 +90,9 @@ npm run setup:github -- --yes
 
 ## 8. 安全
 
-- [ ] 私有漏洞报告已开启，要求分配 CWE 已开启，每日咨询上限为 10。
-- [ ] 受信任报告者仅添加有有用报告记录的人员（Settings、Security and quality、Advanced Security、Private vulnerability reporting、Trusted reporters）。他们向本仓库提交的报告不计入每日限制或其全局限制。
-- [ ] Issue 的智能体建议使用 Full automation（Settings、Planning、Agent suggestions for issues）。
+- [ ] 在 Settings、Security and quality、Advanced Security、Private vulnerability reporting 中，非公开漏洞报告已开启，要求分配 CWE 已开启，每日咨询上限为 10。
+- [ ] 在同一 Private vulnerability reporting 区域的 Trusted reporters 中，列表默认保持为空。仅添加有有用报告记录并获得维护者批准的人员。他们向本仓库提交的报告不计入每日限制或其全局限制。
+- [ ] 在 Settings、Planning、Agent suggestions for issues 中，自动化级别为 Full automation。
 - [ ] Dependabot 警报已开启。
 - [ ] Dependabot 安全更新已开启。
 - [ ] 依赖关系图已开启。
@@ -105,9 +105,9 @@ npm run setup:github -- --yes
 - [ ] 首次贡献者的 fork 拉取请求工作流需要批准。
 - [ ] 允许 GitHub Actions 创建和批准拉取请求已开启（`can_approve_pull_request_reviews`），让基于令牌的工作流可以打开拉取请求。默认令牌权限仍为只读。
 - [ ] Actions 权限使用允许所有者及所选非所有者 Actions 和可重用工作流：允许 GitHub 编写的 Action、已验证创建者以及工作流使用的固定第三方 Action。要求 Actions 固定到完整长度的提交 SHA 开启。
-- [ ] Copilot 代码审查：审查工作量级别 Adaptive、最大审查工作量 Balanced、MCP 工具 开启、搜索公开仓库 开启、显示所有评论、自定义指令 开启；Secret Protection AI 扫描、许可证合规、依赖项漏洞 开启；允许 Copilot 批准拉取请求 开启，文件路径限制留空。
-- [ ] Copilot 云代理：沙盒大小 Small（S）、要求工作流运行获得批准 开启；允许自动化 开启、允许共享自动化 关闭、触发自动化需要写权限 开启、仅允许自动化更新触发它的资源 关闭、自动化拉取请求上的工作流需要批准 开启；CodeQL 代码扫描、Copilot 代码审查、密钥扫描、依赖项漏洞检查 开启。
-- [ ] Copilot Dreaming 在 Copilot Pro、Pro+ 或 Max 套餐上开启，在 Copilot Free 或预算套餐上关闭。
+- [ ] 在 Settings、Copilot 的代码审查中：审查工作量级别 Adaptive、最大审查工作量 Balanced、MCP 工具 开启、搜索公开仓库 开启、显示所有评论、自定义指令 开启；Secret Protection AI 扫描、许可证合规、依赖项漏洞 开启；允许 Copilot 批准拉取请求 开启，将批准限制到特定文件路径留空。
+- [ ] 在 Settings、Copilot 的云代理中：沙盒大小 Small（S）、要求工作流运行获得批准 开启；允许自动化 开启、允许共享自动化 关闭、触发自动化需要写权限 开启、仅允许自动化更新触发它的资源 关闭、自动化拉取请求上的工作流需要批准 开启；CodeQL 代码扫描、Copilot 代码审查、密钥扫描、依赖项漏洞检查 开启。
+- [ ] 在 Settings、Copilot 的 Dreaming 在 Copilot Pro、Pro+ 或 Max 套餐上开启，在 Copilot Free 或预算套餐上关闭。
 - [ ] GitHub Pages 来源为 GitHub Actions。
 - [ ] 首次部署后 `github-pages` 环境存在。
 - [ ] 从 `production` 进行的首次文档部署成功。
@@ -129,8 +129,9 @@ gh secret set TEMPLATE_SYNC_TOKEN --repo vionxmeren/nocturne
 
 ## 11. 文档附加项
 
-- [ ] 已连接 Cloudflare Pages Git 集成（根目录 `/`、构建命令 `npm run docs:build`、输出目录 `docs/dist`、Node 24）。
-- [ ] 仅在想启用分析时，将 `PUBLIC_CF_ANALYTICS_TOKEN` 设置为构建变量。
+- [ ] 可选且默认关闭：仅当需要预览构建时，才连接 Cloudflare Pages Git 集成（根目录 `/`、构建命令 `npm run site:build`、输出目录 `web/dist`、Node 24）。连接前请阅读 GitHub 设置指南中的隐私说明。
+- [ ] `PUBLIC_CF_ANALYTICS_TOKEN` 默认未设置，仅当需要无 Cookie 的 Cloudflare Web Analytics 时，才将其设置为公开构建变量。启用前请阅读 GitHub 设置指南中的隐私影响和 CSP 说明。
+- [ ] 在未设置 `PUBLIC_CF_ANALYTICS_TOKEN` 时，`npm run site:build` 成功，生成的文档页面中不包含 Cloudflare 信标脚本。
 - [ ] 部署后，`/sitemap-index.xml`、`/robots.txt`、`/llms.txt` 和 `/releases/` 均可访问。
 - [ ] Lighthouse CI 在严格预算下通过。
 

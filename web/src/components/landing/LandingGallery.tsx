@@ -21,6 +21,7 @@ export interface GalleryLabels {
   open: string;
   count: string;
   repoSlot: string;
+  by: string;
   themeDusk: string;
   themePaper: string;
   templates: Record<string, string>;
@@ -28,9 +29,22 @@ export interface GalleryLabels {
   pagination: Record<string, string>;
 }
 
+export interface CommunityGalleryEntry {
+  slug: string;
+  title: string;
+  description: string;
+  author: string;
+  license: string;
+  category: string;
+  templateId: string;
+  href?: string;
+  doc: CardDoc;
+}
+
 export interface LandingGalleryProps {
   base: string;
   labels: GalleryLabels;
+  community?: CommunityGalleryEntry[];
 }
 
 interface GalleryEntry {
@@ -39,14 +53,24 @@ interface GalleryEntry {
   label: string;
   templateId: string;
   doc: CardDoc;
+  href?: string;
+  author?: string;
 }
 
 const PAGE_SIZE = 6;
 const CATEGORY_IDS = ['all', 'profile', 'tiles', 'stats', 'repos', 'titles', 'utility'] as const;
 const WAVE_COLORS = ['#8085C9', '#A9ADE0', '#474A7C', '#262644'];
 
-function buildEntries(labels: GalleryLabels): GalleryEntry[] {
-  const entries: GalleryEntry[] = [];
+function buildEntries(labels: GalleryLabels, community: CommunityGalleryEntry[] = []): GalleryEntry[] {
+  const entries: GalleryEntry[] = community.map((entry) => ({
+    id: `community-${entry.slug}`,
+    category: entry.category,
+    label: entry.title,
+    templateId: entry.templateId,
+    doc: entry.doc,
+    ...(entry.href ? { href: entry.href } : {}),
+    author: entry.author,
+  }));
   for (const entry of TEMPLATES) {
     if (entry.id === 'starter-profile') continue;
     const doc = entry.build()[0];
@@ -133,10 +157,13 @@ function GalleryGrid({
           <div className="mt-3 flex flex-1 items-end justify-between gap-3">
             <div className="min-w-0">
               <h3 className="truncate text-sm font-semibold text-foreground">{entry.label}</h3>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">{labels.categories[entry.category] ?? entry.category}</p>
+              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                {labels.categories[entry.category] ?? entry.category}
+                {entry.author ? ` · ${labels.by.replace('{author}', entry.author)}` : ''}
+              </p>
             </div>
             <a
-              href={`${base}editor/?template=${encodeURIComponent(entry.templateId)}`}
+              href={entry.href ?? `${base}editor/?template=${encodeURIComponent(entry.templateId)}`}
               aria-label={`${labels.open}: ${entry.label}`}
               className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-background/70 px-3 text-[11px] font-medium text-foreground outline-none transition-colors hover:border-primary/50 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
             >
@@ -150,8 +177,8 @@ function GalleryGrid({
   );
 }
 
-export function LandingGallery({ base, labels }: LandingGalleryProps) {
-  const entries = useMemo(() => buildEntries(labels), [labels]);
+export function LandingGallery({ base, labels, community = [] }: LandingGalleryProps) {
+  const entries = useMemo(() => buildEntries(labels, community), [labels, community]);
   const [theme, setTheme] = useState<'dusk' | 'paper'>('dusk');
   const [category, setCategory] = useState<string>('all');
   const [page, setPage] = useState(1);

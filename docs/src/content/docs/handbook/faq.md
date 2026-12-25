@@ -33,11 +33,11 @@ Prelude's own README wraps the placeholder badge row in a `prelude:generated-onl
 
 ## Why do docs links break under a repository path?
 
-GitHub Pages project sites serve from `/<repo>/`, and the docs site derives `site` and `base` from `GITHUB_REPOSITORY` in Actions or from placeholders in local uninitialized builds. Use relative links for docs pages instead of root-absolute paths, and let Starlight handle assets inside the base path. Confirm that **Pages → Source** is **GitHub Actions** and that the deploy workflow publishes `docs/dist`. For a custom domain later, add `docs/public/CNAME`, set `site` to the domain and drop `base`.
+GitHub Pages project sites serve from `/<repo>/`, and the docs site derives `site` and `base` from `GITHUB_REPOSITORY` in Actions or from placeholders in local uninitialized builds. Use relative links for docs pages instead of root-absolute paths, and let Starlight handle assets inside the base path. Confirm that **Pages → Source** is **GitHub Actions** and that the deploy workflow runs `npm run site:build` and publishes `web/dist`. For a custom domain later, add `docs/public/CNAME`, set `site` to the domain and drop `base`.
 
 ## Cloudflare preview or GitHub Pages?
 
-GitHub Pages is the canonical production site at `https://vionxmeren.github.io/nocturne/`. Cloudflare Pages connects through its Git integration and builds a preview for every pull request with root `/`, command `npm run docs:build`, output `docs/dist` and Node 24. Previews serve from the root because `CF_PAGES_URL` is set. Previews are for visual review and may comment on pull requests. If Cloudflare build limits pause previews, GitHub Pages and Lighthouse CI still work. Removing the integration has no effect on repository files.
+GitHub Pages is the canonical production site at `https://vionxmeren.github.io/nocturne/`. Cloudflare Pages is optional and off by default. When connected through its Git integration, it builds a preview for every pull request with root `/`, command `npm run site:build`, output `web/dist` and Node 24. Previews serve from the root because `CF_PAGES_URL` is set. Previews are for visual review and may comment on pull requests. If Cloudflare build limits pause previews, GitHub Pages and Lighthouse CI still work. Removing the integration has no effect on repository files. Read the privacy note in the [GitHub settings guide](github-settings/) before connecting it.
 
 ## Why is the Releases page empty?
 

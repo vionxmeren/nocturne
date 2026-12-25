@@ -189,7 +189,7 @@ Full automation 会自动应用所有更改，仅在被标记为不确定的更�
 2. 在 **Trusted reporters** 下的 **Find a trusted reporter** 中按用户名搜索研究者。
 3. 选择结果并点击 **Add trusted reporter**。
 
-仅添加您信任且有有用报告记录的人员。受信任报告者状态仅对本仓库有效，不会授予写权限或任何其他仓库权限。
+仅添加您信任且有有用报告记录的人员，并先获得维护者批准。本仓库默认保持列表为空。受信任报告者状态仅对本仓库有效，不会授予写权限或任何其他仓库权限。
 
 `npm run setup:github` 会启用非公开漏洞报告，但不会设置 CWE 要求、每日咨询上限或受信任报告者。请在仓库设置界面中配置这些选项。
 
@@ -205,11 +205,11 @@ GitHub Pages 通过 `deploy-site` 工作流构建，并通过 `github-pages` 环
 
 ## Cloudflare Pages 预览
 
-通过 Git 集成把仓库连接到 Cloudflare Pages，为每个拉取请求构建预览。使用根目录 `/`、构建命令 `npm run site:build`、输出目录 `web/dist` 和 Node 24。两个 Astro 配置都会检测 `CF_PAGES_URL`，并从根路径提供落地页和文档。GitHub Pages 仍然是正式站点，移除该集成不会影响仓库文件。
+Cloudflare Pages 是可选的，默认关闭。仅当需要为每个拉取请求构建预览时，才通过 Git 集成连接仓库。使用根目录 `/`、构建命令 `npm run site:build`、输出目录 `web/dist` 和 Node 24。两个 Astro 配置都会检测 `CF_PAGES_URL`，并从根路径提供落地页和文档。GitHub Pages 仍然是正式站点，移除该集成不会影响仓库文件。预览部署是 Cloudflare 域名下的公开 URL，Cloudflare 会根据其隐私政策处理其请求日志。
 
 ## Cloudflare Web Analytics
 
-Cloudflare Web Analytics 是可选的、无 Cookie 且注重隐私的分析服务。创建一个 Web Analytics 站点，并把公开站点令牌设置为构建变量 `PUBLIC_CF_ANALYTICS_TOKEN`。该令牌是公开站点令牌，不是密钥。
+Cloudflare Web Analytics 是可选的、默认关闭且不使用 Cookie。仅在需要分析时创建 Web Analytics 站点，并把公开站点令牌设置为构建变量 `PUBLIC_CF_ANALYTICS_TOKEN`。该令牌是公开站点令牌，不是密钥。本仓库保持不设置该变量。
 
 设置该变量后，文档构建会使用以下确切的脚本 URL 和结构，把信标添加到 Starlight 的 `head` 中：
 
@@ -222,6 +222,10 @@ Cloudflare Web Analytics 是可选的、无 Cookie 且注重隐私的分析服�
 ```
 
 未设置该变量时，不会输出信标脚本，因此本地开发、分支仓库以及没有该变量的拉取请求构建不会发送任何数据。如果希望这些构建也启用分析，请在 GitHub Actions 变量或 Cloudflare Pages 环境变量中设置同一个变量。
+
+隐私影响：启用后，文档页面会加载来自 `https://static.cloudflareinsights.com/beacon.min.js` 的第三方脚本，并向 Cloudflare 发送页面浏览遥测数据。Cloudflare 会接收页面 URL、来源站点、浏览器和设备信息以及根据请求得出的粗略地区等请求元数据，而且 Web Analytics 不使用 Cookie 或本地存储。Nocturne 不会发送卡片数据、编辑器内容、令牌或表单输入。移除该变量并重新构建后，信标就会停止发送。
+
+Content Security Policy：GitHub Pages 站点不发送站点级 Content Security Policy，OAuth 代理的策略仅适用于其自身的结果页面。如果通过代理或托管平台添加策略，请在设置分析变量时允许 `script-src https://static.cloudflareinsights.com` 和 `connect-src https://cloudflareinsights.com`。无论变量未设置（默认）还是已设置，`npm run site:build` 都能成功；令牌只会渲染到生成的信标标签中。
 
 ## 自动设置
 

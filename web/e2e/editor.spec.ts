@@ -23,6 +23,25 @@ test.describe('editor shell and block editing', () => {
     expect(overflow).toBeLessThanOrEqual(1);
   });
 
+  test('adds the extra card blocks from the palette', async ({ page }, testInfo) => {
+    await gotoEditor(page);
+    await newBlankProject(page);
+    const blocks: Array<[string, RegExp | null]> = [
+      ['shape', null],
+      ['icon', /Sparkles/],
+      ['quote', /Quiet systems/],
+      ['sparkline', /MOMENTUM/],
+      ['progress', /Progress/],
+    ];
+    for (const [type, text] of blocks) {
+      await addBlock(page, testInfo, type);
+      await expect(page.getByTestId('selection-overlay')).toBeVisible();
+      if (text) await expect(page.getByTestId('card-svg')).toContainText(text);
+    }
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+
   test('edits keyframes, drags a key, applies a preset, and plays the card', async ({ page }, testInfo) => {
     await gotoEditor(page);
     await newBlankProject(page);

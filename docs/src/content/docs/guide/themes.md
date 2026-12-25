@@ -18,6 +18,12 @@ The panel shows both Dusk and Paper previews of the active card, so a token chan
 
 Three checks run live for the theme being edited: text on card, muted text on card and accent on card. A check fails below 4.5:1. Warnings do not block editing, but they are visible at the top of the studio and should be fixed before export.
 
+## Palette from image
+
+In Theme studio choose **Choose image** to pick a local PNG, JPEG, WebP or GIF up to 5 MB. The editor downsamples the image in a canvas, samples opaque pixels, and builds deterministic Dusk and Paper surface and accent tokens with contrast enforced. Values are applied in one undo step and can be reset per token or theme.
+
+Processing stays in the browser: the image is never uploaded, stored in the project or written into exported SVGs. Transparent pixels are ignored and images with no usable color fall back to the default theme palette.
+
 ## Typography and font modes
 
 Cards use three families: Fraunces for display serif text, Inter for sans body text and JetBrains Mono for labels, URLs and ASCII art.

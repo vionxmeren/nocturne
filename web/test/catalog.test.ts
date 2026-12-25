@@ -70,7 +70,6 @@ describe('UI catalog parity', () => {
 
   it('covers every beUI message namespace used by vendored components', () => {
     const namespaces = [
-      'alert',
       'tabs',
       'statefulButton',
       'animatedSidebar',

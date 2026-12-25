@@ -1,0 +1,109 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createOAuthBroker, oauthBrokerConstants } from '../src/index.js';
+
+const origin = 'https://editor.example';
+const brokerUrl = 'https://broker.example';
+
+function makeBroker(fetchImpl?: typeof fetch, extra = {}) {
+  return createOAuthBroker({
+    clientId: 'client-123',
+    clientSecret: 'secret-456',
+    allowedOrigins: [origin],
+    fetchImpl: fetchImpl ?? (vi.fn() as unknown as typeof fetch),
+    ...extra,
+  });
+}
+
+function authorizeRequest(originValue = origin): Request {
+  return new Request(`${brokerUrl}/authorize?origin=${encodeURIComponent(originValue)}`);
+}
+
+function callbackRequest(cookieValue: string, state: string, code = 'code-1'): Request {
+  return new Request(`${brokerUrl}/callback?code=${code}&state=${encodeURIComponent(state)}`, {
+    headers: { cookie: `${oauthBrokerConstants.stateCookie}=${cookieValue}` },
+  });
+}
+
+describe('oauth broker', () => {
+  it('redirects to GitHub with state cookie and validates origin', async () => {
+    const broker = makeBroker();
+    const response = await broker.fetch(authorizeRequest());
+    expect(response.status).toBe(302);
+    const location = new URL(response.headers.get('location')!);
+    expect(location.origin + location.pathname).toBe('https://github.com/login/oauth/authorize');
+    expect(location.searchParams.get('client_id')).toBe('client-123');
+    expect(location.searchParams.get('scope')).toBe('public_repo');
+    expect(location.searchParams.get('redirect_uri')).toBe('https://broker.example/callback');
+    const state = location.searchParams.get('state')!;
+    expect(state.length).toBeGreaterThan(20);
+    const cookie = response.headers.get('set-cookie')!;
+    expect(cookie).toContain(`${oauthBrokerConstants.stateCookie}=${state}.`);
+    expect(cookie).toContain('HttpOnly');
+    expect(cookie).toContain('Secure');
+    expect(cookie).toContain('SameSite=Lax');
+    expect((await broker.fetch(authorizeRequest('https://evil.example'))).status).toBe(400);
+    expect((await broker.fetch(new Request(`${brokerUrl}/authorize`))).status).toBe(400);
+  });
+
+  it('exchanges the code and posts the token only to the allowed opener origin', async () => {
+    const fetchImpl = vi.fn(async () =>
+      new Response(JSON.stringify({ access_token: 'gho_test_token', scope: 'public_repo', token_type: 'bearer' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
+    ) as unknown as typeof fetch;
+    const broker = makeBroker(fetchImpl);
+    const auth = await broker.fetch(authorizeRequest());
+    const state = new URL(auth.headers.get('location')!).searchParams.get('state')!;
+    const cookieHeader = auth.headers.get('set-cookie')!;
+    const cookieValue = cookieHeader.split(';')[0]!.split('=').slice(1).join('=');
+    const callback = await broker.fetch(callbackRequest(cookieValue, state));
+    expect(callback.status).toBe(200);
+    expect(callback.headers.get('cache-control')).toBe('no-store');
+    expect(callback.headers.get('content-security-policy')).toContain("default-src 'none'");
+    expect(callback.headers.get('set-cookie')).toContain('Max-Age=0');
+    const html = await callback.text();
+    expect(html).toContain('gho_test_token');
+    expect(html).toContain(`"${origin}"`);
+    expect(html).not.toContain('secret-456');
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    const [url, init] = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    expect(url).toBe('https://github.com/login/oauth/access_token');
+    const body = JSON.parse(String((init as RequestInit).body));
+    expect(body).toMatchObject({ client_id: 'client-123', client_secret: 'secret-456', code: 'code-1' });
+  });
+
+  it('rejects missing cookies, state mismatches and exchange failures without leaking secrets', async () => {
+    const broker = makeBroker();
+    expect((await broker.fetch(callbackRequest('missing', 'state', 'code'))).status).toBe(400);
+    const auth = await broker.fetch(authorizeRequest());
+    const state = new URL(auth.headers.get('location')!).searchParams.get('state')!;
+    const cookieValue = auth.headers.get('set-cookie')!.split(';')[0]!.split('=').slice(1).join('=');
+    expect((await broker.fetch(callbackRequest(cookieValue, 'wrong-state'))).status).toBe(400);
+    const failedFetch = vi.fn(async () => new Response(JSON.stringify({ error: 'bad_verification_code' }), { status: 200, headers: { 'content-type': 'application/json' } })) as unknown as typeof fetch;
+    const failed = makeBroker(failedFetch);
+    const auth2 = await failed.fetch(authorizeRequest());
+    const state2 = new URL(auth2.headers.get('location')!).searchParams.get('state')!;
+    const cookie2 = auth2.headers.get('set-cookie')!.split(';')[0]!.split('=').slice(1).join('=');
+    const response = await failed.fetch(callbackRequest(cookie2, state2));
+    expect(response.status).toBe(502);
+    const html = await response.text();
+    expect(html).toContain('exchange_failed');
+    expect(html).not.toContain('secret-456');
+  });
+
+  it('serves health, 404, rate limiting and validates configuration', async () => {
+    let time = 0;
+    const broker = makeBroker(undefined as unknown as typeof fetch, { rateLimit: { limit: 3, windowMs: 1000 }, now: () => time });
+    const health = await broker.fetch(new Request(`${brokerUrl}/health`));
+    expect(health.status).toBe(200);
+    expect(await health.json()).toEqual({ ok: true, service: 'nocturne-oauth-broker' });
+    expect((await broker.fetch(new Request(`${brokerUrl}/missing`))).status).toBe(404);
+    expect((await broker.fetch(new Request(`${brokerUrl}/health`))).status).toBe(200);
+    expect((await broker.fetch(new Request(`${brokerUrl}/health`))).status).toBe(429);
+    time = 1000;
+    expect((await broker.fetch(new Request(`${brokerUrl}/health`))).status).toBe(200);
+    expect(() => createOAuthBroker({ clientId: '', clientSecret: 'x', allowedOrigins: [origin] })).toThrow(/clientId/);
+    expect(() => createOAuthBroker({ clientId: 'x', clientSecret: 'y', allowedOrigins: [] })).toThrow(/allowed origin/);
+  });
+});

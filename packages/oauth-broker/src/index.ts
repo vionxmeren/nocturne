@@ -1,0 +1,233 @@
+export interface OAuthBrokerConfig {
+  clientId: string;
+  clientSecret: string;
+  allowedOrigins: string[];
+  fetchImpl?: typeof fetch;
+  githubAuthorizeUrl?: string;
+  githubTokenUrl?: string;
+  scope?: string;
+  rateLimit?: { limit: number; windowMs: number };
+  now?: () => number;
+}
+
+export interface OAuthBroker {
+  fetch(request: Request): Promise<Response>;
+}
+
+const STATE_COOKIE = 'nocturne_oauth_state';
+const DEFAULT_AUTHORIZE_URL = 'https://github.com/login/oauth/authorize';
+const DEFAULT_TOKEN_URL = 'https://github.com/login/oauth/access_token';
+const RESULT_TYPE = 'nocturne-oauth-result';
+
+function normalizeOrigin(value: string): string | null {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+function base64UrlEncode(value: string): string {
+  const bytes = new TextEncoder().encode(value);
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function base64UrlDecode(value: string): string | null {
+  try {
+    const normalized = value.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+    const binary = atob(padded);
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+function randomState(): string {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function parseCookies(header: string | null): Map<string, string> {
+  const result = new Map<string, string>();
+  if (!header) return result;
+  for (const part of header.split(';')) {
+    const separator = part.indexOf('=');
+    if (separator < 0) continue;
+    const key = part.slice(0, separator).trim();
+    const value = part.slice(separator + 1).trim();
+    if (key) result.set(key, value);
+  }
+  return result;
+}
+
+function htmlResponse(body: string, status: number, headers: Record<string, string>, nonce?: string): Response {
+  const scriptNonce = nonce ?? '';
+  return new Response(body, {
+    status,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      Pragma: 'no-cache',
+      'Referrer-Policy': 'no-referrer',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${scriptNonce}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+      ...headers,
+    },
+  });
+}
+
+function jsonResponse(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      ...headers,
+    },
+  });
+}
+
+function resultHtml(origin: string, payload: Record<string, unknown>, status: number, nonce: string, extraHeaders: Record<string, string>): Response {
+  const safePayload = JSON.stringify({ type: RESULT_TYPE, ...payload }).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  const safeOrigin = JSON.stringify(origin).replace(/</g, '\\u003c');
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Nocturne sign-in</title></head><body><p>Return to Nocturne.</p><script nonce="${nonce}">(() => { const payload = ${safePayload}; if (window.opener) { window.opener.postMessage(payload, ${safeOrigin}); window.close(); } })();</script></body></html>`;
+  return htmlResponse(html, status, extraHeaders, nonce);
+}
+
+function clearStateCookie(): string {
+  return `${STATE_COOKIE}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`;
+}
+
+function stateCookie(value: string): string {
+  return `${STATE_COOKIE}=${value}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=600`;
+}
+
+export function createOAuthBroker(config: OAuthBrokerConfig): OAuthBroker {
+  const clientId = config.clientId.trim();
+  const clientSecret = config.clientSecret.trim();
+  if (!clientId || !clientSecret) throw new Error('OAuth broker requires clientId and clientSecret');
+  const allowedOrigins = new Set(
+    config.allowedOrigins
+      .map((origin) => normalizeOrigin(origin))
+      .filter((origin): origin is string => Boolean(origin)),
+  );
+  if (allowedOrigins.size === 0) throw new Error('OAuth broker requires at least one allowed origin');
+  const fetchImpl = config.fetchImpl ?? fetch;
+  const authorizeUrl = config.githubAuthorizeUrl ?? DEFAULT_AUTHORIZE_URL;
+  const tokenUrl = config.githubTokenUrl ?? DEFAULT_TOKEN_URL;
+  const scope = config.scope ?? 'public_repo';
+  const limit = Math.max(1, config.rateLimit?.limit ?? 30);
+  const windowMs = Math.max(1000, config.rateLimit?.windowMs ?? 60_000);
+  const now = config.now ?? (() => Date.now());
+  const buckets = new Map<string, { start: number; count: number }>();
+
+  const checkRate = (request: Request): boolean => {
+    const ip = request.headers.get('cf-connecting-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+    const current = now();
+    const bucket = buckets.get(ip);
+    if (!bucket || current - bucket.start >= windowMs) {
+      buckets.set(ip, { start: current, count: 1 });
+      return true;
+    }
+    bucket.count += 1;
+    return bucket.count <= limit;
+  };
+
+  async function handleAuthorize(request: Request): Promise<Response> {
+    const url = new URL(request.url);
+    const requested = url.searchParams.get('origin');
+    const origin = requested ? normalizeOrigin(requested) : null;
+    if (!origin || !allowedOrigins.has(origin)) {
+      return jsonResponse({ error: 'origin_not_allowed' }, 400);
+    }
+    const state = randomState();
+    const callbackUrl = new URL('/callback', url.origin).toString();
+    const redirect = new URL(authorizeUrl);
+    redirect.searchParams.set('client_id', clientId);
+    redirect.searchParams.set('redirect_uri', callbackUrl);
+    redirect.searchParams.set('scope', scope);
+    redirect.searchParams.set('state', state);
+    const cookieValue = `${state}.${base64UrlEncode(origin)}`;
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: redirect.toString(),
+        'Set-Cookie': stateCookie(cookieValue),
+        'Cache-Control': 'no-store',
+        'Referrer-Policy': 'no-referrer',
+      },
+    });
+  }
+
+  async function handleCallback(request: Request): Promise<Response> {
+    const url = new URL(request.url);
+    const nonce = randomState().slice(0, 24);
+    const clearCookie = { 'Set-Cookie': clearStateCookie() };
+    const code = url.searchParams.get('code');
+    const state = url.searchParams.get('state');
+    const cookie = parseCookies(request.headers.get('cookie')).get(STATE_COOKIE);
+    if (!code || !state || !cookie) {
+      return jsonResponse({ error: 'invalid_request' }, 400, clearCookie);
+    }
+    const [cookieState, encodedOrigin] = cookie.split('.');
+    const origin = encodedOrigin ? base64UrlDecode(encodedOrigin) : null;
+    if (!cookieState || cookieState !== state || !origin || !allowedOrigins.has(origin)) {
+      return jsonResponse({ error: 'state_mismatch' }, 400, clearCookie);
+    }
+    const callbackUrl = new URL('/callback', url.origin).toString();
+    try {
+      const response = await fetchImpl(tokenUrl, {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'nocturne-oauth-broker' },
+        body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, code, redirect_uri: callbackUrl }),
+      });
+      if (!response.ok) {
+        return resultHtml(origin, { ok: false, error: 'exchange_failed' }, 502, nonce, clearCookie);
+      }
+      const data = (await response.json()) as { access_token?: unknown; scope?: unknown; error?: unknown };
+      if (typeof data.access_token !== 'string' || data.access_token === '' || data.error) {
+        return resultHtml(origin, { ok: false, error: 'exchange_failed' }, 502, nonce, clearCookie);
+      }
+      const grantedScope = typeof data.scope === 'string' ? data.scope : scope;
+      return resultHtml(origin, { ok: true, token: data.access_token, scope: grantedScope }, 200, nonce, clearCookie);
+    } catch {
+      return resultHtml(origin, { ok: false, error: 'exchange_failed' }, 502, nonce, clearCookie);
+    }
+  }
+
+  async function handle(request: Request): Promise<Response> {
+    if (!checkRate(request)) return jsonResponse({ error: 'rate_limited' }, 429, { 'Retry-After': String(Math.ceil(windowMs / 1000)) });
+    const url = new URL(request.url);
+    if (url.pathname === '/health' && request.method === 'GET') {
+      return jsonResponse({ ok: true, service: 'nocturne-oauth-broker' });
+    }
+    if (url.pathname === '/authorize' && request.method === 'GET') return handleAuthorize(request);
+    if (url.pathname === '/callback' && request.method === 'GET') return handleCallback(request);
+    return jsonResponse({ error: 'not_found' }, 404);
+  }
+
+  return {
+    fetch: async (request: Request) => {
+      try {
+        return await handle(request);
+      } catch {
+        return jsonResponse({ error: 'internal_error' }, 500);
+      }
+    },
+  };
+}
+
+export const oauthBrokerConstants = {
+  stateCookie: STATE_COOKIE,
+  resultType: RESULT_TYPE,
+} as const;

@@ -29,6 +29,7 @@ import {
   type PublishVerification,
 } from '@/lib/publish';
 import { buildProjectFiles, formatBytes, isValidBranchName, normalizeOutDir, WORKFLOW_PATH } from '@/lib/export';
+import { oauthBrokerUrl, startOAuthBrokerFlow } from '@/lib/oauth';
 import { playSound } from '@/lib/sound';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -67,6 +68,7 @@ function usePublishErrorMessage() {
       branch_invalid: 'publish.branchInvalid',
       same_branch: 'publish.sameBranch',
       no_files: 'publish.noFiles',
+      oauth: 'publish.oauthFailed',
       unknown: 'publish.unknownError',
     };
     const key = map[error.code] ?? 'publish.unknownError';
@@ -142,6 +144,8 @@ export function PublishDialogContent() {
   const [step, setStep] = useState<Step>('connect');
   const [repoInput, setRepoInput] = useState('');
   const [token, setToken] = useState(() => getPublishToken());
+  const [oauthBusy, setOauthBusy] = useState(false);
+  const brokerUrl = oauthBrokerUrl();
   const [remember, setRemember] = useState(() => {
     try {
       return typeof sessionStorage !== 'undefined' && Boolean(sessionStorage.getItem(PUBLISH_TOKEN_KEY));
@@ -246,6 +250,23 @@ export function PublishDialogContent() {
       playSound('error');
     } finally {
       setVerifying(false);
+    }
+  };
+
+  const onOAuthConnect = async () => {
+    if (!brokerUrl) return;
+    setOauthBusy(true);
+    if (connectError) setConnectError(null);
+    try {
+      const result = await startOAuthBrokerFlow(brokerUrl);
+      setToken(result.token);
+      showToast(t('publish.oauthConnected'), 'success');
+      playSound('success');
+    } catch (error) {
+      setConnectError(new GitHubPublishError('oauth', error instanceof Error ? error.message : 'oauth_failed'));
+      playSound('error');
+    } finally {
+      setOauthBusy(false);
     }
   };
 
@@ -392,11 +413,28 @@ export function PublishDialogContent() {
           {connectError ? renderError(connectError, 'publish-connect-error') : null}
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit" variant="primary" size="sm" className="h-9 pointer-coarse:h-11" disabled={verifying} data-testid="publish-verify">
+            <Button type="submit" variant="primary" size="sm" className="h-9 pointer-coarse:h-11" disabled={verifying || oauthBusy} data-testid="publish-verify">
               {verifying ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <ShieldCheck className="size-4" aria-hidden="true" />}
               {verifying ? t('publish.verifying') : t('publish.verify')}
             </Button>
+            {brokerUrl ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-9 pointer-coarse:h-11"
+                disabled={verifying || oauthBusy}
+                onClick={() => {
+                  void onOAuthConnect();
+                }}
+                data-testid="publish-oauth"
+              >
+                {oauthBusy ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <User className="size-4" aria-hidden="true" />}
+                {oauthBusy ? t('publish.oauthWaiting') : t('publish.oauthConnect')}
+              </Button>
+            ) : null}
           </div>
+          {brokerUrl ? <p className="text-[11px] leading-relaxed text-muted-foreground">{t('publish.oauthHint')}</p> : null}
         </form>
       ) : null}
 

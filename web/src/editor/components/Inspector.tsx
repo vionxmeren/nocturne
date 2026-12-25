@@ -12,7 +12,7 @@ import {
   Copy,
 } from '@keyline-icons/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Layer } from '@nocturne/core';
+import { ICON_NAMES, type Easing, type Layer } from '@nocturne/core';
 import { useI18n } from '@/i18n/provider';
 import { playSound } from '@/lib/sound';
 import { cn } from '@/lib/utils';
@@ -33,6 +33,7 @@ import { Switch } from '@/components/ui/switch';
 import { showUndoToast } from '../feedback';
 import { selectionBounds } from '../geometry';
 import { BINDING_SUGGESTIONS } from '../layerDefaults';
+import { EASING_OPTIONS } from '../motion';
 import { activeCardOf, activeProjectOf, layerUiStateOf, useEditorStore } from '../store';
 
 type FieldSection = 'content' | 'style';
@@ -95,6 +96,19 @@ const PROP_LABEL_KEYS: Record<string, string> = {
   dot: 'inspector.dot',
   background: 'inspector.background',
   asset: 'inspector.source',
+  kind: 'inspector.kind',
+  fill: 'inspector.fill',
+  stroke: 'inspector.stroke',
+  strokeWidth: 'inspector.strokeWidth',
+  filled: 'inspector.filled',
+  name: 'inspector.iconName',
+  author: 'inspector.author',
+  source: 'inspector.source',
+  values: 'inspector.values',
+  showDot: 'inspector.showDot',
+  track: 'inspector.track',
+  showValue: 'inspector.showValue',
+  max: 'inspector.max',
 };
 
 const FIELD_DEFS: Record<Layer['type'], FieldDef[]> = {
@@ -215,6 +229,51 @@ const FIELD_DEFS: Record<Layer['type'], FieldDef[]> = {
     { kind: 'color', key: 'color', section: 'style' },
     { kind: 'color', key: 'background', section: 'style' },
   ],
+  group: [
+    { kind: 'select', key: 'variant', section: 'content', options: ['plain', 'frame', 'panel'] },
+    { kind: 'text', key: 'label', section: 'content' },
+    { kind: 'color', key: 'color', section: 'style' },
+    { kind: 'number', key: 'radius', section: 'style', min: 0, max: 120, step: 1 },
+  ],
+  shape: [
+    { kind: 'select', key: 'kind', section: 'content', options: ['rect', 'ellipse', 'line', 'arrow'] },
+    { kind: 'color', key: 'fill', section: 'style' },
+    { kind: 'color', key: 'stroke', section: 'style' },
+    { kind: 'number', key: 'strokeWidth', section: 'style', min: 0.5, max: 24, step: 0.5 },
+    { kind: 'number', key: 'radius', section: 'style', min: 0, max: 400, step: 1 },
+    { kind: 'switch', key: 'filled', section: 'style' },
+  ],
+  icon: [
+    { kind: 'select', key: 'name', section: 'content', options: [...ICON_NAMES] },
+    { kind: 'text', key: 'label', section: 'content' },
+    { kind: 'color', key: 'color', section: 'style' },
+    { kind: 'number', key: 'strokeWidth', section: 'style', min: 0.5, max: 8, step: 0.5 },
+  ],
+  quote: [
+    { kind: 'textarea', key: 'text', section: 'content' },
+    { kind: 'text', key: 'author', section: 'content' },
+    { kind: 'text', key: 'source', section: 'content' },
+    { kind: 'number', key: 'size', section: 'style', min: 12, max: 96, step: 1 },
+    { kind: 'color', key: 'color', section: 'style' },
+  ],
+  sparkline: [
+    { kind: 'text', key: 'values', section: 'content', placeholder: '3, 5, 8, 13' },
+    { kind: 'text', key: 'eyebrow', section: 'content' },
+    { kind: 'text', key: 'meta', section: 'content' },
+    { kind: 'color', key: 'stroke', section: 'style' },
+    { kind: 'color', key: 'fill', section: 'style' },
+    { kind: 'number', key: 'strokeWidth', section: 'style', min: 0.5, max: 12, step: 0.5 },
+    { kind: 'switch', key: 'showDot', section: 'style' },
+  ],
+  progress: [
+    { kind: 'text', key: 'label', section: 'content' },
+    { kind: 'number', key: 'value', section: 'content', step: 1 },
+    { kind: 'number', key: 'max', section: 'content', min: 1, step: 1 },
+    { kind: 'text', key: 'suffix', section: 'content' },
+    { kind: 'switch', key: 'showValue', section: 'content' },
+    { kind: 'color', key: 'color', section: 'style' },
+    { kind: 'color', key: 'track', section: 'style' },
+  ],
 };
 
 const BINDABLE_PROPS: Record<Layer['type'], string[]> = {
@@ -233,6 +292,12 @@ const BINDABLE_PROPS: Record<Layer['type'], string[]> = {
   'stats-panel': ['streak', 'total', 'activeDays', 'bestDay', 'monthly', 'eyebrow', 'title'],
   'section-title': ['title', 'accent', 'index', 'subtitle'],
   badge: ['label'],
+  group: ['label'],
+  shape: [],
+  icon: ['label'],
+  quote: ['text', 'author', 'source'],
+  sparkline: ['values', 'eyebrow', 'meta'],
+  progress: ['label', 'value', 'max', 'suffix'],
 };
 
 function labelFor(t: (key: string) => string, field: { key: string; labelKey?: string }): string {
@@ -767,6 +832,114 @@ function MultiSelectionPanel({ layers }: { layers: Layer[] }) {
   );
 }
 
+function MotionPathEditor({ layer }: { layer: Layer }) {
+  const { t } = useI18n();
+  const card = useEditorStore(activeCardOf);
+  const setLayerPath = useEditorStore((state) => state.setLayerPath);
+  const duration = card.timeline?.duration ?? 3;
+  const points = layer.motion?.path?.points ?? [];
+  const update = (next: typeof points) => setLayerPath(layer.id, { points: next });
+  if (points.length < 2) {
+    return (
+      <Button
+        variant="secondary"
+        size="sm"
+        className="h-8 w-full text-[11px]"
+        onClick={() =>
+          setLayerPath(layer.id, {
+            points: [
+              { t: 0, x: 0, y: 0, ease: 'ease-out' },
+              { t: Math.min(duration, 1), x: 60, y: -24 },
+            ],
+          })
+        }
+      >
+        {t('timeline.addPath')}
+      </Button>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border border-border bg-card/50 p-2" data-testid="motion-path-editor">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-medium text-foreground">{t('timeline.motionPath')}</span>
+        <Button variant="ghost" size="sm" className="h-7 px-2 text-[10px]" onClick={() => setLayerPath(layer.id, null)}>
+          {t('timeline.removePath')}
+        </Button>
+      </div>
+      {points.map((point, index) => (
+        <div key={index} className="flex flex-col gap-1 rounded-md border border-border/70 p-1.5">
+          <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+            <span>{t('timeline.pathPoint', { index: index + 1 })}</span>
+            <IconButton
+              label={t('timeline.removePoint')}
+              size="sm"
+              tone="danger"
+              disabled={points.length <= 2}
+              onClick={() => update(points.filter((_, itemIndex) => itemIndex !== index))}
+            >
+              <Trash className="size-3.5" aria-hidden="true" />
+            </IconButton>
+          </div>
+          <div className="grid grid-cols-3 gap-1">
+            <NumberField
+              label={t('timeline.pathTime')}
+              value={point.t}
+              min={0}
+              max={duration}
+              step={0.05}
+              onCommit={(value) => update(points.map((item, itemIndex) => (itemIndex === index ? { ...item, t: Math.min(duration, Math.max(0, value)) } : item)))}
+            />
+            <NumberField
+              label="X"
+              value={point.x}
+              step={1}
+              onCommit={(value) => update(points.map((item, itemIndex) => (itemIndex === index ? { ...item, x: value } : item)))}
+            />
+            <NumberField
+              label="Y"
+              value={point.y}
+              step={1}
+              onCommit={(value) => update(points.map((item, itemIndex) => (itemIndex === index ? { ...item, y: value } : item)))}
+            />
+          </div>
+          <Select
+            value={point.ease ?? 'linear'}
+            onValueChange={(value) =>
+              update(
+                points.map((item, itemIndex) =>
+                  itemIndex === index ? { ...item, ...(value === 'linear' ? { ease: undefined } : { ease: value as Easing }) } : item,
+                ),
+              )
+            }
+          >
+            <SelectTrigger className="h-7 w-full rounded-md text-[10px]" aria-label={t('timeline.easing')}>
+              <SelectValue placeholder={t('easing.linear')} />
+            </SelectTrigger>
+            <SelectContent>
+              {EASING_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {t(option.labelKey)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      ))}
+      <Button
+        variant="secondary"
+        size="sm"
+        className="h-7 text-[10px]"
+        onClick={() => {
+          const last = points[points.length - 1]!;
+          update([...points, { t: Math.min(duration, last.t + 0.5), x: last.x + 30, y: last.y - 12 }]);
+        }}
+      >
+        {t('timeline.addPoint')}
+      </Button>
+    </div>
+  );
+}
+
 function SingleLayerInspector({ layer }: { layer: Layer }) {
   const { t } = useI18n();
   const project = useEditorStore(activeProjectOf);
@@ -849,7 +1022,7 @@ function SingleLayerInspector({ layer }: { layer: Layer }) {
       );
     }
 
-    const value = typeof raw === 'string' ? raw : raw === undefined || raw === null ? '' : String(raw);
+    const value = Array.isArray(raw) ? raw.join(', ') : typeof raw === 'string' ? raw : raw === undefined || raw === null ? '' : String(raw);
     const isTextarea = field.kind === 'textarea' || (field.kind === 'text' && (field.key === 'ascii' || field.key === 'bio'));
     return (
       <TextField
@@ -861,7 +1034,13 @@ function SingleLayerInspector({ layer }: { layer: Layer }) {
         multiline={field.kind === 'textarea' || isTextarea}
         onChange={(next) => {
           if (field.key === 'seed' && next.trim() !== '' && /^-?\d+$/.test(next.trim())) commitProp(field.key, Number(next.trim()));
-          else commitProp(field.key, next);
+          else if (field.key === 'values') {
+            const numbers = next
+              .split(/[\s,]+/)
+              .map((part) => Number(part))
+              .filter((number) => Number.isFinite(number));
+            commitProp(field.key, numbers);
+          } else commitProp(field.key, next);
         }}
       />
     );
@@ -985,6 +1164,7 @@ function SingleLayerInspector({ layer }: { layer: Layer }) {
 
       <Section title={t('inspector.motion')} defaultOpen={false}>
         <p className="text-[11px] leading-relaxed text-muted-foreground">{t('inspector.motionHint')}</p>
+        <MotionPathEditor layer={layer} />
         {tracks.length === 0 ? (
           <p className="text-[11px] text-muted-foreground">{t('timeline.noTracks')}</p>
         ) : (
@@ -1010,6 +1190,8 @@ function keyDefaultNumber(key: string, fallback?: number): number {
   if (key === 'maxLines') return 2;
   if (key === 'radius') return 14;
   if (key === 'weeks') return 26;
+  if (key === 'strokeWidth') return 2;
+  if (key === 'max') return 100;
   return fallback ?? 0;
 }
 

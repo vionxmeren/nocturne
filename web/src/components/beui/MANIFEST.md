@@ -14,13 +14,13 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 8. `scroll-progress.tsx` skips beUI's Lenis smooth-scroll provider and reads window scroll with a native listener, matching the locked decision against scroll hijacking.
 9. `shader-background.tsx` keeps only the `mesh-gradient` and `grain-gradient` variants used by the landing hero, so the other paper-design shaders are not bundled.
 10. Landing motion files keep their built-in `useReducedMotion` paths. `wave-reveal.tsx` is used with `distortion={0}` on the landing gallery so the SVG displacement filter is never applied to animated previews.
+11. The unused `alert` component, its `ui/alert.tsx` wrapper, its `beui.alert` catalog key and its UI kit test case were dropped after B8. No runtime code imported it.
 
 ## Component mapping
 
 | beUI slug | Wrapper | Editor use |
 | --- | --- | --- |
 | `action-swap-blur` | `ui/button.tsx` | Top-bar Export label swap |
-| `alert` | `ui/alert.tsx` | Inline warning surface |
 | `animated-badge` | `ui/badge.tsx` | Save status pill, project badges |
 | `animated-sidebar` | `ui/sidebar.tsx` | Desktop left panel |
 | `animated-toast-stack` | `ui/toaster.tsx` | Undo toasts and notifications |
@@ -58,7 +58,6 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 | --- | --- | --- |
 | `action-swap-blur.tsx` | `action-swap-blur` | 2026-12-24 |
 | `action-swap.tsx` | `action-swap-blur` | 2026-12-24 |
-| `alert.tsx` | `alert` | 2026-12-24 |
 | `animated-badge.tsx` | `animated-badge` | 2026-12-24 |
 | `animated-sidebar.tsx` | `animated-sidebar` | 2026-12-19 |
 | `animated-sidebar/context.ts` | `animated-sidebar` | 2026-12-19 |

@@ -126,7 +126,13 @@
     "language-bar": "语言条",
     "stats-panel": "统计面板",
     "section-title": "章节标题",
-    "badge": "徽章"
+    "badge": "徽章",
+    "shape": "??",
+    "icon": "??",
+    "quote": "??",
+    "sparkline": "?????",
+    "progress": "???",
+    "group": "??"
   },
   "inspector": {
     "title": "检查器",
@@ -210,7 +216,19 @@
     "background": "背景",
     "invalidName": "只能使用字母、数字、连字符或下划线。同一卡片内名称不能重复。",
     "fontMode": "字体模式",
-    "fontModeHint": "嵌入字体会让导出的 SVG 自包含。系统字体可让文件更小。"
+    "fontModeHint": "嵌入字体会让导出的 SVG 自包含。系统字体可让文件更小。",
+    "kind": "??",
+    "fill": "??",
+    "stroke": "??",
+    "strokeWidth": "????",
+    "filled": "??",
+    "iconName": "??",
+    "author": "??",
+    "values": "????",
+    "showDot": "????",
+    "track": "????",
+    "showValue": "????",
+    "max": "???"
   },
   "timeline": {
     "title": "时间轴",
@@ -245,7 +263,18 @@
     "collapseLayer": "收起图层轨道",
     "expandLayer": "展开图层轨道",
     "addKeyAtPlayhead": "在播放头处添加或选择关键帧",
-    "keyTime": "时间"
+    "keyTime": "时间",
+    "motionPath": "????",
+    "addPath": "??????",
+    "removePath": "????",
+    "pathPoint": "? {index}",
+    "pathTime": "??",
+    "addPoint": "???",
+    "removePoint": "???",
+    "curveX1": "?? x1",
+    "curveY1": "?? y1",
+    "curveX2": "?? x2",
+    "curveY2": "?? y2"
   },
   "stage": {
     "canvasLabel": "卡片画布",
@@ -281,7 +310,9 @@
     "backdrop": "背景",
     "dropHint": "松开以添加区块",
     "selectTool": "选择工具",
-    "handTool": "抓手工具"
+    "handTool": "抓手工具",
+    "group": "??????",
+    "ungroup": "????"
   },
   "layers": {
     "moveUp": "上移",
@@ -291,7 +322,9 @@
     "lock": "锁定图层",
     "unlock": "解锁图层",
     "rename": "重命名图层",
-    "selected": "已选择 {count} 个"
+    "selected": "已选择 {count} 个",
+    "group": "?????",
+    "ungroup": "??????"
   },
   "projects": {
     "modalTitle": "项目",
@@ -450,9 +483,6 @@
     "remixProject": "混搭项目风格"
   },
   "beui": {
-    "alert": {
-      "dismiss": "关闭提示"
-    },
     "tabs": {
       "scrollLeft": "向左滚动标签",
       "scrollRight": "向右滚动标签"
@@ -611,7 +641,13 @@
       "haze": "Haze",
       "violet": "Violet",
       "iris-lt": "Iris Light"
-    }
+    },
+    "imagePalette": "????????",
+    "imageHint": "???????? Dusk ? Paper ?????????????????????????",
+    "imageInput": "??????????",
+    "imageButton": "????",
+    "imageApplied": "???????? Dusk ? Paper",
+    "imageInvalid": "???????"
   },
   "starter": {
     "modalTitle": "从 GitHub 开始",
@@ -746,7 +782,8 @@
       "themeLabel": "预览主题",
       "open": "在编辑器中打开",
       "count": "{count} 个模板",
-      "repoSlot": "仓库卡片 {index}"
+      "repoSlot": "仓库卡片 {index}",
+      "by": "???{author}"
     },
     "cta": {
       "title": "准备好组合你的卡片了吗？",
@@ -903,6 +940,11 @@
     "statusUnchanged": "未变化",
     "statusFailed": "失败",
     "partialWarning": "部分文件失败。请查看下面的报告。",
-    "prError": "文件已写入，但无法打开拉取请求：{message}"
+    "prError": "文件已写入，但无法打开拉取请求：{message}",
+    "oauthConnect": "?? GitHub ??",
+    "oauthWaiting": "?? GitHub ??...",
+    "oauthConnected": "GitHub ????",
+    "oauthFailed": "GitHub ?????{message}",
+    "oauthHint": "????? OAuth ???????????????????????????"
   }
 }

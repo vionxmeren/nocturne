@@ -40,8 +40,21 @@ export interface MotionTrack {
   keys: Keyframe[];
 }
 
+export interface MotionPathPoint {
+  t: number;
+  x: number;
+  y: number;
+  ease?: Easing;
+}
+
+export interface MotionPath {
+  points: MotionPathPoint[];
+}
+
 export interface LayerMotion {
   tracks: MotionTrack[];
+  /** Optional spatial path animated as sampled translate keyframes. */
+  path?: MotionPath;
 }
 
 export interface LayerBase {
@@ -56,6 +69,8 @@ export interface LayerBase {
   rotate?: number;
   bind?: Record<string, string>;
   motion?: LayerMotion;
+  /** Optional parent group layer id. Children render inside the group transform. */
+  parentId?: string;
 }
 
 export interface TextProps {
@@ -204,6 +219,69 @@ export interface BadgeProps {
   background?: string;
 }
 
+export type IconName =
+  | 'star'
+  | 'heart'
+  | 'code'
+  | 'globe'
+  | 'mail'
+  | 'link'
+  | 'terminal'
+  | 'sparkles'
+  | 'briefcase'
+  | 'layers';
+
+export interface ShapeProps {
+  kind?: 'rect' | 'ellipse' | 'line' | 'arrow';
+  fill?: string;
+  stroke?: string;
+  strokeWidth?: number;
+  radius?: number;
+  filled?: boolean;
+}
+
+export interface IconProps {
+  name?: IconName;
+  label?: string;
+  color?: string;
+  strokeWidth?: number;
+}
+
+export interface QuoteProps {
+  text: string;
+  author?: string;
+  source?: string;
+  color?: string;
+  size?: number;
+}
+
+export interface SparklineProps {
+  values?: number[];
+  eyebrow?: string;
+  meta?: string;
+  stroke?: string;
+  fill?: string;
+  strokeWidth?: number;
+  showDot?: boolean;
+}
+
+export interface ProgressProps {
+  label?: string;
+  value?: number;
+  max?: number;
+  suffix?: string;
+  color?: string;
+  track?: string;
+  showValue?: boolean;
+}
+
+export interface GroupProps {
+  label?: string;
+  variant?: 'plain' | 'frame' | 'panel';
+  color?: string;
+  radius?: number;
+}
+
 export type TextLayer = LayerBase & { type: 'text'; props: TextProps };
 export type IdentityLayer = LayerBase & { type: 'identity'; props: IdentityProps };
 export type LinesLayer = LayerBase & { type: 'lines'; props: LinesProps };
@@ -219,6 +297,12 @@ export type LanguageBarLayer = LayerBase & { type: 'language-bar'; props: Langua
 export type StatsPanelLayer = LayerBase & { type: 'stats-panel'; props: StatsPanelProps };
 export type SectionTitleLayer = LayerBase & { type: 'section-title'; props: SectionTitleProps };
 export type BadgeLayer = LayerBase & { type: 'badge'; props: BadgeProps };
+export type ShapeLayer = LayerBase & { type: 'shape'; props: ShapeProps };
+export type IconLayer = LayerBase & { type: 'icon'; props: IconProps };
+export type QuoteLayer = LayerBase & { type: 'quote'; props: QuoteProps };
+export type SparklineLayer = LayerBase & { type: 'sparkline'; props: SparklineProps };
+export type ProgressLayer = LayerBase & { type: 'progress'; props: ProgressProps };
+export type GroupLayer = LayerBase & { type: 'group'; props: GroupProps };
 export type Layer =
   | TextLayer
   | IdentityLayer
@@ -234,7 +318,13 @@ export type Layer =
   | LanguageBarLayer
   | StatsPanelLayer
   | SectionTitleLayer
-  | BadgeLayer;
+  | BadgeLayer
+  | ShapeLayer
+  | IconLayer
+  | QuoteLayer
+  | SparklineLayer
+  | ProgressLayer
+  | GroupLayer;
 
 export interface TimelineConfig {
   duration: number;

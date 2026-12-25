@@ -61,9 +61,38 @@ export const motionTrackSchema = z
     }
   });
 
-export const layerMotionSchema = z.strictObject({
-  tracks: z.array(motionTrackSchema).min(1).max(12),
+export const motionPathPointSchema = z.strictObject({
+  t: z.number().min(0).max(120),
+  x: z.number().finite().min(-10000).max(10000),
+  y: z.number().finite().min(-10000).max(10000),
+  ease: easingSchema.optional(),
 });
+
+export const motionPathSchema = z
+  .strictObject({
+    points: z.array(motionPathPointSchema).min(2).max(60),
+  })
+  .superRefine((path, ctx) => {
+    let previous = -1;
+    for (let index = 0; index < path.points.length; index += 1) {
+      const point = path.points[index]!;
+      if (point.t < previous) {
+        ctx.addIssue({ code: 'custom', path: ['points', index, 't'], message: 'Path points must be ordered by time' });
+      }
+      previous = point.t;
+    }
+  });
+
+export const layerMotionSchema = z
+  .strictObject({
+    tracks: z.array(motionTrackSchema).max(12),
+    path: motionPathSchema.optional(),
+  })
+  .superRefine((motion, ctx) => {
+    if (motion.tracks.length === 0 && !motion.path) {
+      ctx.addIssue({ code: 'custom', path: ['tracks'], message: 'Motion requires at least one track or a path' });
+    }
+  });
 
 const layerBase = {
   id: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/, 'Layer ids use letters, digits, dash or underscore'),
@@ -76,6 +105,7 @@ const layerBase = {
   rotate: z.number().min(-360).max(360).optional(),
   bind: z.record(z.string().min(1), z.string().min(1)).optional(),
   motion: layerMotionSchema.optional(),
+  parentId: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/, 'Parent ids use letters, digits, dash or underscore').optional(),
 };
 
 export const textPropsSchema = z.strictObject({
@@ -239,6 +269,59 @@ export const badgePropsSchema = z.strictObject({
   background: colorRefSchema.optional(),
 });
 
+export const iconNameSchema = z.enum(['star', 'heart', 'code', 'globe', 'mail', 'link', 'terminal', 'sparkles', 'briefcase', 'layers']);
+
+export const shapePropsSchema = z.strictObject({
+  kind: z.enum(['rect', 'ellipse', 'line', 'arrow']).optional(),
+  fill: colorRefSchema.optional(),
+  stroke: colorRefSchema.optional(),
+  strokeWidth: z.number().min(0.5).max(24).optional(),
+  radius: z.number().min(0).max(400).optional(),
+  filled: z.boolean().optional(),
+});
+
+export const iconPropsSchema = z.strictObject({
+  name: iconNameSchema.optional(),
+  label: z.string().max(120).optional(),
+  color: colorRefSchema.optional(),
+  strokeWidth: z.number().min(0.5).max(8).optional(),
+});
+
+export const quotePropsSchema = z.strictObject({
+  text: z.string().min(1).max(600),
+  author: z.string().max(80).optional(),
+  source: z.string().max(80).optional(),
+  color: colorRefSchema.optional(),
+  size: z.number().min(12).max(96).optional(),
+});
+
+export const sparklinePropsSchema = z.strictObject({
+  values: z.array(z.number().finite()).max(240).optional(),
+  eyebrow: z.string().max(120).optional(),
+  meta: z.string().max(120).optional(),
+  stroke: colorRefSchema.optional(),
+  fill: colorRefSchema.optional(),
+  strokeWidth: z.number().min(0.5).max(12).optional(),
+  showDot: z.boolean().optional(),
+});
+
+export const progressPropsSchema = z.strictObject({
+  label: z.string().max(80).optional(),
+  value: z.number().finite().optional(),
+  max: z.number().positive().finite().max(1000000000).optional(),
+  suffix: z.string().max(20).optional(),
+  color: colorRefSchema.optional(),
+  track: colorRefSchema.optional(),
+  showValue: z.boolean().optional(),
+});
+
+export const groupPropsSchema = z.strictObject({
+  label: z.string().max(120).optional(),
+  variant: z.enum(['plain', 'frame', 'panel']).optional(),
+  color: colorRefSchema.optional(),
+  radius: z.number().min(0).max(120).optional(),
+});
+
 const textLayerSchema = z.strictObject({ type: z.literal('text'), props: textPropsSchema, ...layerBase });
 const identityLayerSchema = z.strictObject({ type: z.literal('identity'), props: identityPropsSchema, ...layerBase });
 const linesLayerSchema = z.strictObject({ type: z.literal('lines'), props: linesPropsSchema, ...layerBase });
@@ -254,6 +337,12 @@ const languageBarLayerSchema = z.strictObject({ type: z.literal('language-bar'),
 const statsPanelLayerSchema = z.strictObject({ type: z.literal('stats-panel'), props: statsPanelPropsSchema, ...layerBase });
 const sectionTitleLayerSchema = z.strictObject({ type: z.literal('section-title'), props: sectionTitlePropsSchema, ...layerBase });
 const badgeLayerSchema = z.strictObject({ type: z.literal('badge'), props: badgePropsSchema, ...layerBase });
+const shapeLayerSchema = z.strictObject({ type: z.literal('shape'), props: shapePropsSchema, ...layerBase });
+const iconLayerSchema = z.strictObject({ type: z.literal('icon'), props: iconPropsSchema, ...layerBase });
+const quoteLayerSchema = z.strictObject({ type: z.literal('quote'), props: quotePropsSchema, ...layerBase });
+const sparklineLayerSchema = z.strictObject({ type: z.literal('sparkline'), props: sparklinePropsSchema, ...layerBase });
+const progressLayerSchema = z.strictObject({ type: z.literal('progress'), props: progressPropsSchema, ...layerBase });
+const groupLayerSchema = z.strictObject({ type: z.literal('group'), props: groupPropsSchema, ...layerBase });
 
 export const layerSchema = z.discriminatedUnion('type', [
   textLayerSchema,
@@ -271,6 +360,12 @@ export const layerSchema = z.discriminatedUnion('type', [
   statsPanelLayerSchema,
   sectionTitleLayerSchema,
   badgeLayerSchema,
+  shapeLayerSchema,
+  iconLayerSchema,
+  quoteLayerSchema,
+  sparklineLayerSchema,
+  progressLayerSchema,
+  groupLayerSchema,
 ]);
 
 export const timelineSchema = z.strictObject({
@@ -303,6 +398,33 @@ export const cardDocSchema = z
         ctx.addIssue({ code: 'custom', path: ['layers', index, 'id'], message: `Duplicate layer id: ${layer.id}` });
       }
       ids.add(layer.id);
+      const parent = layer.parentId !== undefined ? doc.layers.find((candidate) => candidate.id === layer.parentId) : undefined;
+      if (layer.parentId !== undefined) {
+        if (layer.parentId === layer.id) {
+          ctx.addIssue({ code: 'custom', path: ['layers', index, 'parentId'], message: 'A layer cannot be its own parent' });
+        } else if (!parent) {
+          ctx.addIssue({ code: 'custom', path: ['layers', index, 'parentId'], message: `Unknown parent layer: ${layer.parentId}` });
+        } else if (parent.type !== 'group') {
+          ctx.addIssue({ code: 'custom', path: ['layers', index, 'parentId'], message: `Parent layer must be a group: ${layer.parentId}` });
+        } else {
+          const visited = new Set<string>([layer.id]);
+          let cursor: typeof layer | undefined = parent;
+          let depth = 0;
+          while (cursor) {
+            if (visited.has(cursor.id)) {
+              ctx.addIssue({ code: 'custom', path: ['layers', index, 'parentId'], message: `Group parent cycle at ${cursor.id}` });
+              break;
+            }
+            visited.add(cursor.id);
+            depth += 1;
+            if (depth > 8) {
+              ctx.addIssue({ code: 'custom', path: ['layers', index, 'parentId'], message: 'Group nesting depth exceeds 8' });
+              break;
+            }
+            cursor = cursor.parentId !== undefined ? doc.layers.find((candidate) => candidate.id === cursor!.parentId) : undefined;
+          }
+        }
+      }
       const duration = doc.timeline?.duration;
       if (layer.motion && duration !== undefined) {
         for (let trackIndex = 0; trackIndex < layer.motion.tracks.length; trackIndex += 1) {
@@ -312,6 +434,17 @@ export const cardDocSchema = z
               ctx.addIssue({
                 code: 'custom',
                 path: ['layers', index, 'motion', 'tracks', trackIndex, 'keys', keyIndex, 't'],
+                message: `Keyframe time exceeds timeline duration (${duration}s)`,
+              });
+            }
+          }
+        }
+        if (layer.motion.path) {
+          for (let pointIndex = 0; pointIndex < layer.motion.path.points.length; pointIndex += 1) {
+            if (layer.motion.path.points[pointIndex]!.t > duration) {
+              ctx.addIssue({
+                code: 'custom',
+                path: ['layers', index, 'motion', 'path', 'points', pointIndex, 't'],
                 message: `Keyframe time exceeds timeline duration (${duration}s)`,
               });
             }
