@@ -22,7 +22,7 @@ Nocturne's logo is the Keyline Icons Moon Haze glyph. Design techniques such as 
 
 ## Licenses
 
-Read the full third-party notices in [THIRD_PARTY_NOTICES.md](https://github.com/vionxmeren/nocturne/blob/development/THIRD_PARTY_NOTICES.md). The project itself is MIT licensed.
+Read the full third-party notices in [THIRD_PARTY_NOTICES.md](https://github.com/vionxmeren/nocturne/blob/production/THIRD_PARTY_NOTICES.md). The project itself is MIT licensed.
 
 ## Related guides
 
