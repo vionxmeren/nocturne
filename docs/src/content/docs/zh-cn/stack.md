@@ -6,7 +6,7 @@ Nocturne 使用开源工具构建。本页列出 Web 应用中包含的内容，
 
 ## 核心
 
-`packages/core` 中的渲染器是纯 TypeScript，不依赖 DOM 或 UI。它用 Zod 校验卡片文档，把关键帧编译为 CSS 与 SMIL，解析 Dusk 和 Paper 令牌，并嵌入子集字体。交互式编辑器、静态站点、未来的 CLI 和 GitHub Action 都调用同一个渲染器。
+`packages/core` 中的渲染器是纯 TypeScript，不依赖 DOM 或 UI。它用 Zod 校验卡片文档，把关键帧编译为 CSS 与 SMIL，解析 Dusk 和 Paper 令牌，并嵌入子集字体。交互式编辑器、静态站点、CLI 和 GitHub Action 都调用同一个渲染器。CLI 和 Action 位于 `packages/cli` 和 `action/`，共享相同的 cards 配置和提交引擎。
 
 ## Web
 

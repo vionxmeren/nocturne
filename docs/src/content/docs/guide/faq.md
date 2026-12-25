@@ -36,6 +36,10 @@ No. Embedded image data is removed from share links because it would make the UR
 
 Embedded mode includes base64 WOFF2 subsets for the font families a card actually uses. Switch a card to system font mode when file size matters more than identical rendering everywhere.
 
+## How do I refresh cards automatically?
+
+Publish or export the cards config and workflow, then let the Nocturne Action run on its daily schedule or trigger it manually. It fetches fresh GitHub data, renders the configured cards and commits only changed SVG files in one commit. Unchanged runs create no commit. See [Action and CLI](action/) for inputs, outputs and local commands.
+
 ## How do I report a bug?
 
 Open an issue on GitHub with the project backup, browser and the steps you took. Do not paste tokens or private data into an issue.

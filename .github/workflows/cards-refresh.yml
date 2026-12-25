@@ -1,0 +1,38 @@
+name: Refresh cards
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "cards.config.json"
+      - "cards.nocturne.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cards-refresh
+  cancel-in-progress: false
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The v1 tag is used by generated user workflows. This repository runs its
+      # local bundled Action so full-length commit SHA pinning stays satisfied.
+      - name: Refresh cards
+        uses: ./action
+        with:
+          config: cards.config.json
+          out: cards
+          token: ${{ secrets.CARDS_TOKEN || secrets.GITHUB_TOKEN }}

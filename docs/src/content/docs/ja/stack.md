@@ -6,7 +6,7 @@ Nocturne はオープンソースのツールで作られています。この�
 
 ## コア
 
-`packages/core` のレンダラーは DOM や UI に依存しない純粋な TypeScript です。Zod でカードドキュメントを検証し、キーフレームを CSS と SMIL にコンパイルし、Dusk と Paper のトークンを解決し、サブセットフォントを埋め込みます。インタラクティブエディター、静的サイト、将来の CLI と GitHub Action はすべて同じレンダラーを呼び出します。
+`packages/core` のレンダラーは DOM や UI に依存しない純粋な TypeScript です。Zod でカードドキュメントを検証し、キーフレームを CSS と SMIL にコンパイルし、Dusk と Paper のトークンを解決し、サブセットフォントを埋め込みます。インタラクティブエディター、静的サイト、CLI、GitHub Action はすべて同じレンダラーを呼び出します。CLI と Action は `packages/cli` と `action/` にあり、同じ cards 設定とコミット エンジンを共有します。
 
 ## Web
 

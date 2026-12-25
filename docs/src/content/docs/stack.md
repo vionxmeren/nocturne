@@ -6,7 +6,7 @@ Nocturne is built from open source tools. This page lists what ships in the web 
 
 ## Core
 
-The renderer in `packages/core` is pure TypeScript with no DOM or UI dependencies. It validates card documents with Zod, compiles keyframes to CSS and SMIL, resolves Dusk and Paper tokens and embeds subset fonts. The interactive editor, the static site, the future CLI and the future GitHub Action all call the same renderer.
+The renderer in `packages/core` is pure TypeScript with no DOM or UI dependencies. It validates card documents with Zod, compiles keyframes to CSS and SMIL, resolves Dusk and Paper tokens and embeds subset fonts. The interactive editor, the static site, the CLI and the GitHub Action all call the same renderer. The CLI and Action live in `packages/cli` and `action/` and share the same cards config and commit engine.
 
 ## Web
 
