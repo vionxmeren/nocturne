@@ -131,7 +131,8 @@
     "icon": "????",
     "quote": "??",
     "sparkline": "???????",
-    "progress": "????"
+    "progress": "????",
+    "group": "????"
   },
   "inspector": {
     "title": "インスペクター",
@@ -298,7 +299,9 @@
     "backdrop": "背景",
     "dropHint": "ドロップしてブロックを追加",
     "selectTool": "選択ツール",
-    "handTool": "ハンドツール"
+    "handTool": "ハンドツール",
+    "group": "??????????",
+    "ungroup": "???????"
   },
   "layers": {
     "moveUp": "上へ移動",
@@ -308,7 +311,9 @@
     "lock": "レイヤーをロック",
     "unlock": "レイヤーのロックを解除",
     "rename": "レイヤー名を変更",
-    "selected": "{count} 個を選択中"
+    "selected": "{count} 個を選択中",
+    "group": "??????????",
+    "ungroup": "???????"
   },
   "projects": {
     "modalTitle": "プロジェクト",

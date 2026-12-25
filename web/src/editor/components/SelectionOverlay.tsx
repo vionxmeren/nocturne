@@ -27,6 +27,7 @@ import {
   useEditorStore,
   type Guide,
 } from '../store';
+import { descendantIds } from '../layerDefaults';
 
 export interface SelectionOverlayProps {
   layers: Layer[];
@@ -46,6 +47,7 @@ type ResizeSession = {
   startBounds: Rect;
   startRect: Rect;
   startLayers: Array<{ id: string; x: number; y: number; w: number; h: number }>;
+  startDescendants: Array<{ id: string; x: number; y: number; w: number; h: number }>;
   rotation: number;
   started: boolean;
 };
@@ -124,6 +126,12 @@ export function SelectionOverlay({
       startBounds: bounds,
       startRect: single ? rectOfLayer(single) : bounds,
       startLayers: layers.map((layer) => ({ id: layer.id, x: layer.x, y: layer.y, w: layer.w, h: layer.h })),
+      startDescendants:
+        single?.type === 'group'
+          ? allLayers
+              .filter((layer) => descendantIds(card, single.id).includes(layer.id))
+              .map((layer) => ({ id: layer.id, x: layer.x, y: layer.y, w: layer.w, h: layer.h }))
+          : [],
       rotation,
       started: false,
     };
@@ -208,6 +216,18 @@ export function SelectionOverlay({
           target.y = nextRect.y;
           target.w = nextRect.w;
           target.h = nextRect.h;
+          if (session.startDescendants.length > 0) {
+            const scaleX = nextRect.w / Math.max(1, session.startRect.w);
+            const scaleY = nextRect.h / Math.max(1, session.startRect.h);
+            for (const child of session.startDescendants) {
+              const layer = draftCard.layers.find((item) => item.id === child.id);
+              if (!layer) continue;
+              layer.x = round2(nextRect.x + (child.x - session.startRect.x) * scaleX);
+              layer.y = round2(nextRect.y + (child.y - session.startRect.y) * scaleY);
+              layer.w = Math.max(4, round2(child.w * scaleX));
+              layer.h = Math.max(4, round2(child.h * scaleY));
+            }
+          }
         });
         return;
       }
@@ -226,6 +246,18 @@ export function SelectionOverlay({
         target.y = round2(candidate.y);
         target.w = Math.max(4, round2(candidate.w));
         target.h = Math.max(4, round2(candidate.h));
+        if (session.startDescendants.length > 0) {
+          const scaleX = candidate.w / Math.max(1, session.startRect.w);
+          const scaleY = candidate.h / Math.max(1, session.startRect.h);
+          for (const child of session.startDescendants) {
+            const layer = draftCard.layers.find((item) => item.id === child.id);
+            if (!layer) continue;
+            layer.x = round2(candidate.x + (child.x - session.startRect.x) * scaleX);
+            layer.y = round2(candidate.y + (child.y - session.startRect.y) * scaleY);
+            layer.w = Math.max(4, round2(child.w * scaleX));
+            layer.h = Math.max(4, round2(child.h * scaleY));
+          }
+        }
       });
       return;
     }

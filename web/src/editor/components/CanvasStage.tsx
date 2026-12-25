@@ -12,6 +12,8 @@ import {
   Copy,
   FileText,
   Frame,
+  Group as GroupIcon,
+  Ungroup as UngroupIcon,
   HandPointer,
   Lock,
   Maximize,
@@ -59,7 +61,7 @@ import {
   type Rect,
 } from '../geometry';
 import { inlineTextProp, inlineTextValue } from '../inline';
-import { LAYER_TYPES, layersTopDown } from '../layerDefaults';
+import { LAYER_TYPES, expandSelectionWithDescendants, layersTopDown } from '../layerDefaults';
 import { timelineDurationOf } from '../motion';
 import { projectData, projectThemeConfig } from '../project';
 import {
@@ -233,6 +235,8 @@ function SelectionToolbar() {
   const sendBackward = useEditorStore((state) => state.sendBackward);
   const alignSelection = useEditorStore((state) => state.alignSelection);
   const distributeSelection = useEditorStore((state) => state.distributeSelection);
+  const groupLayers = useEditorStore((state) => state.groupLayers);
+  const ungroupLayers = useEditorStore((state) => state.ungroupLayers);
   const setEditingLayerId = useEditorStore((state) => state.setEditingLayerId);
 
   const selected = useMemo(() => layersTopDown(card).filter((layer) => selectedIds.includes(layer.id)), [card, selectedIds]);
@@ -302,6 +306,28 @@ function SelectionToolbar() {
         <IconButton label={t('stage.duplicate')} size="sm" onClick={onDuplicate}>
           <Copy className="size-4" aria-hidden="true" />
         </IconButton>
+        <IconButton
+          label={t('stage.group')}
+          size="sm"
+          onClick={() => {
+            const id = groupLayers();
+            if (id) playSound('drop');
+          }}
+        >
+          <GroupIcon className="size-4" aria-hidden="true" />
+        </IconButton>
+        {selected.some((layer) => layer.type === 'group') ? (
+          <IconButton
+            label={t('stage.ungroup')}
+            size="sm"
+            onClick={() => {
+              const count = ungroupLayers(selected.filter((layer) => layer.type === 'group').map((layer) => layer.id));
+              if (count > 0) playSound('drop');
+            }}
+          >
+            <UngroupIcon className="size-4" aria-hidden="true" />
+          </IconButton>
+        ) : null}
         <IconButton label={allLocked ? t('stage.unlock') : t('stage.lock')} size="sm" active={allLocked} onClick={onToggleLock}>
           {allLocked ? <Unlock className="size-4" aria-hidden="true" /> : <Lock className="size-4" aria-hidden="true" />}
         </IconButton>
@@ -417,10 +443,21 @@ export function CanvasStage() {
   );
   const data = useMemo(() => projectData(project), [project]);
   const themeConfig = useMemo(() => projectThemeConfig(project, previewTheme), [project, previewTheme]);
-  const visibleDoc = useMemo<CardDoc>(
-    () => ({ ...card, layers: card.layers.filter((layer) => !hiddenSet.has(layer.id)) }),
-    [card, hiddenSet],
-  );
+  const visibleDoc = useMemo<CardDoc>(() => {
+    const byId = new Map(card.layers.map((layer) => [layer.id, layer]));
+    const isVisible = (layer: Layer): boolean => {
+      let current: Layer | undefined = layer;
+      const seen = new Set<string>();
+      while (current) {
+        if (hiddenSet.has(current.id)) return false;
+        if (!current.parentId || seen.has(current.parentId)) break;
+        seen.add(current.parentId);
+        current = byId.get(current.parentId);
+      }
+      return true;
+    };
+    return { ...card, layers: card.layers.filter(isVisible) };
+  }, [card, hiddenSet]);
   const rendered = useMemo(() => {
     try {
       return {
@@ -461,11 +498,32 @@ export function CanvasStage() {
     const projectNow = activeProjectOf(state);
     const cardNow = activeCardOf(state);
     const uiNow = projectNow.layerState[cardNow.name] ?? {};
-    return hitTestLayers(
-      layersTopDown(cardNow),
-      point,
-      (layer) => uiNow[layer.id]?.locked !== true && uiNow[layer.id]?.hidden !== true,
-    );
+    const byId = new Map(cardNow.layers.map((layer) => [layer.id, layer]));
+    const interactive = (layer: Layer): boolean => {
+      let current: Layer | undefined = layer;
+      const seen = new Set<string>();
+      while (current) {
+        if (uiNow[current.id]?.locked === true || uiNow[current.id]?.hidden === true) return false;
+        if (!current.parentId || seen.has(current.parentId)) break;
+        seen.add(current.parentId);
+        current = byId.get(current.parentId);
+      }
+      return true;
+    };
+    const topDown = layersTopDown(cardNow);
+    const roots = topDown.filter((layer) => !layer.parentId);
+    const root = hitTestLayers(roots, point, interactive);
+    if (!root) return null;
+    if (root.type !== 'group') return root;
+    const selected = new Set(state.selectedLayerIds);
+    let current: Layer = root;
+    while (current.type === 'group' && selected.has(current.id)) {
+      const children = topDown.filter((layer) => layer.parentId === current.id);
+      const hit = hitTestLayers(children, point, interactive);
+      if (!hit) return current;
+      current = hit;
+    }
+    return current;
   }, []);
 
   const startInlineEdit = useCallback((layer: Layer) => {
@@ -725,12 +783,14 @@ export function CanvasStage() {
         (item) => after.selectedLayerIds.includes(item.id) && uiAfter[item.id]?.locked !== true && uiAfter[item.id]?.hidden !== true,
       );
       if (movable.length > 0) {
+        const moveIds = new Set(expandSelectionWithDescendants(cardAfter, movable.map((item) => item.id)));
+        const moveLayers = cardAfter.layers.filter((item) => moveIds.has(item.id));
         interactionRef.current = {
           kind: 'move',
           pointerId: event.pointerId,
           startClient: { x: event.clientX, y: event.clientY },
           startCanvas: point,
-          baseLayers: movable.map((item) => ({ id: item.id, x: item.x, y: item.y })),
+          baseLayers: moveLayers.map((item) => ({ id: item.id, x: item.x, y: item.y })),
           startBounds: selectionBounds(movable),
           moved: false,
         };
@@ -884,7 +944,7 @@ export function CanvasStage() {
         const projectNow = activeProjectOf(state);
         const uiNow = projectNow.layerState[cardNow.name] ?? {};
         const hits = visibleLayers(cardNow, projectNow)
-          .filter((layer) => uiNow[layer.id]?.locked !== true && rectIntersects(rect, rectOfLayer(layer)))
+          .filter((layer) => !layer.parentId && uiNow[layer.id]?.locked !== true && rectIntersects(rect, rectOfLayer(layer)))
           .map((layer) => layer.id);
         const ids = interaction.additive ? [...new Set([...state.selectedLayerIds, ...hits])] : hits;
         state.setSelection(ids);

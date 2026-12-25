@@ -131,7 +131,8 @@
     "icon": "Icon",
     "quote": "Quote",
     "sparkline": "Sparkline",
-    "progress": "Progress"
+    "progress": "Progress",
+    "group": "Group"
   },
   "inspector": {
     "title": "Inspector",
@@ -298,7 +299,9 @@
     "backdrop": "Backdrop",
     "dropHint": "Drop to add block",
     "selectTool": "Select tool",
-    "handTool": "Hand tool"
+    "handTool": "Hand tool",
+    "group": "Group selection",
+    "ungroup": "Ungroup selection"
   },
   "layers": {
     "moveUp": "Move up",
@@ -308,7 +311,9 @@
     "lock": "Lock layer",
     "unlock": "Unlock layer",
     "rename": "Rename layer",
-    "selected": "{count} selected"
+    "selected": "{count} selected",
+    "group": "Group layers",
+    "ungroup": "Ungroup layers"
   },
   "projects": {
     "modalTitle": "Projects",

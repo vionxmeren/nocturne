@@ -56,6 +56,8 @@ export interface LayerBase {
   rotate?: number;
   bind?: Record<string, string>;
   motion?: LayerMotion;
+  /** Optional parent group layer id. Children render inside the group transform. */
+  parentId?: string;
 }
 
 export interface TextProps {
@@ -260,6 +262,13 @@ export interface ProgressProps {
   showValue?: boolean;
 }
 
+export interface GroupProps {
+  label?: string;
+  variant?: 'plain' | 'frame' | 'panel';
+  color?: string;
+  radius?: number;
+}
+
 export type TextLayer = LayerBase & { type: 'text'; props: TextProps };
 export type IdentityLayer = LayerBase & { type: 'identity'; props: IdentityProps };
 export type LinesLayer = LayerBase & { type: 'lines'; props: LinesProps };
@@ -280,6 +289,7 @@ export type IconLayer = LayerBase & { type: 'icon'; props: IconProps };
 export type QuoteLayer = LayerBase & { type: 'quote'; props: QuoteProps };
 export type SparklineLayer = LayerBase & { type: 'sparkline'; props: SparklineProps };
 export type ProgressLayer = LayerBase & { type: 'progress'; props: ProgressProps };
+export type GroupLayer = LayerBase & { type: 'group'; props: GroupProps };
 export type Layer =
   | TextLayer
   | IdentityLayer
@@ -300,7 +310,8 @@ export type Layer =
   | IconLayer
   | QuoteLayer
   | SparklineLayer
-  | ProgressLayer;
+  | ProgressLayer
+  | GroupLayer;
 
 export interface TimelineConfig {
   duration: number;

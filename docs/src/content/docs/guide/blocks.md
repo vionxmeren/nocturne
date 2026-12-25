@@ -1,6 +1,6 @@
 ---
 title: Blocks
-description: The twenty card blocks, their bindings and how layers compose a card.
+description: The twenty-one card blocks, their bindings and how layers compose a card.
 ---
 Every card is a stack of layers. Each layer has one block type, a rectangle on the 880 px README grid, optional data bindings and optional motion tracks.
 
@@ -21,6 +21,7 @@ Every card is a stack of layers. Each layer has one block type, a rectangle on t
 | `stats-panel` | Grid of summary stats | `github.totals` |
 | `section-title` | Indexed section heading with italic accent | Text fields |
 | `badge` | Small mono pill | Text fields |
+| `group` | Container that groups child layers with inherited transforms and optional frame or panel | Text fields |
 | `shape` | Rectangle, ellipse, line or arrow with fill and stroke | Style fields |
 | `icon` | One allowlisted Keyline icon with an accessible label | Text fields |
 | `quote` | Wrapped italic quotation with a decorative mark, author and source | Text fields |
@@ -31,6 +32,7 @@ Every card is a stack of layers. Each layer has one block type, a rectangle on t
 
 ## Extra blocks
 
+- `group`: container with `plain`, `frame` or `panel` style, an optional label, color and radius. Child layers reference the group with `parentId`; moving, rotating or resizing the group transforms its children. Groups can be nested up to eight levels. Use Group selection and Ungroup in the toolbar, or drag layers into and out of a group in the Layers tab.
 - `shape`: rectangle, ellipse, line or arrow with fill, stroke, stroke width and corner radius. Turn off `filled` for an outline shape.
 - `icon`: one allowlisted Keyline icon (`star`, `heart`, `code`, `globe`, `mail`, `link`, `terminal`, `sparkles`, `briefcase` or `layers`) with color, stroke width and an accessible label. The icon list stays small to protect card size.
 - `quote`: wrapped italic quotation with a decorative mark, author and source. The quote scales its line count to the layer height.

@@ -76,6 +76,7 @@ const layerBase = {
   rotate: z.number().min(-360).max(360).optional(),
   bind: z.record(z.string().min(1), z.string().min(1)).optional(),
   motion: layerMotionSchema.optional(),
+  parentId: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/, 'Parent ids use letters, digits, dash or underscore').optional(),
 };
 
 export const textPropsSchema = z.strictObject({
@@ -285,6 +286,13 @@ export const progressPropsSchema = z.strictObject({
   showValue: z.boolean().optional(),
 });
 
+export const groupPropsSchema = z.strictObject({
+  label: z.string().max(120).optional(),
+  variant: z.enum(['plain', 'frame', 'panel']).optional(),
+  color: colorRefSchema.optional(),
+  radius: z.number().min(0).max(120).optional(),
+});
+
 const textLayerSchema = z.strictObject({ type: z.literal('text'), props: textPropsSchema, ...layerBase });
 const identityLayerSchema = z.strictObject({ type: z.literal('identity'), props: identityPropsSchema, ...layerBase });
 const linesLayerSchema = z.strictObject({ type: z.literal('lines'), props: linesPropsSchema, ...layerBase });
@@ -305,6 +313,7 @@ const iconLayerSchema = z.strictObject({ type: z.literal('icon'), props: iconPro
 const quoteLayerSchema = z.strictObject({ type: z.literal('quote'), props: quotePropsSchema, ...layerBase });
 const sparklineLayerSchema = z.strictObject({ type: z.literal('sparkline'), props: sparklinePropsSchema, ...layerBase });
 const progressLayerSchema = z.strictObject({ type: z.literal('progress'), props: progressPropsSchema, ...layerBase });
+const groupLayerSchema = z.strictObject({ type: z.literal('group'), props: groupPropsSchema, ...layerBase });
 
 export const layerSchema = z.discriminatedUnion('type', [
   textLayerSchema,
@@ -327,6 +336,7 @@ export const layerSchema = z.discriminatedUnion('type', [
   quoteLayerSchema,
   sparklineLayerSchema,
   progressLayerSchema,
+  groupLayerSchema,
 ]);
 
 export const timelineSchema = z.strictObject({
@@ -359,6 +369,33 @@ export const cardDocSchema = z
         ctx.addIssue({ code: 'custom', path: ['layers', index, 'id'], message: `Duplicate layer id: ${layer.id}` });
       }
       ids.add(layer.id);
+      const parent = layer.parentId !== undefined ? doc.layers.find((candidate) => candidate.id === layer.parentId) : undefined;
+      if (layer.parentId !== undefined) {
+        if (layer.parentId === layer.id) {
+          ctx.addIssue({ code: 'custom', path: ['layers', index, 'parentId'], message: 'A layer cannot be its own parent' });
+        } else if (!parent) {
+          ctx.addIssue({ code: 'custom', path: ['layers', index, 'parentId'], message: `Unknown parent layer: ${layer.parentId}` });
+        } else if (parent.type !== 'group') {
+          ctx.addIssue({ code: 'custom', path: ['layers', index, 'parentId'], message: `Parent layer must be a group: ${layer.parentId}` });
+        } else {
+          const visited = new Set<string>([layer.id]);
+          let cursor: typeof layer | undefined = parent;
+          let depth = 0;
+          while (cursor) {
+            if (visited.has(cursor.id)) {
+              ctx.addIssue({ code: 'custom', path: ['layers', index, 'parentId'], message: `Group parent cycle at ${cursor.id}` });
+              break;
+            }
+            visited.add(cursor.id);
+            depth += 1;
+            if (depth > 8) {
+              ctx.addIssue({ code: 'custom', path: ['layers', index, 'parentId'], message: 'Group nesting depth exceeds 8' });
+              break;
+            }
+            cursor = cursor.parentId !== undefined ? doc.layers.find((candidate) => candidate.id === cursor!.parentId) : undefined;
+          }
+        }
+      }
       const duration = doc.timeline?.duration;
       if (layer.motion && duration !== undefined) {
         for (let trackIndex = 0; trackIndex < layer.motion.tracks.length; trackIndex += 1) {
