@@ -7,9 +7,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const srcDir = path.join(root, 'assets', 'brand', 'src');
 const exportDir = path.join(root, 'assets', 'brand', 'export');
 const docsBrandDir = path.join(root, 'docs', 'public', 'brand');
+const webBrandDir = path.join(root, 'web', 'public', 'brand');
 
 await mkdir(exportDir, { recursive: true });
 await mkdir(docsBrandDir, { recursive: true });
+await mkdir(webBrandDir, { recursive: true });
 
 const exports = [
   ['logo.svg', 'logo-512.png'],
@@ -33,5 +35,8 @@ await copyFile(path.join(exportDir, 'og-default.png'), path.join(docsBrandDir, '
 await copyFile(path.join(srcDir, 'banner-light.svg'), path.join(docsBrandDir, 'banner-light.svg'));
 await copyFile(path.join(srcDir, 'banner-dark.svg'), path.join(docsBrandDir, 'banner-dark.svg'));
 await copyFile(path.join(srcDir, 'favicon.svg'), path.join(root, 'docs', 'public', 'favicon.svg'));
+await copyFile(path.join(srcDir, 'favicon.svg'), path.join(root, 'web', 'public', 'favicon.svg'));
+await copyFile(path.join(exportDir, 'og-default.png'), path.join(webBrandDir, 'og-default.png'));
+await copyFile(path.join(exportDir, 'social-preview.png'), path.join(webBrandDir, 'social-preview.png'));
 
-console.log('copied docs site assets');
+console.log('copied docs and web site brand assets');
