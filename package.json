@@ -8,13 +8,26 @@
     "node": ">=24"
   },
   "workspaces": [
-    "docs"
+    "docs",
+    "web",
+    "packages/*"
   ],
   "scripts": {
     "docs:dev": "npm run dev --workspace docs",
     "docs:build": "npm run build --workspace docs",
     "docs:preview": "npm run preview --workspace docs",
-    "lint:md": "markdownlint-cli2 \"**/*.{md,mdx}\" \"#node_modules\" \"#docs/dist\" \"#docs/.astro\" \"#CHANGELOG.md\"",
+    "bundle:check": "node scripts/check-bundle-size.mjs",
+    "cli:build": "npm run build --workspace @nocturne/cli",
+    "action:build": "node scripts/build-action.mjs",
+    "action:check": "node scripts/build-action.mjs --check",
+    "web:dev": "npm run build --workspace @nocturne/core && npm run dev --workspace @nocturne/web",
+    "web:build": "npm run build --workspace @nocturne/core && npm run build --workspace @nocturne/web",
+    "site:build": "npm run web:build && npm run docs:build && node scripts/assemble-site.mjs",
+    "tokens:build": "node scripts/build-tokens.mjs",
+    "tokens:check": "node scripts/build-tokens.mjs --check",
+    "fonts:build": "node scripts/subset-fonts.mjs",
+    "fonts:check": "node scripts/subset-fonts.mjs --check",
+    "lint:md": "markdownlint-cli2 \"**/*.{md,mdx}\" \"#**/node_modules\" \"#docs/dist\" \"#docs/.astro\" \"#CHANGELOG.md\"",
     "lint:yaml": "yamllint -c .yamllint.yml .github",
     "lint:actions": "zizmor .github/workflows",
     "lint:spell": "typos",
@@ -25,18 +38,26 @@
     "brand:export": "node scripts/render-brand.mjs",
     "init": "node scripts/init.mjs",
     "setup:github": "node scripts/setup-github.mjs",
-    "test": "node --test scripts/check-i18n.test.mjs scripts/init.test.mjs scripts/setup-github.test.mjs",
-    "check": "npm run lint:md && npm run lint:i18n && npm test && npm run docs:build"
+    "test": "npm run build --workspace @nocturne/core && node --test scripts/check-i18n.test.mjs scripts/init.test.mjs scripts/setup-github.test.mjs && npm test --workspace @nocturne/core && npm run cli:build && npm test --workspace @nocturne/cli && npm test --workspace @nocturne/web",
+    "test:e2e": "playwright test",
+    "typecheck": "npm run build --workspace @nocturne/core && npm run typecheck --workspace @nocturne/core && npm run typecheck --workspace @nocturne/cli && npm run cli:build && npm run typecheck --workspace @nocturne/web && tsc -p action/tsconfig.json --noEmit",
+    "demo:core": "npm run build --workspace @nocturne/core && npm run demo --workspace @nocturne/core",
+    "check": "npm run lint:md && npm run lint:i18n && npm run tokens:check && npm run fonts:check && npm run action:check && npm run typecheck && npm test && npm run site:build && npm run bundle:check"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@lhci/cli": "^0.18.0",
+    "@playwright/test": "^1.66.1",
     "cookie": "^2.0.2",
+    "esbuild": "^0.28.2",
     "lefthook": "^2.3.3",
     "markdownlint-cli2": "^0.25.0",
     "mdast-util-from-markdown": "^2.0.2",
     "opentype.js": "^2.0.2",
     "sharp": "^0.35.6",
-    "unist-util-visit": "^5.0.0"
+    "subset-font": "^2.10.0",
+    "unist-util-visit": "^5.0.0",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "katex": "^0.18.2",

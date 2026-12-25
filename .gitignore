@@ -4,10 +4,16 @@ docs/dist/
 docs/.astro/
 .astro/
 dist/
+!action/dist/
+!action/dist/**
 .env
 .env.*
 !.env.example
 coverage/
+test-results/
+playwright-report/
+blob-report/
+.lighthouseci/
 *.log
 npm-debug.log*
 .DS_Store

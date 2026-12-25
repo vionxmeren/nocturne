@@ -37,5 +37,6 @@ Read [ACCESSIBILITY.md](https://github.com/vionxmeren/nocturne/blob/production/A
 ## Testing
 
 - Lighthouse CI runs on every pull request with accessibility budgets.
+- Playwright runs axe-core WCAG 2.2 AA scans on the landing page, docs, editor and key dialogs in Chromium across desktop, tablet and phone, plus focused Firefox and WebKit cross-browser checks.
 - Markdown lint checks heading structure and link patterns.
 - Manual checks cover keyboard navigation, focus visibility, zoom up to 200 percent, light and dark themes, and a screen reader spot check before releases.

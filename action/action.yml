@@ -1,0 +1,57 @@
+name: Nocturne Cards
+description: Render Nocturne profile cards from live GitHub data and commit only changed SVG files.
+author: vionxmeren
+branding:
+  icon: moon
+  color: purple
+
+inputs:
+  config:
+    description: Path to cards.config.json
+    required: false
+    default: cards.config.json
+  out:
+    description: Output folder override. Defaults to the out value in cards.config.json
+    required: false
+    default: ""
+  token:
+    description: GitHub token used to fetch profile data and commit files. Use CARDS_TOKEN for pull request mode when CI should run on the pull request.
+    required: true
+  mode:
+    description: Optional commit mode override, direct or pr
+    required: false
+    default: ""
+  base:
+    description: Optional base or target branch override
+    required: false
+    default: ""
+  branch:
+    description: Optional pull request branch override
+    required: false
+    default: ""
+  commit-message:
+    description: Optional commit message override
+    required: false
+    default: "chore(cards): refresh cards [skip ci]"
+  repository:
+    description: Optional repository as owner/name. Defaults to GITHUB_REPOSITORY
+    required: false
+    default: ""
+
+outputs:
+  changed:
+    description: "`true` when at least one SVG changed and a commit was created"
+  files:
+    description: Comma-separated list of changed file paths
+  commit-sha:
+    description: Commit sha created by this run, empty on a no-op
+  pr-url:
+    description: Pull request URL opened or updated in pull request mode
+  pr-number:
+    description: Pull request number in pull request mode
+  branch:
+    description: Branch that was updated or checked
+
+runs:
+  using: node24
+  main: dist/index.mjs

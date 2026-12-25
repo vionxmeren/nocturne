@@ -195,17 +195,17 @@ CWE の割り当てを必須にすると、報告者は新しいレポートご�
 
 ## Pages とドキュメントのデプロイ
 
-GitHub Pages は `deploy-docs` ワークフローからビルドし、`github-pages` 環境を通じて `docs/dist` を公開します。**Pages → Source** を **GitHub Actions** に設定します。サイトは次の URL で提供されます。
+GitHub Pages は `deploy-site` ワークフローからビルドし、`github-pages` 環境を通じて `web/dist` を公開します。**Pages → Source** を **GitHub Actions** に設定します。サイトは次の URL で提供されます。
 
-- 英語: `https://vionxmeren.github.io/nocturne/`
-- 日本語: `https://vionxmeren.github.io/nocturne/ja/`
-- 簡体字中国語: `https://vionxmeren.github.io/nocturne/zh-cn/`
+- 英語: `https://vionxmeren.github.io/nocturne/` と `https://vionxmeren.github.io/nocturne/docs/`
+- 日本語: `https://vionxmeren.github.io/nocturne/ja/` と `https://vionxmeren.github.io/nocturne/docs/ja/`
+- 簡体字中国語: `https://vionxmeren.github.io/nocturne/zh-cn/` と `https://vionxmeren.github.io/nocturne/docs/zh-cn/`
 
-サイトとベースパスは、Actions では `GITHUB_REPOSITORY` から、ローカルの未初期化ビルドではプレースホルダーから決まります。カスタムドメインは任意です。`docs/public/CNAME` を追加し、`docs/astro.config.mjs` で `site` をドメインに設定し、`base` を外します。
+サイトとベースパスは、Actions では `GITHUB_REPOSITORY` から、ローカルの未初期化ビルドではプレースホルダーから決まります。カスタムドメインは任意です。`docs/public/CNAME` を追加し、`web/astro.config.mjs` と `docs/astro.config.mjs` で `site` をドメインに設定し、`base` を外します。
 
 ## Cloudflare Pages のプレビュー
 
-Cloudflare Pages の Git 連携でリポジトリを接続すると、プルリクエストごとにプレビューがビルドされます。ルート `/`、ビルドコマンド `npm run docs:build`、出力ディレクトリ `docs/dist`、Node 24 を使います。`astro.config.mjs` は `CF_PAGES_URL` を検出し、プレビューをルートパスから提供します。GitHub Pages が正規のサイトのままで、連携を外してもリポジトリのファイルには影響しません。
+Cloudflare Pages の Git 連携でリポジトリを接続すると、プルリクエストごとにプレビューがビルドされます。ルート `/`、ビルドコマンド `npm run site:build`、出力ディレクトリ `web/dist`、Node 24 を使います。両方の Astro 設定は `CF_PAGES_URL` を検出し、ランディングページとドキュメントをルートパスから提供します。GitHub Pages が正規のサイトのままで、連携を外してもリポジトリのファイルには影響しません。
 
 ## Cloudflare Web Analytics
 

@@ -1,0 +1,474 @@
+import { DEMO_ASCII } from './data/fixtures.js';
+import type { CardDoc, Layer, LayerMotion, StarterProject, ThemeName } from './types.js';
+
+const EASE_OUT = 'ease-out' as const;
+const SPRING = 'cubic-bezier(0.2, 0.8, 0.2, 1)' as const;
+
+function fade(delay: number, duration: number): LayerMotion {
+  return { tracks: [{ property: 'opacity', keys: [{ t: delay, v: 0, ease: EASE_OUT }, { t: delay + duration, v: 1 }] }] };
+}
+
+function rise(delay: number, duration: number, distance = 14): LayerMotion {
+  return {
+    tracks: [
+      { property: 'opacity', keys: [{ t: delay, v: 0, ease: EASE_OUT }, { t: delay + duration, v: 1 }] },
+      { property: 'y', keys: [{ t: delay, v: distance, ease: EASE_OUT }, { t: delay + duration, v: 0 }] },
+    ],
+  };
+}
+
+function tileIn(delay: number, duration = 0.9): LayerMotion {
+  return {
+    tracks: [
+      { property: 'opacity', keys: [{ t: delay, v: 0, ease: SPRING }, { t: delay + duration * 0.7, v: 1 }] },
+      { property: 'y', keys: [{ t: delay, v: 22, ease: SPRING }, { t: delay + duration, v: 0 }] },
+      { property: 'scale', keys: [{ t: delay, v: 0.92, ease: SPRING }, { t: delay + duration, v: 1 }] },
+    ],
+  };
+}
+
+function card(name: string, width: number, height: number, layers: Layer[], options: { background?: string; radius?: number; timeline?: CardDoc['timeline']; theme?: CardDoc['theme'] } = {}): CardDoc {
+  const doc: CardDoc = {
+    version: 1,
+    name,
+    canvas: { width, height, background: options.background ?? 'card', radius: options.radius ?? 14 },
+    timeline: options.timeline ?? { duration: 5.2, loop: false },
+    layers,
+  };
+  if (options.theme) doc.theme = options.theme;
+  return doc;
+}
+
+export function createHeroDoc(): CardDoc {
+  return card('hero', 880, 432, [
+    { id: 'staff', type: 'lines', x: 44, y: 36, w: 792, h: 360, z: 0, props: { variant: 'staff', count: 5, opacity: 0.22 } },
+    {
+      id: 'identity',
+      type: 'identity',
+      x: 48,
+      y: 92,
+      w: 480,
+      h: 248,
+      z: 2,
+      props: {
+        first: 'Ada',
+        last: 'Lovelace',
+        eyebrow: 'Engineer · London',
+        bio: 'Builds small systems with clear edges. Writes about type, layout and cards that compose themselves.',
+        handle: 'ada',
+        website: 'ada.example',
+      },
+      bind: { first: 'github.user.name', bio: 'github.user.bio', handle: 'github.user.login' },
+      motion: rise(0, 0.75, 18),
+    },
+    {
+      id: 'portrait',
+      type: 'avatar',
+      x: 556,
+      y: 64,
+      w: 268,
+      h: 272,
+      z: 1,
+      props: { mode: 'ascii', ascii: DEMO_ASCII, color: 'accentBright' },
+      motion: fade(0.3, 0.8),
+    },
+    {
+      id: 'tagline',
+      type: 'text',
+      x: 48,
+      y: 354,
+      w: 620,
+      h: 40,
+      z: 3,
+      props: { text: 'Cards that compose themselves.', variant: 'heading', size: 28, italic: true, color: 'accent' },
+      motion: rise(0.45, 0.6, 10),
+    },
+    {
+      id: 'badge',
+      type: 'badge',
+      x: 720,
+      y: 360,
+      w: 112,
+      h: 28,
+      z: 4,
+      props: { label: 'Open source', dot: true },
+      bind: { label: 'github.user.company' },
+      motion: fade(0.75, 0.5),
+    },
+  ]);
+}
+
+export function createTileDocs(): CardDoc[] {
+  const make = (name: string, label: string, valuePath: string, suffix: string, blurb: string, color: string, delay: number): CardDoc =>
+    card(name, 293.333, 222, [
+      {
+        id: 'tile',
+        type: 'tile',
+        x: 0,
+        y: 0,
+        w: 293.333,
+        h: 222,
+        z: 1,
+        props: { variant: 'solid', label, value: 0, suffix, blurb, color, arrow: true, radius: 14 },
+        bind: { value: valuePath },
+        motion: tileIn(delay, 1.0),
+      },
+    ], { background: 'bg', timeline: { duration: 3.4, loop: false } });
+
+  return [
+    make('build', 'Repositories', 'github.totals.publicRepos', '', 'Public projects maintained.', 'accent', 0),
+    make('brand', 'Stars', 'github.totals.stars', '+', 'Across public repositories.', 'accentBright', 0.12),
+    make('learn', 'Followers', 'github.totals.followers', '', 'People following the work.', 'quiet', 0.24),
+  ];
+}
+
+export function createActivityDoc(): CardDoc {
+  return card('activity', 880, 352, [
+    {
+      id: 'eyebrow',
+      type: 'text',
+      x: 44,
+      y: 34,
+      w: 420,
+      h: 22,
+      z: 3,
+      props: { text: 'Contribution activity', variant: 'mono', color: 'accent' },
+      motion: fade(0, 0.5),
+    },
+    {
+      id: 'meta',
+      type: 'text',
+      x: 560,
+      y: 34,
+      w: 276,
+      h: 22,
+      z: 3,
+      props: { text: 'Last 12 months', variant: 'mono', align: 'end', color: 'muted' },
+      motion: fade(0, 0.5),
+    },
+    {
+      id: 'bars',
+      type: 'bar-chart',
+      x: 44,
+      y: 76,
+      w: 492,
+      h: 232,
+      z: 2,
+      props: { showValues: true },
+      bind: { data: 'github.contributions.monthly' },
+      motion: fade(0.1, 0.6),
+    },
+    {
+      id: 'streak',
+      type: 'stat',
+      x: 576,
+      y: 84,
+      w: 260,
+      h: 84,
+      z: 2,
+      props: { eyebrow: 'Current streak', value: 0, suffix: 'd', size: 42 },
+      bind: { value: 'github.contributions.currentStreak' },
+      motion: rise(0.2, 0.55, 10),
+    },
+    {
+      id: 'active',
+      type: 'stat',
+      x: 576,
+      y: 172,
+      w: 260,
+      h: 84,
+      z: 2,
+      props: { eyebrow: 'Active days', value: 0, suffix: 'd', size: 42 },
+      bind: { value: 'github.contributions.activeDays' },
+      motion: rise(0.3, 0.55, 10),
+    },
+    {
+      id: 'best',
+      type: 'stat',
+      x: 576,
+      y: 258,
+      w: 260,
+      h: 78,
+      z: 2,
+      props: { eyebrow: 'Best day', value: 0, size: 34, caption: '' },
+      bind: { value: 'github.contributions.bestDay.count', caption: 'github.contributions.bestDay.date' },
+      motion: rise(0.4, 0.55, 10),
+    },
+  ], { timeline: { duration: 4.2, loop: false } });
+}
+
+export function createHeatmapDoc(): CardDoc {
+  return card('heatmap', 880, 257, [
+    {
+      id: 'calendar',
+      type: 'heatmap',
+      x: 0,
+      y: 0,
+      w: 880,
+      h: 257,
+      z: 1,
+      props: { weeks: 52, eyebrow: 'Contributions', meta: 'Refreshed daily', showLegend: true, showMonths: true },
+      bind: { days: 'github.contributions.days' },
+      motion: fade(0.1, 0.5),
+    },
+  ], { timeline: { duration: 3.8, loop: false } });
+}
+
+export function createRepoDocs(): CardDoc[] {
+  return Array.from({ length: 6 }, (_, index) => {
+    const slot = index + 1;
+    return card(`repo-${slot}`, 293.333, 188, [
+      {
+        id: 'repo',
+        type: 'repo-card',
+        x: 0,
+        y: 0,
+        w: 293.333,
+        h: 188,
+        z: 1,
+        props: { name: 'repository', description: '', language: 'TypeScript', stars: 0, forks: 0, variant: 'soft' },
+        bind: {
+          name: `github.repos.${index}.name`,
+          description: `github.repos.${index}.description`,
+          language: `github.repos.${index}.language`,
+          stars: `github.repos.${index}.stars`,
+          forks: `github.repos.${index}.forks`,
+        },
+        motion: rise(index * 0.08, 0.65, 14),
+      },
+    ], { timeline: { duration: 4.0, loop: false } });
+  });
+}
+
+export function createSectionTitleDocs(): CardDoc[] {
+  const make = (theme: ThemeName, name: string): CardDoc =>
+    card(name, 880, 64, [
+      {
+        id: 'title',
+        type: 'section-title',
+        x: 44,
+        y: 0,
+        w: 792,
+        h: 64,
+        z: 1,
+        props: { title: 'Selected', accent: 'work', index: '01', subtitle: 'Projects', align: 'start' },
+        motion: rise(0, 0.6, 10),
+      },
+    ], { theme: { preset: theme }, timeline: { duration: 2.4, loop: false } });
+  return [make('dusk', 'title-dark'), make('paper', 'title-light')];
+}
+
+export function createEditorialDoc(): CardDoc {
+  return card('editorial', 880, 420, [
+    { id: 'grain', type: 'lines', x: 40, y: 28, w: 800, h: 364, z: 0, props: { variant: 'grain', count: 120, opacity: 0.35, seed: 'editorial' } },
+    {
+      id: 'eyebrow',
+      type: 'text',
+      x: 56,
+      y: 50,
+      w: 360,
+      h: 22,
+      z: 2,
+      props: { text: 'Field notes', variant: 'mono', color: 'accent' },
+      motion: fade(0, 0.5),
+    },
+    {
+      id: 'statement',
+      type: 'text',
+      x: 56,
+      y: 82,
+      w: 640,
+      h: 176,
+      z: 2,
+      props: { text: 'Quiet systems, composed with care.', variant: 'heading', size: 62, lineHeight: 1.06, maxLines: 3 },
+      motion: rise(0.1, 0.7, 16),
+    },
+    {
+      id: 'divider',
+      type: 'divider',
+      x: 56,
+      y: 270,
+      w: 500,
+      h: 22,
+      z: 2,
+      props: { label: 'Nocturne' },
+      motion: fade(0.35, 0.5),
+    },
+    {
+      id: 'body',
+      type: 'text',
+      x: 56,
+      y: 304,
+      w: 560,
+      h: 56,
+      z: 2,
+      props: {
+        text: 'A small engine that keeps type, spacing and motion in one document. Write it once, render it anywhere.',
+        variant: 'body',
+        size: 16,
+        color: 'muted',
+        maxLines: 2,
+      },
+      motion: rise(0.45, 0.6, 10),
+    },
+    {
+      id: 'badge',
+      type: 'badge',
+      x: 56,
+      y: 372,
+      w: 122,
+      h: 28,
+      z: 2,
+      props: { label: 'Editorial', dot: true },
+      motion: fade(0.7, 0.5),
+    },
+    {
+      id: 'side-panel',
+      type: 'panel',
+      x: 648,
+      y: 286,
+      w: 180,
+      h: 102,
+      z: 2,
+      props: { variant: 'outline', eyebrow: 'Template', title: 'Editorial', caption: 'Quiet type, lots of air.' },
+      motion: rise(0.55, 0.6, 10),
+    },
+  ], { timeline: { duration: 4.4, loop: false } });
+}
+
+export function createStatsPanelDoc(): CardDoc {
+  return card('stats-panel', 880, 280, [
+    {
+      id: 'stats',
+      type: 'stats-panel',
+      x: 36,
+      y: 28,
+      w: 808,
+      h: 224,
+      z: 1,
+      props: { eyebrow: 'Last 12 months', title: 'Contribution summary', streak: 0, total: 0, activeDays: 0, bestDay: 0 },
+      bind: {
+        streak: 'github.contributions.currentStreak',
+        total: 'github.contributions.total',
+        activeDays: 'github.contributions.activeDays',
+        bestDay: 'github.contributions.bestDay.count',
+        monthly: 'github.contributions.monthly',
+      },
+      motion: rise(0, 0.7, 14),
+    },
+  ], { timeline: { duration: 4.0, loop: false } });
+}
+
+export function createAsciiPortraitDoc(): CardDoc {
+  return card('ascii-portrait', 880, 440, [
+    {
+      id: 'portrait',
+      type: 'avatar',
+      x: 56,
+      y: 44,
+      w: 330,
+      h: 350,
+      z: 1,
+      props: { mode: 'ascii', ascii: DEMO_ASCII, color: 'accentBright' },
+      motion: fade(0, 0.8),
+    },
+    {
+      id: 'identity',
+      type: 'identity',
+      x: 432,
+      y: 118,
+      w: 390,
+      h: 230,
+      z: 2,
+      props: { first: 'Ada', last: 'Lovelace', eyebrow: 'ASCII portrait', bio: 'Rendered entirely from text rows. No image tags, no scripts.', handle: 'ada', website: 'ada.example' },
+      bind: { first: 'github.user.name', handle: 'github.user.login', bio: 'github.user.bio' },
+      motion: rise(0.2, 0.7, 14),
+    },
+    {
+      id: 'badge',
+      type: 'badge',
+      x: 432,
+      y: 362,
+      w: 176,
+      h: 28,
+      z: 2,
+      props: { label: 'Rendered from text', dot: false },
+      motion: fade(0.6, 0.5),
+    },
+  ], { timeline: { duration: 4.4, loop: false } });
+}
+
+export function createLanguagesDoc(): CardDoc {
+  return card('languages', 880, 212, [
+    {
+      id: 'eyebrow',
+      type: 'text',
+      x: 48,
+      y: 34,
+      w: 420,
+      h: 22,
+      z: 2,
+      props: { text: 'Language mix', variant: 'mono', color: 'accent' },
+      motion: fade(0, 0.5),
+    },
+    {
+      id: 'bar',
+      type: 'language-bar',
+      x: 48,
+      y: 76,
+      w: 784,
+      h: 110,
+      z: 1,
+      props: { showLegend: true },
+      bind: { languages: 'github.languages' },
+      motion: rise(0.1, 0.65, 10),
+    },
+  ], { timeline: { duration: 3.4, loop: false } });
+}
+
+export function createBlankDoc(): CardDoc {
+  return card('blank', 880, 300, [], { timeline: { duration: 2.0, loop: false } });
+}
+
+export function createStarterProfileCards(): CardDoc[] {
+  const [title] = createSectionTitleDocs();
+  const repos = createRepoDocs().slice(0, 3);
+  return [
+    createHeroDoc(),
+    ...createTileDocs(),
+    title!,
+    createActivityDoc(),
+    createHeatmapDoc(),
+    ...repos,
+    createStatsPanelDoc(),
+  ];
+}
+
+export function createStarterProfileProject(): StarterProject {
+  return { version: 1, name: 'starter-profile', theme: 'dusk', cards: createStarterProfileCards() };
+}
+
+export interface TemplateEntry {
+  id: string;
+  name: string;
+  category: string;
+  build: () => CardDoc[];
+}
+
+export const TEMPLATES: TemplateEntry[] = [
+  { id: 'starter-profile', name: 'Starter profile', category: 'profile', build: createStarterProfileCards },
+  { id: 'hero', name: 'Hero', category: 'profile', build: () => [createHeroDoc()] },
+  { id: 'build', name: 'Build tile', category: 'tiles', build: () => [createTileDocs()[0]!] },
+  { id: 'brand', name: 'Brand tile', category: 'tiles', build: () => [createTileDocs()[1]!] },
+  { id: 'learn', name: 'Learn tile', category: 'tiles', build: () => [createTileDocs()[2]!] },
+  { id: 'activity', name: 'Activity chart', category: 'stats', build: () => [createActivityDoc()] },
+  { id: 'heatmap', name: 'Contribution heatmap', category: 'stats', build: () => [createHeatmapDoc()] },
+  { id: 'repo-data-analytics-core', name: 'Repo card', category: 'repos', build: () => [createRepoDocs()[0]!] },
+  { id: 'title-dark', name: 'Section title dark', category: 'titles', build: () => [createSectionTitleDocs()[0]!] },
+  { id: 'title-light', name: 'Section title light', category: 'titles', build: () => [createSectionTitleDocs()[1]!] },
+  { id: 'editorial', name: 'Editorial', category: 'profile', build: () => [createEditorialDoc()] },
+  { id: 'stats-panel', name: 'Stats panel', category: 'stats', build: () => [createStatsPanelDoc()] },
+  { id: 'ascii-portrait', name: 'ASCII portrait', category: 'profile', build: () => [createAsciiPortraitDoc()] },
+  { id: 'languages', name: 'Language mix', category: 'stats', build: () => [createLanguagesDoc()] },
+  { id: 'blank', name: 'Blank', category: 'utility', build: () => [createBlankDoc()] },
+];

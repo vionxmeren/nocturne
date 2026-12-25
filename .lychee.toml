@@ -8,6 +8,8 @@ exclude = [
   "localhost",
   "127\\.0\\.0\\.1",
   "example\\.com",
+  # The deploy-site workflow badge resolves on production after the next release.
+  "https://github\\.com/vionxmeren/nocturne/actions/workflows/deploy-site\\.yml",
   # Release PRs contain compare links to tags that do not exist until the release PR merges.
   "https://github\\.com/[^/]+/[^/]+/compare/",
 ]

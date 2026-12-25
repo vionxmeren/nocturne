@@ -1,0 +1,214 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@source '../**/*.{ts,tsx,astro}';
+
+/* Latin subsets shared with the embedded card font mode. License texts live in packages/core/fonts/. */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/fraunces-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/fraunces-500-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/inter-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/jetbrains-mono-500-normal.woff2') format('woff2');
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-sans-family);
+  --font-display: var(--font-display-family);
+  --font-mono: var(--font-mono-family);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 40%, transparent);
+  }
+}
+
+/* Editor shell primitives ------------------------------------------------- */
+
+.n-editor-root {
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+.n-stage-grid {
+  background-color: var(--nocturne-void);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--nocturne-fog) 16%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.n-stage-grid[data-snap='true'] {
+  background-size: 16px 16px;
+}
+
+.n-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.n-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.n-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
+
+.n-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.n-sidebar-panel {
+  position: static !important;
+  height: 100% !important;
+}
+
+.n-touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+@media (pointer: coarse) {
+  .n-touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+.n-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.n-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.n-landing {
+  min-height: 100%;
+  background: var(--nocturne-void);
+}
+
+.n-landing-card svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.n-hero-theme-button {
+  color: var(--muted-foreground);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.n-hero-theme-button[data-active='true'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.n-hero-panel {
+  display: none;
+}
+
+.n-hero-theme[data-theme='dusk'] [data-theme-panel='dusk'],
+.n-hero-theme[data-theme='paper'] [data-theme-panel='paper'] {
+  display: block;
+}
+
+.n-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .n-editor-root *,
+  .n-editor-root *::before,
+  .n-editor-root *::after {
+    scroll-behavior: auto !important;
+  }
+}

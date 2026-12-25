@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EditorApp from '../../editor/EditorApp';
+---
+
+<BaseLayout title="Nocturne Editor" description="Design animated profile cards for GitHub READMEs." bodyClass="overflow-hidden">
+  <EditorApp client:only="react" />
+  <noscript>
+    <div style="padding: 2rem; font-family: system-ui, sans-serif; color: #ddddf5; background: #13131e; min-height: 100vh">
+      Nocturne Editor needs JavaScript. Enable it and reload this page.
+    </div>
+  </noscript>
+</BaseLayout>

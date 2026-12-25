@@ -1,15 +1,15 @@
 ---
-title: Prelude
-description: すべてのリポジトリを正しい音符から始める。
+title: Nocturne
+description: GitHub README 用のプロフィールカードを、自己完結したアニメーション SVG として生成します。
 template: splash
 hero:
-  tagline: すべてのリポジトリを正しい音符から始める。
+  tagline: カードが自分で組み上がる。
   actions:
-    - text: はじめる
-      link: getting-started/
+    - text: エディターを開く
+      link: ../../editor/
       icon: right-arrow
-    - text: コントリビュート
-      link: contributing/
+    - text: ガイドを読む
+      link: guide/editor/
       variant: secondary
       icon: open-book
     - text: GitHub
@@ -20,22 +20,25 @@ hero:
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
-**Prelude** は、すぐに使える GitHub リポジトリテンプレートです。英語・日本語・簡体字中国語のコミュニティヘルスファイル、Issue と Discussion のフォーム、ラベル、CI、ドキュメントサイト、リリース自動化をまとめて提供します。
+**Nocturne** は GitHub README 用のアニメーションカードを作るスタジオです。GitHub のライブデータからカードを組み立て、本格的なタイムラインでキーフレームを編集し、Dusk と Paper のテーマを調整して、自己完結した SVG として書き出せます。
 
 <CardGrid>
-  <Card title="3 言語のドキュメント" icon="open-book">
-    すべてのガイドを英語・日本語・简体中文で提供します。ブロッキングのパリティチェックが構成、リンク、プレースホルダーを同期します。[翻訳ガイド](translations/) を読んでください。
+  <Card title="エディター" icon="pencil">
+    デスクトップ、タブレット、スマートフォンに対応した 3 ペインのスタジオです。[エディターガイド](guide/editor/) から始めましょう。
   </Card>
-  <Card title="Issue フォーム" icon="list-format">
-    構造化された YAML の Issue フォーム、プルリクエストテンプレート、Discussion フォームが、最初の報告に必要な情報を集めます。[はじめかた](getting-started/) をご覧ください。
+  <Card title="ブロックとデータ" icon="list-format">
+    GitHub スナップショットにバインドされた 15 個の編集可能なブロック。[ブロック](guide/blocks/) と [データと GitHub](guide/data/) を参照してください。
   </Card>
-  <Card title="CI とリリース" icon="rocket">
-    Lint、リンクチェック、依存関係レビュー、Lighthouse の予算、release-please が、各プルリクエストを予測可能なリリースにつなげます。[バージョニング標準](standards/versioning/) を読んでください。
+  <Card title="テーマとフォント" icon="brush">
+    Dusk と Paper のトークン、コントラストチェック、テーマスタジオ、埋め込みサブセットフォント。[テーマとタイポグラフィ](guide/themes/) を読んでください。
   </Card>
-  <Card title="プロジェクトボード" icon="puzzle">
-    フィールド、ビュー、組み込みワークフローを備えた公開 Projects v2 の設計で、トリアージを見やすく一貫させます。[プロジェクトボードガイド](handbook/project-board/) に従ってください。
+  <Card title="タイムライン" icon="rocket">
+    7 本のプロパティトラック、キーフレーム編集、イージングメニュー、編集可能なプリセット。再生結果は書き出される CSS と SMIL の動きと一致します。
   </Card>
-  <Card title="テンプレート同期" icon="translate">
-    生成したプロジェクトは、独自のファイルを保ちながら、最新リリースから今後のテンプレート改善を取り込めます。[テンプレート同期ガイド](handbook/template-sync/) をご覧ください。
+  <Card title="スターターフロー" icon="star">
+    GitHub プロフィールを読み込み、テンプレートをプレビューし、3 ステップで複数カードのスタータープロジェクトを作成します。
+  </Card>
+  <Card title="スタックとクレジット" icon="open-book">
+    同梱しているすべてのコンポーネント、ランタイムライブラリ、フォントは [スタックとクレジット](stack/) に記載しています。
   </Card>
 </CardGrid>

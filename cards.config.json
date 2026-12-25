@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "project": "cards.nocturne.json",
+  "out": "cards",
+  "mode": "pr",
+  "base": "development",
+  "branch": "feature/cards-update",
+  "cards": [
+    {
+      "name": "hero",
+      "slug": "hero",
+      "themes": [
+        "dusk",
+        "paper"
+      ],
+      "fonts": "embedded"
+    },
+    {
+      "name": "stats-panel",
+      "slug": "stats-panel",
+      "themes": [
+        "dusk",
+        "paper"
+      ],
+      "fonts": "embedded"
+    },
+    {
+      "name": "heatmap",
+      "slug": "heatmap",
+      "themes": [
+        "dusk",
+        "paper"
+      ],
+      "fonts": "embedded"
+    }
+  ]
+}

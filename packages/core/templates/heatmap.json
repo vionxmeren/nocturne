@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "name": "heatmap",
+  "canvas": {
+    "width": 880,
+    "height": 257,
+    "background": "card",
+    "radius": 14
+  },
+  "timeline": {
+    "duration": 3.8,
+    "loop": false
+  },
+  "layers": [
+    {
+      "id": "calendar",
+      "type": "heatmap",
+      "x": 0,
+      "y": 0,
+      "w": 880,
+      "h": 257,
+      "z": 1,
+      "props": {
+        "weeks": 52,
+        "eyebrow": "Contributions",
+        "meta": "Refreshed daily",
+        "showLegend": true,
+        "showMonths": true
+      },
+      "bind": {
+        "days": "github.contributions.days"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.1,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.6,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

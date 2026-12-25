@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "name": "languages",
+  "canvas": {
+    "width": 880,
+    "height": 212,
+    "background": "card",
+    "radius": 14
+  },
+  "timeline": {
+    "duration": 3.4,
+    "loop": false
+  },
+  "layers": [
+    {
+      "id": "eyebrow",
+      "type": "text",
+      "x": 48,
+      "y": 34,
+      "w": 420,
+      "h": 22,
+      "z": 2,
+      "props": {
+        "text": "Language mix",
+        "variant": "mono",
+        "color": "accent"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.5,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bar",
+      "type": "language-bar",
+      "x": 48,
+      "y": 76,
+      "w": 784,
+      "h": 110,
+      "z": 1,
+      "props": {
+        "showLegend": true
+      },
+      "bind": {
+        "languages": "github.languages"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.1,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.75,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "y",
+            "keys": [
+              {
+                "t": 0.1,
+                "v": 10,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.75,
+                "v": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+// Vendored from beUI (https://beui.dev/components/motion/text-cascade), MIT. Source slug: text-cascade. Registry version: 2026-12-24. See components/beui/MANIFEST.md.
+"use client";
+// beui.dev/components/motion/text-animation/cascade
+
+import { ActionSwapText } from "./action-swap";
+
+export interface TextCascadeProps {
+  /** Current text. Changing it cascades the letters to the new value. */
+  text: string;
+  /** Classes merged onto the root element. */
+  className?: string;
+}
+
+/**
+ * Letter-by-letter slot roll for standalone text - the old letters drop away
+ * as the new ones land, left to right. Same motion as the action-swap
+ * cascade variant, with a text-first API.
+ */
+export function TextCascade({ text, className }: TextCascadeProps) {
+  return (
+    <ActionSwapText value={text} animation="cascade" className={className}>
+      {text}
+    </ActionSwapText>
+  );
+}

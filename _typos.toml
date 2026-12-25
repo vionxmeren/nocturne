@@ -4,6 +4,8 @@ extend-exclude = [
   "package-lock.json",
   "docs/dist",
   "docs/.astro",
+  "action/dist",
+  "packages/cli/dist",
   "assets",
 ]
 
@@ -11,8 +13,19 @@ extend-exclude = [
 extend-ignore-re = ["\\b[0-9a-fA-F]{7,40}\\b"]
 
 [default.extend-words]
+beui = "beui"
+camo = "camo"
+clsx = "clsx"
+esbuild = "esbuild"
+fflate = "fflate"
+keyline = "keyline"
+lucide = "lucide"
 lychee = "lychee"
+lz = "lz"
 pnp = "pnpm"
+shadcn = "shadcn"
 starlight = "starlight"
+tailwindcss = "tailwindcss"
 typos = "typos"
+uisfx = "uisfx"
 zizmor = "zizmor"

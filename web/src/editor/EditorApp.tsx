@@ -1,0 +1,399 @@
+import { Layers, Play, Plus, SlidersHorizontal, X } from '@keyline-icons/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { Dock, DockItem } from '@/components/ui/dock';
+import { SoundProvider } from '@/components/ui/sound';
+import { useFocusTrap } from '@/components/ui/focus';
+import { IconButton } from '@/components/ui/icon-button';
+import { AnimatedSidebar, AnimatedSidebarProvider } from '@/components/ui/sidebar';
+import { Toaster } from '@/components/ui/toaster';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { I18nProvider, useI18n } from '@/i18n/provider';
+import { SPRING_PANEL } from '@/lib/ease';
+import { decodeShareJson, extractShareToken } from '@/lib/share';
+import { cn } from '@/lib/utils';
+import { playSound } from '@/lib/sound';
+import { showToast } from './feedback';
+import { useBreakpoint, type Breakpoint } from './hooks/useMediaQuery';
+import { useEditorShortcuts } from './useEditorShortcuts';
+import { useEditorStore, type MobilePanel } from './store';
+import { TEMPLATE_META } from './project';
+import { CanvasStage } from './components/CanvasStage';
+import { CommandPaletteLayer } from './components/CommandPaletteLayer';
+import { Dialogs } from './components/Dialogs';
+import { BlocksPanel, LayersPanel, LeftPanel } from './components/LeftPanel';
+import { Inspector } from './components/Inspector';
+import { TimelineDock } from './components/TimelineDock';
+import { TopBar } from './components/TopBar';
+
+function DesktopWorkspace() {
+  const leftOpen = useEditorStore((state) => state.leftOpen);
+  const rightOpen = useEditorStore((state) => state.rightOpen);
+  const setLeftOpen = useEditorStore((state) => state.setLeftOpen);
+
+  return (
+    <div className="flex min-h-0 flex-1">
+      <AnimatedSidebarProvider
+        open={leftOpen}
+        onOpenChange={setLeftOpen}
+        style={{ '--sidebar-width': '288px' } as CSSProperties}
+        className="h-full min-h-0 min-w-0 flex-1"
+      >
+        <div className="hidden h-full shrink-0 lg:block">
+          <AnimatedSidebar
+            collapsible="offcanvas"
+            variant="sidebar"
+            ariaLabel="Editor panels"
+            className="h-full"
+            panelClassName="n-sidebar-panel"
+          >
+            <LeftPanel />
+          </AnimatedSidebar>
+        </div>
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div className="flex min-h-0 flex-1">
+            <CanvasStage />
+          </div>
+          <TimelineDock />
+        </main>
+        {rightOpen ? (
+          <div className="hidden h-full w-[var(--right-panel-width)] shrink-0 lg:block">
+            <Inspector />
+          </div>
+        ) : null}
+      </AnimatedSidebarProvider>
+    </div>
+  );
+}
+
+function TabletDrawer({
+  side,
+  open,
+  title,
+  onClose,
+  children,
+}: {
+  side: 'left' | 'right';
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const { t } = useI18n();
+  const panelRef = useRef<HTMLElement | null>(null);
+  useFocusTrap(open, panelRef, { onEscape: onClose });
+
+  return (
+    <AnimatePresence>
+      {open ? (
+        <motion.button
+          key="scrim"
+          type="button"
+          aria-label={t('common.close')}
+          tabIndex={-1}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          onClick={onClose}
+          className="fixed inset-0 z-40 bg-background/60 backdrop-blur-sm"
+        />
+      ) : null}
+      {open ? (
+        <motion.aside
+          key="drawer"
+          ref={panelRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+          initial={{ x: side === 'left' ? '-100%' : '100%' }}
+          animate={{ x: 0 }}
+          exit={{ x: side === 'left' ? '-100%' : '100%' }}
+          transition={SPRING_PANEL}
+          className={cn(
+            'fixed inset-y-0 z-50 flex w-[min(340px,90vw)] flex-col border-border bg-background shadow-2xl outline-none',
+            side === 'left' ? 'left-0 border-r' : 'right-0 border-l',
+          )}
+          data-testid={`tablet-drawer-${side}`}
+        >
+          <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border px-3">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{title}</span>
+            <IconButton label={t('common.close')} size="sm" onClick={onClose}>
+              <X className="size-4" aria-hidden="true" />
+            </IconButton>
+          </div>
+          <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
+        </motion.aside>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+function TabletWorkspace() {
+  const { t } = useI18n();
+  const leftOpen = useEditorStore((state) => state.leftOpen);
+  const rightOpen = useEditorStore((state) => state.rightOpen);
+  const setLeftOpen = useEditorStore((state) => state.setLeftOpen);
+  const setRightOpen = useEditorStore((state) => state.setRightOpen);
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <CanvasStage />
+        </main>
+      </div>
+      <TimelineDock />
+      <TabletDrawer side="left" open={leftOpen} title={t('left.tabsLabel')} onClose={() => setLeftOpen(false)}>
+        <LeftPanel />
+      </TabletDrawer>
+      <TabletDrawer side="right" open={rightOpen} title={t('inspector.title')} onClose={() => setRightOpen(false)}>
+        <Inspector />
+      </TabletDrawer>
+    </div>
+  );
+}
+
+function BottomSheet({
+  open,
+  title,
+  onClose,
+  children,
+}: {
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const { t } = useI18n();
+  const panelRef = useRef<HTMLElement | null>(null);
+  useFocusTrap(open, panelRef, { onEscape: onClose });
+
+  return (
+    <AnimatePresence>
+      {open ? (
+        <motion.button
+          key="scrim"
+          type="button"
+          aria-label={t('common.close')}
+          tabIndex={-1}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          onClick={onClose}
+          className="fixed inset-0 z-40 bg-background/60 backdrop-blur-sm"
+        />
+      ) : null}
+      {open ? (
+        <motion.section
+          key="sheet"
+          ref={panelRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+          initial={{ y: '100%' }}
+          animate={{ y: 0 }}
+          exit={{ y: '100%' }}
+          transition={SPRING_PANEL}
+          data-testid="bottom-sheet"
+          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[82dvh] min-h-[42dvh] flex-col overflow-hidden rounded-t-2xl border-t border-border bg-background shadow-2xl outline-none"
+        >
+          <div className="flex shrink-0 flex-col items-center gap-1 border-b border-border pb-2 pt-1.5">
+            <span aria-hidden="true" className="h-1 w-10 rounded-full bg-border" />
+            <div className="flex w-full items-center justify-between px-3">
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{title}</span>
+              <IconButton label={t('common.close')} size="sm" onClick={onClose}>
+                <X className="size-4" aria-hidden="true" />
+              </IconButton>
+            </div>
+          </div>
+          <div className="min-h-0 flex-1 overflow-hidden pb-[env(safe-area-inset-bottom)]">{children}</div>
+        </motion.section>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+function PhoneWorkspace() {
+  const { t } = useI18n();
+  const activePanel = useEditorStore((state) => state.activeMobilePanel);
+  const setActivePanel = useEditorStore((state) => state.setActiveMobilePanel);
+
+  const tabs: Array<{ id: Exclude<MobilePanel, null>; label: string; icon: ReactNode }> = [
+    { id: 'blocks', label: t('left.blocks'), icon: <Plus className="size-5" aria-hidden="true" /> },
+    { id: 'layers', label: t('left.layers'), icon: <Layers className="size-5" aria-hidden="true" /> },
+    { id: 'inspector', label: t('inspector.title'), icon: <SlidersHorizontal className="size-5" aria-hidden="true" /> },
+    { id: 'timeline', label: t('timeline.phoneTab'), icon: <Play className="size-5" aria-hidden="true" /> },
+  ];
+  const titles: Record<Exclude<MobilePanel, null>, string> = {
+    blocks: t('left.blocks'),
+    layers: t('left.layers'),
+    inspector: t('inspector.title'),
+    timeline: t('timeline.title'),
+  };
+
+  const toggle = (id: Exclude<MobilePanel, null>) => {
+    setActivePanel(activePanel === id ? null : id);
+  };
+
+  return (
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <CanvasStage />
+      </main>
+      <div className="relative z-30 flex h-16 shrink-0 items-center justify-center border-t border-border bg-card/95 px-3 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+        <Dock size={44} className="border-border bg-card/90 shadow-none">
+          {tabs.map((tab) => (
+            <DockItem
+              key={tab.id}
+              active={activePanel === tab.id}
+              onClick={() => toggle(tab.id)}
+              aria-label={tab.label}
+            >
+              {tab.icon}
+            </DockItem>
+          ))}
+        </Dock>
+      </div>
+      <BottomSheet
+        open={activePanel !== null}
+        title={activePanel ? titles[activePanel] : ''}
+        onClose={() => setActivePanel(null)}
+      >
+        {activePanel === 'blocks' ? (
+          <div className="n-scroll h-full overflow-y-auto">
+            <BlocksPanel />
+          </div>
+        ) : null}
+        {activePanel === 'layers' ? (
+          <div className="n-scroll h-full overflow-y-auto">
+            <LayersPanel />
+          </div>
+        ) : null}
+        {activePanel === 'inspector' ? <Inspector /> : null}
+        {activePanel === 'timeline' ? <TimelineDock embedded /> : null}
+      </BottomSheet>
+    </div>
+  );
+}
+
+function EditorShell() {
+  const { t } = useI18n();
+  useEditorShortcuts();
+  const breakpoint = useBreakpoint();
+  const saveStatus = useEditorStore((state) => state.saveStatus);
+  const quotaWarnedRef = useRef(false);
+  const previousRef = useRef<Breakpoint | null>(null);
+
+  useEffect(() => {
+    if (saveStatus === 'error') {
+      if (!quotaWarnedRef.current) {
+        quotaWarnedRef.current = true;
+        showToast(t('toast.quota'), 'error');
+      }
+    } else {
+      quotaWarnedRef.current = false;
+    }
+  }, [saveStatus, t]);
+
+  // Share links load the encoded project as a new local project and clear the
+  // hash. The hashchange listener also handles pasting a share link into the
+  // address bar of an already open editor tab.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const loadSharedFromHash = () => {
+      const shareToken = extractShareToken(window.location.hash);
+      if (!shareToken) return false;
+      const json = decodeShareJson(shareToken);
+      const state = useEditorStore.getState();
+      if (json && state.importProjectFromJson(json, { freshId: true })) {
+        showToast(t('toast.sharedLoaded'), 'success');
+        playSound('success');
+      } else {
+        showToast(t('toast.shareInvalid'), 'error');
+        playSound('error');
+      }
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+      return true;
+    };
+    loadSharedFromHash();
+    const onHashChange = () => {
+      loadSharedFromHash();
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [t]);
+
+  // Landing deep links: ?starter=handle opens the starter flow with the handle
+  // prefilled and ?template=id opens that template as a new project.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const starter = params.get('starter');
+    const template = params.get('template');
+    if (starter !== null) {
+      useEditorStore.getState().setModal('starter');
+      return;
+    }
+    if (!template) return;
+    const state = useEditorStore.getState();
+    const meta = TEMPLATE_META.find((item) => item.id === template);
+    if (!meta) return;
+    if (state.openTemplateAsNewProject(template, t(meta.labelKey))) {
+      showToast(t('toast.templateOpened', { name: t(meta.labelKey) }), 'success');
+      playSound('success');
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.hash}`);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (previousRef.current === breakpoint) return;
+    previousRef.current = breakpoint;
+    const state = useEditorStore.getState();
+    state.setActiveMobilePanel(null);
+    if (breakpoint === 'desktop') {
+      state.setLeftOpen(true);
+      state.setRightOpen(true);
+      state.setTimelineOpen(true);
+    } else if (breakpoint === 'tablet') {
+      state.setLeftOpen(false);
+      state.setRightOpen(false);
+      state.setTimelineOpen(true);
+    }
+    const frame = requestAnimationFrame(() => {
+      useEditorStore.getState().fitStage();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [breakpoint]);
+
+  return (
+    <div className="n-editor-root" data-testid="editor-root" data-breakpoint={breakpoint}>
+      <TopBar />
+      {breakpoint === 'desktop' ? <DesktopWorkspace /> : null}
+      {breakpoint === 'tablet' ? <TabletWorkspace /> : null}
+      {breakpoint === 'phone' ? <PhoneWorkspace /> : null}
+      <CommandPaletteLayer />
+      <Dialogs />
+      <Toaster position="bottom-right" offset={24} mobileOffset={{ bottom: 84, right: 12 }} closeButton />
+    </div>
+  );
+}
+
+export default function EditorApp() {
+  return (
+    <I18nProvider>
+      <SoundProvider enabled={false}>
+        <MotionConfig reducedMotion="user">
+          <TooltipProvider delay={250}>
+            <EditorShell />
+          </TooltipProvider>
+        </MotionConfig>
+      </SoundProvider>
+    </I18nProvider>
+  );
+}
+
+export { EditorShell };

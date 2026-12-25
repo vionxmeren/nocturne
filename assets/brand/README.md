@@ -1,64 +1,66 @@
-# Prelude brand kit
+# Nocturne brand kit
 
-Monochrome, editorial, calm. Tagline: **"Start every repository on the right note."**
+Tagline: **"Cards that compose themselves."**
 
-All artwork here is hand-authored SVG. No AI image generation, no raster stock art, no third-party logos.
+The logo mark is the Keyline Icons "Moon Haze" glyph (MIT). All artwork in this folder is hand-authored SVG. No AI image generation, no raster stock art, no gradients, shadows or filters.
 
 ## Palette
 
-| Token | Light | Dark | Use |
-| --- | --- | --- | --- |
-| Ink | `#0A0A0A` | `#FAFAFA` | Text, marks, accents |
-| Paper | `#FAFAFA` | `#0A0A0A` | Backgrounds |
-| Muted | `#737373` | `#A3A3A3` | Taglines, secondary text |
-| Line | `#E5E5E5` | `#262626` | Rules, staff lines |
+The brand uses the Dusk and Paper theme tokens from `tokens.json` only.
 
-Use only these tokens. No extra colors, gradients, shadows, or filters. Text pairs pass 4.5:1 contrast in both themes.
+| Token | Dusk | Paper | Use |
+| --- | --- | --- | --- |
+| Background | Void `#0B0B12` | Paper `#ECECF8` | Banners and cards |
+| Surface | Ink `#13131E`, Dusk `#1B1B2D` | Cloud `#DFDFF0` | Stacked card shapes |
+| Line | Plum `#262644` | Line `#C6C7E2` | Rules and outlines |
+| Accent | Iris `#8085C9`, Lilac `#A9ADE0` | Violet `#4C51A0`, Iris light `#666BBD` | Mark, eyebrows and focus lines |
+| Text | Mist `#DDDDF5` | Graphite `#1A1A29` | Display text |
+| Muted | Fog `#8E90B8` | Haze `#5C5E87` | Taglines and secondary copy |
+
+Text pairs meet 4.5:1 contrast on their backgrounds for the sizes used.
 
 ## Mark
 
-- Open ring on a 24 unit grid with a 2 unit stroke and round caps and joins.
-- The ring is broken at the top right, with a short vertical stem and a solid dot at the threshold.
-- Reads as a "P" monogram, a prompt caret, and a note on a staff.
-- Drawn with `currentColor` so it can sit on light or dark surfaces.
-- `logo.svg` uses Ink. `logo-light.svg` uses Paper for dark surfaces.
-- Favicon uses the Paper mark on an Ink rounded square for contrast in any browser theme.
+- Keyline Icons "Moon Haze" glyph on a 24 unit grid with a 2 unit stroke and round caps and joins.
+- `logo.svg` uses Iris (`#8085C9`). `logo-light.svg` uses Lilac (`#A9ADE0`) for dark surfaces.
+- The favicon uses the Lilac mark on an Ink (`#13131E`) rounded square.
+- The social preview, Open Graph card, banners and wordmark use the Moon Haze mark in Lilac or Violet alongside a stacked card deck motif.
+- The mark is MIT licensed by Keyline Icons (<https://keylineicons.com/icons/moon-haze>); see `THIRD_PARTY_NOTICES.md` at the repository root.
 
 ## Files
 
 | Source (`src/`) | Export (`export/`) | Size | Notes |
 | --- | --- | --- | --- |
-| `logo.svg` | `logo-512.png` | 512×512 | Ink mark on transparent |
-| `logo-light.svg` | `logo-light-512.png` | 512×512 | Paper mark on transparent |
-| `wordmark.svg` | none | 470×112 | Outlined lowercase `prelude` |
-| `banner-light.svg` | `banner-light.png` | 1280×320 | Light README banner |
-| `banner-dark.svg` | `banner-dark.png` | 1280×320 | Dark README banner |
-| `social-preview.svg` | `social-preview.png` | 1280×640 | GitHub social preview, under 1 MB |
-| `og-default.svg` | `og-default.png` | 1200×630 | Docs Open Graph image |
-| `favicon.svg` | `favicon-64.png` | 64×64 | Docs favicon |
+| `logo.svg` | `logo-512.png` | 512 × 512 | Iris mark on transparent |
+| `logo-light.svg` | `logo-light-512.png` | 512 × 512 | Lilac mark on transparent |
+| `wordmark.svg` | none | 500 × 112 | Moon Haze mark and lowercase `nocturne` |
+| `banner-light.svg` | `banner-light.png` | 1280 × 320 | Paper README banner |
+| `banner-dark.svg` | `banner-dark.png` | 1280 × 320 | Dusk README banner |
+| `social-preview.svg` | `social-preview.png` | 1280 × 640 | GitHub social preview, under 1 MB |
+| `og-default.svg` | `og-default.png` | 1200 × 630 | Landing and docs Open Graph image |
+| `favicon.svg` | `favicon-64.png` | 64 × 64 | Site favicon |
 
-`npm run brand:export` also copies site assets to `docs/public/`:
+`npm run brand:export` renders every PNG with `sharp` and copies site assets:
 
-- `docs/public/favicon.svg`
+- `docs/public/favicon.svg`, `web/public/favicon.svg`
 - `docs/public/brand/logo.svg`
-- `docs/public/brand/banner-light.svg`
-- `docs/public/brand/banner-dark.svg`
+- `docs/public/brand/banner-light.svg`, `docs/public/brand/banner-dark.svg`
 - `docs/public/brand/og-default.png`
+- `web/public/brand/og-default.png`, `web/public/brand/social-preview.png`
 
 ## Typography
 
-- Display and outlined text uses **JetBrains Mono Medium** under the SIL Open Font License 1.1.
-- Font file: `fonts/JetBrainsMono-Medium.ttf`. License: `fonts/OFL.txt`.
-- The wordmark and banner and Open Graph text are converted to SVG paths, so they render the same everywhere without loading a font.
-- Live docs text falls back to `ui-monospace` for display and system sans for body prose.
+- Display and wordmark text use a system serif stack (`Georgia, "Times New Roman", serif`) so the SVG sources render consistently without loading a webfont.
+- Eyebrows and technical labels use a monospace stack. Taglines and body copy use a system sans stack.
+- The live product UI uses Fraunces, Inter and JetBrains Mono under the SIL Open Font License 1.1; those subset files and licenses live in `packages/core/fonts/`.
 
 ## Production rules
 
 - Edit the SVG files in `src/` by hand. They are the source of truth.
 - Put `<title>` and `<desc>` on standalone SVGs. Alt text lives in Markdown and HTML and is translated in all three locales.
-- Use the palette tokens only. The mark uses `currentColor`.
-- Keep the banner layout: mark on the left, wordmark and tagline, three staff lines fading to the right in three opacity steps.
-- Keep the social preview and Open Graph card dark, with 64 px safe margins, legible at 200 px wide.
+- Use the Dusk and Paper tokens only. The mark uses `currentColor`.
+- Keep the banner layout: mark and wordmark on the left, stacked card deck on the right, with the tagline under the wordmark.
+- Keep the social preview and Open Graph card dark and Dusk based, with at least 64 px safe margins and a legible wordmark at 200 px wide.
 - Export PNGs at native size and commit them so GitHub and social uploads need no build step.
 
 ## Export
@@ -70,10 +72,11 @@ npm install
 npm run brand:export
 ```
 
-The script uses `sharp` to render every SVG in `src/` to `export/` and refresh the docs copies. Output resolution comes from each SVG's width and height attributes.
+Output resolution comes from each SVG's width and height attributes.
 
 ## Where things are used
 
-- README banner: `<picture>` pointing at `assets/brand/src/banner-light.svg` and `assets/brand/src/banner-dark.svg`.
+- README banner: `<picture>` pointing at `assets/brand/src/banner-light.svg` and `assets/brand/src/banner-dark.svg` in English, Japanese and Simplified Chinese.
+- Landing and docs Open Graph metadata: `web/public/brand/og-default.png` and `docs/public/brand/og-default.png`.
 - GitHub repository social preview: upload `assets/brand/export/social-preview.png` in repository settings. This step is manual.
-- Docs site: `docs/public/favicon.svg`, `docs/public/brand/logo.svg`, and `docs/public/brand/og-default.png`.
+- Docs site: `docs/public/favicon.svg`, `docs/public/brand/logo.svg` and `docs/public/brand/og-default.png`.

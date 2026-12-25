@@ -1,9 +1,9 @@
 {
   "ci": {
     "collect": {
-      "staticDistDir": "./docs/dist",
-      "numberOfRuns": 1,
-      "autodiscoverUrlBlocklist": ["/404.html"]
+      "staticDistDir": "./web/dist",
+      "url": ["/", "/ja/", "/zh-cn/", "/docs/", "/docs/ja/", "/docs/zh-cn/"],
+      "numberOfRuns": 1
     },
     "assert": {
       "assertions": {

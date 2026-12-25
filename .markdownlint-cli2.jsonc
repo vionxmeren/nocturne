@@ -18,5 +18,5 @@
       ]
     }
   },
-  "ignores": ["CHANGELOG.md", "node_modules", "docs/dist", "docs/.astro"]
+  "ignores": ["CHANGELOG.md", "node_modules", "docs/dist", "docs/.astro", "test-results", "playwright-report", "blob-report"]
 }
