@@ -782,7 +782,8 @@
       "themeLabel": "Preview theme",
       "open": "Open in editor",
       "count": "{count} templates",
-      "repoSlot": "Repo card {index}"
+      "repoSlot": "Repo card {index}",
+      "by": "by {author}"
     },
     "cta": {
       "title": "Ready to compose your cards?",

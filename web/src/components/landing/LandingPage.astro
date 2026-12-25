@@ -1,6 +1,9 @@
 ---
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { ArrowRight, Code, MoonHaze } from '@keyline-icons/react';
-import { FIXTURE_SNAPSHOT, renderCard, TEMPLATES } from '@nocturne/core';
+import { FIXTURE_SNAPSHOT, parseCardDoc, renderCard, TEMPLATES } from '@nocturne/core';
+import { createProject } from '../../editor/project';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { CATALOGS, interpolate, resolveKey, type Locale } from '../../i18n/catalog';
 import { LandingCta } from './LandingCta';
@@ -81,6 +84,60 @@ const templateLabelKeys: Record<string, string> = {
 const templateLabels: Record<string, string> = {};
 for (const [id, key] of Object.entries(templateLabelKeys)) templateLabels[id] = t(key);
 
+const require = createRequire(import.meta.url);
+const { compressToEncodedURIComponent } = require('lz-string') as { compressToEncodedURIComponent: (value: string) => string };
+const galleryManifest = JSON.parse(readFileSync(new URL('../../../../gallery/templates.json', import.meta.url), 'utf8')) as {
+  entries?: Array<{
+    slug: string;
+    title: string;
+    description: string;
+    author: string;
+    license: string;
+    category: string;
+    template?: string;
+    doc?: unknown;
+  }>;
+};
+const communityEntries: Array<{
+  slug: string;
+  title: string;
+  description: string;
+  author: string;
+  license: string;
+  category: string;
+  templateId: string;
+  href?: string;
+  doc: ReturnType<typeof parseCardDoc>;
+}> = [];
+for (const entry of galleryManifest.entries ?? []) {
+  let doc: ReturnType<typeof parseCardDoc> | undefined;
+  let href: string | undefined;
+  if (entry.template) {
+    doc = TEMPLATES.find((candidate) => candidate.id === entry.template)?.build()[0];
+  } else if (entry.doc) {
+    try {
+      doc = parseCardDoc(entry.doc);
+      const project = createProject({ name: entry.title, cards: [doc] });
+      const editorUrl = new URL(`${base.replace(/^\//, '')}editor/`, site).href;
+      href = `${editorUrl}#doc=${compressToEncodedURIComponent(JSON.stringify(project))}`;
+    } catch {
+      doc = undefined;
+    }
+  }
+  if (!doc) continue;
+  communityEntries.push({
+    slug: entry.slug,
+    title: entry.title,
+    description: entry.description,
+    author: entry.author,
+    license: entry.license,
+    category: entry.category,
+    templateId: entry.template ?? '',
+    ...(href ? { href } : {}),
+    doc,
+  });
+}
+
 const galleryLabels = {
   eyebrow: t('landing.gallery.eyebrow'),
   title: t('landing.gallery.title'),
@@ -89,6 +146,7 @@ const galleryLabels = {
   open: t('landing.gallery.open'),
   count: t('landing.gallery.count'),
   repoSlot: t('landing.gallery.repoSlot'),
+  by: t('landing.gallery.by'),
   themeDusk: t('landing.hero.themeDusk'),
   themePaper: t('landing.hero.themePaper'),
   templates: templateLabels,
@@ -310,7 +368,7 @@ const repoHref = 'https://github.com/vionxmeren/nocturne';
     </section>
 
     <section id="templates" class="mx-auto w-full max-w-6xl scroll-mt-20 px-4 pb-16 sm:px-6 sm:pb-20">
-      <LandingGallery client:visible base={base} labels={galleryLabels} />
+      <LandingGallery client:visible base={base} labels={galleryLabels} community={communityEntries} />
     </section>
 
     <section class="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20">

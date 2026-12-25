@@ -782,7 +782,8 @@
       "themeLabel": "プレビューテーマ",
       "open": "エディターで開く",
       "count": "{count} 個のテンプレート",
-      "repoSlot": "リポジトリカード {index}"
+      "repoSlot": "リポジトリカード {index}",
+      "by": "{author} ?"
     },
     "cta": {
       "title": "カードを作る準備はできましたか？",

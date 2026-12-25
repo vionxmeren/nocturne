@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "slug": "editorial-notes",
+      "title": "Editorial notes",
+      "description": "Quiet serif layout with a pull quote, grain texture and grouped side panel.",
+      "author": "Nocturne",
+      "authorUrl": "https://github.com/vionxmeren/nocturne",
+      "license": "MIT",
+      "category": "profile",
+      "template": "editorial"
+    },
+    {
+      "slug": "stats-momentum",
+      "title": "Stats and momentum",
+      "description": "Contribution summary with sparkline, active day progress and best day.",
+      "author": "Nocturne",
+      "authorUrl": "https://github.com/vionxmeren/nocturne",
+      "license": "MIT",
+      "category": "stats",
+      "template": "stats-panel"
+    },
+    {
+      "slug": "language-mix",
+      "title": "Language mix",
+      "description": "Stacked language bar with legend and matching eyebrow.",
+      "author": "Nocturne",
+      "authorUrl": "https://github.com/vionxmeren/nocturne",
+      "license": "MIT",
+      "category": "stats",
+      "template": "languages"
+    }
+  ]
+}
