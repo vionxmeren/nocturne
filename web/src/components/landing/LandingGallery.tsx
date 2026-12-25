@@ -203,11 +203,11 @@ export function LandingGallery({ base, labels }: LandingGalleryProps) {
               }}
               variant="segment"
             >
-              <TabsList className="h-9">
-                <TabsTrigger value="dusk" data-testid="gallery-theme-dusk">
+              <TabsList className="h-9 pointer-coarse:h-11">
+                <TabsTrigger value="dusk" data-testid="gallery-theme-dusk" className="pointer-coarse:min-h-11">
                   {labels.themeDusk}
                 </TabsTrigger>
-                <TabsTrigger value="paper" data-testid="gallery-theme-paper">
+                <TabsTrigger value="paper" data-testid="gallery-theme-paper" className="pointer-coarse:min-h-11">
                   {labels.themePaper}
                 </TabsTrigger>
               </TabsList>
@@ -226,9 +226,9 @@ export function LandingGallery({ base, labels }: LandingGalleryProps) {
           variant="pill"
           className="min-w-0"
         >
-          <TabsList className="w-full justify-start overflow-x-auto">
+          <TabsList className="w-full justify-start overflow-x-auto pointer-coarse:h-11">
             {CATEGORY_IDS.map((id) => (
-              <TabsTrigger key={id} value={id} data-testid={`gallery-category-${id}`}>
+              <TabsTrigger key={id} value={id} data-testid={`gallery-category-${id}`} className="pointer-coarse:min-h-11">
                 {labels.categories[id] ?? id}
               </TabsTrigger>
             ))}

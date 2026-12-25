@@ -22,7 +22,7 @@ export async function gotoEditor(page: Page): Promise<void> {
 }
 
 export async function openProjectMenu(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Project', exact: true }).click();
+  await page.getByTestId('project-menu-trigger').click();
 }
 
 export async function openMenuItem(page: Page, name: string | RegExp): Promise<void> {

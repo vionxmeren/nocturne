@@ -70,9 +70,9 @@ function ChoiceRow({
   return (
     <div data-testid={testId}>
       <Tabs value={value} onValueChange={onChange} variant="segment" className="max-w-full">
-        <TabsList className="n-scroll h-9 max-w-full justify-start overflow-x-auto">
+        <TabsList className="n-scroll h-9 max-w-full justify-start overflow-x-auto pointer-coarse:h-11">
           {options.map((option) => (
-            <TabsTrigger key={option.value} value={option.value}>
+            <TabsTrigger key={option.value} value={option.value} className="pointer-coarse:min-h-11 pointer-coarse:px-3">
               {option.label}
             </TabsTrigger>
           ))}
@@ -299,10 +299,10 @@ export function ExportDialogContent() {
   return (
     <div className="flex flex-col gap-4">
       <Tabs value={tab} onValueChange={(value) => setTab(value as ExportTab)} variant="segment">
-        <TabsList className="h-9">
-          <TabsTrigger value="cards">{t('export.tabs.cards')}</TabsTrigger>
-          <TabsTrigger value="project">{t('export.tabs.project')}</TabsTrigger>
-          <TabsTrigger value="share">{t('export.tabs.share')}</TabsTrigger>
+        <TabsList className="h-9 pointer-coarse:h-11">
+          <TabsTrigger value="cards" className="pointer-coarse:min-h-11">{t('export.tabs.cards')}</TabsTrigger>
+          <TabsTrigger value="project" className="pointer-coarse:min-h-11">{t('export.tabs.project')}</TabsTrigger>
+          <TabsTrigger value="share" className="pointer-coarse:min-h-11">{t('export.tabs.share')}</TabsTrigger>
         </TabsList>
       </Tabs>
 
@@ -318,7 +318,7 @@ export function ExportDialogContent() {
                 <div className="flex flex-col gap-1.5">
                   <span className="px-0.5 text-[11px] font-medium text-muted-foreground">{t('export.scope')}</span>
                   <Select value={scope} onValueChange={setScope}>
-                    <SelectTrigger className="h-9 w-full rounded-lg text-xs">
+                    <SelectTrigger className="h-9 w-full rounded-lg text-xs pointer-coarse:h-11">
                       <SelectValue placeholder={t('export.scopeAll', { count: cardCount })} />
                     </SelectTrigger>
                     <SelectContent>
@@ -339,7 +339,7 @@ export function ExportDialogContent() {
                   spellCheck={false}
                   error={outDirInvalid ? t('export.outputFolderInvalid') : undefined}
                   data-testid="export-out-dir"
-                  classNames={{ root: 'gap-1.5', label: 'px-0.5 text-[11px] font-medium text-muted-foreground', field: 'h-9 rounded-lg', input: 'n-mono text-xs' }}
+                  classNames={{ root: 'gap-1.5', label: 'px-0.5 text-[11px] font-medium text-muted-foreground', field: 'h-9 rounded-lg pointer-coarse:h-12', input: 'n-mono text-xs' }}
                 />
               </div>
 
@@ -375,7 +375,7 @@ export function ExportDialogContent() {
                 <div className="flex flex-col gap-1.5">
                   <span className="px-0.5 text-[11px] font-medium text-muted-foreground">{t('export.fonts')}</span>
                   <Select value={fonts} onValueChange={(value) => setFonts(value as ExportFontsChoice)}>
-                    <SelectTrigger className="h-9 w-full rounded-lg text-xs">
+                    <SelectTrigger className="h-9 w-full rounded-lg text-xs pointer-coarse:h-11">
                       <SelectValue placeholder={t('export.fontsCard')} />
                     </SelectTrigger>
                     <SelectContent>
@@ -394,7 +394,7 @@ export function ExportDialogContent() {
                   <Button
                     variant="primary"
                     size="sm"
-                    className="h-9"
+                    className="h-9 pointer-coarse:h-11"
                     onClick={onDownloadSvg}
                     data-testid="export-download-svg"
                   >
@@ -404,7 +404,7 @@ export function ExportDialogContent() {
                   <Button
                     variant="secondary"
                     size="sm"
-                    className="h-9"
+                    className="h-9 pointer-coarse:h-11"
                     onClick={onDownloadPng}
                     disabled={busy === 'png'}
                     data-testid="export-download-png"
@@ -454,12 +454,12 @@ export function ExportDialogContent() {
                     { value: '33.333%', label: t('export.width33') },
                   ]}
                 />
-                <pre className={`${codeBlock} whitespace-pre-wrap break-all`} data-testid="export-snippet">{snippet}</pre>
+                <pre tabIndex={0} className={`${codeBlock} whitespace-pre-wrap break-all`} data-testid="export-snippet">{snippet}</pre>
                 <div>
                   <Button
                     variant="secondary"
                     size="sm"
-                    className="h-8"
+                    className="h-8 pointer-coarse:h-11"
                     onClick={onCopySnippet}
                     data-testid="export-copy-snippet"
                   >
@@ -504,7 +504,7 @@ export function ExportDialogContent() {
                   spellCheck={false}
                   error={actionMode === 'direct' && !isValidBranchName(baseBranch) ? t('export.invalidBranch') : undefined}
                   data-testid="export-base-branch"
-                  classNames={{ root: 'gap-1.5', label: 'px-0.5 text-[11px] font-medium text-muted-foreground', field: 'h-9 rounded-lg', input: 'n-mono text-xs' }}
+                  classNames={{ root: 'gap-1.5', label: 'px-0.5 text-[11px] font-medium text-muted-foreground', field: 'h-9 rounded-lg pointer-coarse:h-12', input: 'n-mono text-xs' }}
                 />
                 {actionMode === 'pr' ? (
                   <Input
@@ -519,7 +519,7 @@ export function ExportDialogContent() {
                         : undefined
                     }
                     data-testid="export-head-branch"
-                    classNames={{ root: 'gap-1.5', label: 'px-0.5 text-[11px] font-medium text-muted-foreground', field: 'h-9 rounded-lg', input: 'n-mono text-xs' }}
+                    classNames={{ root: 'gap-1.5', label: 'px-0.5 text-[11px] font-medium text-muted-foreground', field: 'h-9 rounded-lg pointer-coarse:h-12', input: 'n-mono text-xs' }}
                   />
                 ) : null}
               </div>
@@ -535,7 +535,7 @@ export function ExportDialogContent() {
                 <Button
                   variant="primary"
                   size="sm"
-                  className="h-9"
+                  className="h-9 pointer-coarse:h-11"
                   onClick={onDownloadZip}
                   disabled={projectFiles.length === 0}
                   data-testid="export-download-zip"
@@ -603,7 +603,7 @@ export function ExportDialogContent() {
                   <FileText className="size-3.5" aria-hidden="true" />
                   {t('export.configPreview')}
                 </summary>
-                <pre className={`${codeBlock} mt-2`} data-testid="export-config-preview">{configFile.content}</pre>
+                <pre tabIndex={0} className={`${codeBlock} mt-2`} data-testid="export-config-preview">{configFile.content}</pre>
               </details>
             ) : null}
             {workflowFile ? (
@@ -612,7 +612,7 @@ export function ExportDialogContent() {
                   <FileText className="size-3.5" aria-hidden="true" />
                   {t('export.workflowPreview')}
                 </summary>
-                <pre className={`${codeBlock} mt-2`} data-testid="export-workflow-preview">{workflowFile.content}</pre>
+                <pre tabIndex={0} className={`${codeBlock} mt-2`} data-testid="export-workflow-preview">{workflowFile.content}</pre>
               </details>
             ) : null}
             {(branchInvalid || outDirInvalid) && configFile === undefined ? (
@@ -642,7 +642,7 @@ export function ExportDialogContent() {
                 />
               </label>
               <div className="flex flex-wrap items-center gap-2">
-                <Button variant="primary" size="sm" className="h-9" onClick={onCopyShareLink} data-testid="export-copy-link">
+                <Button variant="primary" size="sm" className="h-9 pointer-coarse:h-11" onClick={onCopyShareLink} data-testid="export-copy-link">
                   {linkCopied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
                   {linkCopied ? t('export.linkCopied') : t('export.copyLink')}
                 </Button>

@@ -31,7 +31,7 @@ afterEach(() => {
 describe('B4 editor: theme studio, timeline, remix and starter', () => {
   it('opens the theme studio, shows live contrast checks, and resets overrides', async () => {
     render(<EditorApp />);
-    fireEvent.click(screen.getByRole('button', { name: 'Project' }));
+    fireEvent.click(screen.getByTestId('project-menu-trigger'));
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Theme studio' }));
     expect(await screen.findByRole('dialog', { name: 'Theme studio' })).toBeInTheDocument();
     expect(screen.getByTestId('theme-token-dusk-iris')).toBeInTheDocument();
@@ -140,7 +140,7 @@ describe('B4 editor: theme studio, timeline, remix and starter', () => {
   it('remixes the current project from the project menu', async () => {
     render(<EditorApp />);
     fireEvent.click(screen.getByTestId('block-item-badge'));
-    fireEvent.click(screen.getByRole('button', { name: 'Project' }));
+    fireEvent.click(screen.getByTestId('project-menu-trigger'));
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Remix style' }));
     expect(project().remixSeed).toBe(1);
     expect(Object.keys(project().themeOverrides.dusk).length).toBeGreaterThan(0);
@@ -183,7 +183,7 @@ describe('B4 editor: theme studio, timeline, remix and starter', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     render(<EditorApp />);
-    fireEvent.click(screen.getByRole('button', { name: 'Project' }));
+    fireEvent.click(screen.getByTestId('project-menu-trigger'));
     fireEvent.click(await screen.findByRole('menuitem', { name: 'From starter profile' }));
     const dialog = await screen.findByRole('dialog', { name: 'Start with GitHub' });
     expect(within(dialog).getByTestId('starter-checklist-1')).toHaveAttribute('data-state', 'current');

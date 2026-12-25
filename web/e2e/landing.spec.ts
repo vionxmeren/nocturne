@@ -66,7 +66,7 @@ test.describe('landing page', () => {
     await page.waitForURL(/\/editor\/\?template=/);
     await expect(page.getByTestId('editor-root')).toBeVisible();
     await expect(page.getByTestId('card-svg').locator('svg')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Project', exact: true })).not.toHaveText(/Untitled/);
+    await expect(page.getByTestId('project-menu-trigger')).not.toHaveText(/Untitled/);
   });
 
   test('switches landing languages and keeps the choice', async ({ page }, testInfo) => {

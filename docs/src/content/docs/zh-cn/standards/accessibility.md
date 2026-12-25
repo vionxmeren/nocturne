@@ -37,5 +37,6 @@ description: 无障碍目标、编写无障碍文档、界面要求和报告障�
 ## 测试
 
 - 每次拉取请求都会运行带无障碍预算的 Lighthouse CI。
+- Playwright 在桌面、平板和手机的 Chromium 中对落地页、文档、编辑器和主要对话框运行 axe-core WCAG 2.2 AA 扫描，并运行针对性的 Firefox 和 WebKit 跨浏览器检查。
 - Markdown Lint 检查标题结构和链接写法。
 - 手动检查覆盖键盘导航、焦点可见性、放大到 200%、浅色和深色主题，以及发布前的屏幕阅读器抽查。

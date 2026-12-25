@@ -165,9 +165,9 @@ const repoHref = 'https://github.com/vionxmeren/nocturne';
               hreflang={option.code === 'zh-CN' ? 'zh-CN' : option.code}
               lang={option.code === 'zh-CN' ? 'zh-CN' : option.code}
               data-locale-switch={option.code}
-              aria-label={option.label}
+              aria-label={`${option.short} ${option.label}`}
               aria-current={option.code === locale ? 'page' : undefined}
-              class={`n-mono rounded-full px-2 py-1 text-[10px] font-medium transition-colors ${
+              class={`n-mono inline-flex min-h-6 min-w-7 items-center justify-center rounded-full px-2 py-1 text-[10px] font-medium transition-colors pointer-coarse:min-h-10 pointer-coarse:px-3 ${
                 option.code === locale ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -263,7 +263,7 @@ const repoHref = 'https://github.com/vionxmeren/nocturne';
                 data-active="true"
                 aria-pressed="true"
                 data-testid="hero-theme-dusk"
-                class="n-hero-theme-button h-8 rounded-full px-4 text-xs font-medium"
+                class="n-hero-theme-button h-8 rounded-full px-4 text-xs font-medium pointer-coarse:h-11"
               >
                 {t('landing.hero.themeDusk')}
               </button>
@@ -273,7 +273,7 @@ const repoHref = 'https://github.com/vionxmeren/nocturne';
                 data-active="false"
                 aria-pressed="false"
                 data-testid="hero-theme-paper"
-                class="n-hero-theme-button h-8 rounded-full px-4 text-xs font-medium"
+                class="n-hero-theme-button h-8 rounded-full px-4 text-xs font-medium pointer-coarse:h-11"
               >
                 {t('landing.hero.themePaper')}
               </button>

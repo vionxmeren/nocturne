@@ -74,7 +74,7 @@ function TokenRow({
         >
           <ColorPickerTrigger
             className="h-8 gap-1.5 border-border bg-card px-2 pr-2.5 text-[11px]"
-            aria-label={t('theme.pickColor', { token: label })}
+            aria-label={`${effective.toUpperCase()} ${t('theme.pickColor', { token: label })}`}
             data-testid={`theme-color-trigger-${theme}-${token}`}
           >
             <span className="n-mono">{effective.toUpperCase()}</span>
