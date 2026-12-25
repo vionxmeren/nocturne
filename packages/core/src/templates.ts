@@ -43,6 +43,28 @@ export function createHeroDoc(): CardDoc {
   return card('hero', 880, 432, [
     { id: 'staff', type: 'lines', x: 44, y: 36, w: 792, h: 360, z: 0, props: { variant: 'staff', count: 5, opacity: 0.22 } },
     {
+      id: 'accent-bar',
+      type: 'shape',
+      x: 28,
+      y: 96,
+      w: 4,
+      h: 168,
+      z: 2,
+      props: { kind: 'rect', fill: 'accent', radius: 2, filled: true },
+      motion: fade(0.2, 0.6),
+    },
+    {
+      id: 'spark',
+      type: 'icon',
+      x: 792,
+      y: 28,
+      w: 30,
+      h: 30,
+      z: 4,
+      props: { name: 'sparkles', color: 'accentBright', label: 'Sparkles' },
+      motion: fade(0.6, 0.5),
+    },
+    {
       id: 'identity',
       type: 'identity',
       x: 48,
@@ -277,11 +299,22 @@ export function createEditorialDoc(): CardDoc {
       type: 'text',
       x: 56,
       y: 82,
-      w: 640,
-      h: 176,
+      w: 580,
+      h: 170,
       z: 2,
-      props: { text: 'Quiet systems, composed with care.', variant: 'heading', size: 62, lineHeight: 1.06, maxLines: 3 },
+      props: { text: 'Quiet systems, composed with care.', variant: 'heading', size: 56, lineHeight: 1.06, maxLines: 3 },
       motion: rise(0.1, 0.7, 16),
+    },
+    {
+      id: 'pull-quote',
+      type: 'quote',
+      x: 656,
+      y: 52,
+      w: 172,
+      h: 190,
+      z: 2,
+      props: { text: 'Type, spacing and motion in one document.', author: 'Nocturne', source: 'Field notes', size: 18 },
+      motion: fade(0.25, 0.6),
     },
     {
       id: 'divider',
@@ -337,7 +370,7 @@ export function createEditorialDoc(): CardDoc {
 }
 
 export function createStatsPanelDoc(): CardDoc {
-  return card('stats-panel', 880, 280, [
+  return card('stats-panel', 880, 360, [
     {
       id: 'stats',
       type: 'stats-panel',
@@ -355,6 +388,34 @@ export function createStatsPanelDoc(): CardDoc {
         monthly: 'github.contributions.monthly',
       },
       motion: rise(0, 0.7, 14),
+    },
+    {
+      id: 'momentum',
+      type: 'sparkline',
+      x: 36,
+      y: 258,
+      w: 392,
+      h: 66,
+      z: 1,
+      props: {
+        eyebrow: 'Momentum',
+        meta: 'Last 12 months',
+        values: [3, 5, 4, 8, 6, 9, 7, 11, 9, 12, 10, 14],
+        showDot: true,
+      },
+      motion: fade(0.2, 0.6),
+    },
+    {
+      id: 'active-progress',
+      type: 'progress',
+      x: 456,
+      y: 270,
+      w: 388,
+      h: 44,
+      z: 1,
+      props: { label: 'Active days', value: 0, max: 365, showValue: true },
+      bind: { value: 'github.contributions.activeDays' },
+      motion: fade(0.3, 0.6),
     },
   ], { timeline: { duration: 4.0, loop: false } });
 }

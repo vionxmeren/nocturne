@@ -239,6 +239,52 @@ export const badgePropsSchema = z.strictObject({
   background: colorRefSchema.optional(),
 });
 
+export const iconNameSchema = z.enum(['star', 'heart', 'code', 'globe', 'mail', 'link', 'terminal', 'sparkles', 'briefcase', 'layers']);
+
+export const shapePropsSchema = z.strictObject({
+  kind: z.enum(['rect', 'ellipse', 'line', 'arrow']).optional(),
+  fill: colorRefSchema.optional(),
+  stroke: colorRefSchema.optional(),
+  strokeWidth: z.number().min(0.5).max(24).optional(),
+  radius: z.number().min(0).max(400).optional(),
+  filled: z.boolean().optional(),
+});
+
+export const iconPropsSchema = z.strictObject({
+  name: iconNameSchema.optional(),
+  label: z.string().max(120).optional(),
+  color: colorRefSchema.optional(),
+  strokeWidth: z.number().min(0.5).max(8).optional(),
+});
+
+export const quotePropsSchema = z.strictObject({
+  text: z.string().min(1).max(600),
+  author: z.string().max(80).optional(),
+  source: z.string().max(80).optional(),
+  color: colorRefSchema.optional(),
+  size: z.number().min(12).max(96).optional(),
+});
+
+export const sparklinePropsSchema = z.strictObject({
+  values: z.array(z.number().finite()).max(240).optional(),
+  eyebrow: z.string().max(120).optional(),
+  meta: z.string().max(120).optional(),
+  stroke: colorRefSchema.optional(),
+  fill: colorRefSchema.optional(),
+  strokeWidth: z.number().min(0.5).max(12).optional(),
+  showDot: z.boolean().optional(),
+});
+
+export const progressPropsSchema = z.strictObject({
+  label: z.string().max(80).optional(),
+  value: z.number().finite().optional(),
+  max: z.number().positive().finite().max(1000000000).optional(),
+  suffix: z.string().max(20).optional(),
+  color: colorRefSchema.optional(),
+  track: colorRefSchema.optional(),
+  showValue: z.boolean().optional(),
+});
+
 const textLayerSchema = z.strictObject({ type: z.literal('text'), props: textPropsSchema, ...layerBase });
 const identityLayerSchema = z.strictObject({ type: z.literal('identity'), props: identityPropsSchema, ...layerBase });
 const linesLayerSchema = z.strictObject({ type: z.literal('lines'), props: linesPropsSchema, ...layerBase });
@@ -254,6 +300,11 @@ const languageBarLayerSchema = z.strictObject({ type: z.literal('language-bar'),
 const statsPanelLayerSchema = z.strictObject({ type: z.literal('stats-panel'), props: statsPanelPropsSchema, ...layerBase });
 const sectionTitleLayerSchema = z.strictObject({ type: z.literal('section-title'), props: sectionTitlePropsSchema, ...layerBase });
 const badgeLayerSchema = z.strictObject({ type: z.literal('badge'), props: badgePropsSchema, ...layerBase });
+const shapeLayerSchema = z.strictObject({ type: z.literal('shape'), props: shapePropsSchema, ...layerBase });
+const iconLayerSchema = z.strictObject({ type: z.literal('icon'), props: iconPropsSchema, ...layerBase });
+const quoteLayerSchema = z.strictObject({ type: z.literal('quote'), props: quotePropsSchema, ...layerBase });
+const sparklineLayerSchema = z.strictObject({ type: z.literal('sparkline'), props: sparklinePropsSchema, ...layerBase });
+const progressLayerSchema = z.strictObject({ type: z.literal('progress'), props: progressPropsSchema, ...layerBase });
 
 export const layerSchema = z.discriminatedUnion('type', [
   textLayerSchema,
@@ -271,6 +322,11 @@ export const layerSchema = z.discriminatedUnion('type', [
   statsPanelLayerSchema,
   sectionTitleLayerSchema,
   badgeLayerSchema,
+  shapeLayerSchema,
+  iconLayerSchema,
+  quoteLayerSchema,
+  sparklineLayerSchema,
+  progressLayerSchema,
 ]);
 
 export const timelineSchema = z.strictObject({

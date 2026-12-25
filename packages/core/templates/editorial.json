@@ -64,13 +64,13 @@
       "type": "text",
       "x": 56,
       "y": 82,
-      "w": 640,
-      "h": 176,
+      "w": 580,
+      "h": 170,
       "z": 2,
       "props": {
         "text": "Quiet systems, composed with care.",
         "variant": "heading",
-        "size": 62,
+        "size": 56,
         "lineHeight": 1.06,
         "maxLines": 3
       },
@@ -101,6 +101,39 @@
               {
                 "t": 0.7999999999999999,
                 "v": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pull-quote",
+      "type": "quote",
+      "x": 656,
+      "y": 52,
+      "w": 172,
+      "h": 190,
+      "z": 2,
+      "props": {
+        "text": "Type, spacing and motion in one document.",
+        "author": "Nocturne",
+        "source": "Field notes",
+        "size": 18
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.25,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.85,
+                "v": 1
               }
             ]
           }

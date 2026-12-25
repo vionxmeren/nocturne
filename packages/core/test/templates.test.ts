@@ -37,7 +37,7 @@ function assertValidSvg(svg: string) {
 }
 
 describe('templates', () => {
-  it('covers all 15 block types', () => {
+  it('covers all 20 block types', () => {
     const types = new Set<string>();
     for (const entry of TEMPLATES) {
       for (const doc of entry.build()) {
@@ -51,12 +51,17 @@ describe('templates', () => {
         'bar-chart',
         'divider',
         'heatmap',
+        'icon',
         'identity',
         'language-bar',
         'lines',
         'panel',
+        'progress',
+        'quote',
         'repo-card',
         'section-title',
+        'shape',
+        'sparkline',
         'stat',
         'stats-panel',
         'text',

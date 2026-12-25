@@ -53,6 +53,11 @@ const BLOCK_ICONS: Record<Layer['type'], IconComponent> = {
   'stats-panel': SlidersHorizontal,
   'section-title': BookOpen,
   badge: Tag,
+  shape: Frame,
+  icon: Sparkles,
+  quote: BookOpen,
+  sparkline: Activity,
+  progress: SlidersHorizontal,
   divider: Minus,
   lines: Sparkles,
 };

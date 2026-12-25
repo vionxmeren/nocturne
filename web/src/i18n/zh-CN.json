@@ -126,7 +126,12 @@
     "language-bar": "语言条",
     "stats-panel": "统计面板",
     "section-title": "章节标题",
-    "badge": "徽章"
+    "badge": "徽章",
+    "shape": "??",
+    "icon": "??",
+    "quote": "??",
+    "sparkline": "?????",
+    "progress": "???"
   },
   "inspector": {
     "title": "检查器",
@@ -210,7 +215,19 @@
     "background": "背景",
     "invalidName": "只能使用字母、数字、连字符或下划线。同一卡片内名称不能重复。",
     "fontMode": "字体模式",
-    "fontModeHint": "嵌入字体会让导出的 SVG 自包含。系统字体可让文件更小。"
+    "fontModeHint": "嵌入字体会让导出的 SVG 自包含。系统字体可让文件更小。",
+    "kind": "??",
+    "fill": "??",
+    "stroke": "??",
+    "strokeWidth": "????",
+    "filled": "??",
+    "iconName": "??",
+    "author": "??",
+    "values": "????",
+    "showDot": "????",
+    "track": "????",
+    "showValue": "????",
+    "max": "???"
   },
   "timeline": {
     "title": "时间轴",
