@@ -19955,6 +19955,46 @@ var badgePropsSchema = external_exports.strictObject({
   color: colorRefSchema.optional(),
   background: colorRefSchema.optional()
 });
+var iconNameSchema = external_exports.enum(["star", "heart", "code", "globe", "mail", "link", "terminal", "sparkles", "briefcase", "layers"]);
+var shapePropsSchema = external_exports.strictObject({
+  kind: external_exports.enum(["rect", "ellipse", "line", "arrow"]).optional(),
+  fill: colorRefSchema.optional(),
+  stroke: colorRefSchema.optional(),
+  strokeWidth: external_exports.number().min(0.5).max(24).optional(),
+  radius: external_exports.number().min(0).max(400).optional(),
+  filled: external_exports.boolean().optional()
+});
+var iconPropsSchema = external_exports.strictObject({
+  name: iconNameSchema.optional(),
+  label: external_exports.string().max(120).optional(),
+  color: colorRefSchema.optional(),
+  strokeWidth: external_exports.number().min(0.5).max(8).optional()
+});
+var quotePropsSchema = external_exports.strictObject({
+  text: external_exports.string().min(1).max(600),
+  author: external_exports.string().max(80).optional(),
+  source: external_exports.string().max(80).optional(),
+  color: colorRefSchema.optional(),
+  size: external_exports.number().min(12).max(96).optional()
+});
+var sparklinePropsSchema = external_exports.strictObject({
+  values: external_exports.array(external_exports.number().finite()).max(240).optional(),
+  eyebrow: external_exports.string().max(120).optional(),
+  meta: external_exports.string().max(120).optional(),
+  stroke: colorRefSchema.optional(),
+  fill: colorRefSchema.optional(),
+  strokeWidth: external_exports.number().min(0.5).max(12).optional(),
+  showDot: external_exports.boolean().optional()
+});
+var progressPropsSchema = external_exports.strictObject({
+  label: external_exports.string().max(80).optional(),
+  value: external_exports.number().finite().optional(),
+  max: external_exports.number().positive().finite().max(1e9).optional(),
+  suffix: external_exports.string().max(20).optional(),
+  color: colorRefSchema.optional(),
+  track: colorRefSchema.optional(),
+  showValue: external_exports.boolean().optional()
+});
 var textLayerSchema = external_exports.strictObject({ type: external_exports.literal("text"), props: textPropsSchema, ...layerBase });
 var identityLayerSchema = external_exports.strictObject({ type: external_exports.literal("identity"), props: identityPropsSchema, ...layerBase });
 var linesLayerSchema = external_exports.strictObject({ type: external_exports.literal("lines"), props: linesPropsSchema, ...layerBase });
@@ -19970,6 +20010,11 @@ var languageBarLayerSchema = external_exports.strictObject({ type: external_expo
 var statsPanelLayerSchema = external_exports.strictObject({ type: external_exports.literal("stats-panel"), props: statsPanelPropsSchema, ...layerBase });
 var sectionTitleLayerSchema = external_exports.strictObject({ type: external_exports.literal("section-title"), props: sectionTitlePropsSchema, ...layerBase });
 var badgeLayerSchema = external_exports.strictObject({ type: external_exports.literal("badge"), props: badgePropsSchema, ...layerBase });
+var shapeLayerSchema = external_exports.strictObject({ type: external_exports.literal("shape"), props: shapePropsSchema, ...layerBase });
+var iconLayerSchema = external_exports.strictObject({ type: external_exports.literal("icon"), props: iconPropsSchema, ...layerBase });
+var quoteLayerSchema = external_exports.strictObject({ type: external_exports.literal("quote"), props: quotePropsSchema, ...layerBase });
+var sparklineLayerSchema = external_exports.strictObject({ type: external_exports.literal("sparkline"), props: sparklinePropsSchema, ...layerBase });
+var progressLayerSchema = external_exports.strictObject({ type: external_exports.literal("progress"), props: progressPropsSchema, ...layerBase });
 var layerSchema = external_exports.discriminatedUnion("type", [
   textLayerSchema,
   identityLayerSchema,
@@ -19985,7 +20030,12 @@ var layerSchema = external_exports.discriminatedUnion("type", [
   languageBarLayerSchema,
   statsPanelLayerSchema,
   sectionTitleLayerSchema,
-  badgeLayerSchema
+  badgeLayerSchema,
+  shapeLayerSchema,
+  iconLayerSchema,
+  quoteLayerSchema,
+  sparklineLayerSchema,
+  progressLayerSchema
 ]);
 var timelineSchema = external_exports.strictObject({
   duration: external_exports.number().min(0.1).max(120),
@@ -21509,6 +21559,259 @@ function renderSectionTitle(layer, context) {
   return parts.join("");
 }
 
+// packages/core/src/blocks/shape.ts
+function renderShape(layer, context) {
+  const { props } = layer;
+  const { theme } = context;
+  const kind = props.kind ?? "rect";
+  const strokeWidth = Math.min(24, Math.max(0.5, props.strokeWidth ?? 2));
+  const stroke = context.useCurrentColor ? "currentColor" : resolveColor(theme, props.stroke, "accent");
+  const fill = context.useCurrentColor ? "currentColor" : resolveColor(theme, props.fill, "accent");
+  const filled = props.filled !== false;
+  const inset = strokeWidth / 2;
+  const x = inset;
+  const y = inset;
+  const width = Math.max(0, layer.w - strokeWidth);
+  const height = Math.max(0, layer.h - strokeWidth);
+  const fillAttr = filled ? fill : "none";
+  if (kind === "line") {
+    const yLine = formatNumber(layer.h / 2);
+    return `<line x1="${formatNumber(inset)}" y1="${yLine}" x2="${formatNumber(Math.max(inset, layer.w - inset))}" y2="${yLine}" stroke="${stroke}" stroke-width="${formatNumber(strokeWidth)}" stroke-linecap="round"/>`;
+  }
+  if (kind === "arrow") {
+    const head = Math.min(Math.max(6, layer.h * 0.42), layer.w * 0.5, strokeWidth * 5);
+    const midY = layer.h / 2;
+    const tipX = layer.w;
+    const lineEnd = Math.max(inset, tipX - head * 0.72);
+    const points = [
+      `${formatNumber(tipX)},${formatNumber(midY)}`,
+      `${formatNumber(tipX - head)},${formatNumber(midY - head * 0.56)}`,
+      `${formatNumber(tipX - head)},${formatNumber(midY + head * 0.56)}`
+    ].join(" ");
+    return [
+      `<line x1="${formatNumber(inset)}" y1="${formatNumber(midY)}" x2="${formatNumber(lineEnd)}" y2="${formatNumber(midY)}" stroke="${stroke}" stroke-width="${formatNumber(strokeWidth)}" stroke-linecap="round"/>`,
+      `<polygon points="${points}" fill="${stroke}"/>`
+    ].join("");
+  }
+  if (kind === "ellipse") {
+    return `<ellipse cx="${formatNumber(layer.w / 2)}" cy="${formatNumber(layer.h / 2)}" rx="${formatNumber(width / 2)}" ry="${formatNumber(height / 2)}" fill="${fillAttr}" stroke="${stroke}" stroke-width="${formatNumber(strokeWidth)}"/>`;
+  }
+  const radius = Math.min(props.radius ?? 0, width / 2, height / 2);
+  return `<rect x="${formatNumber(x)}" y="${formatNumber(y)}" width="${formatNumber(width)}" height="${formatNumber(height)}" rx="${formatNumber(Math.max(0, radius))}" fill="${fillAttr}" stroke="${stroke}" stroke-width="${formatNumber(strokeWidth)}"/>`;
+}
+
+// packages/core/src/blocks/iconPaths.ts
+var ICON_LABELS = {
+  star: "Star",
+  heart: "Heart",
+  code: "Code",
+  globe: "Globe",
+  mail: "Mail",
+  link: "Link",
+  terminal: "Terminal",
+  sparkles: "Sparkles",
+  briefcase: "Briefcase",
+  layers: "Layers"
+};
+var ICON_PATHS = {
+  star: "M11.5349 2.3165C11.6102 2.1255 11.7947 2 12 2C12.2053 2 12.3898 2.1255 12.4651 2.3165L14.8592 8.3875C14.9289 8.5643 15.0929 8.6863 15.2822 8.7023L21.5421 9.2315C21.801 9.2534 22 9.4699 22 9.7298C22 9.8712 21.9401 10.006 21.8352 10.1008L17.0274 14.4444C16.9225 14.5392 16.8626 14.674 16.8626 14.8154C16.8626 14.8525 16.8667 14.8895 16.8749 14.9257L18.3368 21.3897C18.345 21.4259 18.3491 21.4629 18.3491 21.5C18.3491 21.7761 18.1253 22 17.8491 22C17.7531 22 17.6591 21.9723 17.5784 21.9203L12.2708 18.5012C12.19 18.4492 12.096 18.4215 12 18.4215C11.904 18.4215 11.81 18.4492 11.7292 18.5012L6.4216 21.9203C6.3409 21.9723 6.2469 22 6.1509 22C5.8747 22 5.6509 21.7761 5.6509 21.5C5.6509 21.4629 5.655 21.4259 5.6632 21.3897L7.1251 14.9257C7.1333 14.8895 7.1374 14.8525 7.1374 14.8154C7.1374 14.674 7.0775 14.5392 6.9726 14.4444L2.1648 10.1008C2.0599 10.006 2 9.8712 2 9.7298C2 9.4699 2.199 9.2534 2.4579 9.2315L8.7178 8.7023C8.9071 8.6863 9.0711 8.5643 9.1408 8.3875L11.5349 2.3165Z",
+  heart: "M12 21C7.4376 17.1033 2 13.75 2 8.75C2 5.5743 4.6862 3 8 3C9.5 3 10.8426 3.5459 12 4.5C13.1574 3.5459 14.5 3 16 3C19.3138 3 22 5.5743 22 8.75C22 13.75 16.5624 17.1033 12 21Z",
+  code: "M8 5L2 12L8 19M16 5L22 12L16 19",
+  globe: "M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12ZM2 12H22M12 2C14.6667 5 16 8.5 16 12C16 15.5 14.6667 19 12 22C9.33333 19 8 15.5 8 12C8 8.5 9.33333 5 12 2Z",
+  mail: "M5 4H19C20.6569 4 22 5.34315 22 7V17C22 18.6569 20.6569 20 19 20H5C3.34315 20 2 18.6569 2 17V7C2 5.34315 3.34315 4 5 4ZM2 7L11.2929 11C11.7154 11.2817 12.2846 11.2817 12.7071 11L22 7",
+  link: "M8.1883 18.4383C7.5084 19.1181 6.5864 19.5 5.625 19.5C4.6636 19.5 3.7416 19.1181 3.0617 18.4383C2.3819 17.7584 2 16.8364 2 15.875C2 14.9136 2.3819 13.9916 3.0617 13.3117L8.1867 8.1867C8.8666 7.5069 9.7886 7.125 10.75 7.125C11.7114 7.125 12.6334 7.5069 13.3133 8.1867C13.9931 8.8666 14.375 9.7886 14.375 10.75C14.375 11.7114 13.9931 12.6334 13.3133 13.3133M15.8117 5.5617C16.4916 4.8819 17.4136 4.5 18.375 4.5C19.3364 4.5 20.2584 4.8819 20.9383 5.5617C21.6181 6.2416 22 7.1636 22 8.125C22 9.0864 21.6181 10.0084 20.9383 10.6883L15.8133 15.8133C15.1334 16.4931 14.2114 16.875 13.25 16.875C12.2886 16.875 11.3666 16.4931 10.6867 15.8133C10.0069 15.1334 9.625 14.2114 9.625 13.25C9.625 12.2886 10.0069 11.3666 10.6867 10.6867",
+  terminal: "M4 5L10.5571 10.6204C10.7899 10.8199 10.7899 11.1801 10.5571 11.3796L4 17M20 19H13",
+  sparkles: "M15.4651 9.1794L16.7409 12.4141C16.8933 12.8006 17.1994 13.1067 17.5859 13.2591L20.8206 14.5349C21.0117 14.6102 21.1372 14.7947 21.1372 15C21.1372 15.2053 21.0117 15.3898 20.8206 15.4651L17.5859 16.7409C17.1994 16.8933 16.8933 17.1994 16.7409 17.5859L15.4651 20.8206C15.3898 21.0117 15.2053 21.1372 15 21.1372C14.7947 21.1372 14.6102 21.0117 14.5349 20.8206L13.2591 17.5859C13.1067 17.1994 12.8006 16.8933 12.4141 16.7409L9.1794 15.4651C8.9883 15.3898 8.8628 15.2053 8.8628 15C8.8628 14.7947 8.9883 14.6102 9.1794 14.5349L12.4141 13.2591C12.8006 13.1067 13.1067 12.8006 13.2591 12.4141L14.5349 9.1794C14.6102 8.9883 14.7947 8.8628 15 8.8628C15.2053 8.8628 15.3898 8.9883 15.4651 9.1794ZM6.7151 3.1794L7.2131 4.4419C7.3655 4.8285 7.6715 5.1345 8.0581 5.2869L9.3206 5.7849C9.5117 5.8602 9.6372 6.0447 9.6372 6.25C9.6372 6.4553 9.5117 6.6398 9.3206 6.7151L8.0581 7.2131C7.6715 7.3655 7.3655 7.6715 7.2131 8.0581L6.7151 9.3206C6.6398 9.5117 6.4553 9.6372 6.25 9.6372C6.0447 9.6372 5.8602 9.5117 5.7849 9.3206L5.2869 8.0581C5.1345 7.6715 4.8285 7.3655 4.4419 7.2131L3.1794 6.7151C2.9883 6.6398 2.8628 6.4553 2.8628 6.25C2.8628 6.0447 2.9883 5.8602 3.1794 5.7849L4.4419 5.2869C4.8285 5.1345 5.1345 4.8285 5.2869 4.4419L5.7849 3.1794C5.8602 2.9883 6.0447 2.8628 6.25 2.8628C6.4553 2.8628 6.6398 2.9883 6.7151 3.1794Z",
+  briefcase: "M8.25 6.5V6C8.25 4.3431 9.5931 3 11.25 3H12.75C14.4069 3 15.75 4.3431 15.75 6V6.5M2 10.5C6 12.75 18 12.75 22 10.5M9.5 12.1132V13.5C9.5 14.6046 10.3954 15.5 11.5 15.5H12.5C13.6046 15.5 14.5 14.6046 14.5 13.5V12.1132M5 6.5H19C20.6569 6.5 22 7.8431 22 9.5V18C22 19.6569 20.6569 21 19 21H5C3.3431 21 2 19.6569 2 18V9.5C2 7.8431 3.3431 6.5 5 6.5Z",
+  layers: "M12.4382 2.1011L21.4382 6.4886C22.1873 6.8538 22.1873 7.9212 21.4382 8.2864L12.4382 12.6739C12.1616 12.8087 11.8384 12.8087 11.5618 12.6739L2.5618 8.2864C1.8127 7.9212 1.8127 6.8538 2.5618 6.4886L11.5618 2.1011C11.8384 1.9663 12.1616 1.9663 12.4382 2.1011ZM2 12.625L11.5618 17.2864C11.8384 17.4212 12.1616 17.4212 12.4382 17.2864L22 12.625M2 17.2375L11.5618 21.8989C11.8384 22.0337 12.1616 22.0337 12.4382 21.8989L22 17.2375"
+};
+
+// packages/core/src/blocks/icon.ts
+function renderIcon(layer, context) {
+  const { props } = layer;
+  const { theme } = context;
+  const requested = props.name ?? "sparkles";
+  const name = requested in ICON_PATHS ? requested : "sparkles";
+  const label = (props.label ?? ICON_LABELS[name]).trim() || ICON_LABELS[name];
+  const color = context.useCurrentColor ? "currentColor" : resolveColor(theme, props.color, "accent");
+  const strokeWidth = Math.min(8, Math.max(0.5, props.strokeWidth ?? 2));
+  const size = Math.max(1, Math.min(layer.w, layer.h));
+  const scale = size / 24;
+  const x = (layer.w - size) / 2;
+  const y = (layer.h - size) / 2;
+  return `<g transform="translate(${formatNumber(x)} ${formatNumber(y)}) scale(${formatNumber(scale)})" data-icon="${escapeXml(name)}" fill="none" stroke="${escapeXml(color)}" stroke-width="${formatNumber(strokeWidth)}" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${escapeXml(label)}"><title>${escapeXml(label)}</title><path d="${ICON_PATHS[name]}"/></g>`;
+}
+
+// packages/core/src/blocks/quote.ts
+function renderQuote(layer, context) {
+  const { props } = layer;
+  const { theme } = context;
+  const text = props.text.trim();
+  if (!text) return "";
+  const author = props.author?.trim();
+  const source = props.source?.trim();
+  const size = props.size ?? 24;
+  const color = context.useCurrentColor ? "currentColor" : resolveColor(theme, props.color, "text");
+  const markSize = Math.min(56, Math.max(28, size * 2));
+  const showMark = layer.w >= 220;
+  const textX = showMark ? Math.round(markSize * 0.72) : 0;
+  const textWidth = Math.max(20, layer.w - textX);
+  const attributionHeight = author || source ? (author ? 20 : 0) + (source ? 18 : 0) + 8 : 0;
+  const lineHeight = size * 1.32;
+  const maxLines = Math.max(1, Math.min(6, Math.floor(Math.max(lineHeight, layer.h - attributionHeight) / lineHeight)));
+  const lines = wrapText(text, { maxWidth: textWidth, fontSize: size, font: "display", maxLines });
+  const parts = [];
+  if (showMark) {
+    parts.push(
+      `<text x="0" y="${formatNumber(markSize * 0.78)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(markSize)}" font-weight="500" fill="${escapeXml(theme.color("accent"))}" aria-hidden="true">&#8220;</text>`
+    );
+  }
+  const startBaseline = size * 0.94;
+  lines.forEach((line, index) => {
+    parts.push(
+      `<text x="${formatNumber(textX)}" y="${formatNumber(startBaseline + index * lineHeight)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(size)}" font-style="italic" fill="${escapeXml(color)}">${escapeXml(line)}</text>`
+    );
+  });
+  let attributionY = startBaseline + (lines.length - 1) * lineHeight + lineHeight * 0.92;
+  if (author) {
+    const label = author.toUpperCase();
+    parts.push(
+      `<text x="${formatNumber(textX)}" y="${formatNumber(attributionY)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10.5" font-weight="500" letter-spacing="1.4" fill="${escapeXml(theme.color("accent"))}">${escapeXml(label)}</text>`
+    );
+    attributionY += 17;
+  }
+  if (source) {
+    parts.push(
+      `<text x="${formatNumber(textX)}" y="${formatNumber(attributionY)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="12" fill="${escapeXml(theme.color("muted"))}">${escapeXml(source)}</text>`
+    );
+  }
+  return parts.join("");
+}
+
+// packages/core/src/blocks/sparkline.ts
+function renderSparkline(layer, context) {
+  const { props } = layer;
+  const { theme, prefix } = context;
+  const values = Array.isArray(props.values) ? props.values.filter((value) => typeof value === "number" && Number.isFinite(value)) : [];
+  const stroke = context.useCurrentColor ? "currentColor" : resolveColor(theme, props.stroke, "accent");
+  const fill = context.useCurrentColor ? "currentColor" : resolveColor(theme, props.fill, "accent");
+  const strokeWidth = Math.min(12, Math.max(0.5, props.strokeWidth ?? 2));
+  const parts = [];
+  const header = Boolean(props.eyebrow || props.meta);
+  const top = header ? 28 : 4;
+  const bottom = 4;
+  const baseline = layer.h - bottom;
+  const areaHeight = Math.max(6, baseline - top);
+  const id = `${prefix}-${safeIdPart(layer.id)}-spark`;
+  if (props.eyebrow) {
+    parts.push(
+      `<text x="0" y="12" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10.5" font-weight="500" letter-spacing="1.4" fill="${escapeXml(theme.color("accent"))}">${escapeXml(props.eyebrow.toUpperCase())}</text>`
+    );
+  }
+  if (props.meta) {
+    parts.push(
+      `<text x="${formatNumber(layer.w)}" y="12" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10.5" letter-spacing="0.6" fill="${escapeXml(theme.color("muted"))}">${escapeXml(props.meta)}</text>`
+    );
+  }
+  if (values.length === 0) {
+    parts.push(`<line x1="0" y1="${formatNumber(baseline)}" x2="${formatNumber(layer.w)}" y2="${formatNumber(baseline)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="${formatNumber(strokeWidth)}" stroke-linecap="round"/>`);
+    return parts.join("");
+  }
+  const padX = strokeWidth / 2 + 2;
+  const left = padX;
+  const right = Math.max(left + 1, layer.w - padX);
+  const width = right - left;
+  const rawMin = Math.min(...values);
+  const rawMax = Math.max(...values);
+  const flat = rawMax === rawMin;
+  const range = flat ? Math.max(1, Math.abs(rawMax) * 0.2) : rawMax - rawMin;
+  const points = values.map((value, index) => {
+    const x = values.length === 1 ? left + width / 2 : left + index / (values.length - 1) * width;
+    const ratio = flat ? 0.5 : (value - rawMin) / range;
+    const y = top + areaHeight - ratio * areaHeight;
+    return [x, y];
+  });
+  const last = points[points.length - 1];
+  const first = points[0];
+  const linePoints = points.map(([x, y]) => `${formatNumber(x)},${formatNumber(y)}`).join(" ");
+  const areaPath = `M ${formatNumber(first[0])} ${formatNumber(baseline)} L ${points.map(([x, y]) => `${formatNumber(x)} ${formatNumber(y)}`).join(" L ")} L ${formatNumber(last[0])} ${formatNumber(baseline)} Z`;
+  parts.push(`<path d="${areaPath}" fill="${escapeXml(fill)}" opacity="0.16"/>`);
+  const animate = !context.static;
+  if (animate) {
+    const cls = `${id}-draw`;
+    context.addCss(
+      `@keyframes ${id}-draw-kf { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.${cls} { stroke-dashoffset: 1; animation: ${id}-draw-kf 0.9s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .${cls} { stroke-dashoffset: 0 !important; animation: none !important; } }`
+    );
+    parts.push(
+      `<polyline class="${cls}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" points="${linePoints}" fill="none" stroke="${escapeXml(stroke)}" stroke-width="${formatNumber(strokeWidth)}" stroke-linecap="round" stroke-linejoin="round"/>`
+    );
+  } else {
+    parts.push(
+      `<polyline points="${linePoints}" fill="none" stroke="${escapeXml(stroke)}" stroke-width="${formatNumber(strokeWidth)}" stroke-linecap="round" stroke-linejoin="round"/>`
+    );
+  }
+  if (props.showDot !== false) {
+    parts.push(`<circle cx="${formatNumber(last[0])}" cy="${formatNumber(last[1])}" r="${formatNumber(Math.max(2.5, strokeWidth * 1.4))}" fill="${escapeXml(theme.color("accentBright"))}" stroke="${escapeXml(theme.color("card"))}" stroke-width="${formatNumber(Math.max(1, strokeWidth * 0.6))}"/>`);
+  }
+  return parts.join("");
+}
+
+// packages/core/src/blocks/progress.ts
+function renderProgress(layer, context) {
+  const { props } = layer;
+  const { theme, prefix } = context;
+  const label = props.label?.trim() ?? "";
+  const showValue = props.showValue !== false;
+  const rawValue = typeof props.value === "number" && Number.isFinite(props.value) ? props.value : 0;
+  const max = typeof props.max === "number" && Number.isFinite(props.max) && props.max > 0 ? props.max : 100;
+  const ratio = Math.min(1, Math.max(0, rawValue / max));
+  const valueText = props.suffix !== void 0 ? `${formatNumber(rawValue)}${props.suffix}` : `${formatNumber(rawValue)} / ${formatNumber(max)}`;
+  const color = context.useCurrentColor ? "currentColor" : resolveColor(theme, props.color, "accent");
+  const track = resolveColor(theme, props.track, "surface");
+  const hasHeader = Boolean(label || showValue);
+  const headerHeight = hasHeader ? 20 : 2;
+  const available = Math.max(2, layer.h - headerHeight);
+  const barHeight = Math.min(14, Math.max(4, available));
+  const barY = hasHeader ? headerHeight : 0;
+  const id = `${prefix}-${safeIdPart(layer.id)}-progress`;
+  const parts = [];
+  if (label) {
+    parts.push(
+      `<text x="0" y="13" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="13" font-weight="500" fill="${escapeXml(theme.color("text"))}">${escapeXml(label)}</text>`
+    );
+  }
+  if (showValue) {
+    parts.push(
+      `<text x="${formatNumber(layer.w)}" y="13" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="11" font-weight="500" letter-spacing="0.6" fill="${escapeXml(theme.color("accent"))}">${escapeXml(valueText)}</text>`
+    );
+  }
+  parts.push(
+    `<rect x="0" y="${formatNumber(barY)}" width="${formatNumber(layer.w)}" height="${formatNumber(barHeight)}" rx="${formatNumber(barHeight / 2)}" fill="${escapeXml(track)}"/>`
+  );
+  const fillWidth = Math.max(ratio > 0 ? barHeight : 0, layer.w * ratio);
+  if (fillWidth > 0) {
+    const animate = !context.static;
+    if (animate) {
+      const cls = `${id}-fill`;
+      context.addCss(
+        `@keyframes ${id}-fill-kf { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.${cls} { transform-box: fill-box; transform-origin: left center; animation: ${id}-fill-kf 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .${cls} { animation: none !important; transform: none !important; } }`
+      );
+      parts.push(
+        `<rect class="${cls}" x="0" y="${formatNumber(barY)}" width="${formatNumber(Math.min(layer.w, fillWidth))}" height="${formatNumber(barHeight)}" rx="${formatNumber(barHeight / 2)}" fill="${escapeXml(color)}"/>`
+      );
+    } else {
+      parts.push(
+        `<rect x="0" y="${formatNumber(barY)}" width="${formatNumber(Math.min(layer.w, fillWidth))}" height="${formatNumber(barHeight)}" rx="${formatNumber(barHeight / 2)}" fill="${escapeXml(color)}"/>`
+      );
+    }
+  }
+  return parts.join("");
+}
+
 // packages/core/src/blocks/stat.ts
 function groupNumber(value) {
   if (typeof value === "string") return value;
@@ -21816,6 +22119,16 @@ function renderLayerContent(layer, context) {
       return renderSectionTitle(layer, context);
     case "badge":
       return renderBadge(layer, context);
+    case "shape":
+      return renderShape(layer, context);
+    case "icon":
+      return renderIcon(layer, context);
+    case "quote":
+      return renderQuote(layer, context);
+    case "sparkline":
+      return renderSparkline(layer, context);
+    case "progress":
+      return renderProgress(layer, context);
   }
 }
 

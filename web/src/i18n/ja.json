@@ -126,7 +126,12 @@
     "language-bar": "言語バー",
     "stats-panel": "統計パネル",
     "section-title": "セクションタイトル",
-    "badge": "バッジ"
+    "badge": "バッジ",
+    "shape": "??",
+    "icon": "????",
+    "quote": "??",
+    "sparkline": "???????",
+    "progress": "????"
   },
   "inspector": {
     "title": "インスペクター",
@@ -210,7 +215,19 @@
     "background": "背景",
     "invalidName": "英数字、ハイフン、アンダースコアのみ使用できます。名前はカード内で一意にしてください。",
     "fontMode": "フォントモード",
-    "fontModeHint": "埋め込みフォントは書き出す SVG を自己完結にします。システムフォントはファイルを小さく保ちます。"
+    "fontModeHint": "埋め込みフォントは書き出す SVG を自己完結にします。システムフォントはファイルを小さく保ちます。",
+    "kind": "??",
+    "fill": "??",
+    "stroke": "?",
+    "strokeWidth": "????",
+    "filled": "?????",
+    "iconName": "????",
+    "author": "??",
+    "values": "????",
+    "showDot": "?????",
+    "track": "?????",
+    "showValue": "????",
+    "max": "???"
   },
   "timeline": {
     "title": "タイムライン",

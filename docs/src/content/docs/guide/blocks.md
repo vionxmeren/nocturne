@@ -1,6 +1,6 @@
 ---
 title: Blocks
-description: The fifteen card blocks, their bindings and how layers compose a card.
+description: The twenty card blocks, their bindings and how layers compose a card.
 ---
 Every card is a stack of layers. Each layer has one block type, a rectangle on the 880 px README grid, optional data bindings and optional motion tracks.
 
@@ -21,8 +21,21 @@ Every card is a stack of layers. Each layer has one block type, a rectangle on t
 | `stats-panel` | Grid of summary stats | `github.totals` |
 | `section-title` | Indexed section heading with italic accent | Text fields |
 | `badge` | Small mono pill | Text fields |
+| `shape` | Rectangle, ellipse, line or arrow with fill and stroke | Style fields |
+| `icon` | One allowlisted Keyline icon with an accessible label | Text fields |
+| `quote` | Wrapped italic quotation with a decorative mark, author and source | Text fields |
+| `sparkline` | Numeric series as a line with a soft area fill and end dot | `values` |
+| `progress` | Label, value, maximum and suffix with a rounded fill bar | `value`, `max`, `label` |
 | `divider` | Rule with optional centered label | Text fields |
 | `lines` | Seeded texture lines for editorial depth | None |
+
+## Extra blocks
+
+- `shape`: rectangle, ellipse, line or arrow with fill, stroke, stroke width and corner radius. Turn off `filled` for an outline shape.
+- `icon`: one allowlisted Keyline icon (`star`, `heart`, `code`, `globe`, `mail`, `link`, `terminal`, `sparkles`, `briefcase` or `layers`) with color, stroke width and an accessible label. The icon list stays small to protect card size.
+- `quote`: wrapped italic quotation with a decorative mark, author and source. The quote scales its line count to the layer height.
+- `sparkline`: numeric series drawn as a line and soft area fill with an end dot. List values as comma separated numbers in the inspector or bind `values` to a numeric array.
+- `progress`: label, value, maximum and suffix with a rounded track and animated fill. Values clamp between 0 and the maximum; bind `value` to `github.contributions.activeDays` for live data.
 
 ## Layers and geometry
 

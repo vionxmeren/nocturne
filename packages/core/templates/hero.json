@@ -27,6 +27,71 @@
       }
     },
     {
+      "id": "accent-bar",
+      "type": "shape",
+      "x": 28,
+      "y": 96,
+      "w": 4,
+      "h": 168,
+      "z": 2,
+      "props": {
+        "kind": "rect",
+        "fill": "accent",
+        "radius": 2,
+        "filled": true
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.2,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.8,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "spark",
+      "type": "icon",
+      "x": 792,
+      "y": 28,
+      "w": 30,
+      "h": 30,
+      "z": 4,
+      "props": {
+        "name": "sparkles",
+        "color": "accentBright",
+        "label": "Sparkles"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.6,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 1.1,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "identity",
       "type": "identity",
       "x": 48,

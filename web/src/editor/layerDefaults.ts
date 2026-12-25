@@ -15,6 +15,11 @@ export const LAYER_TYPES: Layer['type'][] = [
   'stats-panel',
   'section-title',
   'badge',
+  'shape',
+  'icon',
+  'quote',
+  'sparkline',
+  'progress',
   'divider',
   'lines',
 ];
@@ -197,6 +202,64 @@ const DEFAULTS: { [K in Layer['type']]: () => LayerOf<K> } = {
       h: 28,
       props: { label: 'Badge', dot: true },
     }) as LayerOf<'badge'>,
+  shape: () =>
+    ({
+      id: 'shape',
+      type: 'shape',
+      x: 0,
+      y: 0,
+      w: 220,
+      h: 120,
+      props: { kind: 'rect', fill: 'accent', stroke: 'accent', strokeWidth: 2, radius: 16, filled: true },
+    }) as LayerOf<'shape'>,
+  icon: () =>
+    ({
+      id: 'icon',
+      type: 'icon',
+      x: 0,
+      y: 0,
+      w: 64,
+      h: 64,
+      props: { name: 'sparkles', label: 'Sparkles', color: 'accentBright', strokeWidth: 2 },
+    }) as LayerOf<'icon'>,
+  quote: () =>
+    ({
+      id: 'quote',
+      type: 'quote',
+      x: 0,
+      y: 0,
+      w: 420,
+      h: 160,
+      props: { text: 'Quiet systems, composed with care.', author: 'Ada Lovelace', source: 'Field notes', size: 22 },
+    }) as LayerOf<'quote'>,
+  sparkline: () =>
+    ({
+      id: 'sparkline',
+      type: 'sparkline',
+      x: 0,
+      y: 0,
+      w: 360,
+      h: 120,
+      props: {
+        eyebrow: 'Momentum',
+        meta: 'Last 12 months',
+        values: [3, 5, 4, 8, 6, 9, 7, 11],
+        stroke: 'accent',
+        fill: 'accentBright',
+        strokeWidth: 2,
+        showDot: true,
+      },
+    }) as LayerOf<'sparkline'>,
+  progress: () =>
+    ({
+      id: 'progress',
+      type: 'progress',
+      x: 0,
+      y: 0,
+      w: 340,
+      h: 44,
+      props: { label: 'Progress', value: 64, max: 100, suffix: '%', showValue: true, color: 'accent', track: 'surface' },
+    }) as LayerOf<'progress'>,
 };
 
 /** Layers in paint order (lowest z first, then array order). */
@@ -292,6 +355,16 @@ export function layerSummary(layer: Layer): string {
       return pick('name');
     case 'badge':
       return pick('label');
+    case 'shape':
+      return pick('kind');
+    case 'icon':
+      return pick('label') || pick('name');
+    case 'quote':
+      return pick('text');
+    case 'sparkline':
+      return pick('eyebrow') || (Array.isArray(props.values) ? `${props.values.length} pts` : '');
+    case 'progress':
+      return pick('label') || pick('value');
     case 'panel':
       return pick('title') || pick('eyebrow');
     case 'divider':

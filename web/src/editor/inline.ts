@@ -32,6 +32,18 @@ export function inlineTextProp(layer: Layer): string | null {
     case 'divider':
       prop = 'label';
       break;
+    case 'quote':
+      prop = 'text';
+      break;
+    case 'icon':
+      prop = 'label';
+      break;
+    case 'progress':
+      prop = 'label';
+      break;
+    case 'sparkline':
+      prop = 'eyebrow';
+      break;
     default:
       prop = null;
   }

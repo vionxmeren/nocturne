@@ -126,7 +126,12 @@
     "language-bar": "Language bar",
     "stats-panel": "Stats panel",
     "section-title": "Section title",
-    "badge": "Badge"
+    "badge": "Badge",
+    "shape": "Shape",
+    "icon": "Icon",
+    "quote": "Quote",
+    "sparkline": "Sparkline",
+    "progress": "Progress"
   },
   "inspector": {
     "title": "Inspector",
@@ -210,7 +215,19 @@
     "background": "Background",
     "invalidName": "Use letters, digits, dash or underscore. Names must be unique on the card.",
     "fontMode": "Font mode",
-    "fontModeHint": "Embedded fonts make each exported SVG self-contained. System fonts keep files smaller."
+    "fontModeHint": "Embedded fonts make each exported SVG self-contained. System fonts keep files smaller.",
+    "kind": "Kind",
+    "fill": "Fill",
+    "stroke": "Stroke",
+    "strokeWidth": "Stroke width",
+    "filled": "Filled",
+    "iconName": "Icon",
+    "author": "Author",
+    "values": "Values",
+    "showDot": "End dot",
+    "track": "Track color",
+    "showValue": "Show value",
+    "max": "Max"
   },
   "timeline": {
     "title": "Timeline",

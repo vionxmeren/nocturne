@@ -12,7 +12,7 @@ import {
   Copy,
 } from '@keyline-icons/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Layer } from '@nocturne/core';
+import { ICON_NAMES, type Layer } from '@nocturne/core';
 import { useI18n } from '@/i18n/provider';
 import { playSound } from '@/lib/sound';
 import { cn } from '@/lib/utils';
@@ -95,6 +95,19 @@ const PROP_LABEL_KEYS: Record<string, string> = {
   dot: 'inspector.dot',
   background: 'inspector.background',
   asset: 'inspector.source',
+  kind: 'inspector.kind',
+  fill: 'inspector.fill',
+  stroke: 'inspector.stroke',
+  strokeWidth: 'inspector.strokeWidth',
+  filled: 'inspector.filled',
+  name: 'inspector.iconName',
+  author: 'inspector.author',
+  source: 'inspector.source',
+  values: 'inspector.values',
+  showDot: 'inspector.showDot',
+  track: 'inspector.track',
+  showValue: 'inspector.showValue',
+  max: 'inspector.max',
 };
 
 const FIELD_DEFS: Record<Layer['type'], FieldDef[]> = {
@@ -215,6 +228,45 @@ const FIELD_DEFS: Record<Layer['type'], FieldDef[]> = {
     { kind: 'color', key: 'color', section: 'style' },
     { kind: 'color', key: 'background', section: 'style' },
   ],
+  shape: [
+    { kind: 'select', key: 'kind', section: 'content', options: ['rect', 'ellipse', 'line', 'arrow'] },
+    { kind: 'color', key: 'fill', section: 'style' },
+    { kind: 'color', key: 'stroke', section: 'style' },
+    { kind: 'number', key: 'strokeWidth', section: 'style', min: 0.5, max: 24, step: 0.5 },
+    { kind: 'number', key: 'radius', section: 'style', min: 0, max: 400, step: 1 },
+    { kind: 'switch', key: 'filled', section: 'style' },
+  ],
+  icon: [
+    { kind: 'select', key: 'name', section: 'content', options: [...ICON_NAMES] },
+    { kind: 'text', key: 'label', section: 'content' },
+    { kind: 'color', key: 'color', section: 'style' },
+    { kind: 'number', key: 'strokeWidth', section: 'style', min: 0.5, max: 8, step: 0.5 },
+  ],
+  quote: [
+    { kind: 'textarea', key: 'text', section: 'content' },
+    { kind: 'text', key: 'author', section: 'content' },
+    { kind: 'text', key: 'source', section: 'content' },
+    { kind: 'number', key: 'size', section: 'style', min: 12, max: 96, step: 1 },
+    { kind: 'color', key: 'color', section: 'style' },
+  ],
+  sparkline: [
+    { kind: 'text', key: 'values', section: 'content', placeholder: '3, 5, 8, 13' },
+    { kind: 'text', key: 'eyebrow', section: 'content' },
+    { kind: 'text', key: 'meta', section: 'content' },
+    { kind: 'color', key: 'stroke', section: 'style' },
+    { kind: 'color', key: 'fill', section: 'style' },
+    { kind: 'number', key: 'strokeWidth', section: 'style', min: 0.5, max: 12, step: 0.5 },
+    { kind: 'switch', key: 'showDot', section: 'style' },
+  ],
+  progress: [
+    { kind: 'text', key: 'label', section: 'content' },
+    { kind: 'number', key: 'value', section: 'content', step: 1 },
+    { kind: 'number', key: 'max', section: 'content', min: 1, step: 1 },
+    { kind: 'text', key: 'suffix', section: 'content' },
+    { kind: 'switch', key: 'showValue', section: 'content' },
+    { kind: 'color', key: 'color', section: 'style' },
+    { kind: 'color', key: 'track', section: 'style' },
+  ],
 };
 
 const BINDABLE_PROPS: Record<Layer['type'], string[]> = {
@@ -233,6 +285,11 @@ const BINDABLE_PROPS: Record<Layer['type'], string[]> = {
   'stats-panel': ['streak', 'total', 'activeDays', 'bestDay', 'monthly', 'eyebrow', 'title'],
   'section-title': ['title', 'accent', 'index', 'subtitle'],
   badge: ['label'],
+  shape: [],
+  icon: ['label'],
+  quote: ['text', 'author', 'source'],
+  sparkline: ['values', 'eyebrow', 'meta'],
+  progress: ['label', 'value', 'max', 'suffix'],
 };
 
 function labelFor(t: (key: string) => string, field: { key: string; labelKey?: string }): string {
@@ -849,7 +906,7 @@ function SingleLayerInspector({ layer }: { layer: Layer }) {
       );
     }
 
-    const value = typeof raw === 'string' ? raw : raw === undefined || raw === null ? '' : String(raw);
+    const value = Array.isArray(raw) ? raw.join(', ') : typeof raw === 'string' ? raw : raw === undefined || raw === null ? '' : String(raw);
     const isTextarea = field.kind === 'textarea' || (field.kind === 'text' && (field.key === 'ascii' || field.key === 'bio'));
     return (
       <TextField
@@ -861,7 +918,13 @@ function SingleLayerInspector({ layer }: { layer: Layer }) {
         multiline={field.kind === 'textarea' || isTextarea}
         onChange={(next) => {
           if (field.key === 'seed' && next.trim() !== '' && /^-?\d+$/.test(next.trim())) commitProp(field.key, Number(next.trim()));
-          else commitProp(field.key, next);
+          else if (field.key === 'values') {
+            const numbers = next
+              .split(/[\s,]+/)
+              .map((part) => Number(part))
+              .filter((number) => Number.isFinite(number));
+            commitProp(field.key, numbers);
+          } else commitProp(field.key, next);
         }}
       />
     );
@@ -1010,6 +1073,8 @@ function keyDefaultNumber(key: string, fallback?: number): number {
   if (key === 'maxLines') return 2;
   if (key === 'radius') return 14;
   if (key === 'weeks') return 26;
+  if (key === 'strokeWidth') return 2;
+  if (key === 'max') return 100;
   return fallback ?? 0;
 }
 
