@@ -153,6 +153,7 @@ export interface EditorState {
   setLayerPath: (layerId: string, path: MotionPath | null) => void;
 
   updateThemeToken: (theme: ThemeName, token: string, value: string | null, coalesceKey?: string) => boolean;
+  applyThemePalette: (palette: { dusk: Record<string, string>; paper: Record<string, string> }) => number;
   resetTheme: (theme: ThemeName) => void;
   remixProject: (seed?: number) => number;
   createProjectFromStarter: (options: StarterProjectOptions) => string;
@@ -771,6 +772,27 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         coalesceKey ? { coalesceKey } : undefined,
       );
       return true;
+    },
+
+    applyThemePalette(palette) {
+      let applied = 0;
+      commit('Apply palette from image', ({ project: draftProject }) => {
+        const overrides = draftProject.themeOverrides ?? { dusk: {}, paper: {} };
+        for (const theme of ['dusk', 'paper'] as ThemeName[]) {
+          const source = palette[theme] ?? {};
+          const tokens = { ...(overrides[theme] ?? {}) };
+          for (const [token, raw] of Object.entries(source)) {
+            if (!THEME_TOKEN_KEYS[theme].includes(token)) continue;
+            if (typeof raw !== 'string' || !isSafeThemeColor(raw.trim())) continue;
+            const trimmed = raw.trim();
+            tokens[token] = trimmed.startsWith('#') ? trimmed.toUpperCase() : trimmed;
+            applied += 1;
+          }
+          overrides[theme] = tokens;
+        }
+        draftProject.themeOverrides = overrides;
+      });
+      return applied;
     },
 
     resetTheme(theme) {

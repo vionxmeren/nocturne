@@ -641,7 +641,13 @@
       "haze": "Haze",
       "violet": "Violet",
       "iris-lt": "Iris Light"
-    }
+    },
+    "imagePalette": "Palette from image",
+    "imageHint": "Pick a local image to build Dusk and Paper tokens. Processing stays in your browser; the image is never uploaded or stored.",
+    "imageInput": "Choose an image for the palette",
+    "imageButton": "Choose image",
+    "imageApplied": "Palette applied to Dusk and Paper",
+    "imageInvalid": "Could not read that image"
   },
   "starter": {
     "modalTitle": "Start with GitHub",

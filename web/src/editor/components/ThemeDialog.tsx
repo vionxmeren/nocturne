@@ -1,9 +1,10 @@
-import { Download, Moon, RotateCcw, Sun } from '@keyline-icons/react';
-import { useMemo, useState } from 'react';
+import { Download, Image as ImageIcon, Moon, RotateCcw, Sun } from '@keyline-icons/react';
+import { useMemo, useRef, useState } from 'react';
 import {
   DUSK,
   PAPER,
   contrastChecksForTheme,
+  paletteFromPixels,
   renderCard,
   resolveTheme,
   type ThemeName,
@@ -107,8 +108,69 @@ export function ThemeDialogContent() {
   const setPreviewTheme = useEditorStore((state) => state.setPreviewTheme);
   const updateThemeToken = useEditorStore((state) => state.updateThemeToken);
   const resetTheme = useEditorStore((state) => state.resetTheme);
+  const applyThemePalette = useEditorStore((state) => state.applyThemePalette);
   const [editing, setEditing] = useState<ThemeName>(previewTheme === 'paper' ? 'paper' : 'dusk');
+  const [paletteBusy, setPaletteBusy] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const data = useMemo(() => projectData(project), [project]);
+
+  const onImageFile = async (file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
+      showToast(t('theme.imageInvalid'), 'error');
+      playSound('error');
+      return;
+    }
+    setPaletteBusy(true);
+    let objectUrl = '';
+    let bitmap: ImageBitmap | null = null;
+    try {
+      let drawable: CanvasImageSource;
+      let width = 0;
+      let height = 0;
+      if (typeof createImageBitmap === 'function') {
+        bitmap = await createImageBitmap(file);
+        drawable = bitmap;
+        width = bitmap.width;
+        height = bitmap.height;
+      } else {
+        objectUrl = URL.createObjectURL(file);
+        const image = new Image();
+        await new Promise<void>((resolve, reject) => {
+          image.onload = () => resolve();
+          image.onerror = () => reject(new Error('Image failed to load'));
+          image.src = objectUrl;
+        });
+        drawable = image;
+        width = image.naturalWidth;
+        height = image.naturalHeight;
+      }
+      if (width <= 0 || height <= 0) throw new Error('Empty image');
+      const canvas = document.createElement('canvas');
+      const scale = Math.min(1, 64 / Math.max(width, height));
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      if (!context) throw new Error('Canvas unavailable');
+      context.drawImage(drawable, 0, 0, canvas.width, canvas.height);
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      const result = paletteFromPixels(pixels);
+      const count = applyThemePalette({ dusk: result.dusk, paper: result.paper });
+      if (count === 0) throw new Error('No tokens');
+      setEditing('dusk');
+      setPreviewTheme('dusk');
+      showToast(t('theme.imageApplied'), 'success');
+      playSound('success');
+    } catch {
+      showToast(t('theme.imageInvalid'), 'error');
+      playSound('error');
+    } finally {
+      bitmap?.close();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      setPaletteBusy(false);
+    }
+  };
 
   const duskConfig = useMemo(() => projectThemeConfig(project, 'dusk'), [project]);
   const paperConfig = useMemo(() => projectThemeConfig(project, 'paper'), [project]);
@@ -177,6 +239,38 @@ export function ThemeDialogContent() {
             {t('theme.downloadPair')}
           </Button>
         </div>
+      </div>
+
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background/50 p-3"
+        data-testid="theme-image-palette"
+      >
+        <div className="min-w-0">
+          <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{t('theme.imagePalette')}</h3>
+          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{t('theme.imageHint')}</p>
+        </div>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif"
+          className="sr-only"
+          aria-label={t('theme.imageInput')}
+          data-testid="theme-image-input"
+          onChange={(event) => {
+            void onImageFile(event.target.files?.[0]);
+          }}
+        />
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-9 shrink-0"
+          disabled={paletteBusy}
+          onClick={() => fileInputRef.current?.click()}
+          data-testid="theme-image-pick"
+        >
+          <ImageIcon className="size-4" aria-hidden="true" />
+          {t('theme.imageButton')}
+        </Button>
       </div>
 
       <div
