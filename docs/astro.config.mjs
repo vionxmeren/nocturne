@@ -155,6 +155,40 @@ export default defineConfig({
         { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Nocturne: cards that compose themselves.' } },
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
         { tag: 'meta', attrs: { name: 'twitter:image', content: ogImage } },
+        {
+          tag: 'script',
+          content: `(() => {
+  const addSpaces = (element) => {
+    Array.from(element.childNodes).forEach((node, index) => {
+      if (index > 0) element.insertBefore(document.createTextNode(' '), node);
+    });
+  };
+  const prepare = () => {
+    const button = document.querySelector('button[data-open-modal]');
+    if (!button) return null;
+    if (button.dataset.a11ySpaces !== 'true') {
+      addSpaces(button);
+      button.querySelectorAll('kbd').forEach(addSpaces);
+      button.dataset.a11ySpaces = 'true';
+    }
+    return button;
+  };
+  const sync = () => {
+    const button = prepare();
+    if (!button) return;
+    const text = (button.innerText || '').replace(/\\s+/g, ' ').trim();
+    if (text) button.setAttribute('aria-label', text);
+  };
+  const start = () => {
+    sync();
+    const button = prepare();
+    if (button) new MutationObserver(sync).observe(button, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    window.addEventListener('load', sync);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();`,
+        },
         ...analyticsHead,
       ],
       customCss: ['./src/styles/custom.css'],

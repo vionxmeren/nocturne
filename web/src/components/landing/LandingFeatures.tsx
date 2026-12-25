@@ -33,7 +33,7 @@ export function LandingFeatures({ eyebrow, title, hint, stats, items }: LandingF
           <ScrollReveal key={stat.label} delay={index * 0.06} y={12} blur={4}>
             <div className="flex items-baseline gap-3 rounded-2xl border border-border bg-card/50 px-5 py-4">
               <span className="n-display text-3xl font-semibold text-foreground">{stat.value}</span>
-              <span className="text-xs uppercase tracking-[0.12em] text-muted-foreground">{stat.label}</span>
+              <span className="text-xs uppercase tracking-[0.12em] text-foreground/80">{stat.label}</span>
             </div>
           </ScrollReveal>
         ))}

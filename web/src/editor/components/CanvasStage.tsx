@@ -1120,7 +1120,7 @@ export function CanvasStage() {
 
           {/* Floating tool rail: select and hand tools. */}
           <div data-overlay="true" className="absolute left-3 top-3 z-20" onPointerDown={(event) => event.stopPropagation()}>
-            <Dock size={36} className="bg-card/90 px-1.5 py-1 shadow-xl">
+            <Dock size={coarsePointer ? 44 : 36} className="bg-card/90 px-1.5 py-1 shadow-xl">
               <DockItem active={!handTool} onClick={() => setHandTool(false)} aria-label={t('stage.selectTool')}>
                 <MousePointer className="size-4" aria-hidden="true" />
               </DockItem>
@@ -1150,7 +1150,7 @@ export function CanvasStage() {
                 fitStage();
                 playSound('snap');
               }}
-              className="h-8 border-border bg-card/80 text-[11px]"
+              className="h-8 border-border bg-card/80 text-[11px] pointer-coarse:h-11"
             />
             <IconButton label={t('stage.zoomIn')} size="sm" onClick={() => zoomBy(1.2)}>
               <Plus className="size-4" aria-hidden="true" />

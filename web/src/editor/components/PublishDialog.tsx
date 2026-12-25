@@ -345,7 +345,7 @@ export function PublishDialogContent() {
               leftIcon={<FileText className="size-4" aria-hidden="true" />}
               disabled={verifying}
               data-testid="publish-repo"
-              classNames={{ field: 'h-10 rounded-xl', input: 'text-sm' }}
+              classNames={{ field: 'h-10 rounded-xl pointer-coarse:h-12', input: 'text-sm' }}
             />
             <p className={sectionHint}>{t('publish.repoHint')}</p>
             <Input
@@ -362,7 +362,7 @@ export function PublishDialogContent() {
               leftIcon={<ShieldCheck className="size-4" aria-hidden="true" />}
               disabled={verifying}
               data-testid="publish-token"
-              classNames={{ field: 'h-10 rounded-xl', input: 'n-mono text-xs' }}
+              classNames={{ field: 'h-10 rounded-xl pointer-coarse:h-12', input: 'n-mono text-xs' }}
             />
             <div className="flex flex-col gap-2 rounded-xl border border-border bg-background/50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
               <p className="min-w-0 flex-1 text-[11px] leading-relaxed text-muted-foreground">{t('publish.tokenHint')}</p>
@@ -392,7 +392,7 @@ export function PublishDialogContent() {
           {connectError ? renderError(connectError, 'publish-connect-error') : null}
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit" variant="primary" size="sm" className="h-9" disabled={verifying} data-testid="publish-verify">
+            <Button type="submit" variant="primary" size="sm" className="h-9 pointer-coarse:h-11" disabled={verifying} data-testid="publish-verify">
               {verifying ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <ShieldCheck className="size-4" aria-hidden="true" />}
               {verifying ? t('publish.verifying') : t('publish.verify')}
             </Button>
@@ -427,9 +427,9 @@ export function PublishDialogContent() {
             <div className="flex flex-col gap-1.5">
               <span className="px-0.5 text-[11px] font-medium text-muted-foreground">{t('publish.mode')}</span>
               <Tabs value={mode} onValueChange={(value) => setMode(value === 'direct' ? 'direct' : 'pr')} variant="segment">
-                <TabsList className="n-scroll h-9 max-w-full justify-start overflow-x-auto">
-                  <TabsTrigger value="pr" data-testid="publish-mode-pr">{t('publish.modePr')}</TabsTrigger>
-                  <TabsTrigger value="direct" data-testid="publish-mode-direct">{t('publish.modeDirect')}</TabsTrigger>
+                <TabsList className="n-scroll h-9 max-w-full justify-start overflow-x-auto pointer-coarse:h-11">
+                  <TabsTrigger value="pr" data-testid="publish-mode-pr" className="pointer-coarse:min-h-11">{t('publish.modePr')}</TabsTrigger>
+                  <TabsTrigger value="direct" data-testid="publish-mode-direct" className="pointer-coarse:min-h-11">{t('publish.modeDirect')}</TabsTrigger>
                 </TabsList>
               </Tabs>
               <p className={sectionHint}>{mode === 'pr' ? t('publish.modePrHint') : t('publish.modeDirectHint')}</p>
@@ -438,7 +438,7 @@ export function PublishDialogContent() {
               <div className="flex flex-col gap-1.5">
                 <span className="px-0.5 text-[11px] font-medium text-muted-foreground">{t('publish.baseBranch')}</span>
                 <Select value={baseBranch} onValueChange={setBaseBranch}>
-                  <SelectTrigger className="h-9 w-full rounded-lg text-xs">
+                  <SelectTrigger className="h-9 w-full rounded-lg text-xs pointer-coarse:h-11">
                     <SelectValue placeholder={baseBranch} />
                   </SelectTrigger>
                   <SelectContent>
@@ -459,7 +459,7 @@ export function PublishDialogContent() {
                   spellCheck={false}
                   error={headInvalid ? t('export.invalidBranch') : undefined}
                   data-testid="publish-head-branch"
-                  classNames={{ root: 'gap-1.5', label: 'px-0.5 text-[11px] font-medium text-muted-foreground', field: 'h-9 rounded-lg', input: 'n-mono text-xs' }}
+                  classNames={{ root: 'gap-1.5', label: 'px-0.5 text-[11px] font-medium text-muted-foreground', field: 'h-9 rounded-lg pointer-coarse:h-12', input: 'n-mono text-xs' }}
                 />
               ) : null}
             </div>
@@ -473,7 +473,7 @@ export function PublishDialogContent() {
                 spellCheck={false}
                 error={outDirInvalid ? t('export.outputFolderInvalid') : undefined}
                 data-testid="publish-out-dir"
-                classNames={{ root: 'gap-1.5', label: 'px-0.5 text-[11px] font-medium text-muted-foreground', field: 'h-9 rounded-lg', input: 'n-mono text-xs' }}
+                classNames={{ root: 'gap-1.5', label: 'px-0.5 text-[11px] font-medium text-muted-foreground', field: 'h-9 rounded-lg pointer-coarse:h-12', input: 'n-mono text-xs' }}
               />
               <Input
                 label={t('publish.commitMessage')}
@@ -482,7 +482,7 @@ export function PublishDialogContent() {
                 placeholder="chore(cards): update profile cards"
                 spellCheck={false}
                 data-testid="publish-commit-message"
-                classNames={{ root: 'gap-1.5', label: 'px-0.5 text-[11px] font-medium text-muted-foreground', field: 'h-9 rounded-lg', input: 'n-mono text-[11px]' }}
+                classNames={{ root: 'gap-1.5', label: 'px-0.5 text-[11px] font-medium text-muted-foreground', field: 'h-9 rounded-lg pointer-coarse:h-12', input: 'n-mono text-[11px]' }}
               />
             </div>
             {mode === 'pr' ? (
@@ -493,7 +493,7 @@ export function PublishDialogContent() {
                 placeholder={PUBLISH_PR_TITLE_DEFAULT}
                 spellCheck={false}
                 data-testid="publish-pr-title"
-                classNames={{ root: 'gap-1.5', label: 'px-0.5 text-[11px] font-medium text-muted-foreground', field: 'h-9 rounded-lg', input: 'n-mono text-[11px]' }}
+                classNames={{ root: 'gap-1.5', label: 'px-0.5 text-[11px] font-medium text-muted-foreground', field: 'h-9 rounded-lg pointer-coarse:h-12', input: 'n-mono text-[11px]' }}
               />
             ) : null}
             <p className={sectionHint}>{t('publish.pathHint')}</p>
@@ -529,7 +529,7 @@ export function PublishDialogContent() {
                             onCheckedChange={(checked) => toggleFile(key, checked)}
                             label={file.path}
                             disabled={publishing}
-                            className="min-w-0 text-[11px] [&>button]:size-4"
+                            className="min-w-0 py-1 text-[11px] [&>button]:size-5 pointer-coarse:py-2 pointer-coarse:[&>button]:size-6"
                           />
                           {status ? <StatusBadge status={status} /> : null}
                         </div>
@@ -552,7 +552,7 @@ export function PublishDialogContent() {
                             onCheckedChange={(checked) => toggleFile(key, checked)}
                             label={file.path || WORKFLOW_PATH}
                             disabled={publishing}
-                            className="min-w-0 text-[11px] [&>button]:size-4"
+                            className="min-w-0 py-1 text-[11px] [&>button]:size-5 pointer-coarse:py-2 pointer-coarse:[&>button]:size-6"
                           />
                           {status ? <StatusBadge status={status} /> : null}
                         </div>
@@ -588,7 +588,7 @@ export function PublishDialogContent() {
             <Button
               variant="primary"
               size="sm"
-              className="h-9"
+              className="h-9 pointer-coarse:h-11"
               onClick={onPublish}
               disabled={publishing || projectFiles.length === 0}
               data-testid="publish-submit"
@@ -599,7 +599,7 @@ export function PublishDialogContent() {
             <Button
               variant="outline"
               size="sm"
-              className="h-9"
+              className="h-9 pointer-coarse:h-11"
               onClick={() => {
                 setStep('connect');
                 setPublishError(null);
@@ -693,10 +693,10 @@ export function PublishDialogContent() {
           </p>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="primary" size="sm" className="h-9" onClick={closeModal} data-testid="publish-done">
+            <Button variant="primary" size="sm" className="h-9 pointer-coarse:h-11" onClick={closeModal} data-testid="publish-done">
               {t('publish.resultDone')}
             </Button>
-            <Button variant="outline" size="sm" className="h-9" onClick={onBackToFiles} data-testid="publish-again">
+            <Button variant="outline" size="sm" className="h-9 pointer-coarse:h-11" onClick={onBackToFiles} data-testid="publish-again">
               <ArrowLeft className="size-4" aria-hidden="true" />
               {t('publish.resultBack')}
             </Button>

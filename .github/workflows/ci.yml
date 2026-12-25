@@ -37,6 +37,8 @@ jobs:
         run: npm run typecheck
       - name: Build web
         run: npm run web:build
+      - name: Check bundle size budgets
+        run: npm run bundle:check
       - name: Run script tests
         run: npm test
 
@@ -157,8 +159,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Install Chromium for Playwright
-        run: npx playwright install --with-deps chromium
+      - name: Install browsers for Playwright
+        run: npx playwright install --with-deps chromium firefox webkit
       - name: Run browser end-to-end tests
         run: npm run test:e2e
       - name: Upload Playwright report

@@ -141,7 +141,7 @@ test.describe('GitHub starter flow', () => {
     await expect(dialog).toBeHidden();
     await expect(page.getByTestId('card-svg').locator('svg')).toBeVisible();
     await expect(page.getByTestId('card-svg').locator('image')).toHaveCount(1);
-    const projectName = await page.getByRole('button', { name: 'Project', exact: true }).innerText();
+    const projectName = await page.getByTestId('project-menu-trigger').innerText();
     expect(projectName.toLowerCase()).toContain('starter');
     // Token stays in memory and is never persisted to localStorage.
     const stored = await page.evaluate(() => JSON.stringify(localStorage));
@@ -173,7 +173,7 @@ test.describe('GitHub starter flow', () => {
     await dialog.getByTestId('starter-create').click();
 
     await expect(dialog).toBeHidden();
-    await expect(page.getByRole('button', { name: 'Project', exact: true })).toContainText(/starter/i);
+    await expect(page.getByTestId('project-menu-trigger')).toContainText(/starter/i);
     await expect(page.getByTestId('card-svg').locator('svg')).toBeVisible();
     await expect(page.getByTestId('card-svg')).toContainText(/ada/i);
   });
