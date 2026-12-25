@@ -551,6 +551,17 @@ test('dry-run prints the full plan without mutating or prompting for secrets', a
     assert.match(output, /Cloudflare Pages/);
     assert.match(output, /social preview/);
     assert.match(output, /PUBLIC_CF_ANALYTICS_TOKEN/);
+    assert.match(output, /Settings -> Copilot/);
+    assert.match(output, /Settings -> Planning -> Agent suggestions for issues: set the automation level to Full automation/);
+    assert.match(output, /Settings -> Security and quality -> Advanced Security -> Private vulnerability reporting/);
+    assert.match(output, /Trusted reporters empty by default/);
+    assert.match(
+      output,
+      /Settings -> Moderation options -> Interaction limits -> Pull request limits/,
+    );
+    assert.match(output, /Exempt users based on merged pull requests ON with minimum 10/);
+    assert.match(output, /bypass list empty by default/);
+    assert.match(output, /privacy impact and Content Security Policy/);
     assert.doesNotMatch(output, /super-secret/);
   } finally {
     await fs.rm(root, { recursive: true, force: true });

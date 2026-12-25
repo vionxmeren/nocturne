@@ -33,11 +33,11 @@ Prelude 自身の README は、プレースホルダーのバッジ行を `prelu
 
 ## リポジトリのパスでドキュメントのリンクが壊れるのはなぜですか
 
-GitHub Pages のプロジェクトサイトは `/<repo>/` から提供され、ドキュメントサイトは Actions では `GITHUB_REPOSITORY` から、ローカルの未初期化ビルドではプレースホルダーから `site` と `base` を決めます。ドキュメントページにはルート絶対パスではなく相対リンクを使い、ベースパス内のアセットは Starlight に任せます。**Pages → Source** が **GitHub Actions** であり、デプロイワークフローが `docs/dist` を公開していることを確認してください。後でカスタムドメインを使う場合は、`docs/public/CNAME` を追加し、`site` をドメインに設定し、`base` を外します。
+GitHub Pages のプロジェクトサイトは `/<repo>/` から提供され、ドキュメントサイトは Actions では `GITHUB_REPOSITORY` から、ローカルの未初期化ビルドではプレースホルダーから `site` と `base` を決めます。ドキュメントページにはルート絶対パスではなく相対リンクを使い、ベースパス内のアセットは Starlight に任せます。**Pages → Source** が **GitHub Actions** であり、デプロイワークフローが `npm run site:build` を実行して `web/dist` を公開していることを確認してください。後でカスタムドメインを使う場合は、`docs/public/CNAME` を追加し、`site` をドメインに設定し、`base` を外します。
 
 ## Cloudflare のプレビューと GitHub Pages のどちらを使いますか
 
-GitHub Pages は `https://vionxmeren.github.io/nocturne/` にある正規の本番サイトです。Cloudflare Pages は Git 連携で接続し、ルート `/`、コマンド `npm run docs:build`、出力 `docs/dist`、Node 24 でプルリクエストごとにプレビューをビルドします。`CF_PAGES_URL` が設定されるため、プレビューはルートから提供されます。プレビューは見た目の確認用で、プルリクエストにコメントすることがあります。Cloudflare のビルド上限でプレビューが止まっても、GitHub Pages と Lighthouse CI は動き続けます。連携を外してもリポジトリのファイルには影響しません。
+GitHub Pages は `https://vionxmeren.github.io/nocturne/` にある正規の本番サイトです。Cloudflare Pages は任意で既定では無効です。Git 連携で接続すると、ルート `/`、コマンド `npm run site:build`、出力 `web/dist`、Node 24 でプルリクエストごとにプレビューをビルドします。`CF_PAGES_URL` が設定されるため、プレビューはルートから提供されます。プレビューは見た目の確認用で、プルリクエストにコメントすることがあります。Cloudflare のビルド上限でプレビューが止まっても、GitHub Pages と Lighthouse CI は動き続けます。連携を外してもリポジトリのファイルには影響しません。接続する前に [GitHub 設定ガイド](github-settings/) のプライバシーに関する注意を読んでください。
 
 ## Releases ページが空なのはなぜですか
 

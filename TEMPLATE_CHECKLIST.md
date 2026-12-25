@@ -10,7 +10,7 @@ Use this checklist after `npm run init` personalizes Nocturne (`vionxmeren/noctu
 - [ ] Confirm `development` exists. If it is missing, create it from `production`.
 - [ ] Work on `feature/initial-setup` from `development`. Never commit directly to `production` or `development`.
 - [ ] Run `npm install` (init rewrites package names in the kept lockfile), `npm run init` if it has not run yet, and `npm install` again.
-- [ ] Run `npm run check` and `npm run docs:build`.
+- [ ] Run `npm run check` and `npm run site:build`.
 - [ ] Confirm local commits are signed (GPG or SSH) and the public key is uploaded to GitHub. Both protected branches require signed commits.
 
 ```sh
@@ -23,7 +23,7 @@ npm install
 npm run init
 npm install
 npm run check
-npm run docs:build
+npm run site:build
 ```
 
 ## 2. Automated setup
@@ -64,8 +64,8 @@ npm run setup:github -- --yes
 ### Pull request limits
 
 - [ ] Under Settings, Moderation options, Interaction limits, Pull request limits is ON with maximum 5 open pull requests per user and draft pull requests counted toward the limit.
-- [ ] Exemption rules: account age OFF (minimum 30 days), merged pull requests ON (minimum 10 merged pull requests in this repository).
-- [ ] Exemption list is empty by default. Add trusted contributors there instead of granting write access.
+- [ ] In the same Pull request limits section, Exempt users based on account age is OFF (minimum 30 days) and Exempt users based on merged pull requests is ON (minimum 10 merged pull requests in this repository).
+- [ ] In the same section, the exemption list (bypass list) is empty by default. Add trusted contributors there instead of granting write access.
 
 ## 5. Discussions
 
@@ -90,9 +90,9 @@ npm run setup:github -- --yes
 
 ## 8. Security
 
-- [ ] Private vulnerability reporting is ON, Require a CWE assignment is ON, and the Daily advisory limit is 10.
-- [ ] Trusted reporters are added only for people with a useful reporting track record (Settings, Security and quality, Advanced Security, Private vulnerability reporting, Trusted reporters). Their reports to this repository do not count toward the daily limit or their global limit.
-- [ ] Agent suggestions for issues uses Full automation (Settings, Planning, Agent suggestions for issues).
+- [ ] Under Settings, Security and quality, Advanced Security, Private vulnerability reporting, private vulnerability reporting is ON, Require a CWE assignment is ON, and the Daily advisory limit is 10.
+- [ ] Under Trusted reporters in the same Private vulnerability reporting section, the list is empty by default. Add only people with a useful reporting track record and maintainer approval. Their reports to this repository do not count toward the daily limit or their global limit.
+- [ ] Under Settings, Planning, Agent suggestions for issues, the automation level is Full automation.
 - [ ] Dependabot alerts are ON.
 - [ ] Dependabot security updates are ON.
 - [ ] Dependency graph is ON.
@@ -105,9 +105,9 @@ npm run setup:github -- --yes
 - [ ] Approval is required for fork pull request workflows from first-time contributors.
 - [ ] Allow GitHub Actions to create and approve pull requests is ON (`can_approve_pull_request_reviews`), so token-based workflows can open pull requests. Default token permissions stay read-only.
 - [ ] Actions permissions use Allow owner, and select non-owner actions and reusable workflows: allow GitHub-authored actions, verified creators and the pinned third-party actions used by the workflows. Require actions to be pinned to a full-length commit SHA is ON.
-- [ ] Copilot code review: Adaptive review effort, Balanced maximum review effort, MCP tools ON, public repository search ON, Show all comments, custom instructions ON; Secret Protection AI Scan, License compliance and Dependency vulnerabilities ON; Allow Copilot to approve pull requests ON with the file path limit blank.
-- [ ] Copilot cloud agent: Sandbox size Small (S), Require approval for workflow runs ON; Allow automations ON, Allow shared automations OFF, Require write access to trigger automations ON, Only allow automations to update the resource that triggered them OFF, Require approval for workflows on automation pull requests ON; CodeQL code scanning, Copilot code review, Secret scanning and Dependency vulnerability checks ON.
-- [ ] Copilot Dreaming is ON on Copilot Pro, Pro+ or Max plans and OFF on Copilot Free or a budget plan.
+- [ ] Under Settings, Copilot, code review: Adaptive review effort, Balanced maximum review effort, MCP tools ON, public repository search ON, Show all comments, custom instructions ON; Secret Protection AI Scan, License compliance and Dependency vulnerabilities ON; Allow Copilot to approve pull requests ON with the Limit approvals to certain file paths field blank.
+- [ ] Under Settings, Copilot, cloud agent: Sandbox size Small (S), Require approval for workflow runs ON; Allow automations ON, Allow shared automations OFF, Require write access to trigger automations ON, Only allow automations to update the resource that triggered them OFF, Require approval for workflows on automation pull requests ON; CodeQL code scanning, Copilot code review, Secret scanning and Dependency vulnerability checks ON.
+- [ ] Under Settings, Copilot, Dreaming is ON on Copilot Pro, Pro+ or Max plans and OFF on Copilot Free or a budget plan.
 - [ ] GitHub Pages source is GitHub Actions.
 - [ ] The `github-pages` environment exists after the first deployment.
 - [ ] The first docs deploy from `production` is green.
@@ -129,8 +129,9 @@ gh secret set TEMPLATE_SYNC_TOKEN --repo vionxmeren/nocturne
 
 ## 11. Docs extras
 
-- [ ] Cloudflare Pages Git integration is connected (root `/`, build command `npm run docs:build`, output `docs/dist`, Node 24).
-- [ ] `PUBLIC_CF_ANALYTICS_TOKEN` is set as a build variable only if analytics is wanted.
+- [ ] Optional, off by default: Cloudflare Pages Git integration is connected only if preview builds are wanted (root `/`, build command `npm run site:build`, output `web/dist`, Node 24). Review the privacy note in the GitHub settings guide first.
+- [ ] `PUBLIC_CF_ANALYTICS_TOKEN` is unset by default and is set as a public build variable only if cookie-less Cloudflare Web Analytics is wanted. Review the privacy impact and CSP notes in the GitHub settings guide before enabling it.
+- [ ] `npm run site:build` passes with `PUBLIC_CF_ANALYTICS_TOKEN` unset, and no Cloudflare beacon script appears in the generated docs pages.
 - [ ] After deploy, `/sitemap-index.xml`, `/robots.txt`, `/llms.txt`, and `/releases/` resolve.
 - [ ] Lighthouse CI passes with the strict budgets.
 

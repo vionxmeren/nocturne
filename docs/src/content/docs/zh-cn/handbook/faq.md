@@ -33,11 +33,11 @@ Prelude 自己的 README 把占位符徽章行包在 `prelude:generated-only` HT
 
 ## 为什么文档链接在仓库路径下会失效？
 
-GitHub Pages 项目站点从 `/<repo>/` 提供服务，文档站点在 Actions 中从 `GITHUB_REPOSITORY` 推导 `site` 和 `base`，在本地未初始化构建中则使用占位符。文档页面请使用相对链接而不是根绝对路径，并让 Starlight 处理基础路径中的资源。确认 **Pages → Source** 是 **GitHub Actions**，并且部署工作流发布的是 `docs/dist`。以后如需自定义域名，请添加 `docs/public/CNAME`，把 `site` 设置为域名并移除 `base`。
+GitHub Pages 项目站点从 `/<repo>/` 提供服务，文档站点在 Actions 中从 `GITHUB_REPOSITORY` 推导 `site` 和 `base`，在本地未初始化构建中则使用占位符。文档页面请使用相对链接而不是根绝对路径，并让 Starlight 处理基础路径中的资源。确认 **Pages → Source** 是 **GitHub Actions**，并且部署工作流运行 `npm run site:build` 并发布 `web/dist`。以后如需自定义域名，请添加 `docs/public/CNAME`，把 `site` 设置为域名并移除 `base`。
 
 ## 选择 Cloudflare 预览还是 GitHub Pages？
 
-GitHub Pages 是位于 `https://vionxmeren.github.io/nocturne/` 的正式生产站点。Cloudflare Pages 通过 Git 集成连接，使用根目录 `/`、命令 `npm run docs:build`、输出 `docs/dist` 和 Node 24，为每个拉取请求构建预览。由于设置了 `CF_PAGES_URL`，预览从根路径提供。预览用于视觉检查，并可能在拉取请求上留言。如果 Cloudflare 的构建上限导致预览暂停，GitHub Pages 和 Lighthouse CI 仍然可用。移除该集成不会影响仓库文件。
+GitHub Pages 是位于 `https://vionxmeren.github.io/nocturne/` 的正式生产站点。Cloudflare Pages 是可选的，默认关闭。通过 Git 集成连接后，使用根目录 `/`、命令 `npm run site:build`、输出 `web/dist` 和 Node 24，为每个拉取请求构建预览。由于设置了 `CF_PAGES_URL`，预览从根路径提供。预览用于视觉检查，并可能在拉取请求上留言。如果 Cloudflare 的构建上限导致预览暂停，GitHub Pages 和 Lighthouse CI 仍然可用。移除该集成不会影响仓库文件。连接前请阅读 [GitHub 设置指南](github-settings/) 中的隐私说明。
 
 ## 为什么发布记录页面是空的？
 

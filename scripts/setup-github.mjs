@@ -88,11 +88,11 @@ export const DESIRED_DISCUSSION_CATEGORIES = [
 export const MANUAL_GAPS = [
   'Upload the social preview image from assets/brand/export/social-preview.png (Settings -> General -> Social preview).',
   'Configure repository extras in Settings -> General: turn off Allow comments on individual commits, keep Include Git LFS objects in archives off, keep Limit how many branches and tags can be updated in a single push off, and keep Auto-close issues with merged linked pull requests on.',
-  'Configure GitHub Copilot (Settings -> Copilot): code review, security, approvals, sandbox, policies, automations, validation tools and Dreaming. Dreaming is recommended ON unless the repo is on a budget plan; it requires Copilot Pro, Pro+ or Max.',
-  'Configure Agent suggestions for issues (Settings -> Planning -> Agent suggestions for issues) to Full automation.',
-  'Configure private vulnerability reporting submission requirements (Settings -> Security and quality -> Advanced Security -> Private vulnerability reporting): Require a CWE assignment ON, Daily advisory limit 10, and add trusted reporters only for researchers with a useful reporting track record.',
-  'Optional: connect Cloudflare Pages Git integration (root /, build command npm run docs:build, output docs/dist, Node 24) or set PUBLIC_CF_ANALYTICS_TOKEN only if preview builds or analytics are wanted.',
-  'Configure Pull request limit exemption rules and bypass list (Settings -> Moderation options -> Interaction limits): the creation cap is applied by setup; leave account-age exemption off, set merged pull request exemption to 10, and keep the exemption list empty by default.',
+  'Configure GitHub Copilot in Settings -> Copilot: set Review effort level to Adaptive, Maximum review effort to Balanced, Allow Copilot to use MCP tools when reviewing pull requests ON, Search public repositories ON, Filter comments by severity to Show all comments and Use custom instructions ON; set Secret Protection AI Scan, License compliance and Dependency vulnerabilities ON, Allow Copilot to approve pull requests ON and Limit approvals to certain file paths blank; set Sandbox size to Small (S), Require approval for workflow runs ON, Allow automations ON, Allow shared automations OFF, Require write access to trigger automations ON, Only allow automations to update the resource that triggered them OFF, Require approval for workflows on automation pull requests ON, and CodeQL code scanning, Copilot code review, Secret scanning and Dependency vulnerability checks ON; set Dreaming ON on Copilot Pro, Pro+ or Max and OFF on Copilot Free or a budget plan.',
+  'Configure Agent suggestions for issues in Settings -> Planning -> Agent suggestions for issues: set the automation level to Full automation.',
+  'Configure private vulnerability reporting in Settings -> Security and quality -> Advanced Security -> Private vulnerability reporting: enable Require a CWE assignment ON and set Daily advisory limit to 10; keep Trusted reporters empty by default and add only researchers with a useful reporting track record and maintainer approval.',
+  'Optional (off by default): connect the Cloudflare Pages Git integration (root /, build command npm run site:build, output web/dist, Node 24) for preview builds, or set the public build variable PUBLIC_CF_ANALYTICS_TOKEN only if cookie-less Cloudflare Web Analytics is wanted. Read the privacy impact and Content Security Policy notes in the GitHub settings guide before enabling either.',
+  'Configure pull request limit exemptions and the bypass list in Settings -> Moderation options -> Interaction limits -> Pull request limits: the creation cap (5 open pull requests per user, drafts counted) is applied by setup; leave Exempt users based on account age OFF, set Exempt users based on merged pull requests ON with minimum 10, and keep the bypass list empty by default.',
   'Create fine-grained PATs: RELEASE_PLEASE_TOKEN (contents and pull requests: write). Generated projects also need TEMPLATE_SYNC_TOKEN (contents and pull requests: write for the template and the generated repo). Set them with gh secret set.',
   'Finish Project views and built-in workflows in the GitHub UI; Project v2 views and workflows may be UI-only.',
   'Optional: add a custom domain and docs/public/CNAME.',
@@ -693,7 +693,7 @@ function buildDryRunSteps(context) {
         isGenerated
           ? 'TEMPLATE_REPO is set for generated projects.'
           : 'TEMPLATE_REPO is skipped because this repository is the template itself.',
-        'PUBLIC_CF_ANALYTICS_TOKEN is left for the checklist and optional Cloudflare setup.',
+        'PUBLIC_CF_ANALYTICS_TOKEN is unset by default; set it only if cookie-less Cloudflare Web Analytics is wanted.',
       ],
       manualFallback: [],
     },
@@ -1802,7 +1802,7 @@ export async function runSetupGithub(options = {}) {
         ? 'TEMPLATE_REPO is set for generated projects.'
         : 'TEMPLATE_REPO was skipped because this repository is the template itself.',
     );
-    notes.push('PUBLIC_CF_ANALYTICS_TOKEN is left for the checklist and optional Cloudflare setup.');
+    notes.push('PUBLIC_CF_ANALYTICS_TOKEN is unset by default; set it only if cookie-less Cloudflare Web Analytics is wanted.');
 
     const secretNames = isGenerated ? ['RELEASE_PLEASE_TOKEN', 'TEMPLATE_SYNC_TOKEN'] : [];
     for (const secretName of secretNames) {
