@@ -50,7 +50,7 @@ description: カードとプロジェクトバンドルの書き出し、共有�
 
 ### OAuth ブローカー（任意）
 
-静的サイトは既定でファイングレイン トークンを使い、バックエンドを含みません。任意の `@nocturne/oauth-broker` Worker をデプロイする場合、ビルド時に `PUBLIC_OAUTH_BROKER_URL` を設定すると、公開ダイアログに **GitHub で接続** が表示されます。
+静的サイトは既定でファイングレイン トークンを使い、バックエンドを含みません。任意の `@nocturne/oauth-broker` Worker をデプロイする場合、リポジトリ変数 `PUBLIC_OAUTH_BROKER_URL` に Worker のオリジン（例: `https://nocturne-oauth.example.workers.dev`）を設定すると、公開ダイアログに **GitHub で接続** が表示されます。デプロイとプルリクエストのビルドワークフローはこの値をリポジトリ変数から渡し、ローカルビルドでは環境変数として設定できます。未設定のままにするとトークンのみのフローを維持します。
 
 コールバック `https://<broker>/callback`、スコープ `public_repo` で GitHub OAuth App を登録します。Worker には `GITHUB_CLIENT_ID`、`GITHUB_CLIENT_SECRET`、`ALLOWED_ORIGINS` をシークレットまたは環境バインドとして設定し、リポジトリには保存しません。Worker はランダムな state Cookie（HttpOnly、Secure、SameSite=Lax）を使い、コードをサーバー側で交換し、許可された opener origin にだけトークンを postMessage します。トークンは URL やログに現れず、ダイアログ内のメモリまたはこのタブにだけ保持され、ブローカーはトークンを保存しません。デプロイ前に、Worker の組み込み制限に加えて Cloudflare のレート制限ルールを設定し、OAuth App のトークン有効期限を有効にし、`workers/oauth/README.md` の脅威モデルを確認してください。
 

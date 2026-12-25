@@ -50,7 +50,7 @@ If GitHub returns a conflict while writing a file, Nocturne refreshes the file s
 
 ### OAuth broker (optional)
 
-The static site uses fine-grained tokens by default and ships no backend. If you deploy the optional `@nocturne/oauth-broker` worker, set `PUBLIC_OAUTH_BROKER_URL` at build time to show **Connect with GitHub** in the Publish dialog.
+The static site uses fine-grained tokens by default and ships no backend. If you deploy the optional `@nocturne/oauth-broker` worker, set the repository variable `PUBLIC_OAUTH_BROKER_URL` to the Worker origin (for example `https://nocturne-oauth.example.workers.dev`) to show **Connect with GitHub** in the Publish dialog. The deploy and pull request build workflows pass it from repository variables, and local builds can set it as an environment variable. Leave it unset to keep the token-only flow.
 
 Register a GitHub OAuth App with the callback `https://<broker>/callback` and scope `public_repo`. Configure the worker with `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and `ALLOWED_ORIGINS` as secrets or environment bindings, never in the repository. The worker uses a random state cookie (HttpOnly, Secure, SameSite=Lax), exchanges the code server-side and posts the token only to an allowlisted opener origin. The token never appears in a URL or log, stays in memory or this tab in the dialog, and the broker stores no tokens. Add a Cloudflare rate limit rule in front of the worker alongside its built-in per-client limiter, enable token expiration in the OAuth App settings and review the threat model in `workers/oauth/README.md` before deploying.
 
