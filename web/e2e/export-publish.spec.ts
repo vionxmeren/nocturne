@@ -155,10 +155,14 @@ test.describe('export, sharing and publish', () => {
     await expect(page.getByText('Shared project loaded').first()).toBeVisible();
     await expect(page).not.toHaveURL(/#doc=/);
     await expect(page.getByTestId('card-svg').locator('svg')).toBeVisible();
-    const state = await page.evaluate(() => {
-      const raw = JSON.parse(localStorage.getItem('nocturne.projects.v1') ?? '{"projects":[],"activeProjectId":""}');
-      return { count: raw.projects.length, active: raw.activeProjectId, ids: raw.projects.map((project: { id: string }) => project.id) };
-    });
+    const storedState = () =>
+      page.evaluate(() => {
+        const raw = JSON.parse(localStorage.getItem('nocturne.projects.v1') ?? '{"projects":[],"activeProjectId":""}');
+        return { count: raw.projects.length, active: raw.activeProjectId, ids: raw.projects.map((project: { id: string }) => project.id) };
+      });
+    // Persistence is debounced by 200 ms after the import, so wait for the stored copy.
+    await expect.poll(async () => (await storedState()).count).toBe(initialCount + 1);
+    const state = await storedState();
     expect(state.count).toBe(initialCount + 1);
     expect(new Set(state.ids).size).toBe(initialCount + 1);
     expect(state.ids).toContain(state.active);
