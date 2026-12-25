@@ -7,6 +7,7 @@ export * from './text.js';
 export * from './timeline.js';
 export * from './presets.js';
 export * from './remix.js';
+export * from './palette.js';
 export * from './generators.js';
 export * from './config.js';
 export * from './renderCard.js';
