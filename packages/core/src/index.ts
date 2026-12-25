@@ -8,6 +8,7 @@ export * from './timeline.js';
 export * from './presets.js';
 export * from './remix.js';
 export * from './generators.js';
+export * from './config.js';
 export * from './renderCard.js';
 export * from './blocks/index.js';
 export * from './data/index.js';

@@ -1,5 +1,4 @@
 import {
-  Check,
   ChevronDown,
   Download,
   FolderOpen,
@@ -22,7 +21,7 @@ import {
   Volume,
   VolumeX,
 } from '@keyline-icons/react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useI18n } from '@/i18n/provider';
 import { playSound, setSoundEnabled } from '@/lib/sound';
 import { useSoundSettings } from '@/lib/useSoundSettings';
@@ -78,19 +77,20 @@ export function TopBar() {
 
   const sound = useSoundSettings();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const exportTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [exportValue, setExportValue] = useState('export');
-
-  useEffect(() => {
-    return () => {
-      if (exportTimerRef.current) clearTimeout(exportTimerRef.current);
-    };
-  }, []);
 
   const exportItems: ActionSwapItem[] = [
     { id: 'export', label: t('topbar.export'), icon: <Download className="size-4" aria-hidden="true" />, ariaLabel: t('topbar.export') },
-    { id: 'done', label: t('stage.done'), icon: <Check className="size-4" aria-hidden="true" />, ariaLabel: t('stage.done') },
   ];
+
+  const openExport = () => {
+    setModal('export');
+    playSound('open');
+  };
+
+  const openPublish = () => {
+    setModal('publish');
+    playSound('open');
+  };
 
   const handleExport = () => {
     const json = exportProjectJson();
@@ -99,9 +99,6 @@ export function TopBar() {
     if (downloaded) {
       showToast(t('toast.exported'), 'success');
       playSound('success');
-      setExportValue('done');
-      if (exportTimerRef.current) clearTimeout(exportTimerRef.current);
-      exportTimerRef.current = setTimeout(() => setExportValue('export'), 1600);
     }
   };
 
@@ -257,6 +254,14 @@ export function TopBar() {
             {t('topbar.remix')}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={openExport}>
+            <Download className="size-4" aria-hidden="true" />
+            {t('topbar.export')}...
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={openPublish}>
+            <Upload className="size-4" aria-hidden="true" />
+            {t('topbar.publish')}...
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={handleExport}>
             <Download className="size-4" aria-hidden="true" />
             {t('topbar.exportProject')}
@@ -433,15 +438,15 @@ export function TopBar() {
         <div className="hidden sm:block">
           <ActionSwapBlurButton
             items={exportItems}
-            value={exportValue}
+            value="export"
             variant="secondary"
             size="sm"
             cycle={false}
-            onClick={handleExport}
+            onClick={openExport}
             className="h-9"
           />
         </div>
-        <IconButton label={t('topbar.export')} size="sm" className="sm:hidden" onClick={handleExport}>
+        <IconButton label={t('topbar.export')} size="sm" className="sm:hidden" onClick={openExport}>
           <Download className="size-4" aria-hidden="true" />
         </IconButton>
 
@@ -452,14 +457,14 @@ export function TopBar() {
             size="sm"
             className="h-9"
             aria-label={t('topbar.publish')}
-            onClick={() => {
-              showToast(t('topbar.publishSoon'), 'warning');
-              playSound('warning');
-            }}
+            onClick={openPublish}
           >
             {t('topbar.publish')}
           </StatefulButton>
         </div>
+        <IconButton label={t('topbar.publish')} size="sm" className="sm:hidden" onClick={openPublish}>
+          <Upload className="size-4" aria-hidden="true" />
+        </IconButton>
 
         <IconButton
           label={t('inspector.title')}

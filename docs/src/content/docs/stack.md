@@ -10,7 +10,7 @@ The renderer in `packages/core` is pure TypeScript with no DOM or UI dependencie
 
 ## Web
 
-The static site and editor use Astro, React, Tailwind CSS v4 with shadcn conventions, Zustand, Motion, Keyline Icons, UI SFX and fsevents-free client storage. Scroll, text, shader and wave motion on the landing page come from vendored beUI free components. The hero shader uses `@paper-design/shaders-react` under the Apache License 2.0.
+The static site and editor use Astro, React, Tailwind CSS v4 with shadcn conventions, Zustand, Motion, Keyline Icons, UI SFX, fflate for zip bundles, lz-string for share links and browser storage for projects. Scroll, text, shader and wave motion on the landing page come from vendored beUI free components. The hero shader uses `@paper-design/shaders-react` under the Apache License 2.0.
 
 ## Fonts
 

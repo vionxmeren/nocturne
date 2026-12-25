@@ -10,6 +10,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { I18nProvider, useI18n } from '@/i18n/provider';
 import { SPRING_PANEL } from '@/lib/ease';
+import { decodeShareJson, extractShareToken } from '@/lib/share';
 import { cn } from '@/lib/utils';
 import { playSound } from '@/lib/sound';
 import { showToast } from './feedback';
@@ -297,6 +298,34 @@ function EditorShell() {
       quotaWarnedRef.current = false;
     }
   }, [saveStatus, t]);
+
+  // Share links load the encoded project as a new local project and clear the
+  // hash. The hashchange listener also handles pasting a share link into the
+  // address bar of an already open editor tab.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const loadSharedFromHash = () => {
+      const shareToken = extractShareToken(window.location.hash);
+      if (!shareToken) return false;
+      const json = decodeShareJson(shareToken);
+      const state = useEditorStore.getState();
+      if (json && state.importProjectFromJson(json, { freshId: true })) {
+        showToast(t('toast.sharedLoaded'), 'success');
+        playSound('success');
+      } else {
+        showToast(t('toast.shareInvalid'), 'error');
+        playSound('error');
+      }
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+      return true;
+    };
+    loadSharedFromHash();
+    const onHashChange = () => {
+      loadSharedFromHash();
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [t]);
 
   // Landing deep links: ?starter=handle opens the starter flow with the handle
   // prefilled and ?template=id opens that template as a new project.

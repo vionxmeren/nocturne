@@ -10,7 +10,7 @@ Nocturne はオープンソースのツールで作られています。この�
 
 ## Web
 
-静的サイトとエディターは Astro、React、shadcn 規約の Tailwind CSS v4、Zustand、Motion、Keyline Icons、UI SFX を使い、クライアント側ストレージに保存します。ランディングページのスクロール、テキスト、シェーダー、ウェーブの動きは同梱した beUI の無料コンポーネント由来です。ヒーローのシェーダーは Apache License 2.0 の `@paper-design/shaders-react` を使います。
+静的サイトとエディターは Astro、React、shadcn 規約の Tailwind CSS v4、Zustand、Motion、Keyline Icons、UI SFX、zip バンドル用の fflate、共有リンク用の lz-string を使い、プロジェクトをブラウザーに保存します。ランディングページのスクロール、テキスト、シェーダー、ウェーブの動きは同梱した beUI の無料コンポーネント由来です。ヒーローのシェーダーは Apache License 2.0 の `@paper-design/shaders-react` を使います。
 
 ## フォント
 

@@ -49,7 +49,7 @@ import {
 export type SaveStatus = 'saved' | 'saving' | 'error';
 export type LeftTab = 'blocks' | 'layers' | 'templates';
 export type MobilePanel = 'blocks' | 'layers' | 'inspector' | 'timeline' | null;
-export type EditorModal = 'templates' | 'projects' | 'settings' | 'shortcuts' | 'starter' | 'theme' | null;
+export type EditorModal = 'templates' | 'projects' | 'settings' | 'shortcuts' | 'starter' | 'theme' | 'export' | 'publish' | null;
 
 export interface KeyframeRef {
   layerId: string;
@@ -164,7 +164,7 @@ export interface EditorState {
   duplicateProject: (id?: string) => string | null;
   deleteProject: (id?: string) => ProjectsSnapshot | null;
   restoreProjects: (snapshot: ProjectsSnapshot) => void;
-  importProjectFromJson: (json: string) => boolean;
+  importProjectFromJson: (json: string, options?: { freshId?: boolean }) => boolean;
   exportProjectJson: () => string | null;
 
   setActiveCard: (index: number) => void;
@@ -1097,7 +1097,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       schedulePersist();
     },
 
-    importProjectFromJson(json) {
+    importProjectFromJson(json, options) {
       let parsed: unknown;
       try {
         parsed = JSON.parse(json);
@@ -1107,7 +1107,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       const project = parseProjectBackup(parsed);
       if (!project) return false;
       const state = get();
-      if (state.projects.some((item) => item.id === project.id)) {
+      if (options?.freshId || state.projects.some((item) => item.id === project.id)) {
         project.id = `project-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
       }
       set({

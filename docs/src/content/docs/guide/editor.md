@@ -21,6 +21,7 @@ Deep links also work:
 - `/editor/?starter=octocat` opens the starter dialog with the handle prefilled.
 - `/editor/?starter=1` opens the starter dialog without a handle.
 - `/editor/?template=hero` opens that template as a new project.
+- `/editor/#doc=...` opens a shared project as a new local project.
 
 ## Editing basics
 
@@ -35,6 +36,10 @@ Double-click a text-bearing layer to edit its main text on the canvas. Press Esc
 ### Cards and projects
 
 A project holds an ordered set of cards that share one theme, GitHub snapshot and asset map. Use the top-bar chips or the filmstrip to switch cards, and the Layers tab to reorder, duplicate or delete them.
+
+## Export, share and publish
+
+The top-bar **Export** button opens the Cards, Project and Share tabs for SVG, PNG, README snippet, bundle and share-link downloads. The **Publish** button opens the GitHub publish dialog. Both are described in [Publish and share](publish/).
 
 ## Playback and static preview
 

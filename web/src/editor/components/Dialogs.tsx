@@ -22,6 +22,8 @@ import { downloadTextFile, showToast, slugifyFilePart } from '../feedback';
 import { TEMPLATE_META, projectData, projectThemeConfig, templateById, type NocturneProject } from '../project';
 import { activeProjectOf, useEditorStore } from '../store';
 import { useBreakpoint } from '../hooks/useMediaQuery';
+import { ExportDialogContent } from './ExportDialog';
+import { PublishDialogContent } from './PublishDialog';
 import { StarterDialogContent } from './StarterDialog';
 import { TemplateThumb } from './TemplateThumb';
 import { ThemeDialogContent } from './ThemeDialog';
@@ -538,6 +540,8 @@ export function Dialogs() {
     shortcuts: { title: t('shortcuts.title'), className: 'max-w-2xl' },
     starter: { title: t('starter.modalTitle'), subtitle: t('starter.subtitle'), className: 'max-w-3xl' },
     theme: { title: t('theme.modalTitle'), subtitle: t('theme.subtitle'), className: 'max-w-5xl' },
+    export: { title: t('export.modalTitle'), subtitle: t('export.subtitle'), className: 'max-w-5xl' },
+    publish: { title: t('publish.modalTitle'), subtitle: t('publish.subtitle'), className: 'max-w-3xl' },
   };
   const current = modal ? titles[modal] : null;
 
@@ -559,6 +563,8 @@ export function Dialogs() {
       {modal === 'shortcuts' ? <ShortcutsContent /> : null}
       {modal === 'starter' ? <StarterDialogContent /> : null}
       {modal === 'theme' ? <ThemeDialogContent /> : null}
+      {modal === 'export' ? <ExportDialogContent /> : null}
+      {modal === 'publish' ? <PublishDialogContent /> : null}
     </AppModal>
   );
 }
