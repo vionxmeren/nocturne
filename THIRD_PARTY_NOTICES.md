@@ -33,11 +33,13 @@ The files under `web/src/components/beui/` are copied from the free beUI compone
 | `clsx` | 2.1.1 | MIT | Copyright (c) Luke Edwards |
 | `tailwind-merge` | 3.7.3 | MIT | Copyright (c) Dany Castillo |
 | `class-variance-authority` | 0.7.1 | MIT | Copyright (c) Joe Bell |
+| `fflate` | 0.8.4 | MIT | Copyright (c) 2026 Arjun Barrett |
+| `lz-string` | 1.5.0 | MIT | Copyright (c) 2013 pieroxy |
 | `zod` (used by `@nocturne/core`) | 4.1.12 | MIT | Copyright (c) Colin Dunklau and contributors |
 
 ## MIT License text
 
-The following terms apply to beUI, Keyline Icons, Motion, Tailwind CSS, Astro, Starlight, Sitemap, Markdown Remark, marked, React, Zustand, Floating UI, TanStack Virtual, clsx, tailwind-merge, class-variance-authority, zod and the MIT-licensed code in UI SFX.
+The following terms apply to beUI, Keyline Icons, Motion, Tailwind CSS, Astro, Starlight, Sitemap, Markdown Remark, marked, React, Zustand, Floating UI, TanStack Virtual, clsx, tailwind-merge, class-variance-authority, fflate, lz-string, zod and the MIT-licensed code in UI SFX.
 
 ```text
 Permission is hereby granted, free of charge, to any person obtaining a copy

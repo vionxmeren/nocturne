@@ -1,22 +1,46 @@
 ---
 title: Action and CLI
-description: The planned GitHub Action and command line renderer for keeping cards fresh.
+description: The cards config and generated refresh workflow, plus the planned GitHub Action and command line renderer.
 ---
-The GitHub Action and CLI are planned for the automation phase after export and publish. This page records the agreed interface so docs and tests can grow together.
+The Export and Publish dialogs already generate `cards.config.json` and `.github/workflows/cards.yml`. The Action and CLI runtime arrive in the next phase and will read the same config.
 
-## Current state
+## Generated config
 
-The core renderer already accepts a card document, data override, theme override and font mode as pure TypeScript. The Action and CLI packages will wrap that renderer without React, Tailwind or browser APIs.
+```json
+{
+  "version": 1,
+  "project": "cards.nocturne.json",
+  "out": "cards",
+  "mode": "pr",
+  "base": "development",
+  "branch": "feature/cards-update",
+  "cards": [
+    { "name": "Hero", "slug": "hero", "themes": ["dusk", "paper"], "fonts": "embedded" }
+  ]
+}
+```
 
-## Planned Action inputs
+`mode` is `direct` or `pr`. In direct mode `branch` is `null` and the Action commits to `base`. In pull request mode it creates or reuses `branch` and opens a pull request into `base`. `cards.nocturne.json` holds the cards and the GitHub snapshot.
+
+## Generated workflow
+
+`.github/workflows/cards.yml` runs on a daily schedule at 06:17 UTC, on manual dispatch and when the config or project file changes. It checks out the repository with a pinned checkout action and calls `vionxmeren/nocturne@v1` with three inputs:
 
 | Input | Purpose |
 | --- | --- |
-| `github-token` | Token used to fetch the profile and contributions |
-| `config` | Path to the project or cards config |
-| `mode` | `direct` to commit or `pr` to open a pull request |
-| `branch` | Target branch for direct updates |
-| `commit-message` | Override for the generated commit message |
+| `config` | Path to `cards.config.json` |
+| `out` | Output folder for rendered SVG files |
+| `token` | `GITHUB_TOKEN` in direct mode, or `CARDS_TOKEN` with `GITHUB_TOKEN` fallback in pull request mode |
+
+Pull request mode requests contents and pull requests write permission. Direct mode requests contents write only.
+
+## Planned Action overrides
+
+| Input | Purpose |
+| --- | --- |
+| `mode` | Optional override for `direct` or `pr` |
+| `branch` | Optional override for the target or head branch |
+| `commit-message` | Optional commit message override |
 
 ## Planned commands
 
@@ -28,10 +52,10 @@ nocturne preview --config cards.nocturne.json
 
 ## Scheduled refresh
 
-A scheduled workflow will fetch a fresh snapshot, render every card in both themes, compare the output and commit only changed files. Unchanged runs exit without a commit.
+The Action reuses the config written by the editor. It fetches a fresh snapshot, renders every card in both themes, compares the output and commits only changed files. Unchanged runs exit without a commit.
 
 ## Related guides
 
-- [Data and GitHub](data/)
 - [Publish and share](publish/)
+- [Data and GitHub](data/)
 - [FAQ](faq/)

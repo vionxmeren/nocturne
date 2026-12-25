@@ -10,7 +10,7 @@ Nocturne 使用开源工具构建。本页列出 Web 应用中包含的内容，
 
 ## Web
 
-静态站点和编辑器使用 Astro、React、遵循 shadcn 约定的 Tailwind CSS v4、Zustand、Motion、Keyline Icons、UI SFX，并保存在客户端存储中。落地页的滚动、文字、着色器和波浪动效来自内置的 beUI 免费组件。首屏着色器使用 Apache License 2.0 的 `@paper-design/shaders-react`。
+静态站点和编辑器使用 Astro、React、遵循 shadcn 约定的 Tailwind CSS v4、Zustand、Motion、Keyline Icons、UI SFX、用于 zip 项目包的 fflate、用于分享链接的 lz-string，并把项目保存在浏览器中。落地页的滚动、文字、着色器和波浪动效来自内置的 beUI 免费组件。首屏着色器使用 Apache License 2.0 的 `@paper-design/shaders-react`。
 
 ## 字体
 

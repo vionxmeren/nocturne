@@ -24,6 +24,14 @@ Yes. Text layout handles CJK line breaking. Embedded font subsets cover basic La
 
 Exported SVGs use CSS animations and SMIL count-up frames with no scripts. GitHub serves them as images, so animations play passively on load. Use the Static toggle when you need a still card.
 
+## Why does a README show an old card after publishing?
+
+GitHub serves README images through its camo proxy, which caches images. A refreshed or republished SVG can take a while to appear. Renaming the file or waiting for the cache to expire forces a fresh fetch.
+
+## Do share links include my images?
+
+No. Embedded image data is removed from share links because it would make the URL very long. Use the project bundle or a `.nocturne.json` backup when a project contains images.
+
 ## Why do embedded fonts make files larger?
 
 Embedded mode includes base64 WOFF2 subsets for the font families a card actually uses. Switch a card to system font mode when file size matters more than identical rendering everywhere.

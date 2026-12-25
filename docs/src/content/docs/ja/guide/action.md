@@ -1,24 +1,48 @@
 ---
 title: Action と CLI
-description: カードを最新に保つための GitHub Action とコマンドライン実行ツールの計画です。
+description: cards 設定と生成される更新ワークフロー、および予定されている GitHub Action とコマンドライン レンダラーについて説明します。
 ---
-GitHub Action と CLI は、書き出しと公開の後の自動化フェーズで予定されています。このページは、ドキュメントとテストを一緒に育てるための合意済みインターフェースを記録します。
+書き出しと公開ダイアログは既に `cards.config.json` と `.github/workflows/cards.yml` を生成します。Action と CLI の実行部分は次のフェーズで追加され、同じ設定を読み込みます。
 
-## 現在の状態
+## 生成される設定
 
-コアレンダラーはすでにカードドキュメント、データ上書き、テーマ上書き、フォントモードを純粋な TypeScript として受け取ります。Action と CLI パッケージは React、Tailwind、ブラウザ API を使わずにそのレンダラーを包みます。
+```json
+{
+  "version": 1,
+  "project": "cards.nocturne.json",
+  "out": "cards",
+  "mode": "pr",
+  "base": "development",
+  "branch": "feature/cards-update",
+  "cards": [
+    { "name": "Hero", "slug": "hero", "themes": ["dusk", "paper"], "fonts": "embedded" }
+  ]
+}
+```
 
-## 予定している Action 入力
+`mode` は `direct` または `pr` です。直接コミットモードでは `branch` は `null` で、Action は `base` にコミットします。プルリクエストモードでは `branch` を作成または再利用し、`base` へのプルリクエストを開きます。`cards.nocturne.json` にカードと GitHub スナップショットが入ります。
 
-| 入力 | 目的 |
+## 生成されるワークフロー
+
+`.github/workflows/cards.yml` は毎日 06:17 UTC のスケジュール、手動実行、設定ファイルまたはプロジェクトファイルの変更時に実行されます。固定した checkout アクションでリポジトリをチェックアウトし、`vionxmeren/nocturne@v1` を 3 つの入力で呼び出します。
+
+| 入力 | 用途 |
 | --- | --- |
-| `github-token` | プロフィールとコントリビューション取得に使うトークン |
-| `config` | プロジェクトまたはカード設定へのパス |
-| `mode` | コミットする `direct`、プルリクエストを開く `pr` |
-| `branch` | 直接更新の対象ブランチ |
-| `commit-message` | 生成コミットメッセージの上書き |
+| `config` | `cards.config.json` へのパス |
+| `out` | レンダリングした SVG ファイルの出力フォルダー |
+| `token` | 直接コミットモードでは `GITHUB_TOKEN`、プルリクエストモードでは `CARDS_TOKEN` と `GITHUB_TOKEN` のフォールバック |
 
-## 予定しているコマンド
+プルリクエストモードは contents と pull requests の書き込み権限を要求します。直接コミットモードは contents の書き込みのみ要求します。
+
+## 予定されている Action の上書き入力
+
+| 入力 | 用途 |
+| --- | --- |
+| `mode` | `direct` または `pr` の任意の上書き |
+| `branch` | 対象またはヘッドブランチの任意の上書き |
+| `commit-message` | コミットメッセージの任意の上書き |
+
+## 予定されているコマンド
 
 ```sh
 nocturne render --config cards.nocturne.json --out cards
@@ -26,12 +50,12 @@ nocturne fetch --user octocat --out snapshot.json
 nocturne preview --config cards.nocturne.json
 ```
 
-## 定期更新
+## 定期的な更新
 
-スケジュールされたワークフローは新しいスナップショットを取得し、すべてのカードを両テーマで描画し、出力を比較して変更されたファイルだけをコミットします。変更がない実行はコミットせず終了します。
+Action はエディターが書き出した設定を再利用します。新しいスナップショットを取得し、すべてのカードを両方のテーマでレンダリングし、出力を比較して変更されたファイルだけをコミットします。変更のない実行はコミットせずに終了します。
 
 ## 関連ガイド
 
-- [データと GitHub](data/)
 - [公開と共有](publish/)
-- [よくある質問](faq/)
+- [データと GitHub](data/)
+- [FAQ](faq/)
