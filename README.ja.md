@@ -4,97 +4,115 @@
 [![Docs](https://github.com/vionxmeren/nocturne/actions/workflows/deploy-site.yml/badge.svg?branch=production)](https://github.com/vionxmeren/nocturne/actions/workflows/deploy-site.yml)
 [![Release](https://img.shields.io/github/v/release/vionxmeren/nocturne?style=flat-square&label=release&color=404040)](https://github.com/vionxmeren/nocturne/releases)
 [![License](https://img.shields.io/github/license/vionxmeren/nocturne?style=flat-square&color=404040)](LICENSE)
-[![Last commit](https://img.shields.io/github/last-commit/vionxmeren/nocturne?style=flat-square&label=last%20commit&color=404040)](https://github.com/vionxmeren/nocturne/commits/production)
-[![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20%E6%97%A5%E6%9C%AC%E8%AA%9E%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-404040?style=flat-square&labelColor=0a0a0a)](CONTRIBUTING.ja.md#translations)
+[![i18n](https://img.shields.io/badge/i18n-EN%20%7C%20%E6%97%A5%E6%9C%AC%E8%AA%9E%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-404040?style=flat-square&labelColor=0a0a0a)](CONTRIBUTING.ja.md)
 [![Conventional Commits](https://img.shields.io/badge/commits-Conventional-404040?style=flat-square&labelColor=0a0a0a)](https://www.conventionalcommits.org/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-404040?style=flat-square&labelColor=0a0a0a)](CONTRIBUTING.ja.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/src/banner-dark.svg">
-  <img src="assets/brand/src/banner-light.svg" alt="Prelude: すべてのリポジトリを正しい音色で始めましょう。" width="100%">
+  <img src="assets/brand/src/banner-light.svg" alt="Nocturne: 自らを紡ぐカード。" width="100%">
 </picture>
 
 # Nocturne
 
-Procedural profile-card studio: design and export animated SVG GitHub cards.
+プロシージャルなプロフィールカード スタジオ。ライブの GitHub データから、自己完結型の SVG GitHub README カードをデザイン、アニメーション、書き出しできます。バックエンドもアカウントも不要で、プロフィールを見る人にビルド手順は要りません。
 
-## 得られるもの
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="cards/hero-dusk.svg">
+  <source media="(prefers-color-scheme: light)" srcset="cards/hero-paper.svg">
+  <img src="cards/hero-paper.svg" alt="Moon Haze マークと GitHub プロフィールを表示した Nocturne ヒーロー カード" width="100%">
+</picture>
 
-Nocturne は、多くの新しいプロジェクトが手動で追加する要素をあらかじめ組み込んだリポジトリテンプレートです。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="cards/stats-panel-dusk.svg">
+  <source media="(prefers-color-scheme: light)" srcset="cards/stats-panel-paper.svg">
+  <img src="cards/stats-panel-paper.svg" alt="Nocturne コントリビューション概要カード" width="49.5%">
+</picture><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="cards/heatmap-dusk.svg">
+  <source media="(prefers-color-scheme: light)" srcset="cards/heatmap-paper.svg">
+  <img src="cards/heatmap-paper.svg" alt="Nocturne コントリビューション ヒートマップ カード" width="49.5%">
+</picture>
 
-- **デフォルトで三言語対応。** コミュニティヘルスファイル、ガイド、ドキュメントサイトは英語、日本語、简体中文で提供され、CI でブロッキングの整合性チェックが実行されます。
-- **GitHub コラボレーション層。** YAML の Issue フォーム、プルリクエストテンプレート、Discussion フォーム、23 個のラベル体系、公開 Projects v2 ボードの設計が含まれます。
-- **保守しやすい自動化。** CI リンティング、リンクチェック、依存関係レビュー、OpenSSF Scorecard、Lighthouse の予算、release-please、Dependabot、stale ボットと welcome ボット、テンプレート同期が含まれます。
-- **ドキュメントサイト付き。** 検索、翻訳、サイトマップ、`llms.txt`、自動生成されるリリースページ、Cloudflare Web Analytics に対応した Astro Starlight を備えています。
-- **オリジナルのモノクロブランドキット。** 手書きの SVG マーク、バナー、ファビコン、ソーシャルプレビューを収録し、PNG 書き出しもコミットされています。
-- **パーソナライズ機能を内蔵。** `npm run init` がプレースホルダーを置換し、テンプレート専用ブロックを削除し、リリース状態をリセットします。`npm run setup:github` が GitHub CLI でリポジトリ設定を行います。
+上のカードは、このリポジトリの Action がライブ データから生成しています。
 
-## クイックスタート
+## Nocturne とは
 
-### このテンプレートを使う
+Nocturne はブラウザーで動くカード スタジオと、カードを新鮮に保つ自動化のセットです。
 
-1. **Use this template** をクリックし、**Create a new repository** を選択します。
-2. 新しいリポジトリをクローンします。
-3. `npm install` を実行します。
-4. `npm run init` を実行してプロンプトに答えます。スクリプトで設定する場合は、`--name`、`--title`、`--owner`、`--description`、`--email`、`--year` などのフラグを渡します。
-5. ロックファイルに新しいパッケージ名が反映されるよう、もう一度 `npm install` を実行します。
-6. `npm run setup:github -- --dry-run` で予定されている設定を確認し、`npm run setup:github -- --yes` で適用します。
-7. [`TEMPLATE_CHECKLIST.ja.md`](TEMPLATE_CHECKLIST.ja.md) の手順を進めます。チェックリストはセットアップの参考として残してください。
+- **3 ペイン エディター。** レイヤーのドラッグ、リサイズ、回転、スナップ、インライン テキスト編集、レイヤー順序の変更、選択範囲の整列、最大 150 ステップの元に戻すとやり直しができます。
+- **本格的なキーフレーム タイムライン。** 不透明度、位置、スケール、回転、塗り、カウントアップを、イージング、プリセット、スクラブ、ループ、速度調整、静止画ツインでアニメーションできます。
+- **Dusk と Paper のテーマ。** テーマ トークンを編集してコントラストをライブ確認し、両テーマをペアで書き出せます。フォント埋め込みサブセットで SVG をどこでも同じ見た目に保ち、システム フォント モードでサイズを抑えられます。
+- **ライブ GitHub データ。** REST と GraphQL で公開プロフィールを読み込み、6 時間キャッシュするか、同梱のサンプル データを使えます。名前、自己紹介、リポジトリ、スター、コントリビューションの連続記録などにレイヤーをバインドできます。
+- **書き出しと共有。** アニメーションまたは静止画の SVG、2 倍 PNG、幅 100% または 33.333% 行向けの README スニペット、プロジェクト zip、圧縮した共有リンクをダウンロードできます。
+- **GitHub に公開。** ファイングレイン トークンを確認し、カード、設定、ワークフローを直接またはプルリクエスト経由で書き込み、ファイルごとのレポートを確認できます。トークンはメモリまたはセッション ストレージだけに保持されます。
+- **Action と CLI。** スケジュールでカードを更新し、変更された SVG だけを 1 つのアトミックなコミットでコミットし、自動マージなしでプルリクエストを開き、`nocturne` でローカルにレンダリングやプレビューができます。
+- **3 言語とプライバシー。** 英語、日本語、簡体字中国語が一緒に提供されます。プロジェクトはブラウザー内に残ります。
 
-### ドキュメントサイトを編集する
+## クイック スタート
+
+### ホスト版のアプリを開く
+
+- **ランディングとギャラリー:** <https://vionxmeren.github.io/nocturne/>
+- **エディター:** <https://vionxmeren.github.io/nocturne/editor/>
+- **ドキュメント:** <https://vionxmeren.github.io/nocturne/docs/>
+
+ランディング ページで GitHub ユーザー名を入力すると、スターター フローが入力済みで開きます。エディターに直接移動することもできます。
+
+### ローカルで実行
 
 ```sh
-npm run docs:dev      # local docs server
-npm run docs:build    # static build into docs/dist
-npm run docs:preview  # preview the built site
+npm install
+npm run web:dev
+npm run cli:build
+nocturne render --config cards.config.json
 ```
 
-### よく使うスクリプト
+- `npm run site:build` はランディング ページ、エディター、ドキュメントを `web/dist` にビルドします。
+- `npm run check` は Markdown と翻訳のチェック、トークンとフォントのチェック、型チェック、単体テスト、サイト ビルド、バンドル サイズ予算を実行します。
+- `nocturne render`、`nocturne fetch`、`nocturne preview` は `packages/cli` にあります。
 
-| スクリプト | 内容 |
-| --- | --- |
-| `npm run docs:dev` | Astro Starlight の開発サーバーを起動する |
-| `npm run docs:build` | ドキュメントサイトを `docs/dist` にビルドする |
-| `npm run docs:preview` | ビルド済みのドキュメントサイトをプレビューする |
-| `npm run lint:md` | Markdown と MDX ファイルをリントする |
-| `npm run brand:export` | ブランドの PNG 書き出しを生成し、ドキュメント側のコピーを更新する |
-| `npm run init` | 生成したプロジェクトをパーソナライズする |
-| `npm run setup:github` | `gh` でリポジトリ設定を行う（デフォルトはドライラン） |
-| `npm run check` | プルリクエスト前に実行するローカルチェックを実行する |
+### カードを更新する
+
+エディターで **書き出し** または **公開** を開きます。プロジェクト タブと公開ダイアログは `cards.config.json`、`cards.nocturne.json`、`.github/workflows/cards.yml` を生成します。Action `vionxmeren/nocturne@v1` は新しいデータを取得し、設定されたすべてのカードをレンダリングして、変更されたファイルだけを 1 つのコミットでコミットします。変更のない実行はコミットを作成しません。プルリクエスト モードは保護されたブランチで動作し、自動マージを有効にしません。
+
+## スクリーンショット
+
+### スタジオ
+
+![レイヤー パネル、ライブ カード ステージ、インスペクター、タイムラインを表示した Nocturne エディター](assets/readme/editor-desktop.png)
+
+### ランディングとギャラリー
+
+![ライブ ヒーロー カードと GitHub ユーザー名フォームを表示した Nocturne ランディング ページ](assets/readme/landing-desktop.png)
+
+![カテゴリ タブとライブ カード プレビューを表示した Nocturne テンプレート ギャラリー](assets/readme/gallery-desktop.png)
+
+### 書き出しダイアログ
+
+![SVG、PNG、README スニペットのオプションを表示した Nocturne 書き出しダイアログ](assets/readme/export-dialog.png)
+
+### 電話レイアウト
+
+<img src="assets/readme/editor-phone.png" alt="ツール レール、ライブ キャンバス、下部ドックを表示した電話の Nocturne エディター" width="260">
 
 ## ドキュメント
 
-- **ドキュメントサイト:** `https://vionxmeren.github.io/nocturne/`
-- **ソース:** [`docs/`](docs/)
-- **はじめに:** [はじめる](https://vionxmeren.github.io/nocturne/getting-started/) · [コントリビューションガイド](https://vionxmeren.github.io/nocturne/contributing/) · [翻訳](https://vionxmeren.github.io/nocturne/translations/)
-- **標準:** [コミット](https://vionxmeren.github.io/nocturne/standards/commits/) · [Markdown とファイル](https://vionxmeren.github.io/nocturne/standards/markdown-and-files/) · [バージョニング](https://vionxmeren.github.io/nocturne/standards/versioning/) · [アクセシビリティ](https://vionxmeren.github.io/nocturne/standards/accessibility/)
-- **テンプレートハンドブック:** [概要](https://vionxmeren.github.io/nocturne/handbook/overview/) · [カスタマイズ](https://vionxmeren.github.io/nocturne/handbook/customize/) · [GitHub 設定](https://vionxmeren.github.io/nocturne/handbook/github-settings/) · [プロジェクトボード](https://vionxmeren.github.io/nocturne/handbook/project-board/) · [テンプレート同期](https://vionxmeren.github.io/nocturne/handbook/template-sync/) · [FAQ](https://vionxmeren.github.io/nocturne/handbook/faq/)
+- [製品ガイド](https://vionxmeren.github.io/nocturne/docs/ja/)：エディター、ブロック、テーマ、データ、公開、Action、CLI。
+- [エディター ガイド](https://vionxmeren.github.io/nocturne/docs/ja/guide/editor/)
+- [ブロック リファレンス](https://vionxmeren.github.io/nocturne/docs/ja/guide/blocks/)
+- [テーマとタイポグラフィ](https://vionxmeren.github.io/nocturne/docs/ja/guide/themes/)
+- [公開と共有](https://vionxmeren.github.io/nocturne/docs/ja/guide/publish/)
+- [Action と CLI](https://vionxmeren.github.io/nocturne/docs/ja/guide/action/)
+- [スタックとクレジット](https://vionxmeren.github.io/nocturne/docs/ja/stack/)
 
 ## コントリビューション
 
-コントリビューションを歓迎します。プルリクエストを作成する前に [`CONTRIBUTING.ja.md`](CONTRIBUTING.ja.md) をお読みください。要点は次のとおりです。
-
-- 4 種類のブランチ運用に従ってください。フィーチャーブランチは `development` を対象とし、ホットフィックスは `production` を対象とし、リリースは `development` から `production` へ進みます。
-- コミットとプルリクエストのタイトルには Conventional Commits を使用してください。
-- 文章を変更するときは、英語、日本語、简体中文を同時に更新してください。
-- プルリクエストは小さく、一つの目的に絞ってください。
-
-参加することで、[`CODE_OF_CONDUCT.ja.md`](CODE_OF_CONDUCT.ja.md) に従うことに同意したものとみなされます。セキュリティ報告には [`SECURITY.ja.md`](SECURITY.ja.md) を使用し、公開 Issue は作成しないでください。質問やサポートについては [`SUPPORT.ja.md`](SUPPORT.ja.md) を参照してください。
-
-## 翻訳
-
-- **English:** [README](README.md) · [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Support](SUPPORT.md) · [Accessibility](ACCESSIBILITY.md) · [Governance](GOVERNANCE.md)
-- **日本語:** [README](README.ja.md) · [CONTRIBUTING](CONTRIBUTING.ja.md) · [行動規範](CODE_OF_CONDUCT.ja.md) · [セキュリティ](SECURITY.ja.md) · [サポート](SUPPORT.ja.md) · [アクセシビリティ](ACCESSIBILITY.ja.md) · [ガバナンス](GOVERNANCE.ja.md)
-- **简体中文:** [README](README.zh-CN.md) · [贡献指南](CONTRIBUTING.zh-CN.md) · [行为准则](CODE_OF_CONDUCT.zh-CN.md) · [安全](SECURITY.zh-CN.md) · [支持](SUPPORT.zh-CN.md) · [无障碍](ACCESSIBILITY.zh-CN.md) · [治理](GOVERNANCE.zh-CN.md)
-
-英語が正となる情報源です。翻訳は同じ構造に従い、CI でチェックされます。
+コントリビューションを歓迎します。[`CONTRIBUTING.ja.md`](CONTRIBUTING.ja.md) を読み、4 ブランチ運用（`production`、`development`、`feature/*`、`hotfix/*`）に従い、Conventional Commits を使い、英語、日本語、簡体字中国語を一緒に更新してください。参加すると [`CODE_OF_CONDUCT.ja.md`](CODE_OF_CONDUCT.ja.md) に同意したことになります。質問とサポートは [`SUPPORT.ja.md`](SUPPORT.ja.md) を参照してください。
 
 ## セキュリティ
 
-セキュリティ脆弱性を公開 Issue で報告しないでください。リポジトリの **Security** タブから GitHub の非公開脆弱性報告を使用するか、[`SECURITY.ja.md`](SECURITY.ja.md) を読んで対象範囲、対応期間、セーフハーバーを確認してください。
+セキュリティの脆弱性を公開 Issue で報告しないでください。リポジトリの **Security** タブから GitHub のプライベート脆弱性報告を使うか、範囲、期間、セーフ ハーバーについて [`SECURITY.ja.md`](SECURITY.ja.md) を読んでください。
 
 ## ライセンス
 
-MIT ライセンスです。[`LICENSE`](LICENSE) を参照してください。
-
-[Prelude](https://github.com/vionxmeren/prelude) で生成。
+MIT。[`LICENSE`](LICENSE) を参照してください。[Prelude](https://github.com/vionxmeren/prelude) から始まりました。
