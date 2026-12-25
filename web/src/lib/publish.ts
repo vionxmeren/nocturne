@@ -18,6 +18,7 @@ export type PublishErrorCode =
   | 'branch_invalid'
   | 'same_branch'
   | 'no_files'
+  | 'oauth'
   | 'unknown';
 
 export class GitHubPublishError extends Error {

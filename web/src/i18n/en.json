@@ -940,6 +940,11 @@
     "statusUnchanged": "Unchanged",
     "statusFailed": "Failed",
     "partialWarning": "Some files failed. Review the report below.",
-    "prError": "Files were written, but the pull request could not be opened: {message}"
+    "prError": "Files were written, but the pull request could not be opened: {message}",
+    "oauthConnect": "Connect with GitHub",
+    "oauthWaiting": "Waiting for GitHub...",
+    "oauthConnected": "GitHub sign-in complete",
+    "oauthFailed": "GitHub sign-in failed: {message}",
+    "oauthHint": "Uses the optional OAuth broker. The token is kept in memory or this tab only; it is never stored in project files."
   }
 }
