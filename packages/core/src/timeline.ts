@@ -1,7 +1,8 @@
 import { formatNumber } from './text.js';
-import type { Easing, Keyframe, LayerMotion, MotionProperty, MotionTrack } from './types.js';
+import type { Easing, Keyframe, LayerMotion, MotionPath, MotionProperty, MotionTrack } from './types.js';
 
 export type CssMotionProperty = Exclude<MotionProperty, 'countUp'>;
+export type MotionWrapperProperty = CssMotionProperty | 'path';
 
 export interface MotionCompileOptions {
   duration: number;
@@ -13,7 +14,7 @@ export interface MotionCompileOptions {
 }
 
 export interface CompiledMotionTrack {
-  property: CssMotionProperty;
+  property: MotionWrapperProperty;
   animationName: string;
   className: string;
   baseStyle: string;
@@ -38,6 +39,7 @@ export interface CompiledMotion {
 }
 
 const WRAPPER_ORDER: CssMotionProperty[] = ['fill', 'opacity', 'x', 'y', 'scale', 'rotate'];
+const FULL_WRAPPER_ORDER: MotionWrapperProperty[] = ['fill', 'opacity', 'x', 'y', 'path', 'scale', 'rotate'];
 
 function parseCubicBezier(easing: Easing): [number, number, number, number] | null {
   if (easing === 'ease') return [0.25, 0.1, 0.25, 1];
@@ -92,6 +94,26 @@ export function evaluateNumericTrack(track: MotionTrack, time: number): number {
     }
   }
   return Number(last.v);
+}
+
+export function evaluateMotionPath(path: MotionPath | undefined, time: number): { x: number; y: number } {
+  const points = path?.points ?? [];
+  const first = points[0];
+  if (!first) return { x: 0, y: 0 };
+  if (time <= first.t || points.length === 1) return { x: first.x, y: first.y };
+  const last = points[points.length - 1]!;
+  if (time >= last.t) return { x: last.x, y: last.y };
+  for (let index = 0; index < points.length - 1; index += 1) {
+    const a = points[index]!;
+    const b = points[index + 1]!;
+    if (time >= a.t && time <= b.t) {
+      const span = b.t - a.t;
+      const progress = span === 0 ? 1 : (time - a.t) / span;
+      const eased = applyEasing(a.ease, progress);
+      return { x: a.x + (b.x - a.x) * eased, y: a.y + (b.y - a.y) * eased };
+    }
+  }
+  return { x: last.x, y: last.y };
 }
 
 export function evaluateTrackValue(track: MotionTrack, time: number): number | string {
@@ -202,14 +224,45 @@ export function compileCountUp(
   return { frames, finalValue, smil };
 }
 
+function compilePathTrack(path: MotionPath, options: MotionCompileOptions): CompiledMotionTrack {
+  const { duration, loop, prefix, layerId } = options;
+  const safeId = normalizeLayerId(layerId);
+  const animationName = `${prefix}-${safeId}-path-kf`;
+  const className = `${prefix}-${safeId}-path`;
+  const finalPoint = evaluateMotionPath(path, duration);
+  const baseStyle = `transform: translate(${formatNumber(finalPoint.x)}px, ${formatNumber(finalPoint.y)}px)`;
+  const steps = Math.max(2, Math.min(240, Math.ceil(duration * 24)));
+  const blocks: string[] = [];
+  for (let step = 0; step <= steps; step += 1) {
+    const time = step === steps ? duration : (step / steps) * duration;
+    const point = evaluateMotionPath(path, time);
+    blocks.push(
+      `  ${formatPercent((time / duration) * 100)} { transform: translate(${formatNumber(point.x)}px, ${formatNumber(point.y)}px); }`,
+    );
+  }
+  const iterations = loop ? 'infinite' : '1';
+  const keyframesCss = `@keyframes ${animationName} {\n${blocks.join('\n')}\n}`;
+  const ruleCss = `.${className} { animation: ${animationName} ${formatNumber(duration)}s linear 0s ${iterations} both; }`;
+  const reducedCss = `@media (prefers-reduced-motion: reduce) { .${className} { animation: none !important; } }`;
+  return {
+    property: 'path',
+    animationName,
+    className,
+    baseStyle,
+    css: `${keyframesCss}\n${ruleCss}\n${reducedCss}`,
+  };
+}
+
 export function compileMotion(motion: LayerMotion | undefined, options: MotionCompileOptions): CompiledMotion {
-  if (!motion || motion.tracks.length === 0) return { css: '', wrappers: [] };
+  const tracks = motion?.tracks ?? [];
+  const path = motion?.path;
+  if (!motion || (tracks.length === 0 && (!path || path.points.length < 2))) return { css: '', wrappers: [] };
   const wrappers: CompiledMotionTrack[] = [];
   let countUp: CountUpCompilation | undefined;
   const cssParts: string[] = [];
 
   for (const property of WRAPPER_ORDER) {
-    const track = motion.tracks.find((candidate) => candidate.property === property);
+    const track = tracks.find((candidate) => candidate.property === property);
     if (!track) continue;
     if (options.static) {
       const safeId = normalizeLayerId(options.layerId);
@@ -229,7 +282,27 @@ export function compileMotion(motion: LayerMotion | undefined, options: MotionCo
     cssParts.push(compiled.css);
   }
 
-  const countUpTrack = motion.tracks.find((candidate) => candidate.property === 'countUp');
+  if (path && path.points.length >= 2) {
+    const safeId = normalizeLayerId(options.layerId);
+    if (options.static) {
+      const finalPoint = evaluateMotionPath(path, options.duration);
+      wrappers.push({
+        property: 'path',
+        animationName: `${options.prefix}-${safeId}-path-kf`,
+        className: `${options.prefix}-${safeId}-path`,
+        baseStyle: `transform: translate(${formatNumber(finalPoint.x)}px, ${formatNumber(finalPoint.y)}px)`,
+        css: '',
+      });
+    } else {
+      const compiledPath = compilePathTrack(path, options);
+      wrappers.push(compiledPath);
+      cssParts.push(compiledPath.css);
+    }
+  }
+
+  wrappers.sort((a, b) => FULL_WRAPPER_ORDER.indexOf(a.property) - FULL_WRAPPER_ORDER.indexOf(b.property));
+
+  const countUpTrack = tracks.find((candidate) => candidate.property === 'countUp');
   if (countUpTrack) {
     countUp = compileCountUp(countUpTrack, { duration: options.duration, static: options.static });
   }

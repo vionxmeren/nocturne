@@ -263,7 +263,18 @@
     "collapseLayer": "レイヤーのトラックを閉じる",
     "expandLayer": "レイヤーのトラックを開く",
     "addKeyAtPlayhead": "再生位置にキーフレームを追加または選択",
-    "keyTime": "時刻"
+    "keyTime": "時刻",
+    "motionPath": "???????",
+    "addPath": "??????????",
+    "removePath": "?????",
+    "pathPoint": "???? {index}",
+    "pathTime": "??",
+    "addPoint": "???????",
+    "removePoint": "???????",
+    "curveX1": "??? x1",
+    "curveY1": "??? y1",
+    "curveX2": "??? x2",
+    "curveY2": "??? y2"
   },
   "stage": {
     "canvasLabel": "カードキャンバス",

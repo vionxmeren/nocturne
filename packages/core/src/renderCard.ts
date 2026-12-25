@@ -63,6 +63,7 @@ function maxKeyTime(layers: Layer[]): number {
     for (const track of layer.motion?.tracks ?? []) {
       for (const key of track.keys) max = Math.max(max, key.t);
     }
+    for (const point of layer.motion?.path?.points ?? []) max = Math.max(max, point.t);
   }
   return max;
 }

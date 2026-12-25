@@ -61,9 +61,38 @@ export const motionTrackSchema = z
     }
   });
 
-export const layerMotionSchema = z.strictObject({
-  tracks: z.array(motionTrackSchema).min(1).max(12),
+export const motionPathPointSchema = z.strictObject({
+  t: z.number().min(0).max(120),
+  x: z.number().finite().min(-10000).max(10000),
+  y: z.number().finite().min(-10000).max(10000),
+  ease: easingSchema.optional(),
 });
+
+export const motionPathSchema = z
+  .strictObject({
+    points: z.array(motionPathPointSchema).min(2).max(60),
+  })
+  .superRefine((path, ctx) => {
+    let previous = -1;
+    for (let index = 0; index < path.points.length; index += 1) {
+      const point = path.points[index]!;
+      if (point.t < previous) {
+        ctx.addIssue({ code: 'custom', path: ['points', index, 't'], message: 'Path points must be ordered by time' });
+      }
+      previous = point.t;
+    }
+  });
+
+export const layerMotionSchema = z
+  .strictObject({
+    tracks: z.array(motionTrackSchema).max(12),
+    path: motionPathSchema.optional(),
+  })
+  .superRefine((motion, ctx) => {
+    if (motion.tracks.length === 0 && !motion.path) {
+      ctx.addIssue({ code: 'custom', path: ['tracks'], message: 'Motion requires at least one track or a path' });
+    }
+  });
 
 const layerBase = {
   id: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/, 'Layer ids use letters, digits, dash or underscore'),
@@ -405,6 +434,17 @@ export const cardDocSchema = z
               ctx.addIssue({
                 code: 'custom',
                 path: ['layers', index, 'motion', 'tracks', trackIndex, 'keys', keyIndex, 't'],
+                message: `Keyframe time exceeds timeline duration (${duration}s)`,
+              });
+            }
+          }
+        }
+        if (layer.motion.path) {
+          for (let pointIndex = 0; pointIndex < layer.motion.path.points.length; pointIndex += 1) {
+            if (layer.motion.path.points[pointIndex]!.t > duration) {
+              ctx.addIssue({
+                code: 'custom',
+                path: ['layers', index, 'motion', 'path', 'points', pointIndex, 't'],
                 message: `Keyframe time exceeds timeline duration (${duration}s)`,
               });
             }

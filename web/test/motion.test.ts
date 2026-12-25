@@ -5,6 +5,8 @@ import {
   FILL_COLOR_TOKENS,
   MOTION_PROPERTIES,
   baseMotionValue,
+  bezierOf,
+  bezierString,
   clampMotionValue,
   currentTrackValue,
   easingLabelKey,
@@ -28,6 +30,10 @@ describe('timeline motion helpers', () => {
     expect(easingLabelKey('ease-out')).toBe('easing.easeOut');
     expect(easingLabelKey('cubic-bezier(0.16, 1, 0.3, 1)')).toBe('easing.smooth');
     expect(easingLabelKey('cubic-bezier(0.1, 0.2, 0.3, 0.4)' as never)).toBe('easing.custom');
+    expect(bezierOf('ease-out')).toEqual([0, 0, 0.58, 1]);
+    expect(bezierOf('cubic-bezier(0.16, 1, 0.3, 1)')).toEqual([0.16, 1, 0.3, 1]);
+    expect(bezierString([0.16, 1, 0.3, 1])).toBe('cubic-bezier(0.16, 1, 0.3, 1)');
+    expect(bezierString([2, 9, -1, -9])).toBe('cubic-bezier(1, 5, 0, -5)');
     expect(FILL_COLOR_TOKENS).toContain('accent');
     expect(FILL_COLOR_TOKENS).toContain('text');
   });
@@ -75,6 +81,12 @@ describe('timeline motion helpers', () => {
       ],
     };
     expect(timelineDurationOf(doc)).toBe(2.5);
+    const pathDoc: CardDoc = {
+      ...doc,
+      timeline: { duration: 2, loop: false },
+      layers: [{ ...badge, motion: { tracks: [], path: { points: [{ t: 0, x: 0, y: 0 }, { t: 3.5, x: 40, y: -20 }] } } }],
+    };
+    expect(timelineDurationOf(pathDoc)).toBe(3.5);
     expect(timelineDurationOf({ ...doc, timeline: { duration: 6, loop: true } })).toBe(6);
     expect(formatTime(1.234)).toBe('1.23s');
     expect(formatMotionValue(0.5)).toBe('0.5');
