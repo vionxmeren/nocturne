@@ -551,6 +551,9 @@ test('dry-run prints the full plan without mutating or prompting for secrets', a
     assert.match(output, /Cloudflare Pages/);
     assert.match(output, /social preview/);
     assert.match(output, /PUBLIC_CF_ANALYTICS_TOKEN/);
+    assert.match(output, /PUBLIC_OAUTH_BROKER_URL/);
+    assert.match(output, /workers\/oauth/);
+    assert.match(output, /Connect with GitHub/);
     assert.match(output, /Settings -> Copilot/);
     assert.match(output, /Settings -> Planning -> Agent suggestions for issues: set the automation level to Full automation/);
     assert.match(output, /Settings -> Security and quality -> Advanced Security -> Private vulnerability reporting/);
@@ -565,6 +568,17 @@ test('dry-run prints the full plan without mutating or prompting for secrets', a
     assert.doesNotMatch(output, /super-secret/);
   } finally {
     await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+test('site workflows pass the optional OAuth broker URL from repository variables', async () => {
+  const root = path.resolve(path.dirname(SCRIPT_PATH), '..');
+  for (const rel of ['.github/workflows/deploy-site.yml', '.github/workflows/docs-pr.yml']) {
+    const content = await fs.readFile(path.join(root, rel), 'utf8');
+    assert.ok(
+      content.includes('PUBLIC_OAUTH_BROKER_URL: ${{ vars.PUBLIC_OAUTH_BROKER_URL }}'),
+      `${rel} does not pass PUBLIC_OAUTH_BROKER_URL from repository variables`,
+    );
   }
 });
 
