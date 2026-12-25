@@ -22,8 +22,13 @@ import {
   BINDING_SUGGESTIONS,
   LAYER_TYPES,
   createDefaultLayer,
+  descendantIds,
+  directChildren,
+  expandSelectionWithDescendants,
+  isDescendant,
   layersTopDown,
   orderedLayers,
+  syncGroupBounds,
   uniqueLayerId,
 } from './layerDefaults';
 import { baseMotionValue, clampMotionValue, MOTION_PROPERTIES, roundTime, timelineDurationOf } from './motion';
@@ -197,6 +202,9 @@ export interface EditorState {
   setSelectionOpacity: (opacity: number) => void;
   alignSelection: (edge: 'left' | 'centerX' | 'right' | 'top' | 'centerY' | 'bottom') => void;
   distributeSelection: (axis: 'x' | 'y') => void;
+  groupLayers: (ids?: string[]) => string | null;
+  ungroupLayers: (ids?: string[]) => number;
+  setLayerParent: (layerId: string, parentId: string | null) => boolean;
 
   undo: () => boolean;
   redo: () => boolean;
@@ -262,7 +270,20 @@ export function layerUiStateOf(project: NocturneProject, cardName: string, layer
 
 export function visibleLayers(card: CardDoc, project: NocturneProject): Layer[] {
   const state = project.layerState[card.name] ?? {};
-  return orderedLayers(card).filter((layer) => state[layer.id]?.hidden !== true);
+  const hidden = new Set(Object.entries(state).filter(([, value]) => value.hidden === true).map(([id]) => id));
+  const byId = new Map(card.layers.map((layer) => [layer.id, layer]));
+  const isVisible = (layer: Layer): boolean => {
+    let current: Layer | undefined = layer;
+    const seen = new Set<string>();
+    while (current) {
+      if (hidden.has(current.id)) return false;
+      if (!current.parentId || seen.has(current.parentId)) break;
+      seen.add(current.parentId);
+      current = byId.get(current.parentId);
+    }
+    return true;
+  };
+  return orderedLayers(card).filter(isVisible);
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -313,6 +334,28 @@ function getLayerOrThrow(card: CardDoc, layerId: string): Layer {
   return layer;
 }
 
+function translateTree(card: CardDoc, layerId: string, dx: number, dy: number): void {
+  const ids = new Set([layerId, ...descendantIds(card, layerId)]);
+  for (const layer of card.layers) {
+    if (!ids.has(layer.id)) continue;
+    layer.x = Math.round((layer.x + dx) * 100) / 100;
+    layer.y = Math.round((layer.y + dy) * 100) / 100;
+  }
+}
+
+function scaleTreeToBounds(card: CardDoc, layerId: string, from: { x: number; y: number; w: number; h: number }, to: { x: number; y: number; w: number; h: number }): void {
+  const scaleX = to.w / Math.max(1, from.w);
+  const scaleY = to.h / Math.max(1, from.h);
+  const ids = new Set([layerId, ...descendantIds(card, layerId)]);
+  for (const layer of card.layers) {
+    if (!ids.has(layer.id)) continue;
+    layer.x = Math.round((to.x + (layer.x - from.x) * scaleX) * 100) / 100;
+    layer.y = Math.round((to.y + (layer.y - from.y) * scaleY) * 100) / 100;
+    layer.w = Math.max(4, Math.round(layer.w * scaleX * 100) / 100);
+    layer.h = Math.max(4, Math.round(layer.h * scaleY * 100) / 100);
+  }
+}
+
 export const useEditorStore = create<EditorState>()((set, get) => {
   const initial = initialWorkspace();
 
@@ -348,6 +391,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     const cardIndex = clamp(state.activeCardIndex, 0, project.cards.length - 1);
     const card = project.cards[cardIndex]!;
     mutate({ projects: draft, project, card });
+    syncGroupBounds(card);
     const entry = createEntry(label, before, draft, Date.now(), options.coalesceKey);
     if (!entry) {
       if (options.extra) set(options.extra);
@@ -1376,6 +1420,18 @@ export const useEditorStore = create<EditorState>()((set, get) => {
             const rotate = normalizeRotation(patch.rotate);
             next.rotate = rotate === 0 ? undefined : rotate;
           }
+          if (layer.type === 'group') {
+            const from = { x: layer.x, y: layer.y, w: layer.w, h: layer.h };
+            const to = { x: next.x ?? from.x, y: next.y ?? from.y, w: next.w ?? from.w, h: next.h ?? from.h };
+            if (to.x !== from.x || to.y !== from.y || to.w !== from.w || to.h !== from.h) {
+              scaleTreeToBounds(card, layer.id, from, to);
+            }
+            if (next.z !== undefined) layer.z = next.z;
+            if (next.opacity !== undefined) layer.opacity = next.opacity;
+            if (next.rotate !== undefined) layer.rotate = next.rotate;
+            if (typeof patch.rotate === 'number' && next.rotate === undefined) delete layer.rotate;
+            return;
+          }
           Object.assign(layer, next);
           if (layer.rotate === undefined) delete layer.rotate;
         },
@@ -1434,6 +1490,9 @@ export const useEditorStore = create<EditorState>()((set, get) => {
           const target = draftCard.layers.find((item) => item.id === layerId);
           if (!target) return;
           target.id = trimmed;
+          for (const child of draftCard.layers) {
+            if (child.parentId === layerId) child.parentId = trimmed;
+          }
           const cardState = project.layerState[draftCard.name];
           if (cardState?.[layerId]) {
             cardState[trimmed] = cardState[layerId]!;
@@ -1453,7 +1512,9 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     deleteLayers(ids) {
       const state = get();
       const card = activeCardOf(state);
-      const targets = new Set((ids ?? state.selectedLayerIds).filter((id) => card.layers.some((layer) => layer.id === id)));
+      const initial = (ids ?? state.selectedLayerIds).filter((id) => card.layers.some((layer) => layer.id === id));
+      const expanded = expandSelectionWithDescendants(card, initial);
+      const targets = new Set(expanded);
       if (targets.size === 0) return 0;
       commit(
         'Delete layers',
@@ -1478,36 +1539,48 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     duplicateLayers(ids) {
       const state = get();
       const card = activeCardOf(state);
-      const targetIds = new Set(ids ?? state.selectedLayerIds);
-      const sources = card.layers.filter((layer) => targetIds.has(layer.id));
-      if (sources.length === 0) return [];
+      const requested = new Set(ids ?? state.selectedLayerIds);
+      const roots = card.layers.filter(
+        (layer) =>
+          requested.has(layer.id) &&
+          !card.layers.some((candidate) => requested.has(candidate.id) && isDescendant(card, layer.id, candidate.id)),
+      );
+      if (roots.length === 0) return [];
       const workingCard = cloneValue(card);
       const maxZ = card.layers.reduce((max, layer) => Math.max(max, layer.z ?? 0), 0);
-      const created: Layer[] = [];
+      const createdRoots: Layer[] = [];
+      const allCreated: Layer[] = [];
       let offsetIndex = 1;
-      for (const source of sources) {
+      const cloneOne = (source: Layer, parentId: string | undefined, isRoot: boolean) => {
         const copy = cloneValue(source);
         copy.id = uniqueLayerId(workingCard, source.type);
-        copy.x += 16;
-        copy.y += 16;
+        copy.x = Math.round((copy.x + 16) * 100) / 100;
+        copy.y = Math.round((copy.y + 16) * 100) / 100;
         copy.z = Math.max(0, maxZ + offsetIndex);
         offsetIndex += 1;
+        if (parentId === undefined) delete copy.parentId;
+        else copy.parentId = parentId;
         workingCard.layers.push(copy);
-        created.push(copy);
-      }
+        allCreated.push(copy);
+        if (isRoot) createdRoots.push(copy);
+        for (const child of directChildren(card, source.id)) cloneOne(child, copy.id, false);
+      };
+      for (const root of roots) cloneOne(root, root.parentId, true);
       commit(
         'Duplicate layers',
         ({ card: draftCard }) => {
-          draftCard.layers.push(...created.map((layer) => cloneValue(layer)));
+          draftCard.layers.push(...allCreated.map((layer) => cloneValue(layer)));
         },
-        { extra: { selectedLayerIds: created.map((layer) => layer.id), editingLayerId: null } },
+        { extra: { selectedLayerIds: createdRoots.map((layer) => layer.id), editingLayerId: null } },
       );
-      return created.map((layer) => layer.id);
+      return createdRoots.map((layer) => layer.id);
     },
 
     copySelection() {
       const state = get();
-      const layers = selectedLayersOf(state);
+      const card = activeCardOf(state);
+      const expanded = new Set(expandSelectionWithDescendants(card, state.selectedLayerIds));
+      const layers = card.layers.filter((layer) => expanded.has(layer.id));
       clipboard = cloneValue(layers);
       clipboardPastes = 0;
       return clipboard.length;
@@ -1519,28 +1592,39 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       const card = activeCardOf(state);
       clipboardPastes += 1;
       const offset = 16 * clipboardPastes;
+      const clipIds = new Set(clipboard.map((layer) => layer.id));
+      const roots = clipboard.filter((layer) => !layer.parentId || !clipIds.has(layer.parentId));
       const workingCard = cloneValue(card);
       const maxZ = card.layers.reduce((max, layer) => Math.max(max, layer.z ?? 0), 0);
-      const created: Layer[] = [];
+      const createdRoots: Layer[] = [];
+      const allCreated: Layer[] = [];
       let index = 1;
-      for (const source of clipboard) {
+      const cloneOne = (source: Layer, parentId: string | undefined, isRoot: boolean) => {
         const copy = cloneValue(source);
         copy.id = uniqueLayerId(workingCard, source.type);
-        copy.x += offset;
-        copy.y += offset;
+        copy.x = Math.round((copy.x + offset) * 100) / 100;
+        copy.y = Math.round((copy.y + offset) * 100) / 100;
         copy.z = Math.max(0, maxZ + index);
         index += 1;
+        if (parentId === undefined) delete copy.parentId;
+        else copy.parentId = parentId;
         workingCard.layers.push(copy);
-        created.push(copy);
+        allCreated.push(copy);
+        if (isRoot) createdRoots.push(copy);
+        for (const child of clipboard.filter((layer) => layer.parentId === source.id)) cloneOne(child, copy.id, false);
+      };
+      for (const root of roots) {
+        const parentId = root.parentId && card.layers.some((layer) => layer.id === root.parentId) ? root.parentId : undefined;
+        cloneOne(root, parentId, true);
       }
       commit(
         'Paste layers',
         ({ card: draftCard }) => {
-          draftCard.layers.push(...created.map((layer) => cloneValue(layer)));
+          draftCard.layers.push(...allCreated.map((layer) => cloneValue(layer)));
         },
-        { extra: { selectedLayerIds: created.map((layer) => layer.id), editingLayerId: null } },
+        { extra: { selectedLayerIds: createdRoots.map((layer) => layer.id), editingLayerId: null } },
       );
-      return created.map((layer) => layer.id);
+      return createdRoots.map((layer) => layer.id);
     },
 
     toggleLayersLock(ids) {
@@ -1639,12 +1723,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       commit(
         'Nudge',
         ({ card: draftCard }) => {
-          for (const layer of draftCard.layers) {
-            if (selected.some((item) => item.id === layer.id)) {
-              layer.x = Math.round((layer.x + dx) * 100) / 100;
-              layer.y = Math.round((layer.y + dy) * 100) / 100;
-            }
-          }
+          for (const layer of selected) translateTree(draftCard, layer.id, dx, dy);
         },
         { coalesceKey: `nudge:${card.name}:${ids}` },
       );
@@ -1663,12 +1742,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       commit(
         'Move selection',
         ({ card }) => {
-          for (const layer of card.layers) {
-            if (selected.some((item) => item.id === layer.id)) {
-              layer.x = Math.round((layer.x + dx) * 100) / 100;
-              layer.y = Math.round((layer.y + dy) * 100) / 100;
-            }
-          }
+          for (const layer of selected) translateTree(card, layer.id, dx, dy);
         },
         { coalesceKey: `position:${ids}` },
       );
@@ -1705,16 +1779,18 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       commit(
         'Align layers',
         ({ card }) => {
-          for (const layer of card.layers) {
-            if (!selected.some((item) => item.id === layer.id)) continue;
-            if (edge === 'left') layer.x = left;
-            else if (edge === 'right') layer.x = right - layer.w;
-            else if (edge === 'centerX') layer.x = centerX - layer.w / 2;
-            else if (edge === 'top') layer.y = top;
-            else if (edge === 'bottom') layer.y = bottom - layer.h;
-            else layer.y = centerY - layer.h / 2;
-            layer.x = Math.round(layer.x * 100) / 100;
-            layer.y = Math.round(layer.y * 100) / 100;
+          for (const item of selected) {
+            const layer = card.layers.find((candidate) => candidate.id === item.id);
+            if (!layer) continue;
+            let dx = 0;
+            let dy = 0;
+            if (edge === 'left') dx = left - layer.x;
+            else if (edge === 'right') dx = right - layer.w - layer.x;
+            else if (edge === 'centerX') dx = centerX - layer.w / 2 - layer.x;
+            else if (edge === 'top') dy = top - layer.y;
+            else if (edge === 'bottom') dy = bottom - layer.h - layer.y;
+            else dy = centerY - layer.h / 2 - layer.y;
+            translateTree(card, layer.id, dx, dy);
           }
         },
         { coalesceKey: `align:${edge}:${ids}` },
@@ -1742,12 +1818,103 @@ export const useEditorStore = create<EditorState>()((set, get) => {
             const layer = card.layers.find((item) => item.id === target.id);
             if (!layer) return;
             const center = start + step * index;
-            if (axis === 'x') layer.x = Math.round((center - layer.w / 2) * 100) / 100;
-            else layer.y = Math.round((center - layer.h / 2) * 100) / 100;
+            if (axis === 'x') translateTree(card, layer.id, center - layer.w / 2 - layer.x, 0);
+            else translateTree(card, layer.id, 0, center - layer.h / 2 - layer.y);
           });
         },
         { coalesceKey: `distribute:${axis}:${ids}` },
       );
+    },
+
+    groupLayers(ids) {
+      const state = get();
+      const card = activeCardOf(state);
+      const requested = new Set(ids ?? state.selectedLayerIds);
+      const selected = card.layers.filter(
+        (layer) =>
+          requested.has(layer.id) &&
+          !card.layers.some((candidate) => requested.has(candidate.id) && isDescendant(card, layer.id, candidate.id)),
+      );
+      if (selected.length === 0) return null;
+      const left = Math.min(...selected.map((layer) => layer.x));
+      const top = Math.min(...selected.map((layer) => layer.y));
+      const right = Math.max(...selected.map((layer) => layer.x + layer.w));
+      const bottom = Math.max(...selected.map((layer) => layer.y + layer.h));
+      const maxZ = Math.max(...selected.map((layer) => layer.z ?? 0));
+      const parentIds = new Set(selected.map((layer) => layer.parentId ?? null));
+      const sharedParent = parentIds.size === 1 ? selected[0]!.parentId : undefined;
+      const group: Layer = {
+        id: uniqueLayerId(card, 'group'),
+        type: 'group',
+        x: Math.round(left * 100) / 100,
+        y: Math.round(top * 100) / 100,
+        w: Math.max(4, Math.round((right - left) * 100) / 100),
+        h: Math.max(4, Math.round((bottom - top) * 100) / 100),
+        z: maxZ,
+        ...(sharedParent ? { parentId: sharedParent } : {}),
+        props: { variant: 'plain', label: 'Group' },
+      };
+      commit(
+        'Group layers',
+        ({ card: draftCard }) => {
+          const nextGroup = cloneValue(group);
+          draftCard.layers.push(nextGroup);
+          const selectedSet = new Set(selected.map((layer) => layer.id));
+          for (const layer of draftCard.layers) {
+            if (selectedSet.has(layer.id)) layer.parentId = nextGroup.id;
+          }
+        },
+        { extra: { selectedLayerIds: [group.id], editingLayerId: null } },
+      );
+      return group.id;
+    },
+
+    ungroupLayers(ids) {
+      const state = get();
+      const card = activeCardOf(state);
+      const requested = ids ?? state.selectedLayerIds;
+      const groups = card.layers.filter((layer): layer is Extract<Layer, { type: 'group' }> => layer.type === 'group' && requested.includes(layer.id));
+      if (groups.length === 0) return 0;
+      const groupIds = new Set(groups.map((layer) => layer.id));
+      const selectedChildren: string[] = [];
+      commit(
+        'Ungroup layers',
+        ({ card: draftCard }) => {
+          for (const group of groups) {
+            const parentId = group.parentId;
+            for (const child of draftCard.layers) {
+              if (child.parentId !== group.id) continue;
+              if (parentId) child.parentId = parentId;
+              else delete child.parentId;
+              if (groups.length === 1) selectedChildren.push(child.id);
+            }
+          }
+          draftCard.layers = draftCard.layers.filter((layer) => !groupIds.has(layer.id));
+        },
+        { extra: { selectedLayerIds: groups.length === 1 ? selectedChildren : [], editingLayerId: null } },
+      );
+      return groups.length;
+    },
+
+    setLayerParent(layerId, parentId) {
+      const state = get();
+      const card = activeCardOf(state);
+      const layer = card.layers.find((item) => item.id === layerId);
+      if (!layer) return false;
+      if (parentId === layer.id) return false;
+      if (parentId !== null) {
+        const parent = card.layers.find((item) => item.id === parentId);
+        if (!parent || parent.type !== 'group') return false;
+        if (isDescendant(card, parentId, layerId)) return false;
+      }
+      if ((layer.parentId ?? null) === parentId) return true;
+      commit('Move layer into group', ({ card: draftCard }) => {
+        const target = draftCard.layers.find((item) => item.id === layerId);
+        if (!target) return;
+        if (parentId === null) delete target.parentId;
+        else target.parentId = parentId;
+      });
+      return true;
     },
 
     undo() {
@@ -1985,6 +2152,7 @@ export function updateGesture(mutator: (context: { projects: NocturneProject[]; 
   const cardIndex = clamp(state.activeCardIndex, 0, project.cards.length - 1);
   const card = project.cards[cardIndex]!;
   mutator({ projects: draft, project, card });
+  syncGroupBounds(card);
   useEditorStore.setState({ projects: draft });
 }
 

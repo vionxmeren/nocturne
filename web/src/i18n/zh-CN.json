@@ -131,7 +131,8 @@
     "icon": "??",
     "quote": "??",
     "sparkline": "?????",
-    "progress": "???"
+    "progress": "???",
+    "group": "??"
   },
   "inspector": {
     "title": "检查器",
@@ -298,7 +299,9 @@
     "backdrop": "背景",
     "dropHint": "松开以添加区块",
     "selectTool": "选择工具",
-    "handTool": "抓手工具"
+    "handTool": "抓手工具",
+    "group": "??????",
+    "ungroup": "????"
   },
   "layers": {
     "moveUp": "上移",
@@ -308,7 +311,9 @@
     "lock": "锁定图层",
     "unlock": "解锁图层",
     "rename": "重命名图层",
-    "selected": "已选择 {count} 个"
+    "selected": "已选择 {count} 个",
+    "group": "?????",
+    "ungroup": "??????"
   },
   "projects": {
     "modalTitle": "项目",

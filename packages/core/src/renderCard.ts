@@ -1,4 +1,4 @@
-import { renderLayerContent } from './blocks/index.js';
+import { renderGroup, renderLayerContent } from './blocks/index.js';
 import { embeddedFontStyles } from './fonts.js';
 import { shortHash, stableStringify } from './prng.js';
 import { parseCardDoc } from './schema.js';
@@ -100,11 +100,18 @@ function renderTheme(doc: CardDoc, themeConfig: ThemeConfig | ThemeName | undefi
     `<clipPath id="${frameClipId}"><rect x="0" y="0" width="${formatNumber(doc.canvas.width)}" height="${formatNumber(doc.canvas.height)}" rx="${formatNumber(radius)}"/></clipPath>`,
   );
 
-  const ordered = doc.layers
+  const orderedRoots = doc.layers
     .map((layer, index) => ({ layer, index }))
+    .filter((entry) => entry.layer.parentId === undefined)
     .sort((a, b) => (a.layer.z ?? 0) - (b.layer.z ?? 0) || a.index - b.index);
 
-  const layerMarkup = ordered.map(({ layer: rawLayer }) => {
+  const childEntries = (parentId: string) =>
+    doc.layers
+      .map((layer, index) => ({ layer, index }))
+      .filter((entry) => entry.layer.parentId === parentId)
+      .sort((a, b) => (a.layer.z ?? 0) - (b.layer.z ?? 0) || a.index - b.index);
+
+  const renderLayer = (rawLayer: Layer, originX: number, originY: number): string => {
     const layer = applyBindings(rawLayer, doc.data);
     const motion = compileMotion(layer.motion, {
       duration,
@@ -130,12 +137,19 @@ function renderTheme(doc: CardDoc, themeConfig: ThemeConfig | ThemeName | undefi
         css.push(markup);
       },
     };
-    const inner = renderLayerContent(layer, context);
+    const inner =
+      layer.type === 'group'
+        ? `${renderGroup(layer, context)}${childEntries(layer.id)
+            .map((entry) => renderLayer(entry.layer, layer.x, layer.y))
+            .join('')}`
+        : renderLayerContent(layer, context);
     const wrapped = wrapWithMotion(inner, motion);
     const opacity = layer.opacity !== undefined ? ` opacity="${formatNumber(layer.opacity)}"` : '';
     const rotate = layer.rotate ? ` rotate(${formatNumber(layer.rotate)} ${formatNumber(layer.w / 2)} ${formatNumber(layer.h / 2)})` : '';
-    return `<g data-layer="${escapeXml(layer.id)}" transform="translate(${formatNumber(layer.x)} ${formatNumber(layer.y)})${rotate}"${opacity}>${wrapped}</g>`;
-  });
+    return `<g data-layer="${escapeXml(layer.id)}" transform="translate(${formatNumber(layer.x - originX)} ${formatNumber(layer.y - originY)})${rotate}"${opacity}>${wrapped}</g>`;
+  };
+
+  const layerMarkup = orderedRoots.map(({ layer }) => renderLayer(layer, 0, 0));
 
   const fontMode = options.fonts ?? 'embedded';
   const fontStyle = fontMode === 'embedded' ? embeddedFontStyles(layerMarkup.join('')) : '';

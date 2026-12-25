@@ -228,6 +228,12 @@ const FIELD_DEFS: Record<Layer['type'], FieldDef[]> = {
     { kind: 'color', key: 'color', section: 'style' },
     { kind: 'color', key: 'background', section: 'style' },
   ],
+  group: [
+    { kind: 'select', key: 'variant', section: 'content', options: ['plain', 'frame', 'panel'] },
+    { kind: 'text', key: 'label', section: 'content' },
+    { kind: 'color', key: 'color', section: 'style' },
+    { kind: 'number', key: 'radius', section: 'style', min: 0, max: 120, step: 1 },
+  ],
   shape: [
     { kind: 'select', key: 'kind', section: 'content', options: ['rect', 'ellipse', 'line', 'arrow'] },
     { kind: 'color', key: 'fill', section: 'style' },
@@ -285,6 +291,7 @@ const BINDABLE_PROPS: Record<Layer['type'], string[]> = {
   'stats-panel': ['streak', 'total', 'activeDays', 'bestDay', 'monthly', 'eyebrow', 'title'],
   'section-title': ['title', 'accent', 'index', 'subtitle'],
   badge: ['label'],
+  group: ['label'],
   shape: [],
   icon: ['label'],
   quote: ['text', 'author', 'source'],

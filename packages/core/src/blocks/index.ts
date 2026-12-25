@@ -16,6 +16,7 @@ import { renderIcon } from './icon.js';
 import { renderQuote } from './quote.js';
 import { renderSparkline } from './sparkline.js';
 import { renderProgress } from './progress.js';
+import { renderGroup } from './group.js';
 import { renderStat } from './stat.js';
 import { renderStatsPanel } from './statsPanel.js';
 import { renderText } from './text.js';
@@ -42,6 +43,7 @@ export { renderIcon } from './icon.js';
 export { renderQuote } from './quote.js';
 export { renderSparkline } from './sparkline.js';
 export { renderProgress } from './progress.js';
+export { renderGroup } from './group.js';
 export { ICON_NAMES, ICON_LABELS, ICON_PATHS } from './iconPaths.js';
 export { LANGUAGE_COLORS, languageColor } from './context.js';
 
@@ -87,5 +89,7 @@ export function renderLayerContent(layer: Layer, context: BlockContext): string 
       return renderSparkline(layer, context);
     case 'progress':
       return renderProgress(layer, context);
+    case 'group':
+      return renderGroup(layer, context);
   }
 }

@@ -10,6 +10,8 @@ import {
   FileText,
   FolderOpen,
   Frame,
+  Group as GroupIcon,
+  Ungroup as UngroupIcon,
   Grid3x3,
   Image as ImageIcon,
   Language,
@@ -22,18 +24,18 @@ import {
   Unlock,
   User,
 } from '@keyline-icons/react';
-import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import type { Layer } from '@nocturne/core';
 import type { IconComponent } from '@/lib/icons';
 import { useI18n } from '@/i18n/provider';
 import { playSound } from '@/lib/sound';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { FileTree, FileTreeFile } from '@/components/ui/file-tree';
+import { FileTree, FileTreeFile, FileTreeFolder } from '@/components/ui/file-tree';
 import { IconButton } from '@/components/ui/icon-button';
 import { MorphingTabs, type MorphingTabsItem } from '@/components/ui/tabs';
 import { showUndoToast } from '../feedback';
-import { LAYER_TYPES, layerSummary, layersTopDown } from '../layerDefaults';
+import { LAYER_TYPES, isDescendant, layerSummary, layersTopDown, rootLayers } from '../layerDefaults';
 import { TEMPLATE_META, projectData, projectThemeConfig, templateById } from '../project';
 import { activeCardOf, activeProjectOf, useEditorStore } from '../store';
 import { CardFilmstrip } from './Filmstrip';
@@ -53,6 +55,7 @@ const BLOCK_ICONS: Record<Layer['type'], IconComponent> = {
   'stats-panel': SlidersHorizontal,
   'section-title': BookOpen,
   badge: Tag,
+  group: FolderOpen,
   shape: Frame,
   icon: Sparkles,
   quote: BookOpen,
@@ -133,8 +136,22 @@ export function LayersPanel() {
   const bringForward = useEditorStore((state) => state.bringForward);
   const sendBackward = useEditorStore((state) => state.sendBackward);
   const moveLayerToDisplayIndex = useEditorStore((state) => state.moveLayerToDisplayIndex);
+  const groupLayers = useEditorStore((state) => state.groupLayers);
+  const ungroupLayers = useEditorStore((state) => state.ungroupLayers);
+  const setLayerParent = useEditorStore((state) => state.setLayerParent);
 
-  const rows = useMemo(() => layersTopDown(card), [card]);
+  const groupIds = useMemo(() => card.layers.filter((layer) => layer.type === 'group').map((layer) => layer.id), [card]);
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
+  const expandedIds = useMemo(() => groupIds.filter((id) => !collapsedGroups.has(id)), [groupIds, collapsedGroups]);
+  const rows = useMemo(() => {
+    const expanded = new Set(expandedIds);
+    const topDown = layersTopDown(card);
+    const build = (parentId: string | undefined): Layer[] =>
+      topDown
+        .filter((layer) => layer.parentId === parentId)
+        .flatMap((layer) => [layer, ...(layer.type === 'group' && expanded.has(layer.id) ? build(layer.id) : [])]);
+    return build(undefined);
+  }, [card, expandedIds]);
   const selected = useMemo(() => rows.filter((layer) => selectedIds.includes(layer.id)), [rows, selectedIds]);
   const ui = project.layerState[card.name] ?? {};
   const allLocked = selected.length > 0 && selected.every((layer) => ui[layer.id]?.locked === true);
@@ -187,6 +204,22 @@ export function LayersPanel() {
     const rowElements = Array.from(wrapperRef.current?.querySelectorAll('[role="treeitem"]') ?? []);
     const targetIndex = target ? rowElements.indexOf(target) : -1;
     if (targetIndex >= 0) {
+      const draggedLayer = rows.find((layer) => layer.id === drag.layerId);
+      const targetLayer = rows[targetIndex];
+      if (draggedLayer && targetLayer && targetLayer.id !== draggedLayer.id) {
+        if (
+          targetLayer.type === 'group' &&
+          !isDescendant(card, targetLayer.id, draggedLayer.id) &&
+          setLayerParent(draggedLayer.id, targetLayer.id)
+        ) {
+          playSound('drop');
+          return;
+        }
+        if (draggedLayer.parentId && !targetLayer.parentId && setLayerParent(draggedLayer.id, null)) {
+          playSound('drop');
+          return;
+        }
+      }
       moveLayerToDisplayIndex(drag.layerId, targetIndex);
       playSound('reorder');
     }
@@ -221,6 +254,37 @@ export function LayersPanel() {
       playSound('delete');
       showUndoToast(t('toast.deletedLayers', { count }));
     }
+  };
+
+  const renderRow = (layer: Layer): ReactNode => {
+    const layerUi = ui[layer.id] ?? {};
+    const Icon = layerUi.hidden ? EyeOff : layerUi.locked ? Lock : BLOCK_ICONS[layer.type];
+    const summary = layerSummary(layer);
+    const label = summary ? `${t(`blocks.${layer.type}`)} · ${summary}` : t(`blocks.${layer.type}`);
+    const className = cn(layerUi.hidden && 'opacity-50', layerUi.locked && 'text-muted-foreground');
+    if (layer.type === 'group') {
+      const children = layersTopDown(card).filter((item) => item.parentId === layer.id);
+      return (
+        <FileTreeFolder
+          key={layer.id}
+          value={layer.id}
+          name={label}
+          icon={<Icon className="size-4" aria-hidden="true" />}
+          className={className}
+        >
+          {children.map((child) => renderRow(child))}
+        </FileTreeFolder>
+      );
+    }
+    return (
+      <FileTreeFile
+        key={layer.id}
+        value={layer.id}
+        name={label}
+        icon={<Icon className="size-4" aria-hidden="true" />}
+        className={className}
+      />
+    );
   };
 
   return (
@@ -278,6 +342,27 @@ export function LayersPanel() {
           <IconButton label={t('common.duplicate')} size="sm" disabled={selected.length === 0} onClick={onDuplicate}>
             <Copy className="size-4" aria-hidden="true" />
           </IconButton>
+          <IconButton
+            label={t('layers.group')}
+            size="sm"
+            disabled={selected.length === 0}
+            onClick={() => {
+              if (groupLayers()) playSound('drop');
+            }}
+          >
+            <GroupIcon className="size-4" aria-hidden="true" />
+          </IconButton>
+          <IconButton
+            label={t('layers.ungroup')}
+            size="sm"
+            disabled={!selected.some((layer) => layer.type === 'group')}
+            onClick={() => {
+              const count = ungroupLayers(selected.filter((layer) => layer.type === 'group').map((layer) => layer.id));
+              if (count > 0) playSound('drop');
+            }}
+          >
+            <UngroupIcon className="size-4" aria-hidden="true" />
+          </IconButton>
           <IconButton label={t('common.delete')} size="sm" tone="danger" disabled={selected.length === 0} onClick={onDelete}>
             <Trash className="size-4" aria-hidden="true" />
           </IconButton>
@@ -299,6 +384,8 @@ export function LayersPanel() {
             <FileTree
               value={selected.length === 1 ? selected[0]!.id : null}
               onValueChange={(value) => selectLayer(value, modifierRef.current)}
+              expandedIds={expandedIds}
+              onExpandedChange={(ids) => setCollapsedGroups(new Set(groupIds.filter((id) => !ids.includes(id))))}
               ariaLabel={t('left.layers')}
               className="min-h-0"
               classNames={{
@@ -308,24 +395,7 @@ export function LayersPanel() {
                 icon: 'text-muted-foreground',
               }}
             >
-              {rows.map((layer) => {
-                const layerUi = ui[layer.id] ?? {};
-                const Icon = layerUi.hidden ? EyeOff : layerUi.locked ? Lock : BLOCK_ICONS[layer.type];
-                const summary = layerSummary(layer);
-                const label = summary ? `${t(`blocks.${layer.type}`)} · ${summary}` : t(`blocks.${layer.type}`);
-                return (
-                  <FileTreeFile
-                    key={layer.id}
-                    value={layer.id}
-                    name={label}
-                    icon={<Icon className="size-4" aria-hidden="true" />}
-                    className={cn(
-                      layerUi.hidden && 'opacity-50',
-                      layerUi.locked && 'text-muted-foreground',
-                    )}
-                  />
-                );
-              })}
+              {rootLayers(card).reverse().map((layer) => renderRow(layer))}
             </FileTree>
           </div>
         )}

@@ -19810,7 +19810,8 @@ var layerBase = {
   opacity: external_exports.number().min(0).max(1).optional(),
   rotate: external_exports.number().min(-360).max(360).optional(),
   bind: external_exports.record(external_exports.string().min(1), external_exports.string().min(1)).optional(),
-  motion: layerMotionSchema.optional()
+  motion: layerMotionSchema.optional(),
+  parentId: external_exports.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/, "Parent ids use letters, digits, dash or underscore").optional()
 };
 var textPropsSchema = external_exports.strictObject({
   text: external_exports.string().max(2e3),
@@ -19995,6 +19996,12 @@ var progressPropsSchema = external_exports.strictObject({
   track: colorRefSchema.optional(),
   showValue: external_exports.boolean().optional()
 });
+var groupPropsSchema = external_exports.strictObject({
+  label: external_exports.string().max(120).optional(),
+  variant: external_exports.enum(["plain", "frame", "panel"]).optional(),
+  color: colorRefSchema.optional(),
+  radius: external_exports.number().min(0).max(120).optional()
+});
 var textLayerSchema = external_exports.strictObject({ type: external_exports.literal("text"), props: textPropsSchema, ...layerBase });
 var identityLayerSchema = external_exports.strictObject({ type: external_exports.literal("identity"), props: identityPropsSchema, ...layerBase });
 var linesLayerSchema = external_exports.strictObject({ type: external_exports.literal("lines"), props: linesPropsSchema, ...layerBase });
@@ -20015,6 +20022,7 @@ var iconLayerSchema = external_exports.strictObject({ type: external_exports.lit
 var quoteLayerSchema = external_exports.strictObject({ type: external_exports.literal("quote"), props: quotePropsSchema, ...layerBase });
 var sparklineLayerSchema = external_exports.strictObject({ type: external_exports.literal("sparkline"), props: sparklinePropsSchema, ...layerBase });
 var progressLayerSchema = external_exports.strictObject({ type: external_exports.literal("progress"), props: progressPropsSchema, ...layerBase });
+var groupLayerSchema = external_exports.strictObject({ type: external_exports.literal("group"), props: groupPropsSchema, ...layerBase });
 var layerSchema = external_exports.discriminatedUnion("type", [
   textLayerSchema,
   identityLayerSchema,
@@ -20035,7 +20043,8 @@ var layerSchema = external_exports.discriminatedUnion("type", [
   iconLayerSchema,
   quoteLayerSchema,
   sparklineLayerSchema,
-  progressLayerSchema
+  progressLayerSchema,
+  groupLayerSchema
 ]);
 var timelineSchema = external_exports.strictObject({
   duration: external_exports.number().min(0.1).max(120),
@@ -20063,6 +20072,33 @@ var cardDocSchema = external_exports.strictObject({
       ctx.addIssue({ code: "custom", path: ["layers", index, "id"], message: `Duplicate layer id: ${layer.id}` });
     }
     ids.add(layer.id);
+    const parent = layer.parentId !== void 0 ? doc.layers.find((candidate) => candidate.id === layer.parentId) : void 0;
+    if (layer.parentId !== void 0) {
+      if (layer.parentId === layer.id) {
+        ctx.addIssue({ code: "custom", path: ["layers", index, "parentId"], message: "A layer cannot be its own parent" });
+      } else if (!parent) {
+        ctx.addIssue({ code: "custom", path: ["layers", index, "parentId"], message: `Unknown parent layer: ${layer.parentId}` });
+      } else if (parent.type !== "group") {
+        ctx.addIssue({ code: "custom", path: ["layers", index, "parentId"], message: `Parent layer must be a group: ${layer.parentId}` });
+      } else {
+        const visited = /* @__PURE__ */ new Set([layer.id]);
+        let cursor = parent;
+        let depth = 0;
+        while (cursor) {
+          if (visited.has(cursor.id)) {
+            ctx.addIssue({ code: "custom", path: ["layers", index, "parentId"], message: `Group parent cycle at ${cursor.id}` });
+            break;
+          }
+          visited.add(cursor.id);
+          depth += 1;
+          if (depth > 8) {
+            ctx.addIssue({ code: "custom", path: ["layers", index, "parentId"], message: "Group nesting depth exceeds 8" });
+            break;
+          }
+          cursor = cursor.parentId !== void 0 ? doc.layers.find((candidate) => candidate.id === cursor.parentId) : void 0;
+        }
+      }
+    }
     const duration3 = doc.timeline?.duration;
     if (layer.motion && duration3 !== void 0) {
       for (let trackIndex = 0; trackIndex < layer.motion.tracks.length; trackIndex += 1) {
@@ -21812,6 +21848,27 @@ function renderProgress(layer, context) {
   return parts.join("");
 }
 
+// packages/core/src/blocks/group.ts
+function renderGroup(layer, context) {
+  const { props } = layer;
+  const { theme } = context;
+  const variant = props.variant ?? "plain";
+  if (variant === "plain") return "";
+  const radius = props.radius ?? 14;
+  const stroke = resolveColor(theme, props.color, "rule");
+  const fill = variant === "panel" ? theme.color("surface") : "none";
+  const parts = [
+    `<rect x="0.5" y="0.5" width="${formatNumber(Math.max(0, layer.w - 1))}" height="${formatNumber(Math.max(0, layer.h - 1))}" rx="${formatNumber(radius)}" fill="${escapeXml(fill)}" stroke="${escapeXml(stroke)}" stroke-width="1"/>`
+  ];
+  const label = props.label?.trim();
+  if (label) {
+    parts.push(
+      `<text x="14" y="19" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" font-weight="500" letter-spacing="1.4" fill="${escapeXml(theme.color("accent"))}">${escapeXml(label.toUpperCase())}</text>`
+    );
+  }
+  return parts.join("");
+}
+
 // packages/core/src/blocks/stat.ts
 function groupNumber(value) {
   if (typeof value === "string") return value;
@@ -22129,6 +22186,8 @@ function renderLayerContent(layer, context) {
       return renderSparkline(layer, context);
     case "progress":
       return renderProgress(layer, context);
+    case "group":
+      return renderGroup(layer, context);
   }
 }
 
@@ -22208,8 +22267,9 @@ function renderTheme(doc, themeConfig, options) {
   defs.push(
     `<clipPath id="${frameClipId}"><rect x="0" y="0" width="${formatNumber(doc.canvas.width)}" height="${formatNumber(doc.canvas.height)}" rx="${formatNumber(radius)}"/></clipPath>`
   );
-  const ordered = doc.layers.map((layer, index) => ({ layer, index })).sort((a, b) => (a.layer.z ?? 0) - (b.layer.z ?? 0) || a.index - b.index);
-  const layerMarkup = ordered.map(({ layer: rawLayer }) => {
+  const orderedRoots = doc.layers.map((layer, index) => ({ layer, index })).filter((entry) => entry.layer.parentId === void 0).sort((a, b) => (a.layer.z ?? 0) - (b.layer.z ?? 0) || a.index - b.index);
+  const childEntries = (parentId) => doc.layers.map((layer, index) => ({ layer, index })).filter((entry) => entry.layer.parentId === parentId).sort((a, b) => (a.layer.z ?? 0) - (b.layer.z ?? 0) || a.index - b.index);
+  const renderLayer = (rawLayer, originX, originY) => {
     const layer = applyBindings(rawLayer, doc.data);
     const motion = compileMotion(layer.motion, {
       duration: duration3,
@@ -22235,12 +22295,13 @@ function renderTheme(doc, themeConfig, options) {
         css.push(markup);
       }
     };
-    const inner = renderLayerContent(layer, context);
+    const inner = layer.type === "group" ? `${renderGroup(layer, context)}${childEntries(layer.id).map((entry) => renderLayer(entry.layer, layer.x, layer.y)).join("")}` : renderLayerContent(layer, context);
     const wrapped = wrapWithMotion(inner, motion);
     const opacity = layer.opacity !== void 0 ? ` opacity="${formatNumber(layer.opacity)}"` : "";
     const rotate = layer.rotate ? ` rotate(${formatNumber(layer.rotate)} ${formatNumber(layer.w / 2)} ${formatNumber(layer.h / 2)})` : "";
-    return `<g data-layer="${escapeXml(layer.id)}" transform="translate(${formatNumber(layer.x)} ${formatNumber(layer.y)})${rotate}"${opacity}>${wrapped}</g>`;
-  });
+    return `<g data-layer="${escapeXml(layer.id)}" transform="translate(${formatNumber(layer.x - originX)} ${formatNumber(layer.y - originY)})${rotate}"${opacity}>${wrapped}</g>`;
+  };
+  const layerMarkup = orderedRoots.map(({ layer }) => renderLayer(layer, 0, 0));
   const fontMode = options.fonts ?? "embedded";
   const fontStyle = fontMode === "embedded" ? embeddedFontStyles(layerMarkup.join("")) : "";
   const styleParts = [fontStyle, ...css].filter((part) => part !== "");
