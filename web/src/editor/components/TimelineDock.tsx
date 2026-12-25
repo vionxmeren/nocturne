@@ -792,7 +792,7 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
             type="button"
             onClick={() => setTimelineZoom(1)}
             title={t('timeline.zoomFit')}
-            aria-label={`${t('timeline.zoomFit')} (${Math.round(timelineZoom * 100)}%)`}
+            aria-label={`${Math.round(timelineZoom * 100)}% ${t('timeline.zoomFit')}`}
             className="n-mono h-7 w-11 shrink-0 rounded-md text-center text-[10px] text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             {Math.round(timelineZoom * 100)}%
@@ -1000,7 +1000,7 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
                               toggleTimelineLayer(layer.id);
                               playSound(expanded ? 'collapse' : 'expand');
                             }}
-                            className="grid size-5 shrink-0 place-items-center rounded text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                            className="grid size-6 shrink-0 place-items-center rounded text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-9"
                           >
                             {expanded ? <ChevronDown className="size-3.5" aria-hidden="true" /> : <ChevronRight className="size-3.5" aria-hidden="true" />}
                           </button>

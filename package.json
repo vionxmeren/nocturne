@@ -16,6 +16,7 @@
     "docs:dev": "npm run dev --workspace docs",
     "docs:build": "npm run build --workspace docs",
     "docs:preview": "npm run preview --workspace docs",
+    "bundle:check": "node scripts/check-bundle-size.mjs",
     "cli:build": "npm run build --workspace @nocturne/cli",
     "action:build": "node scripts/build-action.mjs",
     "action:check": "node scripts/build-action.mjs --check",
@@ -41,9 +42,10 @@
     "test:e2e": "playwright test",
     "typecheck": "npm run build --workspace @nocturne/core && npm run typecheck --workspace @nocturne/core && npm run typecheck --workspace @nocturne/cli && npm run cli:build && npm run typecheck --workspace @nocturne/web && tsc -p action/tsconfig.json --noEmit",
     "demo:core": "npm run build --workspace @nocturne/core && npm run demo --workspace @nocturne/core",
-    "check": "npm run lint:md && npm run lint:i18n && npm run tokens:check && npm run fonts:check && npm run action:check && npm run typecheck && npm test && npm run site:build"
+    "check": "npm run lint:md && npm run lint:i18n && npm run tokens:check && npm run fonts:check && npm run action:check && npm run typecheck && npm test && npm run site:build && npm run bundle:check"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.66.1",
     "cookie": "^2.0.2",

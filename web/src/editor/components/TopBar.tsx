@@ -188,8 +188,9 @@ export function TopBar() {
           <button
             type="button"
             className="inline-flex h-9 max-w-28 items-center gap-1.5 rounded-full border border-border bg-card/70 px-3 text-xs font-medium text-foreground outline-none transition-colors hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 sm:max-w-56"
-            aria-label={t('topbar.project')}
+            aria-label={`${t('topbar.project')}: ${project.name}`}
             title={project.name}
+            data-testid="project-menu-trigger"
           >
             <span className="truncate">{project.name}</span>
             <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -374,10 +375,10 @@ export function TopBar() {
             className="shrink-0"
           >
             <TabsList className="h-9">
-              <TabsTrigger value="dusk" aria-label={t('topbar.themeDusk')} icon={<Moon className="size-3.5" aria-hidden="true" />}>
+              <TabsTrigger value="dusk" icon={<Moon className="size-3.5" aria-hidden="true" />}>
                 {t('topbar.themeDusk')}
               </TabsTrigger>
-              <TabsTrigger value="paper" aria-label={t('topbar.themePaper')} icon={<Sun className="size-3.5" aria-hidden="true" />}>
+              <TabsTrigger value="paper" icon={<Sun className="size-3.5" aria-hidden="true" />}>
                 {t('topbar.themePaper')}
               </TabsTrigger>
             </TabsList>
@@ -389,7 +390,7 @@ export function TopBar() {
             <button
               type="button"
               className="hidden h-9 items-center gap-1 rounded-full border border-border bg-card/60 px-2.5 text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 lg:inline-flex"
-              aria-label={t('topbar.zoom')}
+              aria-label={`${t('topbar.zoom')} ${Math.round(zoom * 100)}%`}
               title={t('topbar.zoom')}
             >
               <span className="n-mono">{Math.round(zoom * 100)}%</span>
@@ -443,7 +444,7 @@ export function TopBar() {
             size="sm"
             cycle={false}
             onClick={openExport}
-            className="h-9"
+            className="h-9 pointer-coarse:h-11"
           />
         </div>
         <IconButton label={t('topbar.export')} size="sm" className="sm:hidden" onClick={openExport}>
@@ -455,7 +456,7 @@ export function TopBar() {
             state="idle"
             variant="primary"
             size="sm"
-            className="h-9"
+            className="h-9 pointer-coarse:h-11"
             aria-label={t('topbar.publish')}
             onClick={openPublish}
           >
