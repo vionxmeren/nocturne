@@ -4,6 +4,8 @@ extend-exclude = [
   "package-lock.json",
   "docs/dist",
   "docs/.astro",
+  "action/dist",
+  "packages/cli/dist",
   "assets",
 ]
 

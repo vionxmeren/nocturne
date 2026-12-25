@@ -29,9 +29,9 @@ jobs:
         with:
           persist-credentials: false
       # The v1 tag is used by generated user workflows. This repository runs its
-      # local bundled Action so full-length commit SHA pinning stays satisfied.
+      # own bundled Action so full-length commit SHA pinning stays satisfied.
       - name: Refresh cards
-        uses: ./action
+        uses: $/action
         with:
           config: cards.config.json
           out: cards
