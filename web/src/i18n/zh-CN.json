@@ -782,7 +782,8 @@
       "themeLabel": "预览主题",
       "open": "在编辑器中打开",
       "count": "{count} 个模板",
-      "repoSlot": "仓库卡片 {index}"
+      "repoSlot": "仓库卡片 {index}",
+      "by": "???{author}"
     },
     "cta": {
       "title": "准备好组合你的卡片了吗？",

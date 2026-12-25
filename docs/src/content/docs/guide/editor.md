@@ -58,6 +58,12 @@ Play, pause, stop and replay from the top bar or the timeline dock. Scrubbing th
 | Zoom | Ctrl or Cmd + plus and minus |
 | Shortcut sheet | ? |
 
+## Community gallery
+
+The landing page gallery loads curated community templates from `gallery/templates.json`. Each entry lists a slug, title, description, author, author URL, license, category and either a built-in template id or a self-contained card document. Select **Open in editor** to open a fresh local project from the entry.
+
+To submit a template, open a pull request that adds one entry to `gallery/templates.json` and use the gallery submission pull request checklist. Run `npm run gallery:check` locally. Entries must have unique slugs, valid metadata, an accepted license and no embedded personal images, scripts or external references. The repository owner reviews each submission before merging and may remove entries that break these rules. There are no accounts, voting or live uploads.
+
 ## Related guides
 
 - [Blocks](blocks/)
