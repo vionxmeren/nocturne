@@ -450,9 +450,6 @@
     "remixProject": "Remix project style"
   },
   "beui": {
-    "alert": {
-      "dismiss": "Dismiss alert"
-    },
     "tabs": {
       "scrollLeft": "Scroll tabs left",
       "scrollRight": "Scroll tabs right"

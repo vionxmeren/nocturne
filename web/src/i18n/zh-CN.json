@@ -450,9 +450,6 @@
     "remixProject": "混搭项目风格"
   },
   "beui": {
-    "alert": {
-      "dismiss": "关闭提示"
-    },
     "tabs": {
       "scrollLeft": "向左滚动标签",
       "scrollRight": "向右滚动标签"

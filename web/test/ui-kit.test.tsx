@@ -4,12 +4,6 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { I18nProvider } from '../src/i18n/provider';
-import {
-  Alert,
-  AlertContent,
-  AlertDescription,
-  AlertTitle,
-} from '../src/components/ui/alert';
 import { AnimatedBadge } from '../src/components/ui/badge';
 import {
   Breadcrumb,
@@ -107,12 +101,6 @@ function KitHarness() {
           <FileTreeFile value="layer-b" name="Layer B" />
         </FileTree>
         <RangeSlider min={0} max={100} value={range} onValueChange={setRange} aria-label="Opacity" />
-        <Alert variant="info">
-          <AlertTitle>Heads up</AlertTitle>
-          <AlertContent>
-            <AlertDescription>Details here</AlertDescription>
-          </AlertContent>
-        </Alert>
         <Tooltip content="Tooltip text">
           <button type="button">Hover target</button>
         </Tooltip>
@@ -132,7 +120,6 @@ describe('Dusk UI kit', () => {
     expect(screen.getByText('Panel one')).toBeInTheDocument();
     expect(screen.getByText('Home')).toBeInTheDocument();
     expect(screen.getByText('Layer A')).toBeInTheDocument();
-    expect(screen.getByText('Heads up')).toBeInTheDocument();
     expect(screen.getByRole('slider', { name: 'Opacity' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Blocks' })).toBeInTheDocument();
 
@@ -202,7 +189,7 @@ describe('Dusk UI kit', () => {
       .filter(({ file }) => file.includes(`${join('src', 'components', 'ui')}`) || file.includes(`${join('src', 'i18n')}`))
       .map(({ text }) => text)
       .join('\n');
-    for (const name of ['action-swap-blur', 'alert', 'animated-badge', 'card', 'checkbox', 'collapsible', 'command-palette', 'context-menu', 'dock', 'dropdown-menu', 'expandable-control', 'file-tree', 'input', 'pagination', 'radio', 'range-slider', 'select', 'switch', 'tabs', 'tooltip', 'animated-toast-stack', 'breadcrumb', 'animated-sidebar', 'morphing-modal', 'color-picker', 'scroll-progress', 'scroll-reveal', 'text-reveal', 'text-shimmer', 'text-cascade', 'wave-reveal', 'shader-background', 'magnetic', 'button-magnetic']) {
+    for (const name of ['action-swap-blur', 'animated-badge', 'card', 'checkbox', 'collapsible', 'command-palette', 'context-menu', 'dock', 'dropdown-menu', 'expandable-control', 'file-tree', 'input', 'pagination', 'radio', 'range-slider', 'select', 'switch', 'tabs', 'tooltip', 'animated-toast-stack', 'breadcrumb', 'animated-sidebar', 'morphing-modal', 'color-picker', 'scroll-progress', 'scroll-reveal', 'text-reveal', 'text-shimmer', 'text-cascade', 'wave-reveal', 'shader-background', 'magnetic', 'button-magnetic']) {
       expect(wrapperText, name).toContain(name);
     }
   });

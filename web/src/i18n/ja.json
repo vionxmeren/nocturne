@@ -450,9 +450,6 @@
     "remixProject": "プロジェクトのスタイルをリミックス"
   },
   "beui": {
-    "alert": {
-      "dismiss": "通知を閉じる"
-    },
     "tabs": {
       "scrollLeft": "タブを左へスクロール",
       "scrollRight": "タブを右へスクロール"
