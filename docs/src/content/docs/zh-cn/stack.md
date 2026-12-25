@@ -22,7 +22,7 @@ Nocturne 的标志是 Keyline Icons 的 Moon Haze 图形。自包含动画 SVG�
 
 ## 许可
 
-完整第三方声明见 [THIRD_PARTY_NOTICES.md](https://github.com/vionxmeren/nocturne/blob/development/THIRD_PARTY_NOTICES.md)。项目本身采用 MIT 许可。
+完整第三方声明见 [THIRD_PARTY_NOTICES.md](https://github.com/vionxmeren/nocturne/blob/production/THIRD_PARTY_NOTICES.md)。项目本身采用 MIT 许可。
 
 ## 相关指南
 
