@@ -71,6 +71,8 @@ test.describe('accessibility audits', () => {
     await topbar.getByRole('button', { name: 'Export', exact: true }).click();
     let dialog = page.getByRole('dialog', { name: 'Export' });
     await expect(dialog).toBeVisible();
+    // Wait for the dialog opacity and layout transition to settle before sampling contrast.
+    await page.waitForTimeout(700);
     await audit(page, 'export dialog', { include: ['[role="dialog"]'] });
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
@@ -78,6 +80,7 @@ test.describe('accessibility audits', () => {
     await topbar.getByRole('button', { name: 'Publish', exact: true }).click();
     dialog = page.getByRole('dialog', { name: 'Publish to GitHub' });
     await expect(dialog).toBeVisible();
+    await page.waitForTimeout(700);
     await audit(page, 'publish dialog', { include: ['[role="dialog"]'] });
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
@@ -86,6 +89,7 @@ test.describe('accessibility audits', () => {
     await page.getByRole('menuitem', { name: 'Theme studio' }).click();
     dialog = page.getByRole('dialog', { name: /Theme studio/i });
     await expect(dialog).toBeVisible();
+    await page.waitForTimeout(700);
     await audit(page, 'theme dialog', { include: ['[role="dialog"]'] });
   });
 });
