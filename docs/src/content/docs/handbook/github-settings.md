@@ -189,7 +189,7 @@ To add a trusted reporter:
 2. Under **Trusted reporters**, search for the researcher by username in **Find a trusted reporter**.
 3. Select the result and click **Add trusted reporter**.
 
-Only add people you trust and who have a track record of useful reports. Trusted reporter status is per repository and does not grant write access or any other repository permission.
+Only add people you trust and who have a track record of useful reports, and get maintainer approval first. Keep the list empty by default for this repository. Trusted reporter status is per repository and does not grant write access or any other repository permission.
 
 `npm run setup:github` enables private vulnerability reporting, but it does not set the CWE requirement, the daily advisory limit or trusted reporters. Set those in the repository settings UI.
 
@@ -205,11 +205,11 @@ The site and base paths come from `GITHUB_REPOSITORY` in Actions or from placeho
 
 ## Cloudflare Pages previews
 
-Connect the repository to Cloudflare Pages through its Git integration for a preview build on every pull request. Use root `/`, build command `npm run site:build`, output directory `web/dist` and Node 24. Both Astro configs detect `CF_PAGES_URL` and serve the landing page and docs from the root path. GitHub Pages stays canonical, and removing the integration has no effect on the repository files.
+Cloudflare Pages is optional and off by default. Connect the repository through its Git integration only if you want a preview build on every pull request. Use root `/`, build command `npm run site:build`, output directory `web/dist` and Node 24. Both Astro configs detect `CF_PAGES_URL` and serve the landing page and docs from the root path. GitHub Pages stays canonical, and removing the integration has no effect on the repository files. Preview deployments are public URLs under Cloudflare's domain, and Cloudflare processes their request logs under its own privacy policy.
 
 ## Cloudflare Web Analytics
 
-Cloudflare Web Analytics is optional, cookie-less and privacy-friendly. Create a Web Analytics site and set the public site token as the build variable `PUBLIC_CF_ANALYTICS_TOKEN`. The token is a public site token, not a secret.
+Cloudflare Web Analytics is optional, off by default and cookie-less. Create a Web Analytics site and set the public site token as the build variable `PUBLIC_CF_ANALYTICS_TOKEN` only when you want analytics. The token is a public site token, not a secret. This repository leaves it unset.
 
 When the variable is set, the docs build appends the beacon to Starlight's `head` using this exact script URL and shape:
 
@@ -222,6 +222,10 @@ When the variable is set, the docs build appends the beacon to Starlight's `head
 ```
 
 When the variable is unset, no beacon script is emitted, so local development, forks and pull request builds without the variable send nothing. Set the same variable in GitHub Actions variables or Cloudflare Pages environment variables when you want analytics on those builds.
+
+Privacy impact: when enabled, docs pages load a third-party script from `https://static.cloudflareinsights.com/beacon.min.js` and send page-view telemetry to Cloudflare. Cloudflare receives request metadata such as the page URL, referrer, browser and device information and coarse location derived from the request, and Web Analytics does not use cookies or local storage. Nocturne does not send card data, editor content, tokens or form input. Remove the variable and rebuild to stop sending the beacon.
+
+Content Security Policy: the GitHub Pages site does not send a site-wide Content Security Policy, and the OAuth broker's policy applies only to its own result page. If you add a policy at a proxy or host, allow `script-src https://static.cloudflareinsights.com` and `connect-src https://cloudflareinsights.com` when the analytics variable is set. `npm run site:build` succeeds both with the variable unset (the default) and with it set; the token is rendered only into the generated beacon tag.
 
 ## Automated setup
 

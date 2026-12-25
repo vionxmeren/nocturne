@@ -742,10 +742,10 @@ export function nextStepsText(values) {
 3. Work on a feature branch from \`development\`:
    git switch development
    git switch -c feature/initial-setup
-4. Review the changes, then run \`npm run check\` and \`npm run docs:build\`.
+4. Review the changes, then run \`npm run check\` and \`npm run site:build\`.
 5. Run \`npm run setup:github -- --dry-run\`, review the plan, then run \`npm run setup:github -- --yes\`.
 6. Create the fine-grained PATs when prompted: \`RELEASE_PLEASE_TOKEN\` (contents and pull requests: write) and \`TEMPLATE_SYNC_TOKEN\` (contents and pull requests: write for the template and ${values.owner}/${values.name}).
-7. Connect Cloudflare Pages (root \`/\`, build command \`npm run docs:build\`, output \`docs/dist\`, Node 24) and set \`PUBLIC_CF_ANALYTICS_TOKEN\` only if analytics is wanted.
+7. Optional: connect Cloudflare Pages (root \`/\`, build command \`npm run site:build\`, output \`web/dist\`, Node 24) only if preview builds are wanted, and set \`PUBLIC_CF_ANALYTICS_TOKEN\` only if cookie-less analytics is wanted. Review the privacy impact and CSP notes in the GitHub settings guide before enabling either.
 8. Work through \`TEMPLATE_CHECKLIST.md\` and keep \`TEMPLATE_CHECKLIST*.md\` as a setup reference.
 9. Delete \`plan.md\` (if present), commit on \`feature/initial-setup\`, open a pull request to \`development\`, and follow the release flow (\`development\` to \`production\`).`;
 }

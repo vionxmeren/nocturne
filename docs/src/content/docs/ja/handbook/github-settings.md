@@ -189,7 +189,7 @@ CWE の割り当てを必須にすると、報告者は新しいレポートご�
 2. **Trusted reporters** の **Find a trusted reporter** でユーザー名で調査者を検索します。
 3. 結果を選択し、**Add trusted reporter** をクリックします。
 
-信頼でき、有用なレポートの実績がある人だけを追加してください。信頼済みレポート者のステータスはリポジトリごとに有効で、書き込み権限やその他のリポジトリ権限は付与しません。
+信頼でき、有用なレポートの実績がある人だけを追加し、先にメンテナーの承認を得てください。このリポジトリでは既定でリストを空のままにします。信頼済みレポート者のステータスはリポジトリごとに有効で、書き込み権限やその他のリポジトリ権限は付与しません。
 
 `npm run setup:github` は脆弱性の非公開報告を有効にしますが、CWE の必須化、1 日のアドバイザリ上限、信頼済みレポート者は設定しません。これらはリポジトリ設定の画面で設定します。
 
@@ -205,11 +205,11 @@ GitHub Pages は `deploy-site` ワークフローからビルドし、`github-pa
 
 ## Cloudflare Pages のプレビュー
 
-Cloudflare Pages の Git 連携でリポジトリを接続すると、プルリクエストごとにプレビューがビルドされます。ルート `/`、ビルドコマンド `npm run site:build`、出力ディレクトリ `web/dist`、Node 24 を使います。両方の Astro 設定は `CF_PAGES_URL` を検出し、ランディングページとドキュメントをルートパスから提供します。GitHub Pages が正規のサイトのままで、連携を外してもリポジトリのファイルには影響しません。
+Cloudflare Pages は任意で、既定では無効です。プルリクエストごとのプレビューが必要な場合だけ、Git 連携でリポジトリを接続します。ルート `/`、ビルドコマンド `npm run site:build`、出力ディレクトリ `web/dist`、Node 24 を使います。両方の Astro 設定は `CF_PAGES_URL` を検出し、ランディングページとドキュメントをルートパスから提供します。GitHub Pages が正規のサイトのままで、連携を外してもリポジトリのファイルには影響しません。プレビューのデプロイは Cloudflare のドメイン配下の公開 URL で、Cloudflare は独自のプライバシーポリシーに従ってそのリクエストログを処理します。
 
 ## Cloudflare Web Analytics
 
-Cloudflare Web Analytics は任意で、Cookie を使わずプライバシーに配慮した分析です。Web Analytics のサイトを作成し、公開サイトトークンをビルド変数 `PUBLIC_CF_ANALYTICS_TOKEN` に設定します。トークンは公開サイトトークンであり、シークレットではありません。
+Cloudflare Web Analytics は任意で、既定では無効で、Cookie を使いません。分析が必要な場合だけ Web Analytics のサイトを作成し、公開サイトトークンをビルド変数 `PUBLIC_CF_ANALYTICS_TOKEN` に設定します。トークンは公開サイトトークンであり、シークレットではありません。このリポジトリでは未設定のままにしています。
 
 変数が設定されている場合、ドキュメントのビルドは次のスクリプト URL と形で Starlight の `head` にビーコンを追加します。
 
@@ -222,6 +222,10 @@ Cloudflare Web Analytics は任意で、Cookie を使わずプライバシーに
 ```
 
 変数が設定されていない場合、ビーコンスクリプトは出力されないため、ローカル開発、フォーク、変数のないプルリクエストのビルドは何も送信しません。それらのビルドでも分析を有効にしたい場合は、GitHub Actions の変数または Cloudflare Pages の環境変数に同じ変数を設定してください。
+
+プライバシーへの影響: 有効にすると、ドキュメントページは `https://static.cloudflareinsights.com/beacon.min.js` からサードパーティ製スクリプトを読み込み、ページビューのテレメトリを Cloudflare に送信します。Cloudflare はページ URL、リファラー、ブラウザーとデバイスの情報、リクエストから得られるおおまかな地域といったリクエストメタデータを受け取り、Web Analytics では Cookie やローカルストレージを使いません。Nocturne がカードデータ、エディターの内容、トークン、フォーム入力を送信することはありません。変数を外して再ビルドするとビーコンは送信されなくなります。
+
+Content Security Policy: GitHub Pages のサイトはサイト全体の Content Security Policy を送信せず、OAuth ブローカーのポリシーはその結果ページにだけ適用されます。プロキシやホスティングで追加する場合は、分析変数を設定するときに `script-src https://static.cloudflareinsights.com` と `connect-src https://cloudflareinsights.com` を許可します。`npm run site:build` は変数未設定（既定）でも設定時でも成功し、トークンは生成されたビーコンタグにだけ出力されます。
 
 ## 自動セットアップ
 

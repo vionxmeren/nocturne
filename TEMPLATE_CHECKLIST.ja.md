@@ -10,7 +10,7 @@
 - [ ] `development` が存在することを確認します。なければ `production` から作成します。
 - [ ] `development` から `feature/initial-setup` を作成して作業します。`production` や `development` に直接コミットしません。
 - [ ] `npm install`（init が保持したロックファイルのパッケージ名を書き換えます）、まだなら `npm run init`、もう一度 `npm install` を実行します。
-- [ ] `npm run check` と `npm run docs:build` を実行します。
+- [ ] `npm run check` と `npm run site:build` を実行します。
 - [ ] ローカルのコミットが署名済み（GPG または SSH）で、公開鍵が GitHub に登録されていることを確認します。保護する両方のブランチで署名済みコミットが必要です。
 
 ```sh
@@ -23,7 +23,7 @@ npm install
 npm run init
 npm install
 npm run check
-npm run docs:build
+npm run site:build
 ```
 
 ## 2. 自動セットアップ
@@ -64,8 +64,8 @@ npm run setup:github -- --yes
 ### プルリクエストの制限
 
 - [ ] Settings、Moderation options、Interaction limits のプルリクエスト制限がオンで、ユーザーごとのオープンなプルリクエストの上限が 5、ドラフトのプルリクエストが上限に数えられています。
-- [ ] 除外ルール: アカウントの経過日数がオフ（最小 30 日）、マージ済みプルリクエストがオン（このリポジトリで 10 件以上のマージ済みプルリクエスト）。
-- [ ] 除外リストは既定で空です。書き込み権限を付与する代わりに、信頼できるコントリビューターを除外リストへ追加します。
+- [ ] 同じ Pull request limits セクションで、アカウントの経過日数による除外がオフ（最小 30 日）、マージ済みプルリクエストによる除外がオン（このリポジトリで 10 件以上のマージ済みプルリクエスト）です。
+- [ ] 同じセクションで、除外リスト（バイパスリスト）は既定で空です。書き込み権限を付与する代わりに、信頼できるコントリビューターを除外リストへ追加します。
 
 ## 5. Discussions
 
@@ -90,9 +90,9 @@ npm run setup:github -- --yes
 
 ## 8. セキュリティ
 
-- [ ] プライベート脆弱性報告がオンで、CWE の割り当てを必須にするがオン、1 日のアドバイザリ上限が 10 です。
-- [ ] 信頼済みレポート者は、有用なレポート実績がある人にだけ追加します（Settings、Security and quality、Advanced Security、Private vulnerability reporting、Trusted reporters）。このリポジトリへのレポートは 1 日の上限にもグローバル上限にも数えられません。
-- [ ] Issue へのエージェント提案は Full automation です（Settings、Planning、Agent suggestions for issues）。
+- [ ] Settings、Security and quality、Advanced Security、Private vulnerability reporting で、脆弱性の非公開報告がオン、CWE の割り当てを必須にするがオン、1 日のアドバイザリ上限が 10 です。
+- [ ] 同じ Private vulnerability reporting セクションの Trusted reporters で、リストは既定で空です。有用なレポート実績がありメンテナーが承認した人だけを追加します。このリポジトリへのレポートは 1 日の上限にもグローバル上限にも数えられません。
+- [ ] Settings、Planning、Agent suggestions for issues で、自動化レベルが Full automation です。
 - [ ] Dependabot アラートがオンです。
 - [ ] Dependabot セキュリティ更新がオンです。
 - [ ] 依存関係グラフがオンです。
@@ -105,9 +105,9 @@ npm run setup:github -- --yes
 - [ ] 初めて貢献する人のフォーク元プルリクエストワークフローには承認が必要です。
 - [ ] GitHub Actions がプルリクエストを作成・承認できるようにするがオンです（`can_approve_pull_request_reviews`）。トークンベースのワークフローがプルリクエストを作成できるようになります。既定のトークン権限は読み取り専用のままです。
 - [ ] Actions の権限で所有者と非所有者のアクションと再利用可能なワークフローを許可し、GitHub 作成のアクション、検証済み作成者、ワークフローが使う固定済みサードパーティアクションを許可します。アクションをフルレングスのコミット SHA に固定することを必須にするがオンです。
-- [ ] Copilot コードレビュー: レビューの労力レベル Adaptive、最大レビュー労力 Balanced、MCP ツール オン、公開リポジトリの検索 オン、すべてのコメントを表示、カスタム指示 オン。Secret Protection AI スキャン、ライセンスコンプライアンス、依存関係の脆弱性 オン。Copilot によるプルリクエスト承認 オン、ファイルパス制限は空欄。
-- [ ] Copilot クラウドエージェント: サンドボックスのサイズ Small（S）、ワークフロー実行の承認を必須にする オン。自動化を許可する オン、共有自動化を許可する オフ、自動化をトリガーするには書き込み権限を必須にする オン、自動化が変更できるリソースをトリガー元だけに制限する オフ、自動化のプルリクエストのワークフローに承認を必須にする オン。CodeQL コードスキャン、Copilot コードレビュー、シークレットスキャン、依存関係の脆弱性チェック オン。
-- [ ] Copilot Dreaming は Copilot Pro、Pro+、Max プランではオン、Copilot Free や予算重視のプランではオフです。
+- [ ] Settings、Copilot のコードレビュー: レビューの労力レベル Adaptive、最大レビュー労力 Balanced、MCP ツール オン、公開リポジトリの検索 オン、すべてのコメントを表示、カスタム指示 オン。Secret Protection AI スキャン、ライセンスコンプライアンス、依存関係の脆弱性 オン。Copilot によるプルリクエスト承認 オン、承認を特定のファイルパスに制限するは空欄。
+- [ ] Settings、Copilot のクラウドエージェント: サンドボックスのサイズ Small（S）、ワークフロー実行の承認を必須にする オン。自動化を許可する オン、共有自動化を許可する オフ、自動化をトリガーするには書き込み権限を必須にする オン、自動化が変更できるリソースをトリガー元だけに制限する オフ、自動化のプルリクエストのワークフローに承認を必須にする オン。CodeQL コードスキャン、Copilot コードレビュー、シークレットスキャン、依存関係の脆弱性チェック オン。
+- [ ] Settings、Copilot の Dreaming は Copilot Pro、Pro+、Max プランではオン、Copilot Free や予算重視のプランではオフです。
 - [ ] GitHub Pages のソースは GitHub Actions です。
 - [ ] 初回デプロイ後に `github-pages` 環境が存在します。
 - [ ] `production` からの初回ドキュメントデプロイが成功しています。
@@ -129,8 +129,9 @@ gh secret set TEMPLATE_SYNC_TOKEN --repo vionxmeren/nocturne
 
 ## 11. ドキュメントの追加項目
 
-- [ ] Cloudflare Pages の Git 連携が接続されています（ルート `/`、ビルドコマンド `npm run docs:build`、出力 `docs/dist`、Node 24）。
-- [ ] アクセス解析が必要な場合だけ、ビルド変数として `PUBLIC_CF_ANALYTICS_TOKEN` を設定しています。
+- [ ] 任意で既定は無効: プレビュービルドが必要な場合だけ、Cloudflare Pages の Git 連携を接続しています（ルート `/`、ビルドコマンド `npm run site:build`、出力 `web/dist`、Node 24）。接続前に GitHub 設定ガイドのプライバシーに関する注意を確認します。
+- [ ] `PUBLIC_CF_ANALYTICS_TOKEN` は既定では未設定で、Cookie を使わない Cloudflare Web Analytics が必要な場合だけ公開ビルド変数として設定します。有効にする前に GitHub 設定ガイドのプライバシーへの影響と CSP の注意を確認します。
+- [ ] `PUBLIC_CF_ANALYTICS_TOKEN` が未設定の状態で `npm run site:build` が成功し、生成されたドキュメントページに Cloudflare のビーコンスクリプトが含まれていません。
 - [ ] デプロイ後、`/sitemap-index.xml`、`/robots.txt`、`/llms.txt`、`/releases/` が解決できます。
 - [ ] Lighthouse CI が厳しい予算で成功しています。
 
