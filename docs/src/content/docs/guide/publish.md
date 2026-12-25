@@ -10,7 +10,7 @@ Open **Export** from the top bar or project menu. It has three tabs:
 
 | Tab | What it does |
 | --- | --- |
-| Cards | Downloads animated or static SVGs, 2x PNGs and copy-ready README snippets for the current or all cards. Theme choice can be Dusk, Paper or a pair. |
+| Cards | Downloads animated or static SVGs, 2x PNG files and copy-ready README snippets for the current or all cards. Theme choice can be Dusk, Paper or a pair. |
 | Project | Builds the project bundle with `cards.nocturne.json`, `cards.config.json`, `.github/workflows/cards.yml` and Dusk and Paper SVG pairs for every card. |
 | Share | Creates a link with the compressed project in the URL hash. |
 
