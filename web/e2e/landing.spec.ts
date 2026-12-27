@@ -278,6 +278,39 @@ test.describe('landing page', () => {
     expect(tileClip.match(/M\s/g)).toHaveLength(3);
   });
 
+  test('keeps the first gallery card corner outside the wave wrapper clip', async ({ page }) => {
+    await page.goto('/');
+    const gallery = page.getByTestId('landing-gallery');
+    const wave = page.getByTestId('gallery-wave');
+    await gallery.scrollIntoViewIfNeeded();
+    await expect(gallery.locator('[data-testid="gallery-card-hero"]')).toHaveCount(2, { timeout: 10000 });
+    const card = wave.locator('[data-theme="dusk"] [data-testid^="gallery-card-"]').first();
+    await card.scrollIntoViewIfNeeded();
+
+    const corner = await card.evaluate((element) => {
+      const cardEl = element as HTMLElement;
+      const waveEl = cardEl.closest('[data-testid="gallery-wave"]') as HTMLElement;
+      const cardRect = cardEl.getBoundingClientRect();
+      const waveRect = waveEl.getBoundingClientRect();
+      const cardRadius = Number.parseFloat(getComputedStyle(cardEl).borderTopLeftRadius) || 0;
+      const waveRadius = Number.parseFloat(getComputedStyle(waveEl).borderTopLeftRadius) || 0;
+      // A point just inside the card's rounded corner along its diagonal. A wrapper
+      // clip with a larger radius cuts through this point and removes the border.
+      const inset = cardRadius * (1 - Math.SQRT1_2) + 1.5;
+      const hit = document.elementFromPoint(cardRect.left + inset, cardRect.top + inset);
+      return {
+        cardRadius,
+        waveRadius,
+        sameCorner: Math.abs(cardRect.left - waveRect.left) < 1 && Math.abs(cardRect.top - waveRect.top) < 1,
+        hitInsideCard: Boolean(hit && cardEl.contains(hit)),
+      };
+    });
+
+    expect(corner.sameCorner).toBe(true);
+    expect(corner.waveRadius).toBeLessThanOrEqual(corner.cardRadius);
+    expect(corner.hitInsideCard).toBe(true);
+  });
+
   test('switches gallery themes without the wave when reduced motion is requested', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
