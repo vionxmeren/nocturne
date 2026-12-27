@@ -19,7 +19,7 @@ export interface OAuthBroker {
   fetch(request: Request): Promise<Response>;
 }
 
-const STATE_COOKIE = 'nocturne_oauth_state';
+const STATE_TTL_MS = 600_000;
 const DEFAULT_AUTHORIZE_URL = 'https://github.com/login/oauth/authorize';
 const DEFAULT_TOKEN_URL = 'https://github.com/login/oauth/access_token';
 const RESULT_TYPE = 'nocturne-oauth-result';
@@ -41,44 +41,88 @@ function normalizeOrigin(value: string): string | null {
   }
 }
 
-function base64UrlEncode(value: string): string {
-  const bytes = new TextEncoder().encode(value);
+function base64UrlEncodeBytes(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-function base64UrlDecode(value: string): string | null {
+function base64UrlEncode(value: string): string {
+  return base64UrlEncodeBytes(new TextEncoder().encode(value));
+}
+
+function base64UrlDecodeBytes(value: string): Uint8Array<ArrayBuffer> | null {
   try {
     const normalized = value.replace(/-/g, '+').replace(/_/g, '/');
     const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
     const binary = atob(padded);
-    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-    return new TextDecoder().decode(bytes);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    return bytes;
   } catch {
     return null;
   }
 }
 
+function base64UrlDecode(value: string): string | null {
+  const bytes = base64UrlDecodeBytes(value);
+  return bytes ? new TextDecoder().decode(bytes) : null;
+}
+
 function randomState(): string {
   const bytes = new Uint8Array(24);
   crypto.getRandomValues(bytes);
-  let binary = '';
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return base64UrlEncodeBytes(bytes);
 }
 
-function parseCookies(header: string | null): Map<string, string> {
-  const result = new Map<string, string>();
-  if (!header) return result;
-  for (const part of header.split(';')) {
-    const separator = part.indexOf('=');
-    if (separator < 0) continue;
-    const key = part.slice(0, separator).trim();
-    const value = part.slice(separator + 1).trim();
-    if (key) result.set(key, value);
+async function hmacKey(secret: string): Promise<CryptoKey> {
+  return crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify'],
+  );
+}
+
+async function createSignedState(secret: string, origin: string, nowMs: number): Promise<string> {
+  const payload = base64UrlEncode(
+    JSON.stringify({ origin, expiresAt: nowMs + STATE_TTL_MS, nonce: randomState() }),
+  );
+  const signature = new Uint8Array(
+    await crypto.subtle.sign('HMAC', await hmacKey(secret), new TextEncoder().encode(payload)),
+  );
+  return `${payload}.${base64UrlEncodeBytes(signature)}`;
+}
+
+async function verifySignedState(secret: string, state: string, nowMs: number): Promise<string | null> {
+  const [payload, signature, extra] = state.split('.');
+  if (!payload || !signature || extra !== undefined) return null;
+  const signatureBytes = base64UrlDecodeBytes(signature);
+  if (!signatureBytes) return null;
+  try {
+    const valid = await crypto.subtle.verify(
+      'HMAC',
+      await hmacKey(secret),
+      signatureBytes,
+      new TextEncoder().encode(payload),
+    );
+    if (!valid) return null;
+    const decoded = base64UrlDecode(payload);
+    if (!decoded) return null;
+    const data = JSON.parse(decoded) as { origin?: unknown; expiresAt?: unknown; nonce?: unknown };
+    if (
+      typeof data.origin !== 'string' ||
+      typeof data.expiresAt !== 'number' ||
+      typeof data.nonce !== 'string' ||
+      data.expiresAt <= nowMs
+    ) {
+      return null;
+    }
+    return normalizeOrigin(data.origin);
+  } catch {
+    return null;
   }
-  return result;
 }
 
 function htmlResponse(body: string, status: number, headers: Record<string, string>, nonce?: string): Response {
@@ -110,19 +154,11 @@ function jsonResponse(body: unknown, status = 200, headers: Record<string, strin
   });
 }
 
-function resultHtml(origin: string, payload: Record<string, unknown>, status: number, nonce: string, extraHeaders: Record<string, string>): Response {
+function resultHtml(origin: string, payload: Record<string, unknown>, status: number, nonce: string): Response {
   const safePayload = JSON.stringify({ type: RESULT_TYPE, ...payload }).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const safeOrigin = JSON.stringify(origin).replace(/</g, '\\u003c');
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Nocturne sign-in</title></head><body><p>Return to Nocturne.</p><script nonce="${nonce}">(() => { const payload = ${safePayload}; if (window.opener) { window.opener.postMessage(payload, ${safeOrigin}); window.close(); } })();</script></body></html>`;
-  return htmlResponse(html, status, extraHeaders, nonce);
-}
-
-function clearStateCookie(): string {
-  return `${STATE_COOKIE}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`;
-}
-
-function stateCookie(value: string): string {
-  return `${STATE_COOKIE}=${value}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=600`;
+  return htmlResponse(html, status, {}, nonce);
 }
 
 export function createOAuthBroker(config: OAuthBrokerConfig): OAuthBroker {
@@ -166,19 +202,17 @@ export function createOAuthBroker(config: OAuthBrokerConfig): OAuthBroker {
     if (!origin || !allowedOrigins.has(origin)) {
       return jsonResponse({ error: 'origin_not_allowed' }, 400);
     }
-    const state = randomState();
+    const state = await createSignedState(clientSecret, origin, now());
     const callbackUrl = new URL('/callback', url.origin).toString();
     const redirect = new URL(authorizeUrl);
     redirect.searchParams.set('client_id', clientId);
     redirect.searchParams.set('redirect_uri', callbackUrl);
     redirect.searchParams.set('scope', scope);
     redirect.searchParams.set('state', state);
-    const cookieValue = `${state}.${base64UrlEncode(origin)}`;
     return new Response(null, {
       status: 302,
       headers: {
         Location: redirect.toString(),
-        'Set-Cookie': stateCookie(cookieValue),
         'Cache-Control': 'no-store',
         ...SECURITY_HEADERS,
       },
@@ -188,17 +222,14 @@ export function createOAuthBroker(config: OAuthBrokerConfig): OAuthBroker {
   async function handleCallback(request: Request): Promise<Response> {
     const url = new URL(request.url);
     const nonce = randomState().slice(0, 24);
-    const clearCookie = { 'Set-Cookie': clearStateCookie() };
     const code = url.searchParams.get('code');
     const state = url.searchParams.get('state');
-    const cookie = parseCookies(request.headers.get('cookie')).get(STATE_COOKIE);
-    if (!code || !state || !cookie) {
-      return jsonResponse({ error: 'invalid_request' }, 400, clearCookie);
+    if (!code || !state) {
+      return jsonResponse({ error: 'invalid_request' }, 400);
     }
-    const [cookieState, encodedOrigin] = cookie.split('.');
-    const origin = encodedOrigin ? base64UrlDecode(encodedOrigin) : null;
-    if (!cookieState || cookieState !== state || !origin || !allowedOrigins.has(origin)) {
-      return jsonResponse({ error: 'state_mismatch' }, 400, clearCookie);
+    const origin = await verifySignedState(clientSecret, state, now());
+    if (!origin || !allowedOrigins.has(origin)) {
+      return jsonResponse({ error: 'state_mismatch' }, 400);
     }
     const callbackUrl = new URL('/callback', url.origin).toString();
     try {
@@ -208,16 +239,19 @@ export function createOAuthBroker(config: OAuthBrokerConfig): OAuthBroker {
         body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, code, redirect_uri: callbackUrl }),
       });
       if (!response.ok) {
-        return resultHtml(origin, { ok: false, error: 'exchange_failed' }, 502, nonce, clearCookie);
+        console.error('nocturne-oauth exchange failed', response.status);
+        return resultHtml(origin, { ok: false, error: 'exchange_failed' }, 502, nonce);
       }
       const data = (await response.json()) as { access_token?: unknown; scope?: unknown; error?: unknown };
       if (typeof data.access_token !== 'string' || data.access_token === '' || data.error) {
-        return resultHtml(origin, { ok: false, error: 'exchange_failed' }, 502, nonce, clearCookie);
+        console.error('nocturne-oauth exchange rejected', typeof data.error === 'string' ? data.error : 'unknown');
+        return resultHtml(origin, { ok: false, error: 'exchange_failed' }, 502, nonce);
       }
       const grantedScope = typeof data.scope === 'string' ? data.scope : scope;
-      return resultHtml(origin, { ok: true, token: data.access_token, scope: grantedScope }, 200, nonce, clearCookie);
-    } catch {
-      return resultHtml(origin, { ok: false, error: 'exchange_failed' }, 502, nonce, clearCookie);
+      return resultHtml(origin, { ok: true, token: data.access_token, scope: grantedScope }, 200, nonce);
+    } catch (error) {
+      console.error('nocturne-oauth exchange error', error instanceof Error ? error.message : 'unknown');
+      return resultHtml(origin, { ok: false, error: 'exchange_failed' }, 502, nonce);
     }
   }
 
@@ -262,6 +296,6 @@ export function createOAuthBroker(config: OAuthBrokerConfig): OAuthBroker {
 }
 
 export const oauthBrokerConstants = {
-  stateCookie: STATE_COOKIE,
+  stateTtlMs: STATE_TTL_MS,
   resultType: RESULT_TYPE,
 } as const;
