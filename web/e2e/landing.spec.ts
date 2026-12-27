@@ -180,6 +180,117 @@ test.describe('landing page', () => {
     await expect(page.getByTestId('project-menu-trigger')).not.toHaveText(/Untitled/);
   });
 
+  test('clips the gallery theme wave to preview cards and starts it from the toggle', async ({ page }) => {
+    await page.goto('/');
+    const gallery = page.getByTestId('landing-gallery');
+    await gallery.scrollIntoViewIfNeeded();
+    await expect(gallery.locator('[data-testid="gallery-card-hero"]')).toHaveCount(2, { timeout: 10000 });
+
+    const wave = page.getByTestId('gallery-wave');
+    const stage = wave.locator(':scope > div.grid');
+    const effect = wave.locator(':scope > div[aria-hidden="true"]');
+    await expect(stage.locator('.n-landing-card[data-gallery-preview]')).toHaveCount(12);
+
+    const paper = page.getByTestId('gallery-theme-paper');
+    await paper.scrollIntoViewIfNeeded();
+    const paperBox = await paper.boundingBox();
+    expect(paperBox).not.toBeNull();
+    const clickX = paperBox!.x + paperBox!.width * 0.3;
+    const clickY = paperBox!.y + paperBox!.height * 0.35;
+    await page.mouse.click(clickX, clickY);
+    await expect(effect).toBeVisible();
+
+    const pointer = await page.evaluate(
+      ({ x, y }) => {
+        const root = document.querySelector('[data-testid="gallery-wave"]') as HTMLElement;
+        const stageEl = root.querySelector(':scope > div.grid') as HTMLElement;
+        const effectEl = root.querySelector(':scope > div[aria-hidden="true"]') as HTMLElement;
+        const layers = Array.from(stageEl.children) as HTMLElement[];
+        const computed = (el: HTMLElement) => {
+          const style = getComputedStyle(el);
+          return { clip: style.clipPath, mask: style.maskImage, zIndex: style.zIndex };
+        };
+        const gather = effectEl.querySelector('.size-28') as HTMLElement | null;
+        const rect = stageEl.getBoundingClientRect();
+        const zoom = rect.width > 0 ? stageEl.offsetWidth / rect.width : 1;
+        return {
+          effect: computed(effectEl),
+          layers: layers.map(computed),
+          expected: { x: (x - rect.left) * zoom, y: (y - rect.top) * zoom },
+          origin: gather ? { x: Number.parseFloat(gather.style.left), y: Number.parseFloat(gather.style.top) } : null,
+        };
+      },
+      { x: clickX, y: clickY },
+    );
+
+    expect(pointer.effect.clip).toMatch(/^path\(/);
+    expect(pointer.effect.clip.match(/M\s/g)).toHaveLength(6);
+    expect(pointer.origin).not.toBeNull();
+    expect(pointer.origin!.x).toBeCloseTo(pointer.expected.x, 0);
+    expect(pointer.origin!.y).toBeCloseTo(pointer.expected.y, 0);
+    const clipped = pointer.layers.filter((layer) => layer.clip === pointer.effect.clip);
+    expect(clipped).toHaveLength(1);
+    expect(clipped[0]!.mask).toContain('radial-gradient');
+    expect(clipped[0]!.zIndex).toBe('1');
+    const still = pointer.layers.find((layer) => layer.clip === 'none');
+    expect(still).toBeDefined();
+    expect(still!.mask).toBe('none');
+
+    await expect(gallery.locator('[data-theme="dusk"]')).toBeHidden();
+
+    const dusk = page.getByTestId('gallery-theme-dusk');
+    await dusk.focus();
+    await page.keyboard.press('Enter');
+    await expect(effect).toBeVisible();
+    const keyboard = await page.evaluate(() => {
+      const root = document.querySelector('[data-testid="gallery-wave"]') as HTMLElement;
+      const stageEl = root.querySelector(':scope > div.grid') as HTMLElement;
+      const effectEl = root.querySelector(':scope > div[aria-hidden="true"]') as HTMLElement;
+      const button = document.querySelector('[data-testid="gallery-theme-dusk"]') as HTMLElement;
+      const gather = effectEl.querySelector('.size-28') as HTMLElement | null;
+      const rect = stageEl.getBoundingClientRect();
+      const box = button.getBoundingClientRect();
+      const zoom = rect.width > 0 ? stageEl.offsetWidth / rect.width : 1;
+      return {
+        expected: {
+          x: (box.left + box.width / 2 - rect.left) * zoom,
+          y: (box.top + box.height / 2 - rect.top) * zoom,
+        },
+        origin: gather ? { x: Number.parseFloat(gather.style.left), y: Number.parseFloat(gather.style.top) } : null,
+      };
+    });
+    expect(keyboard.origin).not.toBeNull();
+    expect(keyboard.origin!.x).toBeCloseTo(keyboard.expected.x, 0);
+    expect(keyboard.origin!.y).toBeCloseTo(keyboard.expected.y, 0);
+
+    await expect(gallery.locator('[data-theme="paper"]')).toBeHidden();
+    await page.getByTestId('gallery-category-tiles').click();
+    await expect(gallery.locator('[data-theme="dusk"] [data-testid^="gallery-card-"]')).toHaveCount(3);
+    await page.waitForTimeout(400);
+    await expect(stage.locator('.n-landing-card:not([data-gallery-preview])')).toHaveCount(6);
+    await paper.click();
+    await expect(effect).toBeVisible();
+    const tileClip = await page.evaluate(() => {
+      const effectEl = document.querySelector('[data-testid="gallery-wave"] > div[aria-hidden="true"]') as HTMLElement;
+      return getComputedStyle(effectEl).clipPath;
+    });
+    expect(tileClip).toMatch(/^path\(/);
+    expect(tileClip.match(/M\s/g)).toHaveLength(3);
+  });
+
+  test('switches gallery themes without the wave when reduced motion is requested', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const gallery = page.getByTestId('landing-gallery');
+    await gallery.scrollIntoViewIfNeeded();
+    await expect(gallery.locator('[data-testid="gallery-card-hero"]')).toHaveCount(2, { timeout: 10000 });
+    await page.getByTestId('gallery-theme-paper').click();
+    await expect(gallery.locator('[data-theme="paper"]')).toBeVisible();
+    await expect(gallery.locator('[data-theme="dusk"]')).toBeHidden();
+    const wave = page.getByTestId('gallery-wave');
+    await expect(wave.locator(':scope > div[aria-hidden="true"]')).toHaveCount(0);
+  });
+
   test('keeps gallery card and page geometry stable across category changes', async ({ page }) => {
     await page.goto('/');
     const gallery = page.getByTestId('landing-gallery');
