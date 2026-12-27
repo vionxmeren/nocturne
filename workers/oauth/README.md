@@ -19,7 +19,17 @@ Create a GitHub OAuth App with callback URL `https://<worker-host>/callback`, en
 | `ALLOWED_ORIGINS` | Comma separated editor origins, for example `https://vionxmeren.github.io` |
 | `OAUTH_SCOPE` | Optional, defaults to `public_repo` |
 
-Build the package, bundle this entry with the workspace dependency and deploy with Wrangler or another Worker bundler. Keep the client secret out of the repository and logs. Add a Cloudflare rate limit rule in front of the worker in addition to its in-isolate limiter, and restrict allowed origins to exact origins.
+Build the package, bundle this entry with the workspace dependency and deploy with the committed Wrangler config:
+
+```sh
+npm install
+npm run build --workspace @nocturne/oauth-broker
+npx wrangler@4 deploy --config workers/oauth/wrangler.toml
+```
+
+`workers/oauth/wrangler.toml` sets the Worker name, compatibility date, source maps, Workers Observability and an `OAUTH_RATE_LIMITER` Cloudflare Rate Limiting binding of 20 units per 60 seconds per client IP at each Cloudflare location. `/authorize` costs 1 unit, `/callback` costs 2 units because it calls GitHub, and `/health` is exempt from the binding. The binding is approximate and eventually consistent, so the in-isolate 30 requests per minute limiter and Cloudflare's network DDoS protection stay in place. Use a Durable Object if you need a strict worldwide limit. If the binding errors, the Worker fails closed with a 503. A zone WAF rate limit rule is optional only when the Worker is later served from a custom domain.
+
+Keep the client secret out of the repository and logs, and restrict allowed origins to exact origins. Set Worker secrets with `npx wrangler@4 secret put <NAME> --config workers/oauth/wrangler.toml`.
 
 Set the repository variable `PUBLIC_OAUTH_BROKER_URL` to `https://<worker-host>` to show **Connect with GitHub** in the Publish dialog. `.github/workflows/deploy-site.yml` and `.github/workflows/docs-pr.yml` pass it from `vars.PUBLIC_OAUTH_BROKER_URL`, and local builds can set it as an environment variable. Leave it unset to keep the token-only flow.
 
@@ -28,8 +38,9 @@ Set the repository variable `PUBLIC_OAUTH_BROKER_URL` to `https://<worker-host>`
 - No token is stored by the broker. GitHub access tokens return to the browser in a postMessage payload only to the allowlisted origin that opened the popup.
 - State is random per authorization request and checked against the HttpOnly cookie on callback. Mismatches and missing cookies fail with 400 before any token exchange.
 - Callback pages use `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, a restrictive CSP with a per-response script nonce and a cleared state cookie.
+- Every response sends `Strict-Transport-Security: max-age=31536000`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy: camera=(), microphone=(), geolocation=()` and `X-Content-Type-Options: nosniff`.
 - Tokens are never placed in URLs, query strings, logs or project files. The Publish dialog keeps them in memory or session storage only when the user opts in.
-- The built-in limiter is per isolate and per client address. Use Cloudflare WAF rate limiting for production abuse protection.
+- The built-in limiter is per isolate and per client address. The `OAUTH_RATE_LIMITER` Cloudflare Rate Limiting binding adds a shared per-location limit of 20 units per 60 seconds per client IP, keyed from `cf-connecting-ip`, with `/callback` weighted at 2 units. `/health` bypasses the binding. The binding is not a strict global limit; use Durable Objects or a zone WAF rule on a custom domain when stricter enforcement is required.
 - The worker does not validate repository access; Publish still checks `/user` and repository push permission before writing.
 
 Do not start a live deployment or register a GitHub OAuth App without Vion's explicit approval. Tests use mocked GitHub token exchange only.

@@ -554,6 +554,8 @@ test('dry-run prints the full plan without mutating or prompting for secrets', a
     assert.match(output, /PUBLIC_OAUTH_BROKER_URL/);
     assert.match(output, /workers\/oauth/);
     assert.match(output, /Connect with GitHub/);
+    assert.match(output, /Cloudflare Rate Limiting binding/);
+    assert.match(output, /strict security headers/);
     assert.match(output, /Settings -> Copilot/);
     assert.match(output, /Settings -> Planning -> Agent suggestions for issues: set the automation level to Full automation/);
     assert.match(output, /Settings -> Security and quality -> Advanced Security -> Private vulnerability reporting/);
@@ -580,6 +582,16 @@ test('site workflows pass the optional OAuth broker URL from repository variable
       `${rel} does not pass PUBLIC_OAUTH_BROKER_URL from repository variables`,
     );
   }
+});
+
+test('OAuth Worker Wrangler config defines the rate limit binding and observability', async () => {
+  const root = path.resolve(path.dirname(SCRIPT_PATH), '..');
+  const content = await fs.readFile(path.join(root, 'workers/oauth/wrangler.toml'), 'utf8');
+  assert.match(content, /^name = "nocturne-oauth"$/m);
+  assert.match(content, /^main = "src\/index\.ts"$/m);
+  assert.match(content, /\[observability\]\nenabled = true/);
+  assert.match(content, /\[\[ratelimits\]\]\nname = "OAUTH_RATE_LIMITER"\nnamespace_id = "1001"/);
+  assert.match(content, /\[ratelimits\.simple\]\n\s+limit = 20\n\s+period = 60/);
 });
 
 test('dry-run for the template itself skips TEMPLATE_REPO and sets the template flag', async () => {

@@ -1,10 +1,11 @@
-import { createOAuthBroker, type OAuthBroker } from '@nocturne/oauth-broker';
+import { createOAuthBroker, type OAuthBroker, type OAuthRateLimitBinding } from '@nocturne/oauth-broker';
 
 export interface Env {
   GITHUB_CLIENT_ID: string;
   GITHUB_CLIENT_SECRET: string;
   ALLOWED_ORIGINS: string;
   OAUTH_SCOPE?: string;
+  OAUTH_RATE_LIMITER?: OAuthRateLimitBinding;
 }
 
 let cached: OAuthBroker | null = null;
@@ -17,6 +18,7 @@ export default {
         clientSecret: env.GITHUB_CLIENT_SECRET,
         allowedOrigins: env.ALLOWED_ORIGINS.split(',').map((value) => value.trim()).filter(Boolean),
         ...(env.OAUTH_SCOPE ? { scope: env.OAUTH_SCOPE } : {}),
+        ...(env.OAUTH_RATE_LIMITER ? { rateLimitBinding: env.OAUTH_RATE_LIMITER } : {}),
       });
     }
     return cached.fetch(request);

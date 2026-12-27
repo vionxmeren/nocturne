@@ -1,3 +1,7 @@
+export interface OAuthRateLimitBinding {
+  limit(input: { key: string; delta?: number }): Promise<{ success: boolean }>;
+}
+
 export interface OAuthBrokerConfig {
   clientId: string;
   clientSecret: string;
@@ -7,6 +11,7 @@ export interface OAuthBrokerConfig {
   githubTokenUrl?: string;
   scope?: string;
   rateLimit?: { limit: number; windowMs: number };
+  rateLimitBinding?: OAuthRateLimitBinding;
   now?: () => number;
 }
 
@@ -18,6 +23,13 @@ const STATE_COOKIE = 'nocturne_oauth_state';
 const DEFAULT_AUTHORIZE_URL = 'https://github.com/login/oauth/authorize';
 const DEFAULT_TOKEN_URL = 'https://github.com/login/oauth/access_token';
 const RESULT_TYPE = 'nocturne-oauth-result';
+const EDGE_RATE_LIMIT_RETRY_SECONDS = 60;
+const SECURITY_HEADERS = {
+  'Strict-Transport-Security': 'max-age=31536000',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+} as const;
 
 function normalizeOrigin(value: string): string | null {
   try {
@@ -77,9 +89,9 @@ function htmlResponse(body: string, status: number, headers: Record<string, stri
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
       Pragma: 'no-cache',
-      'Referrer-Policy': 'no-referrer',
       'X-Content-Type-Options': 'nosniff',
       'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${scriptNonce}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+      ...SECURITY_HEADERS,
       ...headers,
     },
   });
@@ -92,6 +104,7 @@ function jsonResponse(body: unknown, status = 200, headers: Record<string, strin
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
+      ...SECURITY_HEADERS,
       ...headers,
     },
   });
@@ -131,8 +144,11 @@ export function createOAuthBroker(config: OAuthBrokerConfig): OAuthBroker {
   const now = config.now ?? (() => Date.now());
   const buckets = new Map<string, { start: number; count: number }>();
 
+  const clientIp = (request: Request): string =>
+    request.headers.get('cf-connecting-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+
   const checkRate = (request: Request): boolean => {
-    const ip = request.headers.get('cf-connecting-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+    const ip = clientIp(request);
     const current = now();
     const bucket = buckets.get(ip);
     if (!bucket || current - bucket.start >= windowMs) {
@@ -164,7 +180,7 @@ export function createOAuthBroker(config: OAuthBrokerConfig): OAuthBroker {
         Location: redirect.toString(),
         'Set-Cookie': stateCookie(cookieValue),
         'Cache-Control': 'no-store',
-        'Referrer-Policy': 'no-referrer',
+        ...SECURITY_HEADERS,
       },
     });
   }
@@ -210,6 +226,24 @@ export function createOAuthBroker(config: OAuthBrokerConfig): OAuthBroker {
     const url = new URL(request.url);
     if (url.pathname === '/health' && request.method === 'GET') {
       return jsonResponse({ ok: true, service: 'nocturne-oauth-broker' });
+    }
+    if (config.rateLimitBinding) {
+      const delta = url.pathname === '/callback' ? 2 : 1;
+      let allowed = false;
+      try {
+        allowed = Boolean(
+          (await config.rateLimitBinding.limit({ key: `oauth:${clientIp(request)}`, delta })).success,
+        );
+      } catch {
+        return jsonResponse({ error: 'rate_limiter_unavailable' }, 503, {
+          'Retry-After': String(EDGE_RATE_LIMIT_RETRY_SECONDS),
+        });
+      }
+      if (!allowed) {
+        return jsonResponse({ error: 'rate_limited' }, 429, {
+          'Retry-After': String(EDGE_RATE_LIMIT_RETRY_SECONDS),
+        });
+      }
     }
     if (url.pathname === '/authorize' && request.method === 'GET') return handleAuthorize(request);
     if (url.pathname === '/callback' && request.method === 'GET') return handleCallback(request);
