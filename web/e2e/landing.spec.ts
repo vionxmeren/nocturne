@@ -180,6 +180,91 @@ test.describe('landing page', () => {
     await expect(page.getByTestId('project-menu-trigger')).not.toHaveText(/Untitled/);
   });
 
+  test('keeps gallery card and page geometry stable across category changes', async ({ page }) => {
+    await page.goto('/');
+    const gallery = page.getByTestId('landing-gallery');
+    await gallery.scrollIntoViewIfNeeded();
+    await expect(gallery.locator('[data-testid="gallery-card-hero"]')).toHaveCount(2, { timeout: 10000 });
+    const dusk = gallery.locator('[data-theme="dusk"]');
+    const nextSectionTop = async () =>
+      Math.round(
+        await page
+          .locator('#templates ~ section')
+          .first()
+          .evaluate((element) => element.getBoundingClientRect().top + window.scrollY),
+      );
+    const measure = async () =>
+      dusk.evaluate((element) => {
+        const cards = Array.from(element.querySelectorAll<HTMLElement>('[data-testid^="gallery-card-"]'));
+        const rects = cards.map((card) => {
+          const rect = card.getBoundingClientRect();
+          return { width: Math.round(rect.width), height: Math.round(rect.height) };
+        });
+        return {
+          gridHeight: Math.round(element.getBoundingClientRect().height),
+          rects,
+        };
+      });
+    const expectUniformCards = (measurement: { gridHeight: number; rects: Array<{ width: number; height: number }> }, count: number) => {
+      expect(measurement.rects).toHaveLength(count);
+      const first = measurement.rects[0]!;
+      for (const rect of measurement.rects) {
+        expect(Math.abs(rect.width - first.width), 'card width differs').toBeLessThanOrEqual(1);
+        expect(Math.abs(rect.height - first.height), 'card height differs').toBeLessThanOrEqual(1);
+      }
+    };
+
+    const baseline = await measure();
+    expectUniformCards(baseline, 6);
+    const baselineNextTop = await nextSectionTop();
+
+    await page.getByTestId('gallery-category-tiles').click();
+    await expect(dusk.locator('[data-testid^="gallery-card-"]')).toHaveCount(3);
+    const tiles = await measure();
+    expectUniformCards(tiles, 3);
+    expect(Math.abs(tiles.gridHeight - baseline.gridHeight), 'grid height jumped on Tiles').toBeLessThanOrEqual(1);
+    expect(Math.abs((await nextSectionTop()) - baselineNextTop), 'page below gallery jumped on Tiles').toBeLessThanOrEqual(1);
+
+    await page.getByTestId('gallery-category-stats').click();
+    await expect(dusk.locator('[data-testid^="gallery-card-"]')).toHaveCount(6);
+    const stats = await measure();
+    expectUniformCards(stats, 6);
+    expect(Math.abs(stats.gridHeight - baseline.gridHeight), 'grid height jumped on Stats').toBeLessThanOrEqual(1);
+    expect(Math.abs((await nextSectionTop()) - baselineNextTop), 'page below gallery jumped on Stats').toBeLessThanOrEqual(1);
+
+    await page.getByTestId('gallery-category-stats').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByTestId('gallery-category-repos')).toHaveAttribute('aria-selected', 'true');
+    await expect(dusk.locator('[data-testid^="gallery-card-"]')).toHaveCount(6);
+    await expect(dusk.locator('[data-testid="gallery-card-repo-data-analytics-core"]')).toBeVisible();
+    const repos = await measure();
+    expectUniformCards(repos, 6);
+    expect(Math.abs(repos.gridHeight - baseline.gridHeight), 'grid height jumped on Repositories').toBeLessThanOrEqual(1);
+    expect(Math.abs((await nextSectionTop()) - baselineNextTop), 'page below gallery jumped on Repositories').toBeLessThanOrEqual(1);
+  });
+
+  test('switches gallery categories immediately with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const gallery = page.getByTestId('landing-gallery');
+    await gallery.scrollIntoViewIfNeeded();
+    // Wait for hydration to mount the Dusk and Paper wave layers before clicking a tab.
+    await expect(gallery.locator('[data-testid="gallery-card-hero"]')).toHaveCount(2, { timeout: 10000 });
+    await page.getByTestId('gallery-category-tiles').click();
+    const dusk = gallery.locator('[data-theme="dusk"]');
+    await expect(dusk.locator('[data-testid^="gallery-card-"]')).toHaveCount(3);
+    const styles = await dusk.locator('[data-testid^="gallery-card-"]').evaluateAll((cards) =>
+      cards.map((card) => {
+        const style = getComputedStyle(card);
+        return { opacity: style.opacity, transform: style.transform };
+      }),
+    );
+    for (const style of styles) {
+      expect(style.opacity).toBe('1');
+      expect(style.transform).toBe('none');
+    }
+  });
+
   test('switches landing languages and keeps the choice', async ({ page }, testInfo) => {
     await page.goto('/ja/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('カードが自分で組み上がる');
