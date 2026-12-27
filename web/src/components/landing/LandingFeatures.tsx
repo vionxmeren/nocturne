@@ -2,6 +2,7 @@ import { Braces, Database, Palette, Timer } from '@keyline-icons/react';
 import type { IconComponent } from '@/lib/icons';
 import { ScrollProgress, ScrollReveal } from '@/components/ui/scroll';
 import { TextShimmer } from '@/components/ui/text-motion';
+import { LandingStatValue } from './LandingStatValue';
 
 export interface FeatureItem {
   id: string;
@@ -30,10 +31,12 @@ export function LandingFeatures({ eyebrow, title, hint, stats, items }: LandingF
       <ScrollProgress className="bg-primary" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {stats.map((stat, index) => (
-          <ScrollReveal key={stat.label} delay={index * 0.06} y={12} blur={4}>
-            <div className="flex items-baseline gap-3 rounded-2xl border border-border bg-card/50 px-5 py-4">
-              <span className="n-display text-3xl font-semibold text-foreground">{stat.value}</span>
-              <span className="text-xs uppercase tracking-[0.12em] text-foreground/80">{stat.label}</span>
+          <ScrollReveal key={stat.label} delay={index * 0.06} y={12} blur={4} className="n-stat-reveal">
+            <div className="flex items-baseline gap-3 rounded-2xl border border-border bg-card/50 px-5 py-4" data-testid="landing-stat">
+              <LandingStatValue value={stat.value} delay={index * 0.06} />
+              <span className="text-xs uppercase tracking-[0.12em] text-foreground/80" data-testid="landing-stat-label">
+                {stat.label}
+              </span>
             </div>
           </ScrollReveal>
         ))}

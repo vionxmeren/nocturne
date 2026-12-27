@@ -130,6 +130,7 @@ function renderTheme(doc: CardDoc, themeConfig: ThemeConfig | ThemeName | undefi
       theme,
       static: staticMode,
       loop,
+      duration,
       useCurrentColor: motion.wrappers.some((wrapper) => wrapper.property === 'fill'),
       assets: doc.assets,
       countUp: motion.countUp,

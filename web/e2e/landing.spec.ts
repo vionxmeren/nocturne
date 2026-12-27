@@ -278,6 +278,39 @@ test.describe('landing page', () => {
     expect(tileClip.match(/M\s/g)).toHaveLength(3);
   });
 
+  test('keeps the first gallery card corner outside the wave wrapper clip', async ({ page }) => {
+    await page.goto('/');
+    const gallery = page.getByTestId('landing-gallery');
+    const wave = page.getByTestId('gallery-wave');
+    await gallery.scrollIntoViewIfNeeded();
+    await expect(gallery.locator('[data-testid="gallery-card-hero"]')).toHaveCount(2, { timeout: 10000 });
+    const card = wave.locator('[data-theme="dusk"] [data-testid^="gallery-card-"]').first();
+    await card.scrollIntoViewIfNeeded();
+
+    const corner = await card.evaluate((element) => {
+      const cardEl = element as HTMLElement;
+      const waveEl = cardEl.closest('[data-testid="gallery-wave"]') as HTMLElement;
+      const cardRect = cardEl.getBoundingClientRect();
+      const waveRect = waveEl.getBoundingClientRect();
+      const cardRadius = Number.parseFloat(getComputedStyle(cardEl).borderTopLeftRadius) || 0;
+      const waveRadius = Number.parseFloat(getComputedStyle(waveEl).borderTopLeftRadius) || 0;
+      // A point just inside the card's rounded corner along its diagonal. A wrapper
+      // clip with a larger radius cuts through this point and removes the border.
+      const inset = cardRadius * (1 - Math.SQRT1_2) + 1.5;
+      const hit = document.elementFromPoint(cardRect.left + inset, cardRect.top + inset);
+      return {
+        cardRadius,
+        waveRadius,
+        sameCorner: Math.abs(cardRect.left - waveRect.left) < 1 && Math.abs(cardRect.top - waveRect.top) < 1,
+        hitInsideCard: Boolean(hit && cardEl.contains(hit)),
+      };
+    });
+
+    expect(corner.sameCorner).toBe(true);
+    expect(corner.waveRadius).toBeLessThanOrEqual(corner.cardRadius);
+    expect(corner.hitInsideCard).toBe(true);
+  });
+
   test('switches gallery themes without the wave when reduced motion is requested', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
@@ -354,6 +387,76 @@ test.describe('landing page', () => {
     expect(Math.abs((await nextSectionTop()) - baselineNextTop), 'page below gallery jumped on Repositories').toBeLessThanOrEqual(1);
   });
 
+  test('keeps portrait gallery previews inset from the top and bottom frame edges', async ({ page }) => {
+    await page.goto('/');
+    const gallery = page.getByTestId('landing-gallery');
+    await gallery.scrollIntoViewIfNeeded();
+    await expect(gallery.locator('[data-testid="gallery-card-hero"]')).toHaveCount(2, { timeout: 10000 });
+    const dusk = gallery.locator('[data-theme="dusk"]');
+    const measure = () =>
+      dusk.evaluate((element) => {
+        const cards = Array.from(element.querySelectorAll<HTMLElement>('[data-testid^="gallery-card-"]'));
+        return cards.map((card) => {
+          const frame = card.querySelector<HTMLElement>('[data-gallery-preview]')!;
+          const svg = frame.querySelector<SVGSVGElement>('svg')!;
+          const box = frame.getBoundingClientRect();
+          const style = getComputedStyle(frame);
+          const borderTop = Number.parseFloat(style.borderTopWidth);
+          const borderBottom = Number.parseFloat(style.borderBottomWidth);
+          const borderLeft = Number.parseFloat(style.borderLeftWidth);
+          const borderRight = Number.parseFloat(style.borderRightWidth);
+          const paddingTop = Number.parseFloat(style.paddingTop);
+          const paddingBottom = Number.parseFloat(style.paddingBottom);
+          const paddingLeft = Number.parseFloat(style.paddingLeft);
+          const paddingRight = Number.parseFloat(style.paddingRight);
+          const innerWidth = box.width - borderLeft - borderRight - paddingLeft - paddingRight;
+          const innerHeight = box.height - borderTop - borderBottom - paddingTop - paddingBottom;
+          const [, , viewWidth, viewHeight] = (svg.getAttribute('viewBox') ?? '0 0 1 1')
+            .split(/\s+/)
+            .map(Number) as [number, number, number, number];
+          const scale = Math.min(innerWidth / viewWidth, innerHeight / viewHeight);
+          const drawnWidth = viewWidth * scale;
+          const drawnHeight = viewHeight * scale;
+          return {
+            id: card.getAttribute('data-testid') ?? '',
+            top: borderTop + paddingTop + (innerHeight - drawnHeight) / 2,
+            bottom: borderBottom + paddingBottom + (innerHeight - drawnHeight) / 2,
+            left: borderLeft + paddingLeft + (innerWidth - drawnWidth) / 2,
+            right: borderRight + paddingRight + (innerWidth - drawnWidth) / 2,
+          };
+        });
+      });
+    const expectInset = (preview: { id: string; top: number; bottom: number; left: number; right: number }) => {
+      expect(preview.top, `${preview.id} top gap`).toBeGreaterThanOrEqual(12);
+      expect(preview.bottom, `${preview.id} bottom gap`).toBeGreaterThanOrEqual(12);
+      expect(Math.abs(preview.top - preview.bottom), `${preview.id} vertical balance`).toBeLessThanOrEqual(0.5);
+      expect(preview.left, `${preview.id} left gap`).toBeGreaterThan(preview.top);
+      expect(Math.abs(preview.left - preview.right), `${preview.id} horizontal balance`).toBeLessThanOrEqual(0.5);
+    };
+
+    await page.getByTestId('gallery-category-tiles').click();
+    await expect(dusk.locator('[data-testid^="gallery-card-"]')).toHaveCount(3);
+    const tiles = await measure();
+    expect(tiles.map((tile) => tile.id)).toEqual([
+      'gallery-card-build',
+      'gallery-card-brand',
+      'gallery-card-learn',
+    ]);
+    for (const tile of tiles) expectInset(tile);
+
+    await page.getByTestId('gallery-category-repos').click();
+    await expect(dusk.locator('[data-testid^="gallery-card-"]')).toHaveCount(6);
+    for (const repo of await measure()) expectInset(repo);
+
+    await page.getByTestId('gallery-category-profile').click();
+    await expect(dusk.locator('[data-testid="gallery-card-hero"]')).toHaveCount(1);
+    const profile = await measure();
+    const hero = profile.find((preview) => preview.id === 'gallery-card-hero');
+    expect(hero).toBeDefined();
+    expect(hero!.top, 'hero top gap').toBeLessThanOrEqual(2);
+    expect(hero!.bottom, 'hero bottom gap').toBeLessThanOrEqual(2);
+  });
+
   test('switches gallery categories immediately with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
@@ -387,6 +490,132 @@ test.describe('landing page', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('卡片会自己组合成形');
   });
 
+  test('counts the landing stats up from zero once visible without shifting the layout', async ({ page }) => {
+    const viewport = page.viewportSize();
+    if (viewport) await page.setViewportSize({ width: viewport.width, height: 420 });
+    await page.goto('/');
+    const stats = page.getByTestId('landing-stat');
+    const values = stats.getByTestId('landing-stat-value');
+    const numbers = stats.getByTestId('landing-stat-number');
+    await expect(stats).toHaveCount(3);
+    await expect(stats.getByTestId('landing-stat-final')).toHaveText(['19', '7', '3']);
+    await expect(numbers).toHaveText(['19', '7', '3']);
+    await expect(stats.getByTestId('landing-stat-label')).toHaveText(['Templates', 'Motion tracks', 'Languages']);
+    await expect(numbers.first()).toHaveAttribute('aria-hidden', 'true');
+    for (const value of await values.all()) await expect(value).toHaveAttribute('data-stat-state', 'idle');
+    await page.evaluate(() => document.fonts.ready);
+
+    await page.evaluate(() => {
+      const probe = window as unknown as {
+        __statSamples: string[][];
+        __statLayouts: Array<Array<{ valueWidth: number; labelGap: number; cardWidth: number; cardHeight: number }>>;
+        __statObserver?: MutationObserver;
+      };
+      const numberEls = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="landing-stat-number"]'));
+      const measure = () =>
+        numberEls.map((number) => {
+          const value = number.closest<HTMLElement>('[data-testid="landing-stat-value"]')!;
+          const label = value.nextElementSibling as HTMLElement;
+          const card = number.closest<HTMLElement>('[data-testid="landing-stat"]')!;
+          const valueRect = value.getBoundingClientRect();
+          const labelRect = label.getBoundingClientRect();
+          const cardRect = card.getBoundingClientRect();
+          const round = (input: number) => Math.round(input * 10) / 10;
+          return {
+            valueWidth: round(valueRect.width),
+            labelGap: round(labelRect.left - valueRect.right),
+            cardWidth: round(cardRect.width),
+            cardHeight: round(cardRect.height),
+          };
+        });
+      probe.__statSamples = [];
+      probe.__statLayouts = [measure()];
+      const observer = new MutationObserver(() => {
+        probe.__statSamples.push(numberEls.map((node) => node.textContent ?? ''));
+        probe.__statLayouts.push(measure());
+      });
+      for (const node of numberEls) observer.observe(node, { childList: true, characterData: true, subtree: true });
+      probe.__statObserver = observer;
+    });
+
+    await stats.first().scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __statSamples: string[][] }).__statSamples.length), {
+        timeout: 10_000,
+      })
+      .toBeGreaterThan(0);
+    for (let index = 0; index < 3; index += 1) {
+      await expect(values.nth(index), `stat ${index} finishes counting`).toHaveAttribute('data-stat-state', 'done', {
+        timeout: 10_000,
+      });
+    }
+    await expect(numbers).toHaveText(['19', '7', '3']);
+
+    const recorded = await page.evaluate(() => {
+      const probe = window as unknown as {
+        __statSamples: string[][];
+        __statLayouts: Array<Array<{ valueWidth: number; labelGap: number; cardWidth: number; cardHeight: number }>>;
+        __statObserver?: MutationObserver;
+      };
+      probe.__statObserver?.disconnect();
+      return { samples: probe.__statSamples, layouts: probe.__statLayouts };
+    });
+
+    const finals = ['19', '7', '3'];
+    for (let index = 0; index < finals.length; index += 1) {
+      const column = recorded.samples.map((row) => row[index]!);
+      const target = Number(finals[index]);
+      expect(column[0], `stat ${index} starts at zero`).toBe('0');
+      expect(column.at(-1), `stat ${index} ends on the final value`).toBe(finals[index]);
+      expect(
+        column.some((text) => Number(text) > 0 && Number(text) < target),
+        `stat ${index} shows intermediate values`,
+      ).toBe(true);
+      expect(column.every((text) => /^\d+$/.test(text))).toBe(true);
+    }
+    expect(recorded.samples.length).toBeGreaterThan(3);
+    const baseline = recorded.layouts[0]!;
+    for (const layout of recorded.layouts) {
+      expect(layout).toEqual(baseline);
+    }
+  });
+
+  test('shows the landing stats immediately without counting when reduced motion is requested', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const viewport = page.viewportSize();
+    if (viewport) await page.setViewportSize({ width: viewport.width, height: 420 });
+    await page.goto('/');
+    const stats = page.getByTestId('landing-stat');
+    const values = stats.getByTestId('landing-stat-value');
+    const numbers = stats.getByTestId('landing-stat-number');
+    await expect(stats).toHaveCount(3);
+    for (const value of await values.all()) await expect(value).toHaveAttribute('data-stat-state', 'idle');
+    await page.evaluate(() => {
+      const probe = window as unknown as { __statSamples: string[][]; __statObserver?: MutationObserver };
+      const numberEls = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="landing-stat-number"]'));
+      probe.__statSamples = [];
+      const observer = new MutationObserver(() => {
+        probe.__statSamples.push(numberEls.map((node) => node.textContent ?? ''));
+      });
+      for (const node of numberEls) observer.observe(node, { childList: true, characterData: true, subtree: true });
+      probe.__statObserver = observer;
+    });
+
+    await stats.first().scrollIntoViewIfNeeded();
+    for (let index = 0; index < 3; index += 1) {
+      await expect(values.nth(index), `stat ${index} skips the count-up`).toHaveAttribute('data-stat-state', 'done', {
+        timeout: 10_000,
+      });
+    }
+    await expect(numbers).toHaveText(['19', '7', '3']);
+    const recorded = await page.evaluate(() => {
+      const probe = window as unknown as { __statSamples: string[][]; __statObserver?: MutationObserver };
+      probe.__statObserver?.disconnect();
+      return probe.__statSamples;
+    });
+    expect(recorded.length).toBe(0);
+  });
+
   test('serves the trilingual docs under /docs/ with working navigation', async ({ page }, testInfo) => {
     await page.goto('/docs/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Nocturne');
@@ -399,5 +628,24 @@ test.describe('landing page', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('エディター');
     await page.goto('/docs/stack/');
     await expect(page.getByText('THIRD_PARTY_NOTICES.md').first()).toBeVisible();
+  });
+});
+
+test.describe('landing stats without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('shows the server-rendered final values and labels', async ({ page }) => {
+    await page.goto('/');
+    const stats = page.getByTestId('landing-stat');
+    await expect(stats).toHaveCount(3);
+    await expect(stats.getByTestId('landing-stat-final')).toHaveText(['19', '7', '3']);
+    await expect(stats.getByTestId('landing-stat-number')).toHaveText(['19', '7', '3']);
+    for (const number of await stats.getByTestId('landing-stat-number').all()) {
+      await expect(number).toBeVisible();
+    }
+    for (const card of await stats.all()) {
+      await expect(card.locator('xpath=..')).toHaveCSS('opacity', '1');
+    }
+    await expect(stats.getByTestId('landing-stat-label')).toHaveText(['Templates', 'Motion tracks', 'Languages']);
   });
 });
