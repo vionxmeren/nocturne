@@ -490,6 +490,132 @@ test.describe('landing page', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('卡片会自己组合成形');
   });
 
+  test('counts the landing stats up from zero once visible without shifting the layout', async ({ page }) => {
+    const viewport = page.viewportSize();
+    if (viewport) await page.setViewportSize({ width: viewport.width, height: 420 });
+    await page.goto('/');
+    const stats = page.getByTestId('landing-stat');
+    const values = stats.getByTestId('landing-stat-value');
+    const numbers = stats.getByTestId('landing-stat-number');
+    await expect(stats).toHaveCount(3);
+    await expect(stats.getByTestId('landing-stat-final')).toHaveText(['19', '7', '3']);
+    await expect(numbers).toHaveText(['19', '7', '3']);
+    await expect(stats.getByTestId('landing-stat-label')).toHaveText(['Templates', 'Motion tracks', 'Languages']);
+    await expect(numbers.first()).toHaveAttribute('aria-hidden', 'true');
+    for (const value of await values.all()) await expect(value).toHaveAttribute('data-stat-state', 'idle');
+    await page.evaluate(() => document.fonts.ready);
+
+    await page.evaluate(() => {
+      const probe = window as unknown as {
+        __statSamples: string[][];
+        __statLayouts: Array<Array<{ valueWidth: number; labelGap: number; cardWidth: number; cardHeight: number }>>;
+        __statObserver?: MutationObserver;
+      };
+      const numberEls = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="landing-stat-number"]'));
+      const measure = () =>
+        numberEls.map((number) => {
+          const value = number.closest<HTMLElement>('[data-testid="landing-stat-value"]')!;
+          const label = value.nextElementSibling as HTMLElement;
+          const card = number.closest<HTMLElement>('[data-testid="landing-stat"]')!;
+          const valueRect = value.getBoundingClientRect();
+          const labelRect = label.getBoundingClientRect();
+          const cardRect = card.getBoundingClientRect();
+          const round = (input: number) => Math.round(input * 10) / 10;
+          return {
+            valueWidth: round(valueRect.width),
+            labelGap: round(labelRect.left - valueRect.right),
+            cardWidth: round(cardRect.width),
+            cardHeight: round(cardRect.height),
+          };
+        });
+      probe.__statSamples = [];
+      probe.__statLayouts = [measure()];
+      const observer = new MutationObserver(() => {
+        probe.__statSamples.push(numberEls.map((node) => node.textContent ?? ''));
+        probe.__statLayouts.push(measure());
+      });
+      for (const node of numberEls) observer.observe(node, { childList: true, characterData: true, subtree: true });
+      probe.__statObserver = observer;
+    });
+
+    await stats.first().scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __statSamples: string[][] }).__statSamples.length), {
+        timeout: 10_000,
+      })
+      .toBeGreaterThan(0);
+    for (let index = 0; index < 3; index += 1) {
+      await expect(values.nth(index), `stat ${index} finishes counting`).toHaveAttribute('data-stat-state', 'done', {
+        timeout: 10_000,
+      });
+    }
+    await expect(numbers).toHaveText(['19', '7', '3']);
+
+    const recorded = await page.evaluate(() => {
+      const probe = window as unknown as {
+        __statSamples: string[][];
+        __statLayouts: Array<Array<{ valueWidth: number; labelGap: number; cardWidth: number; cardHeight: number }>>;
+        __statObserver?: MutationObserver;
+      };
+      probe.__statObserver?.disconnect();
+      return { samples: probe.__statSamples, layouts: probe.__statLayouts };
+    });
+
+    const finals = ['19', '7', '3'];
+    for (let index = 0; index < finals.length; index += 1) {
+      const column = recorded.samples.map((row) => row[index]!);
+      const target = Number(finals[index]);
+      expect(column[0], `stat ${index} starts at zero`).toBe('0');
+      expect(column.at(-1), `stat ${index} ends on the final value`).toBe(finals[index]);
+      expect(
+        column.some((text) => Number(text) > 0 && Number(text) < target),
+        `stat ${index} shows intermediate values`,
+      ).toBe(true);
+      expect(column.every((text) => /^\d+$/.test(text))).toBe(true);
+    }
+    expect(recorded.samples.length).toBeGreaterThan(3);
+    const baseline = recorded.layouts[0]!;
+    for (const layout of recorded.layouts) {
+      expect(layout).toEqual(baseline);
+    }
+  });
+
+  test('shows the landing stats immediately without counting when reduced motion is requested', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const viewport = page.viewportSize();
+    if (viewport) await page.setViewportSize({ width: viewport.width, height: 420 });
+    await page.goto('/');
+    const stats = page.getByTestId('landing-stat');
+    const values = stats.getByTestId('landing-stat-value');
+    const numbers = stats.getByTestId('landing-stat-number');
+    await expect(stats).toHaveCount(3);
+    for (const value of await values.all()) await expect(value).toHaveAttribute('data-stat-state', 'idle');
+    await page.evaluate(() => {
+      const probe = window as unknown as { __statSamples: string[][]; __statObserver?: MutationObserver };
+      const numberEls = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="landing-stat-number"]'));
+      probe.__statSamples = [];
+      const observer = new MutationObserver(() => {
+        probe.__statSamples.push(numberEls.map((node) => node.textContent ?? ''));
+      });
+      for (const node of numberEls) observer.observe(node, { childList: true, characterData: true, subtree: true });
+      probe.__statObserver = observer;
+    });
+
+    await stats.first().scrollIntoViewIfNeeded();
+    for (let index = 0; index < 3; index += 1) {
+      await expect(values.nth(index), `stat ${index} skips the count-up`).toHaveAttribute('data-stat-state', 'done', {
+        timeout: 10_000,
+      });
+    }
+    await expect(numbers).toHaveText(['19', '7', '3']);
+    const recorded = await page.evaluate(() => {
+      const probe = window as unknown as { __statSamples: string[][]; __statObserver?: MutationObserver };
+      probe.__statObserver?.disconnect();
+      return probe.__statSamples;
+    });
+    expect(recorded.length).toBe(0);
+  });
+
   test('serves the trilingual docs under /docs/ with working navigation', async ({ page }, testInfo) => {
     await page.goto('/docs/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Nocturne');
@@ -502,5 +628,24 @@ test.describe('landing page', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('エディター');
     await page.goto('/docs/stack/');
     await expect(page.getByText('THIRD_PARTY_NOTICES.md').first()).toBeVisible();
+  });
+});
+
+test.describe('landing stats without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('shows the server-rendered final values and labels', async ({ page }) => {
+    await page.goto('/');
+    const stats = page.getByTestId('landing-stat');
+    await expect(stats).toHaveCount(3);
+    await expect(stats.getByTestId('landing-stat-final')).toHaveText(['19', '7', '3']);
+    await expect(stats.getByTestId('landing-stat-number')).toHaveText(['19', '7', '3']);
+    for (const number of await stats.getByTestId('landing-stat-number').all()) {
+      await expect(number).toBeVisible();
+    }
+    for (const card of await stats.all()) {
+      await expect(card.locator('xpath=..')).toHaveCSS('opacity', '1');
+    }
+    await expect(stats.getByTestId('landing-stat-label')).toHaveText(['Templates', 'Motion tracks', 'Languages']);
   });
 });
