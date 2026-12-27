@@ -56,6 +56,46 @@ test.describe('landing page', () => {
     await expect(ctaStart, 'CTA button cursor').toHaveCSS('cursor', 'pointer');
   });
 
+  test('does not pull the page down when overscrolling at the top', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const measure = () =>
+      page.evaluate(() => {
+        const header = document.querySelector('header');
+        const hero = document.querySelector('main section');
+        return {
+          scrollY: window.scrollY,
+          scrollHeight: document.documentElement.scrollHeight,
+          headerTop: header?.getBoundingClientRect().top ?? null,
+          heroTop: hero?.getBoundingClientRect().top ?? null,
+          bodyOverscrollY: getComputedStyle(document.body).overscrollBehaviorY,
+          rootOverscrollY: getComputedStyle(document.documentElement).overscrollBehaviorY,
+        };
+      });
+    const before = await measure();
+    expect(before.bodyOverscrollY).toBe('none');
+    expect(before.rootOverscrollY).toBe('none');
+
+    await page.mouse.move(200, 240);
+    await page.mouse.wheel(0, -800);
+    await page.waitForTimeout(250);
+    const overscrolled = await measure();
+    expect(overscrolled.scrollY).toBe(0);
+    expect(overscrolled.scrollHeight).toBe(before.scrollHeight);
+    expect(overscrolled.headerTop).toBe(before.headerTop);
+    expect(overscrolled.heroTop).toBe(before.heroTop);
+
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(250);
+    expect((await measure()).scrollY).toBeGreaterThan(0);
+    await page.mouse.wheel(0, -2000);
+    await page.waitForTimeout(250);
+    const backAtTop = await measure();
+    expect(backAtTop.scrollY).toBe(0);
+    expect(backAtTop.headerTop).toBe(before.headerTop);
+    expect(backAtTop.heroTop).toBe(before.heroTop);
+  });
+
   test('opens the starter flow without a handle from the empty landing form', async ({ page }) => {
     await page.goto('/');
     await page.getByTestId('landing-start').click();

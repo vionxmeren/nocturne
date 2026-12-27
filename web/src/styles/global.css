@@ -193,6 +193,11 @@
   font-optical-sizing: auto;
 }
 
+html:has(body.n-landing),
+.n-landing {
+  overscroll-behavior-y: none;
+}
+
 .n-landing {
   min-height: 100%;
   background: var(--nocturne-void);
