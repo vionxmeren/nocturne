@@ -1,5 +1,12 @@
 import { ArrowRight, Shapes } from '@keyline-icons/react';
-import { useEffect, useMemo, useState } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import {
   createRepoDocs,
   FIXTURE_SNAPSHOT,
@@ -182,6 +189,20 @@ export function LandingGallery({ base, labels, community = [] }: LandingGalleryP
   const [theme, setTheme] = useState<'dusk' | 'paper'>('dusk');
   const [category, setCategory] = useState<string>('all');
   const [page, setPage] = useState(1);
+  const [wavePoint, setWavePoint] = useState<{ x: number; y: number } | null>(null);
+  const themeControlRef = useRef<HTMLElement | null>(null);
+  const themePointerRef = useRef<{ x: number; y: number } | null>(null);
+  const themeTriggerWave = {
+    onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>) => {
+      themePointerRef.current = { x: event.clientX, y: event.clientY };
+    },
+    onClick: (event: ReactMouseEvent<HTMLButtonElement>) => {
+      themeControlRef.current = event.currentTarget;
+      const pointer = event.detail > 0 ? themePointerRef.current : null;
+      setWavePoint(pointer);
+      themePointerRef.current = null;
+    },
+  };
   // Server-rendered previews stay static and single-theme. Once the island
   // hydrates in view, they switch to live playback and the wave transition.
   const [enhanced, setEnhanced] = useState(false);
@@ -231,10 +252,20 @@ export function LandingGallery({ base, labels, community = [] }: LandingGalleryP
               variant="segment"
             >
               <TabsList className="h-9 pointer-coarse:h-11">
-                <TabsTrigger value="dusk" data-testid="gallery-theme-dusk" className="pointer-coarse:min-h-11">
+                <TabsTrigger
+                  value="dusk"
+                  data-testid="gallery-theme-dusk"
+                  className="pointer-coarse:min-h-11"
+                  {...themeTriggerWave}
+                >
                   {labels.themeDusk}
                 </TabsTrigger>
-                <TabsTrigger value="paper" data-testid="gallery-theme-paper" className="pointer-coarse:min-h-11">
+                <TabsTrigger
+                  value="paper"
+                  data-testid="gallery-theme-paper"
+                  className="pointer-coarse:min-h-11"
+                  {...themeTriggerWave}
+                >
                   {labels.themePaper}
                 </TabsTrigger>
               </TabsList>
@@ -273,6 +304,10 @@ export function LandingGallery({ base, labels, community = [] }: LandingGalleryP
             duration={0.8}
             distortion={0}
             colors={WAVE_COLORS}
+            clipSelector=".n-landing-card"
+            sourceRef={themeControlRef}
+            sourcePoint={wavePoint}
+            data-testid="gallery-wave"
             className="rounded-[1.5rem]"
             revealedContent={grid('paper')}
           >
