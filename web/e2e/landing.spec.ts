@@ -31,6 +31,31 @@ test.describe('landing page', () => {
     expect(overflow).toBeLessThanOrEqual(1);
   });
 
+  test('uses pointer cursors on enabled landing controls and not-allowed on disabled ones', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    for (const testId of ['hero-theme-dusk', 'hero-theme-paper', 'landing-start']) {
+      await expect(page.getByTestId(testId), `${testId} cursor`).toHaveCSS('cursor', 'pointer');
+    }
+    await expect(
+      page.getByRole('link', { name: 'Open the editor', exact: true }).first(),
+      'hero link cursor',
+    ).toHaveCSS('cursor', 'pointer');
+    await expect(page.locator('[data-locale-switch="en"]'), 'locale link cursor').toHaveCSS('cursor', 'pointer');
+
+    const gallery = page.getByTestId('landing-gallery');
+    await gallery.scrollIntoViewIfNeeded();
+    for (const testId of ['gallery-theme-dusk', 'gallery-theme-paper', 'gallery-category-all']) {
+      await expect(page.getByTestId(testId), `${testId} cursor`).toHaveCSS('cursor', 'pointer');
+    }
+    await expect(gallery.getByRole('button', { name: 'Previous page' }), 'disabled pagination cursor').toHaveCSS(
+      'cursor',
+      'not-allowed',
+    );
+    const ctaStart = page.getByRole('button', { name: 'Start with GitHub' }).last();
+    await expect(ctaStart, 'CTA button cursor').toHaveCSS('cursor', 'pointer');
+  });
+
   test('opens the starter flow without a handle from the empty landing form', async ({ page }) => {
     await page.goto('/');
     await page.getByTestId('landing-start').click();

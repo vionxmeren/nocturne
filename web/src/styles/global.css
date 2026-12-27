@@ -92,6 +92,36 @@
   ::selection {
     background: color-mix(in srgb, var(--primary) 40%, transparent);
   }
+
+  /* Tailwind v4 preflight leaves buttons on the UA default cursor. Keep every
+     enabled interactive control clickable and every disabled control explicit. */
+  a[href],
+  area[href],
+  button:not(:disabled):not([aria-disabled='true']),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']),
+  [role='switch']:not([aria-disabled='true']),
+  [role='checkbox']:not([aria-disabled='true']),
+  [role='radio']:not([aria-disabled='true']),
+  [role='menuitem']:not([aria-disabled='true']),
+  [role='option']:not([aria-disabled='true']),
+  [role='treeitem']:not([aria-disabled='true']),
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  button[aria-disabled='true'],
+  [role='button'][aria-disabled='true'],
+  [role='tab'][aria-disabled='true'],
+  [role='switch'][aria-disabled='true'],
+  [role='checkbox'][aria-disabled='true'],
+  [role='radio'][aria-disabled='true'],
+  [role='menuitem'][aria-disabled='true'],
+  [role='option'][aria-disabled='true'],
+  [role='treeitem'][aria-disabled='true'] {
+    cursor: not-allowed;
+  }
 }
 
 /* Editor shell primitives ------------------------------------------------- */
