@@ -3,7 +3,9 @@ import { DEFAULT_PR_BRANCH } from '@nocturne/core';
 import { isValidBranchName, type CardsActionMode } from './config.js';
 import { NocturneError, errorMessage } from './errors.js';
 
-export const DEFAULT_COMMIT_MESSAGE = 'chore(cards): refresh cards [skip ci]';
+// Do not add CI skip markers here: release pull request squash bodies inherit
+// this message, and a skip marker would suppress production workflows.
+export const DEFAULT_COMMIT_MESSAGE = 'chore(cards): refresh cards';
 export const DEFAULT_PR_TITLE = 'chore(cards): refresh cards';
 export const DEFAULT_API_BASE = 'https://api.github.com';
 
