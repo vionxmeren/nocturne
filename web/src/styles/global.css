@@ -213,6 +213,10 @@ html:has(body.n-landing),
   aspect-ratio: 880 / 432;
 }
 
+.n-landing-card.n-gallery-preview.n-gallery-preview-inset {
+  padding: 0.75rem;
+}
+
 .n-landing-card.n-gallery-preview svg {
   width: 100%;
   height: 100%;

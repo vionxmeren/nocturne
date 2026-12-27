@@ -20623,7 +20623,7 @@ function compileTrack(track, property, options) {
 ${blocks.join("\n")}
 }`;
   const iterations = loop ? "infinite" : "1";
-  const origin = property === "scale" || property === "rotate" ? " transform-origin: center; transform-box: fill-box;" : "";
+  const origin = property === "scale" || property === "rotate" ? options.width !== void 0 && options.height !== void 0 ? ` transform-origin: ${formatNumber(options.width / 2)}px ${formatNumber(options.height / 2)}px; transform-box: view-box;` : " transform-origin: center; transform-box: fill-box;" : "";
   const ruleCss = `.${className} { animation: ${animationName} ${formatNumber(duration3)}s linear 0s ${iterations} both;${origin} }`;
   const reducedCss = `@media (prefers-reduced-motion: reduce) { .${className} { animation: none !important; } }`;
   return {
@@ -22234,16 +22234,25 @@ function renderTile(layer, context) {
   if (variant === "solid" && !context.static) {
     const sheenClass = `${id}-sheen`;
     const sweepId = `${id}-sweep`;
+    const sheenX = 0;
+    const sheenWidth = Math.max(0, Math.min(110, layer.w - 1));
+    const skewDeg = 18;
+    const margin = 12;
+    const overhang = layer.h * Math.tan(skewDeg * Math.PI / 180);
+    const startX = -margin - (sheenX + sheenWidth + overhang);
+    const endX = layer.w + margin - (sheenX - overhang);
+    const duration3 = Math.max(0.1, context.duration);
+    const iterations = context.loop ? "infinite" : "1";
     context.addDef(
       `<linearGradient id="${sweepId}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.28"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>`
     );
     context.addCss(
-      `@keyframes ${sheenClass}-kf { 0% { transform: translateX(-160px) skewX(-18deg); } 45%, 100% { transform: translateX(${formatNumber(layer.w + 120)}px) skewX(-18deg); } }
-.${sheenClass} { animation: ${sheenClass}-kf 5.4s ease-in-out 1.2s infinite both; }
+      `@keyframes ${sheenClass}-kf { 0% { transform: translateX(${formatNumber(startX)}px) skewX(-${skewDeg}deg); } 100% { transform: translateX(${formatNumber(endX)}px) skewX(-${skewDeg}deg); } }
+.${sheenClass} { animation: ${sheenClass}-kf ${formatNumber(duration3)}s linear 0s ${iterations} both; }
 @media (prefers-reduced-motion: reduce) { .${sheenClass} { display: none; } }`
     );
     parts.push(
-      `<g clip-path="url(#${id}-clip)"><rect class="${sheenClass}" x="-120" y="0" width="110" height="${formatNumber(layer.h)}" fill="url(#${sweepId})"/></g>`
+      `<g clip-path="url(#${id}-clip)"><rect class="${sheenClass}" x="${sheenX}" y="0" width="${formatNumber(sheenWidth)}" height="${formatNumber(layer.h)}" fill="url(#${sweepId})"/></g>`
     );
   }
   return parts.join("");
@@ -22384,6 +22393,8 @@ function renderTheme(doc, themeConfig, options) {
       static: staticMode,
       prefix,
       layerId: layer.id,
+      width: layer.w,
+      height: layer.h,
       resolveColor: (value) => theme.color(value)
     });
     if (motion.css) css.push(motion.css);
@@ -22392,6 +22403,7 @@ function renderTheme(doc, themeConfig, options) {
       theme,
       static: staticMode,
       loop,
+      duration: duration3,
       useCurrentColor: motion.wrappers.some((wrapper) => wrapper.property === "fill"),
       assets: doc.assets,
       countUp: motion.countUp,

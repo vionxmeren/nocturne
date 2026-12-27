@@ -7,6 +7,7 @@ import { parseCardDoc } from '../src/schema.js';
 import { renderCard } from '../src/renderCard.js';
 import { FIXTURE_DATA } from '../src/data/fixtures.js';
 import { TEMPLATES, createStarterProfileProject } from '../src/templates.js';
+import { resolveTheme } from '../src/tokens.js';
 import type { CardDoc } from '../src/types.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -133,6 +134,38 @@ describe('templates', () => {
     expect(strip(lightSvg)).not.toBe(strip(darkSvg));
     expect(lightSvg).toContain('#ECECF8');
     expect(darkSvg).toContain('#13131E');
+  });
+
+  it('backs tile templates with their own fill so the entrance never flashes the canvas background', () => {
+    for (const id of ['build', 'brand', 'learn']) {
+      const doc = TEMPLATES.find((entry) => entry.id === id)!.build()[0]!;
+      const tile = doc.layers[0]!;
+      expect(tile.type).toBe('tile');
+      if (tile.type !== 'tile') throw new Error('expected tile layer');
+      expect(doc.canvas.background, id).toBe(tile.props.color);
+      expect(doc.layers.every((layer) => layer.motion?.tracks.length === 3), id).toBe(true);
+      for (const theme of ['dusk', 'paper'] as const) {
+        const fill = resolveTheme(theme).color(String(tile.props.color));
+        const backgroundRect = new RegExp(`<rect x="0" y="0" width="[^"]+" height="222" rx="14" fill="${fill}"/>`);
+        const svg = renderCard(doc, { themeOverride: theme, dataOverride: FIXTURE_DATA });
+        assertValidSvg(svg);
+        expect(svg, `${id}/${theme}`).toMatch(backgroundRect);
+        expect(svg, `${id}/${theme}`).toContain('translateY(22px)');
+        expect(svg, `${id}/${theme}`).toContain('scale(0.92)');
+        expect(svg, `${id}/${theme}`).toContain('transform-origin: 146.67px 111px; transform-box: view-box;');
+        expect(svg, `${id}/${theme}`).not.toContain('transform-box: fill-box;');
+        const sheen = /<rect class="[^"]+-sheen" x="([^"]+)" y="0" width="([^"]+)"/.exec(svg);
+        expect(sheen, `${id}/${theme}`).not.toBeNull();
+        const sheenLeft = Number(sheen![1]);
+        const sheenWidth = Number(sheen![2]);
+        expect(sheenLeft, `${id}/${theme}`).toBeGreaterThanOrEqual(0);
+        expect(sheenLeft + sheenWidth, `${id}/${theme}`).toBeLessThanOrEqual(doc.canvas.width);
+        const staticSvg = renderCard(doc, { themeOverride: theme, static: true, dataOverride: FIXTURE_DATA });
+        assertValidSvg(staticSvg);
+        expect(staticSvg, `${id}/${theme}`).toMatch(backgroundRect);
+        expect(staticSvg, `${id}/${theme}`).not.toContain('@keyframes');
+      }
+    }
   });
 
   it('matches the starter hero snapshot', () => {
