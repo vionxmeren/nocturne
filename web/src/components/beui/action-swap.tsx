@@ -358,7 +358,7 @@ export function ActionSwapButton({
       style={{ borderRadius: 9999, ...style }}
       className={cn(
         "inline-flex items-center justify-center overflow-hidden font-medium transition-colors",
-        "disabled:pointer-events-none disabled:opacity-50",
+        "cursor-pointer disabled:cursor-not-allowed disabled:opacity-50",
         VARIANT_CLASS[variant],
         SIZE_CLASS[size],
         className,

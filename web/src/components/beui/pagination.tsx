@@ -104,7 +104,7 @@ export interface PaginationProps
 }
 
 const CONTROL =
-  "relative inline-flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-sm tabular-nums sm:h-9 sm:min-w-9 outline-none transition-[color,background-color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.94] motion-reduce:active:scale-100";
+  "relative inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-full px-2 text-sm tabular-nums sm:h-9 sm:min-w-9 outline-none transition-[color,background-color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.94] motion-reduce:active:scale-100 disabled:cursor-not-allowed";
 
 export function Pagination({
   totalPages,
@@ -192,7 +192,7 @@ export function Pagination({
               label: t("previous"),
               disabled: current === 1,
               className:
-                "text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-40",
+                "text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40",
               children: <ChevronLeft aria-hidden="true" className="size-4" />,
             })}
           </li>
@@ -279,7 +279,7 @@ export function Pagination({
               label: t("next"),
               disabled: current === total,
               className:
-                "text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-40",
+                "text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40",
               children: <ChevronRight aria-hidden="true" className="size-4" />,
             })}
           </li>
