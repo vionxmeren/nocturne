@@ -31,12 +31,123 @@ test.describe('landing page', () => {
     expect(overflow).toBeLessThanOrEqual(1);
   });
 
+  test('uses pointer cursors on enabled landing controls and not-allowed on disabled ones', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    for (const testId of ['hero-theme-dusk', 'hero-theme-paper', 'landing-start']) {
+      await expect(page.getByTestId(testId), `${testId} cursor`).toHaveCSS('cursor', 'pointer');
+    }
+    await expect(
+      page.getByRole('link', { name: 'Open the editor', exact: true }).first(),
+      'hero link cursor',
+    ).toHaveCSS('cursor', 'pointer');
+    await expect(page.locator('[data-locale-switch="en"]'), 'locale link cursor').toHaveCSS('cursor', 'pointer');
+
+    const gallery = page.getByTestId('landing-gallery');
+    await gallery.scrollIntoViewIfNeeded();
+    for (const testId of ['gallery-theme-dusk', 'gallery-theme-paper', 'gallery-category-all']) {
+      await expect(page.getByTestId(testId), `${testId} cursor`).toHaveCSS('cursor', 'pointer');
+    }
+    await expect(gallery.getByRole('button', { name: 'Previous page' }), 'disabled pagination cursor').toHaveCSS(
+      'cursor',
+      'not-allowed',
+    );
+    const ctaStart = page.getByRole('button', { name: 'Start with GitHub' }).last();
+    await expect(ctaStart, 'CTA button cursor').toHaveCSS('cursor', 'pointer');
+  });
+
+  test('does not pull the page down when overscrolling at the top', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const measure = () =>
+      page.evaluate(() => {
+        const header = document.querySelector('header');
+        const hero = document.querySelector('main section');
+        return {
+          scrollY: window.scrollY,
+          scrollHeight: document.documentElement.scrollHeight,
+          headerTop: header?.getBoundingClientRect().top ?? null,
+          heroTop: hero?.getBoundingClientRect().top ?? null,
+          bodyOverscrollY: getComputedStyle(document.body).overscrollBehaviorY,
+          rootOverscrollY: getComputedStyle(document.documentElement).overscrollBehaviorY,
+        };
+      });
+    const before = await measure();
+    expect(before.bodyOverscrollY).toBe('none');
+    expect(before.rootOverscrollY).toBe('none');
+
+    await page.mouse.move(200, 240);
+    await page.mouse.wheel(0, -800);
+    await page.waitForTimeout(250);
+    const overscrolled = await measure();
+    expect(overscrolled.scrollY).toBe(0);
+    expect(overscrolled.scrollHeight).toBe(before.scrollHeight);
+    expect(overscrolled.headerTop).toBe(before.headerTop);
+    expect(overscrolled.heroTop).toBe(before.heroTop);
+
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(250);
+    expect((await measure()).scrollY).toBeGreaterThan(0);
+    await page.mouse.wheel(0, -2000);
+    await page.waitForTimeout(250);
+    const backAtTop = await measure();
+    expect(backAtTop.scrollY).toBe(0);
+    expect(backAtTop.headerTop).toBe(before.headerTop);
+    expect(backAtTop.heroTop).toBe(before.heroTop);
+  });
+
   test('opens the starter flow without a handle from the empty landing form', async ({ page }) => {
     await page.goto('/');
     await page.getByTestId('landing-start').click();
     await page.waitForURL(/\/editor\/\?starter=1$/);
     await expect(page.getByRole('dialog', { name: 'Start with GitHub' })).toBeVisible();
     await expect(page.getByTestId('starter-handle')).toHaveValue('');
+  });
+
+  test('keeps the hero username input and submit grouped and the plain editor link in the helper line', async ({ page }, testInfo) => {
+    await page.goto('/');
+    const group = page.getByTestId('landing-cta-group');
+    const handle = page.getByTestId('landing-handle');
+    const start = page.getByTestId('landing-start');
+    const openEditor = page.getByTestId('landing-open-editor');
+    const hint = page.locator('#landing-handle-hint');
+
+    await expect(group.getByTestId('landing-handle')).toBeVisible();
+    await expect(group.getByTestId('landing-start')).toBeVisible();
+    await expect(hint).toContainText('Opens the editor with the starter flow prefilled.');
+    await expect(openEditor).toContainText('Open the editor without a username');
+    await expect(openEditor).toHaveAttribute('href', /\/editor\/$/);
+
+    const hintBox = await hint.boundingBox();
+    const linkBox = await openEditor.boundingBox();
+    expect(hintBox).not.toBeNull();
+    expect(linkBox).not.toBeNull();
+    // The plain editor link sits with the helper copy, either on the same line or wrapped just below it.
+    expect(linkBox!.y).toBeGreaterThanOrEqual(hintBox!.y - 8);
+    expect(linkBox!.y).toBeLessThanOrEqual(hintBox!.y + hintBox!.height + 24);
+    expect(linkBox!.x).toBeGreaterThanOrEqual(hintBox!.x - 1);
+
+    if (testInfo.project.name !== 'phone') {
+      const handleBox = await handle.boundingBox();
+      const startBox = await start.boundingBox();
+      expect(handleBox).not.toBeNull();
+      expect(startBox).not.toBeNull();
+      const handleCenter = handleBox!.y + handleBox!.height / 2;
+      const startCenter = startBox!.y + startBox!.height / 2;
+      expect(Math.abs(handleCenter - startCenter)).toBeLessThanOrEqual(2);
+      expect(startBox!.x).toBeGreaterThanOrEqual(handleBox!.x + handleBox!.width - 1);
+    }
+  });
+
+  test('opens the editor from the inline helper link without the starter flow', async ({ page }) => {
+    await page.goto('/');
+    const openEditor = page.getByTestId('landing-open-editor');
+    await expect(openEditor).toBeVisible();
+    await openEditor.click();
+    await page.waitForURL(/\/editor\/$/);
+    await expect(page.getByTestId('editor-root')).toBeVisible();
+    await expect(page.getByTestId('card-svg').locator('svg')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Start with GitHub' })).toBeHidden();
   });
 
   test('browses the live gallery by category and theme and opens a template in the editor', async ({ page }, testInfo) => {

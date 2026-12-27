@@ -46,6 +46,8 @@ test.describe('responsive layout and touch targets', () => {
     for (let index = 0; index < (await localeLinks.count()); index += 1) {
       await expectMinSize(localeLinks.nth(index), 24, 24, `locale link ${index}`);
     }
+    await expectMinSize(page.getByTestId('landing-start'), 44, 44, 'hero start button');
+    await expectMinSize(page.getByTestId('landing-open-editor'), 24, 24, 'hero plain editor link');
     if (coarse) {
       await expectMinSize(page.getByTestId('hero-theme-dusk'), 44, 44, 'hero Dusk toggle');
       await expectMinSize(page.getByTestId('hero-theme-paper'), 44, 44, 'hero Paper toggle');
