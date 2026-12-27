@@ -21,7 +21,7 @@ Create a GitHub OAuth App with callback URL `https://<worker-host>/callback`, en
 
 Build the package, bundle this entry with the workspace dependency and deploy with Wrangler or another Worker bundler. Keep the client secret out of the repository and logs. Add a Cloudflare rate limit rule in front of the worker in addition to its in-isolate limiter, and restrict allowed origins to exact origins.
 
-Set `PUBLIC_OAUTH_BROKER_URL=https://<worker-host>` at web build time to show **Connect with GitHub** in the Publish dialog.
+Set the repository variable `PUBLIC_OAUTH_BROKER_URL` to `https://<worker-host>` to show **Connect with GitHub** in the Publish dialog. `.github/workflows/deploy-site.yml` and `.github/workflows/docs-pr.yml` pass it from `vars.PUBLIC_OAUTH_BROKER_URL`, and local builds can set it as an environment variable. Leave it unset to keep the token-only flow.
 
 ## Threat model and guarantees
 

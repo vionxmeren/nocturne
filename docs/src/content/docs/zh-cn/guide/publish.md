@@ -50,7 +50,7 @@ description: 导出卡片和项目包、分享链接，并通过直接提交或�
 
 ### OAuth 代理（可选）
 
-静态站点默认使用细粒度令牌，且不包含后端。如果部署可选的 `@nocturne/oauth-broker` Worker，在构建时设置 `PUBLIC_OAUTH_BROKER_URL` 即可在发布对话框中显示 **使用 GitHub 连接**。
+静态站点默认使用细粒度令牌，且不包含后端。如果部署可选的 `@nocturne/oauth-broker` Worker，把仓库变量 `PUBLIC_OAUTH_BROKER_URL` 设置为 Worker 的来源（例如 `https://nocturne-oauth.example.workers.dev`），发布对话框中就会显示 **使用 GitHub 连接**。部署和拉取请求构建工作流会从仓库变量传入该值，本地构建也可以把它设置为环境变量。保持未设置即可维持仅使用令牌的流程。
 
 注册 GitHub OAuth App，回调地址为 `https://<broker>/callback`，作用域为 `public_repo`。通过密钥或环境绑定为 Worker 配置 `GITHUB_CLIENT_ID`、`GITHUB_CLIENT_SECRET` 和 `ALLOWED_ORIGINS`，不要提交到仓库。Worker 使用随机 state Cookie（HttpOnly、Secure、SameSite=Lax），在服务端交换代码，并只向白名单中的打开者来源发送令牌。令牌不会出现在 URL 或日志中，只保存在对话框内存或当前标签页，代理不存储令牌。部署前请在 Worker 内置限制之外配置 Cloudflare 速率限制规则，在 OAuth App 设置中启用令牌过期，并查看 `workers/oauth/README.md` 中的威胁模型。
 

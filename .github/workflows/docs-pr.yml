@@ -19,6 +19,7 @@ jobs:
       PROJECT_TITLE: ${{ vars.PROJECT_TITLE }}
       PROJECT_DESCRIPTION: ${{ vars.PROJECT_DESCRIPTION }}
       PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.PUBLIC_CF_ANALYTICS_TOKEN }}
+      PUBLIC_OAUTH_BROKER_URL: ${{ vars.PUBLIC_OAUTH_BROKER_URL }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

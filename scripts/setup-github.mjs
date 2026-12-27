@@ -92,6 +92,7 @@ export const MANUAL_GAPS = [
   'Configure Agent suggestions for issues in Settings -> Planning -> Agent suggestions for issues: set the automation level to Full automation.',
   'Configure private vulnerability reporting in Settings -> Security and quality -> Advanced Security -> Private vulnerability reporting: enable Require a CWE assignment ON and set Daily advisory limit to 10; keep Trusted reporters empty by default and add only researchers with a useful reporting track record and maintainer approval.',
   'Optional (off by default): connect the Cloudflare Pages Git integration (root /, build command npm run site:build, output web/dist, Node 24) for preview builds, or set the public build variable PUBLIC_CF_ANALYTICS_TOKEN only if cookie-less Cloudflare Web Analytics is wanted. Read the privacy impact and Content Security Policy notes in the GitHub settings guide before enabling either.',
+  'Optional (off by default): deploy workers/oauth with Wrangler, register a GitHub OAuth App, set GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET and ALLOWED_ORIGINS as Worker secrets or bindings, then set the repository variable PUBLIC_OAUTH_BROKER_URL to https://<worker-host> so the Publish dialog shows Connect with GitHub. See the Publish guide and workers/oauth/README.md, and add a Cloudflare rate limit rule and token expiration before enabling it.',
   'Configure pull request limit exemptions and the bypass list in Settings -> Moderation options -> Interaction limits -> Pull request limits: the creation cap (5 open pull requests per user, drafts counted) is applied by setup; leave Exempt users based on account age OFF, set Exempt users based on merged pull requests ON with minimum 10, and keep the bypass list empty by default.',
   'Create fine-grained PATs: RELEASE_PLEASE_TOKEN (contents and pull requests: write). Generated projects also need TEMPLATE_SYNC_TOKEN (contents and pull requests: write for the template and the generated repo). Set them with gh secret set.',
   'Finish Project views and built-in workflows in the GitHub UI; Project v2 views and workflows may be UI-only.',
@@ -694,6 +695,7 @@ function buildDryRunSteps(context) {
           ? 'TEMPLATE_REPO is set for generated projects.'
           : 'TEMPLATE_REPO is skipped because this repository is the template itself.',
         'PUBLIC_CF_ANALYTICS_TOKEN is unset by default; set it only if cookie-less Cloudflare Web Analytics is wanted.',
+        'PUBLIC_OAUTH_BROKER_URL is unset by default; set it only after deploying workers/oauth.',
       ],
       manualFallback: [],
     },
@@ -1803,6 +1805,7 @@ export async function runSetupGithub(options = {}) {
         : 'TEMPLATE_REPO was skipped because this repository is the template itself.',
     );
     notes.push('PUBLIC_CF_ANALYTICS_TOKEN is unset by default; set it only if cookie-less Cloudflare Web Analytics is wanted.');
+    notes.push('PUBLIC_OAUTH_BROKER_URL is unset by default; set it only after deploying workers/oauth.');
 
     const secretNames = isGenerated ? ['RELEASE_PLEASE_TOKEN', 'TEMPLATE_SYNC_TOKEN'] : [];
     for (const secretName of secretNames) {
