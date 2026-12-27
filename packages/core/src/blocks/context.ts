@@ -6,6 +6,7 @@ export interface BlockContext {
   theme: ResolvedTheme;
   static: boolean;
   loop: boolean;
+  duration: number;
   useCurrentColor: boolean;
   assets?: Record<string, string>;
   countUp?: CountUpCompilation;
