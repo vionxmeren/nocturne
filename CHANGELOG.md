@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/vionxmeren/nocturne/compare/v0.3.0...v0.4.0) (2026-12-27)
+
+
+### Features
+
+* **oauth:** pass broker URL from repository variables ([#36](https://github.com/vionxmeren/nocturne/issues/36)) ([69c7f04](https://github.com/vionxmeren/nocturne/commit/69c7f04186034047128e8ebdcdf83edbd74e7ab3))
+* promote development to production ([#38](https://github.com/vionxmeren/nocturne/issues/38)) ([69c7f04](https://github.com/vionxmeren/nocturne/commit/69c7f04186034047128e8ebdcdf83edbd74e7ab3))
+
 ## [0.3.0](https://github.com/vionxmeren/nocturne/compare/v0.2.0...v0.3.0) (2026-12-25)
 
 
