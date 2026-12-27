@@ -6,10 +6,10 @@ upload_source_maps = true
 [observability]
 enabled = true
 
-[[ratelimits]]
+[[durable_objects.bindings]]
 name = "OAUTH_RATE_LIMITER"
-namespace_id = "1001"
+class_name = "OAuthRateLimiter"
 
-  [ratelimits.simple]
-  limit = 20
-  period = 60
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["OAuthRateLimiter"]
