@@ -32,7 +32,7 @@ inputs:
   commit-message:
     description: Optional commit message override
     required: false
-    default: "chore(cards): refresh cards [skip ci]"
+    default: "chore(cards): refresh cards"
   repository:
     description: Optional repository as owner/name. Defaults to GITHUB_REPOSITORY
     required: false

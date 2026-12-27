@@ -332,7 +332,7 @@ describe('bundled Nocturne Action', () => {
       expect(dusk).toContain('Grace Hopper');
       expect(dusk).toContain('data:font/woff2;base64,');
       expect(server.readFile('production', 'README.md')).toBe('# Demo\n');
-      expect(server.commits.get('commit-1')?.message).toBe('chore(cards): refresh cards [skip ci]');
+      expect(server.commits.get('commit-1')?.message).toBe('chore(cards): refresh cards');
       expect(server.commits.get('commit-1')?.parents).toEqual(['commit-base']);
       expect(server.requests.some((request) => request.path === '/graphql' && request.auth === 'Bearer github_pat_secret')).toBe(true);
       expect(server.requests.every((request) => !request.path.includes('github_pat_secret'))).toBe(true);
@@ -354,7 +354,7 @@ describe('bundled Nocturne Action', () => {
     const server = await makeActionServer();
     try {
       const workspace = await makeActionWorkspace('pr');
-      const first = await runBundle(workspace, { GITHUB_API_URL: server.url, 'INPUT_COMMIT-MESSAGE': 'chore(cards): refresh cards [skip ci]' });
+      const first = await runBundle(workspace, { GITHUB_API_URL: server.url, 'INPUT_COMMIT-MESSAGE': 'chore(cards): refresh cards' });
       expect(first.status).toBe(0);
       expect(first.outputs.changed).toBe('true');
       expect(first.outputs['commit-sha']).toBe('commit-1');

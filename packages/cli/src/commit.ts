@@ -3,7 +3,7 @@ import { DEFAULT_PR_BRANCH } from '@nocturne/core';
 import { isValidBranchName, type CardsActionMode } from './config.js';
 import { NocturneError, errorMessage } from './errors.js';
 
-export const DEFAULT_COMMIT_MESSAGE = 'chore(cards): refresh cards [skip ci]';
+export const DEFAULT_COMMIT_MESSAGE = 'chore(cards): refresh cards';
 export const DEFAULT_PR_TITLE = 'chore(cards): refresh cards';
 export const DEFAULT_API_BASE = 'https://api.github.com';
 

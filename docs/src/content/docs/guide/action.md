@@ -32,7 +32,7 @@ The Nocturne Action and CLI render the same cards and config that the editor exp
 | `mode` | Optional `direct` or `pr` override |
 | `base` | Optional base or target branch override |
 | `branch` | Optional pull request branch override |
-| `commit-message` | Optional commit message override; default `chore(cards): refresh cards [skip ci]` |
+| `commit-message` | Optional commit message override; default `chore(cards): refresh cards` |
 | `repository` | Optional `owner/name` override; defaults to `GITHUB_REPOSITORY` |
 
 Outputs are `changed`, `files` (comma-separated changed paths), `commit-sha`, `pr-url`, `pr-number` and `branch`. Unchanged runs create no commit and set `changed` to `false`.
