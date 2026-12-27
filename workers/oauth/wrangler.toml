@@ -1,0 +1,15 @@
+name = "nocturne-oauth"
+main = "src/index.ts"
+compatibility_date = "2026-12-25"
+upload_source_maps = true
+
+[observability]
+enabled = true
+
+[[durable_objects.bindings]]
+name = "OAUTH_RATE_LIMITER"
+class_name = "OAuthRateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["OAuthRateLimiter"]

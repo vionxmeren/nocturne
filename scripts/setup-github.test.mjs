@@ -554,6 +554,8 @@ test('dry-run prints the full plan without mutating or prompting for secrets', a
     assert.match(output, /PUBLIC_OAUTH_BROKER_URL/);
     assert.match(output, /workers\/oauth/);
     assert.match(output, /Connect with GitHub/);
+    assert.match(output, /Durable Object strict rate limiter/);
+    assert.match(output, /strict security headers/);
     assert.match(output, /Settings -> Copilot/);
     assert.match(output, /Settings -> Planning -> Agent suggestions for issues: set the automation level to Full automation/);
     assert.match(output, /Settings -> Security and quality -> Advanced Security -> Private vulnerability reporting/);
@@ -580,6 +582,16 @@ test('site workflows pass the optional OAuth broker URL from repository variable
       `${rel} does not pass PUBLIC_OAUTH_BROKER_URL from repository variables`,
     );
   }
+});
+
+test('OAuth Worker Wrangler config defines the Durable Object limiter and observability', async () => {
+  const root = path.resolve(path.dirname(SCRIPT_PATH), '..');
+  const content = await fs.readFile(path.join(root, 'workers/oauth/wrangler.toml'), 'utf8');
+  assert.match(content, /^name = "nocturne-oauth"$/m);
+  assert.match(content, /^main = "src\/index\.ts"$/m);
+  assert.match(content, /\[observability\]\nenabled = true/);
+  assert.match(content, /\[\[durable_objects\.bindings\]\]\nname = "OAUTH_RATE_LIMITER"\nclass_name = "OAuthRateLimiter"/);
+  assert.match(content, /\[\[migrations\]\]\ntag = "v1"\nnew_sqlite_classes = \["OAuthRateLimiter"\]/);
 });
 
 test('dry-run for the template itself skips TEMPLATE_REPO and sets the template flag', async () => {
