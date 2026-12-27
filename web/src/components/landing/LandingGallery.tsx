@@ -1,4 +1,5 @@
 import { ArrowRight, Shapes } from '@keyline-icons/react';
+import { AnimatePresence, motion, useIsPresent, useReducedMotion, type Variants } from 'motion/react';
 import {
   useEffect,
   useMemo,
@@ -19,6 +20,8 @@ import { ScrollReveal } from '@/components/ui/scroll';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TextCascade } from '@/components/ui/text-motion';
 import { WaveReveal } from '@/components/ui/wave-reveal';
+import { EASE_OUT } from '@/lib/ease';
+import { cn } from '@/lib/utils';
 
 export interface GalleryLabels {
   eyebrow: string;
@@ -68,6 +71,17 @@ const PAGE_SIZE = 6;
 const CATEGORY_IDS = ['all', 'profile', 'tiles', 'stats', 'repos', 'titles', 'utility'] as const;
 const WAVE_COLORS = ['#8085C9', '#A9ADE0', '#474A7C', '#262644'];
 
+const GRID_VARIANTS: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.04 } },
+  exit: { opacity: 0, transition: { duration: 0.14, ease: EASE_OUT } },
+};
+
+const CARD_VARIANTS: Variants = {
+  hidden: { opacity: 0, y: 10 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: EASE_OUT } },
+};
+
 function buildEntries(labels: GalleryLabels, community: CommunityGalleryEntry[] = []): GalleryEntry[] {
   const entries: GalleryEntry[] = community.map((entry) => ({
     id: `community-${entry.slug}`,
@@ -107,13 +121,14 @@ function buildEntries(labels: GalleryLabels, community: CommunityGalleryEntry[] 
   return entries;
 }
 
-function GalleryGrid({
+function GalleryGridLayer({
   entries,
   theme,
   base,
   labels,
   animate,
   enhanced,
+  reduce,
 }: {
   entries: GalleryEntry[];
   theme: 'dusk' | 'paper';
@@ -121,7 +136,9 @@ function GalleryGrid({
   labels: GalleryLabels;
   animate: boolean;
   enhanced: boolean;
+  reduce: boolean;
 }) {
+  const present = useIsPresent();
   const rendered = useMemo(
     () =>
       entries.map((entry) => ({
@@ -138,30 +155,42 @@ function GalleryGrid({
       })),
     [entries, theme, animate, enhanced],
   );
-
-  if (entries.length === 0) return null;
+  const placeholders = Math.max(0, PAGE_SIZE - rendered.length);
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" data-theme={theme}>
+    <motion.div
+      variants={reduce ? undefined : GRID_VARIANTS}
+      initial={reduce ? false : 'hidden'}
+      animate={reduce ? undefined : 'show'}
+      exit={reduce ? undefined : 'exit'}
+      aria-hidden={present ? undefined : true}
+      inert={!present}
+      className={cn(
+        'grid grid-cols-1 gap-4 [grid-area:1/1] sm:grid-cols-2 lg:grid-cols-3',
+        !present && 'pointer-events-none',
+      )}
+    >
       {rendered.map(({ entry, svg }) => (
-        <article
+        <motion.article
           key={entry.id}
           data-testid={`gallery-card-${entry.id}`}
+          variants={reduce ? undefined : CARD_VARIANTS}
           className="group flex min-w-0 flex-col rounded-2xl border border-border bg-card/55 p-3 transition-colors hover:border-primary/40"
         >
           {enhanced ? (
             <div
-              className="n-landing-card pointer-events-none overflow-hidden rounded-xl border border-border/60 bg-background"
+              data-gallery-preview=""
+              className="n-landing-card n-gallery-preview pointer-events-none w-full overflow-hidden rounded-xl border border-border/60 bg-background"
               dangerouslySetInnerHTML={{ __html: svg }}
             />
           ) : (
             <div
-              className="pointer-events-none w-full rounded-xl border border-border/60 bg-background"
-              style={{ aspectRatio: `${entry.doc.canvas.width} / ${entry.doc.canvas.height}` }}
+              data-gallery-preview=""
+              className="n-landing-card n-gallery-preview pointer-events-none w-full rounded-xl border border-border/60 bg-background"
               aria-hidden="true"
             />
           )}
-          <div className="mt-3 flex flex-1 items-end justify-between gap-3">
+          <div className="mt-3 flex h-10 items-end justify-between gap-3">
             <div className="min-w-0">
               <h3 className="truncate text-sm font-semibold text-foreground">{entry.label}</h3>
               <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
@@ -178,8 +207,63 @@ function GalleryGrid({
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </a>
           </div>
-        </article>
+        </motion.article>
       ))}
+      {Array.from({ length: placeholders }, (_, index) => (
+        <div
+          key={`gallery-placeholder-${index}`}
+          aria-hidden="true"
+          className="invisible flex min-w-0 flex-col rounded-2xl border border-border bg-card/55 p-3"
+        >
+          <div className="n-landing-card n-gallery-preview pointer-events-none w-full rounded-xl border border-border/60 bg-background" />
+          <div className="mt-3 flex h-10 items-end justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-sm font-semibold">&nbsp;</div>
+              <div className="mt-0.5 text-[11px]">&nbsp;</div>
+            </div>
+            <span className="inline-flex h-9 w-24 shrink-0" />
+          </div>
+        </div>
+      ))}
+    </motion.div>
+  );
+}
+
+function GalleryGrid({
+  entries,
+  theme,
+  base,
+  labels,
+  animate,
+  enhanced,
+}: {
+  entries: GalleryEntry[];
+  theme: 'dusk' | 'paper';
+  base: string;
+  labels: GalleryLabels;
+  animate: boolean;
+  enhanced: boolean;
+}) {
+  const reduce = useReducedMotion() ?? false;
+
+  if (entries.length === 0) return null;
+
+  const layerKey = entries.map((entry) => entry.id).join('|');
+
+  return (
+    <div className="grid" data-theme={theme}>
+      <AnimatePresence initial={false}>
+        <GalleryGridLayer
+          key={layerKey}
+          entries={entries}
+          theme={theme}
+          base={base}
+          labels={labels}
+          animate={animate}
+          enhanced={enhanced}
+          reduce={reduce}
+        />
+      </AnimatePresence>
     </div>
   );
 }
@@ -304,7 +388,7 @@ export function LandingGallery({ base, labels, community = [] }: LandingGalleryP
             duration={0.8}
             distortion={0}
             colors={WAVE_COLORS}
-            clipSelector=".n-landing-card"
+            clipSelector="[data-gallery-preview]"
             sourceRef={themeControlRef}
             sourcePoint={wavePoint}
             data-testid="gallery-wave"
@@ -317,19 +401,28 @@ export function LandingGallery({ base, labels, community = [] }: LandingGalleryP
           grid(theme)
         )}
 
-        {totalPages > 1 ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-            <span className="n-mono text-[11px] text-muted-foreground">
-              {safePage} / {totalPages}
-            </span>
+        <div
+          aria-hidden={totalPages <= 1 ? true : undefined}
+          inert={totalPages <= 1}
+          className={cn(
+            'flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3',
+            totalPages <= 1 && 'invisible',
+          )}
+        >
+          <span className="n-mono text-[11px] text-muted-foreground">
+            {safePage} / {totalPages}
+          </span>
+          {totalPages > 1 ? (
             <Pagination
               totalPages={totalPages}
               page={safePage}
               onPageChange={(next) => setPage(next)}
               labels={labels.pagination}
             />
-          </div>
-        ) : null}
+          ) : (
+            <span aria-hidden="true" className="h-8 w-9 sm:h-9" />
+          )}
+        </div>
       </div>
     </div>
   );

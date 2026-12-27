@@ -12,6 +12,8 @@ exclude = [
   "https://github\\.com/vionxmeren/nocturne/actions/workflows/deploy-site\\.yml",
   # Release PRs contain compare links to tags that do not exist until the release PR merges.
   "https://github\\.com/[^/]+/[^/]+/compare/",
+  # shields.io badge requests intermittently time out from GitHub runners.
+  "https://img\\.shields\\.io/",
 ]
 exclude_path = [
   "node_modules",

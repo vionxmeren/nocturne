@@ -28,8 +28,8 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       aria-label={props['aria-label'] ?? label}
       aria-pressed={active}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors outline-none',
-        'hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40',
+        'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors outline-none',
+        'hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40',
         size === 'sm' ? 'h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11' : 'h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11',
         active && 'bg-muted text-foreground',
         tone === 'danger' && 'hover:bg-destructive/20 hover:text-destructive',
