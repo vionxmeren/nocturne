@@ -392,6 +392,8 @@ export function LandingGallery({ base, labels, community = [] }: LandingGalleryP
         </p>
 
         {enhanced ? (
+          // Keep the wave wrapper square: a corner radius larger than the cards
+          // would clip the outer cards' rounded borders at the grid corners.
           <WaveReveal
             revealed={theme === 'paper'}
             type="vertical"
@@ -402,7 +404,6 @@ export function LandingGallery({ base, labels, community = [] }: LandingGalleryP
             sourceRef={themeControlRef}
             sourcePoint={wavePoint}
             data-testid="gallery-wave"
-            className="rounded-[1.5rem]"
             revealedContent={grid('paper')}
           >
             {grid('dusk')}
