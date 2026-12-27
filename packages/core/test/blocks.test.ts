@@ -1,7 +1,8 @@
 import { DOMParser } from '@xmldom/xmldom';
 import { describe, expect, it } from 'vitest';
-import { renderCard } from '../src/renderCard.js';
+import { renderCard, renderCardPair } from '../src/renderCard.js';
 import { FIXTURE_DATA, FIXTURE_DAYS } from '../src/data/fixtures.js';
+import { createTileDocs } from '../src/templates.js';
 import type { CardDoc } from '../src/types.js';
 
 function parseSvg(svg: string) {
@@ -125,6 +126,64 @@ describe('v1 blocks', () => {
     const strip = (svg: string) => svg.replace(/#[0-9a-fA-F]{6}/g, '#COLOR');
     expect(strip(paper)).toBe(strip(dusk));
     expect(dusk).not.toContain('data:image');
+  });
+
+  it('sweeps the tile sheen fully outside the tile and ends cleanly on non-looping cards', () => {
+    const doc = createTileDocs()[0]!;
+    const svg = renderCard(doc, { themeOverride: 'dusk' });
+    const tile = doc.layers[0]!;
+    const sheenRect = /<rect class="([^"]+-tile-sheen)" x="(-?[\d.]+)" y="0" width="([\d.]+)" height="([\d.]+)"/.exec(svg);
+    expect(sheenRect).not.toBeNull();
+    const [, sheenClass, xRaw, widthRaw, heightRaw] = sheenRect!;
+    const keyframes = new RegExp(`@keyframes ${sheenClass}-kf \\{ 0% \\{ transform: translateX\\((-?[\\d.]+)px\\) skewX\\(-18deg\\); \\} 100% \\{ transform: translateX\\((-?[\\d.]+)px\\) skewX\\(-18deg\\); \\} \\}`).exec(svg);
+    expect(keyframes).not.toBeNull();
+    const x = Number(xRaw);
+    const width = Number(widthRaw);
+    const height = Number(heightRaw);
+    const overhang = height * Math.tan((18 * Math.PI) / 180);
+    const startX = Number(keyframes![1]);
+    const endX = Number(keyframes![2]);
+    expect(x + width + overhang + startX).toBeLessThanOrEqual(0);
+    expect(x - overhang + endX).toBeGreaterThanOrEqual(tile.w);
+    const animation = new RegExp(`\\.${sheenClass} \\{ animation: ${sheenClass}-kf ([\\d.]+)s linear 0s (\\d|infinite) both; \\}`).exec(svg);
+    expect(animation).not.toBeNull();
+    expect(Number(animation![1])).toBe(doc.timeline!.duration);
+    expect(animation![2]).toBe('1');
+    expect(svg).not.toMatch(/45%, 100%/);
+    expect(svg).toContain('@media (prefers-reduced-motion: reduce) { .' + sheenClass + ' { display: none; } }');
+  });
+
+  it('keeps every solid tile sheen inside its timeline and outside the tile edges in both themes', () => {
+    for (const doc of createTileDocs()) {
+      const pair = renderCardPair(doc, { dataOverride: FIXTURE_DATA });
+      for (const svg of [pair.dusk, pair.paper]) {
+        const tile = doc.layers[0]!;
+        if (tile.type !== 'tile') throw new Error('expected tile layer');
+        const keyframes = /@keyframes [^ ]+-tile-sheen-kf \{ 0% \{ transform: translateX\((-?[\d.]+)px\) skewX\(-18deg\); \} 100% \{ transform: translateX\((-?[\d.]+)px\) skewX\(-18deg\); \} \}/.exec(svg);
+        expect(keyframes).not.toBeNull();
+        const overhang = tile.h * Math.tan((18 * Math.PI) / 180);
+        expect(-120 + 110 + overhang + Number(keyframes![1])).toBeLessThanOrEqual(0);
+        expect(-120 - overhang + Number(keyframes![2])).toBeGreaterThanOrEqual(tile.w);
+        expect(svg).toContain(`-tile-sheen-kf ${doc.timeline!.duration}s linear 0s 1 both;`);
+        expect(svg).not.toContain('5.4s');
+        expect(svg).not.toContain('45%, 100%');
+      }
+    }
+  });
+
+  it('loops the tile sheen at the timeline duration when the card loops', () => {
+    const doc = createTileDocs()[0]!;
+    const looping: CardDoc = { ...doc, timeline: { duration: 2.6, loop: true } };
+    const svg = renderCard(looping, { themeOverride: 'paper' });
+    expect(svg).toContain('-tile-sheen-kf 2.6s linear 0s infinite both;');
+    expect(svg).not.toContain('45%, 100%');
+  });
+
+  it('omits the tile sheen from static twins', () => {
+    const doc = createTileDocs()[0]!;
+    const svg = renderCard(doc, { static: true });
+    expect(svg).not.toContain('tile-sheen');
+    expect(svg).not.toContain('@keyframes');
   });
 
   it('renders a fixed number of heatmap cells', () => {
