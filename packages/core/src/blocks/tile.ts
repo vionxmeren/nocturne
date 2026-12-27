@@ -78,14 +78,25 @@ export function renderTile(layer: TileLayer, context: BlockContext): string {
   if (variant === 'solid' && !context.static) {
     const sheenClass = `${id}-sheen`;
     const sweepId = `${id}-sweep`;
+    const sheenX = -120;
+    const sheenWidth = 110;
+    const skewDeg = 18;
+    const margin = 12;
+    const overhang = layer.h * Math.tan((skewDeg * Math.PI) / 180);
+    // Account for the skew overhang and a margin on both sides so the sheen
+    // is completely outside the clipped tile at both ends of its sweep.
+    const startX = -margin - (sheenX + sheenWidth + overhang);
+    const endX = layer.w + margin - (sheenX - overhang);
+    const duration = Math.max(0.1, context.duration);
+    const iterations = context.loop ? 'infinite' : '1';
     context.addDef(
       `<linearGradient id="${sweepId}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.28"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>`,
     );
     context.addCss(
-      `@keyframes ${sheenClass}-kf { 0% { transform: translateX(-160px) skewX(-18deg); } 45%, 100% { transform: translateX(${formatNumber(layer.w + 120)}px) skewX(-18deg); } }\n.${sheenClass} { animation: ${sheenClass}-kf 5.4s ease-in-out 1.2s infinite both; }\n@media (prefers-reduced-motion: reduce) { .${sheenClass} { display: none; } }`,
+      `@keyframes ${sheenClass}-kf { 0% { transform: translateX(${formatNumber(startX)}px) skewX(-${skewDeg}deg); } 100% { transform: translateX(${formatNumber(endX)}px) skewX(-${skewDeg}deg); } }\n.${sheenClass} { animation: ${sheenClass}-kf ${formatNumber(duration)}s linear 0s ${iterations} both; }\n@media (prefers-reduced-motion: reduce) { .${sheenClass} { display: none; } }`,
     );
     parts.push(
-      `<g clip-path="url(#${id}-clip)"><rect class="${sheenClass}" x="-120" y="0" width="110" height="${formatNumber(layer.h)}" fill="url(#${sweepId})"/></g>`,
+      `<g clip-path="url(#${id}-clip)"><rect class="${sheenClass}" x="${sheenX}" y="0" width="${sheenWidth}" height="${formatNumber(layer.h)}" fill="url(#${sweepId})"/></g>`,
     );
   }
 

@@ -70,6 +70,7 @@ interface GalleryEntry {
 const PAGE_SIZE = 6;
 const CATEGORY_IDS = ['all', 'profile', 'tiles', 'stats', 'repos', 'titles', 'utility'] as const;
 const WAVE_COLORS = ['#8085C9', '#A9ADE0', '#474A7C', '#262644'];
+const PREVIEW_ASPECT_RATIO = 880 / 432;
 
 const GRID_VARIANTS: Variants = {
   hidden: {},
@@ -143,6 +144,9 @@ function GalleryGridLayer({
     () =>
       entries.map((entry) => ({
         entry,
+        // Cards narrower than the standard gallery frame are height-constrained,
+        // so inset them to keep breathing room above and below the preview.
+        inset: entry.doc.canvas.width / entry.doc.canvas.height < PREVIEW_ASPECT_RATIO,
         svg: enhanced
           ? renderCard(entry.doc, {
               themeOverride: theme,
@@ -170,7 +174,7 @@ function GalleryGridLayer({
         !present && 'pointer-events-none',
       )}
     >
-      {rendered.map(({ entry, svg }) => (
+      {rendered.map(({ entry, inset, svg }) => (
         <motion.article
           key={entry.id}
           data-testid={`gallery-card-${entry.id}`}
@@ -180,13 +184,19 @@ function GalleryGridLayer({
           {enhanced ? (
             <div
               data-gallery-preview=""
-              className="n-landing-card n-gallery-preview pointer-events-none w-full overflow-hidden rounded-xl border border-border/60 bg-background"
+              className={cn(
+                'n-landing-card n-gallery-preview pointer-events-none w-full overflow-hidden rounded-xl border border-border/60 bg-background',
+                inset && 'n-gallery-preview-inset',
+              )}
               dangerouslySetInnerHTML={{ __html: svg }}
             />
           ) : (
             <div
               data-gallery-preview=""
-              className="n-landing-card n-gallery-preview pointer-events-none w-full rounded-xl border border-border/60 bg-background"
+              className={cn(
+                'n-landing-card n-gallery-preview pointer-events-none w-full rounded-xl border border-border/60 bg-background',
+                inset && 'n-gallery-preview-inset',
+              )}
               aria-hidden="true"
             />
           )}

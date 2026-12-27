@@ -387,6 +387,76 @@ test.describe('landing page', () => {
     expect(Math.abs((await nextSectionTop()) - baselineNextTop), 'page below gallery jumped on Repositories').toBeLessThanOrEqual(1);
   });
 
+  test('keeps portrait gallery previews inset from the top and bottom frame edges', async ({ page }) => {
+    await page.goto('/');
+    const gallery = page.getByTestId('landing-gallery');
+    await gallery.scrollIntoViewIfNeeded();
+    await expect(gallery.locator('[data-testid="gallery-card-hero"]')).toHaveCount(2, { timeout: 10000 });
+    const dusk = gallery.locator('[data-theme="dusk"]');
+    const measure = () =>
+      dusk.evaluate((element) => {
+        const cards = Array.from(element.querySelectorAll<HTMLElement>('[data-testid^="gallery-card-"]'));
+        return cards.map((card) => {
+          const frame = card.querySelector<HTMLElement>('[data-gallery-preview]')!;
+          const svg = frame.querySelector<SVGSVGElement>('svg')!;
+          const box = frame.getBoundingClientRect();
+          const style = getComputedStyle(frame);
+          const borderTop = Number.parseFloat(style.borderTopWidth);
+          const borderBottom = Number.parseFloat(style.borderBottomWidth);
+          const borderLeft = Number.parseFloat(style.borderLeftWidth);
+          const borderRight = Number.parseFloat(style.borderRightWidth);
+          const paddingTop = Number.parseFloat(style.paddingTop);
+          const paddingBottom = Number.parseFloat(style.paddingBottom);
+          const paddingLeft = Number.parseFloat(style.paddingLeft);
+          const paddingRight = Number.parseFloat(style.paddingRight);
+          const innerWidth = box.width - borderLeft - borderRight - paddingLeft - paddingRight;
+          const innerHeight = box.height - borderTop - borderBottom - paddingTop - paddingBottom;
+          const [, , viewWidth, viewHeight] = (svg.getAttribute('viewBox') ?? '0 0 1 1')
+            .split(/\s+/)
+            .map(Number) as [number, number, number, number];
+          const scale = Math.min(innerWidth / viewWidth, innerHeight / viewHeight);
+          const drawnWidth = viewWidth * scale;
+          const drawnHeight = viewHeight * scale;
+          return {
+            id: card.getAttribute('data-testid') ?? '',
+            top: borderTop + paddingTop + (innerHeight - drawnHeight) / 2,
+            bottom: borderBottom + paddingBottom + (innerHeight - drawnHeight) / 2,
+            left: borderLeft + paddingLeft + (innerWidth - drawnWidth) / 2,
+            right: borderRight + paddingRight + (innerWidth - drawnWidth) / 2,
+          };
+        });
+      });
+    const expectInset = (preview: { id: string; top: number; bottom: number; left: number; right: number }) => {
+      expect(preview.top, `${preview.id} top gap`).toBeGreaterThanOrEqual(12);
+      expect(preview.bottom, `${preview.id} bottom gap`).toBeGreaterThanOrEqual(12);
+      expect(Math.abs(preview.top - preview.bottom), `${preview.id} vertical balance`).toBeLessThanOrEqual(0.5);
+      expect(preview.left, `${preview.id} left gap`).toBeGreaterThan(preview.top);
+      expect(Math.abs(preview.left - preview.right), `${preview.id} horizontal balance`).toBeLessThanOrEqual(0.5);
+    };
+
+    await page.getByTestId('gallery-category-tiles').click();
+    await expect(dusk.locator('[data-testid^="gallery-card-"]')).toHaveCount(3);
+    const tiles = await measure();
+    expect(tiles.map((tile) => tile.id)).toEqual([
+      'gallery-card-build',
+      'gallery-card-brand',
+      'gallery-card-learn',
+    ]);
+    for (const tile of tiles) expectInset(tile);
+
+    await page.getByTestId('gallery-category-repos').click();
+    await expect(dusk.locator('[data-testid^="gallery-card-"]')).toHaveCount(6);
+    for (const repo of await measure()) expectInset(repo);
+
+    await page.getByTestId('gallery-category-profile').click();
+    await expect(dusk.locator('[data-testid="gallery-card-hero"]')).toHaveCount(1);
+    const profile = await measure();
+    const hero = profile.find((preview) => preview.id === 'gallery-card-hero');
+    expect(hero).toBeDefined();
+    expect(hero!.top, 'hero top gap').toBeLessThanOrEqual(2);
+    expect(hero!.bottom, 'hero bottom gap').toBeLessThanOrEqual(2);
+  });
+
   test('switches gallery categories immediately with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
