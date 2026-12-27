@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/vionxmeren/nocturne/compare/v0.4.0...v0.5.0) (2026-12-27)
+
+
+### Features
+
+* promote development to production ([#42](https://github.com/vionxmeren/nocturne/issues/42)) ([517107f](https://github.com/vionxmeren/nocturne/commit/517107f66ad65f8b84e0d38d211f602bedab8aab))
+
+
+### Bug Fixes
+
+* **ci:** add manual dispatch to release and CI workflows ([#44](https://github.com/vionxmeren/nocturne/issues/44)) ([cdefe86](https://github.com/vionxmeren/nocturne/commit/cdefe8682ef1aba3c3e486fc63f55ed85c70b9cf))
+
 ## [0.4.0](https://github.com/vionxmeren/nocturne/compare/v0.3.0...v0.4.0) (2026-12-27)
 
 
