@@ -147,7 +147,7 @@ export function createTileDocs(): CardDoc[] {
         bind: { value: valuePath },
         motion: tileIn(delay, 1.0),
       },
-    ], { background: 'bg', timeline: { duration: 3.4, loop: false } });
+    ], { background: color, timeline: { duration: 3.4, loop: false } });
 
   return [
     make('build', 'Repositories', 'github.totals.publicRepos', '', 'Public projects maintained.', 'accent', 0),

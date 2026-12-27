@@ -104,6 +104,9 @@ export function generateStarterProject(snapshot: GitHubSnapshot, options: Starte
       } else if (layer.type === 'tile') {
         const color = TILE_COLORS[(tileIndex + tileShift) % TILE_COLORS.length]!;
         tileIndex += 1;
+        const variant = (layer.props as { variant?: string }).variant ?? 'solid';
+        const coversCanvas = layer.x === 0 && layer.y === 0 && layer.w === card.canvas.width && layer.h === card.canvas.height;
+        if (coversCanvas && variant === 'solid') card.canvas.background = color;
         cleanLayerProps(layer, (props) => ({ ...props, color }));
       } else if (layer.type === 'repo-card') {
         const repo = snapshot.repos[repoIndex];

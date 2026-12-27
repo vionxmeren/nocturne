@@ -97,6 +97,31 @@ describe('v1 blocks', () => {
     expect(svg).toContain('>42<');
   });
 
+  it('keeps the solid tile sheen inside the layer bounds for narrow tiles', () => {
+    const doc: CardDoc = {
+      version: 1,
+      name: 'narrow-tile',
+      canvas: { width: 80, height: 120 },
+      timeline: { duration: 3, loop: false },
+      layers: [{ id: 'tile', type: 'tile', x: 0, y: 0, w: 80, h: 120, props: { variant: 'solid', label: 'Tiny', value: 1 } }],
+    };
+    const svg = renderCard(doc);
+    assertInvariants(svg);
+    const sheen = /<rect class="[^"]+-sheen" x="([^"]+)" y="0" width="([^"]+)"/.exec(svg);
+    expect(sheen).not.toBeNull();
+    const left = Number(sheen![1]);
+    const width = Number(sheen![2]);
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(width).toBeGreaterThan(0);
+    expect(left + width).toBeLessThanOrEqual(80);
+    const keyframes = /@keyframes [^ ]+-tile-sheen-kf \{ 0% \{ transform: translateX\((-?[\d.]+)px\) skewX\(-18deg\); \} 100% \{ transform: translateX\((-?[\d.]+)px\) skewX\(-18deg\); \} \}/.exec(svg);
+    expect(keyframes).not.toBeNull();
+    const overhang = 120 * Math.tan((18 * Math.PI) / 180);
+    expect(left + width + overhang + Number(keyframes![1])).toBeLessThanOrEqual(0);
+    expect(left - overhang + Number(keyframes![2])).toBeGreaterThanOrEqual(80);
+    expect(svg).not.toContain('5.4s');
+  });
+
   it('falls back to a placeholder avatar when the asset is not a safe data image', () => {
     const doc: CardDoc = {
       version: 1,
@@ -161,9 +186,13 @@ describe('v1 blocks', () => {
         if (tile.type !== 'tile') throw new Error('expected tile layer');
         const keyframes = /@keyframes [^ ]+-tile-sheen-kf \{ 0% \{ transform: translateX\((-?[\d.]+)px\) skewX\(-18deg\); \} 100% \{ transform: translateX\((-?[\d.]+)px\) skewX\(-18deg\); \} \}/.exec(svg);
         expect(keyframes).not.toBeNull();
+        const sheen = /<rect class="[^"]+-tile-sheen" x="(-?[\d.]+)" y="0" width="([\d.]+)"/.exec(svg);
+        expect(sheen).not.toBeNull();
+        const sheenX = Number(sheen![1]);
+        const sheenWidth = Number(sheen![2]);
         const overhang = tile.h * Math.tan((18 * Math.PI) / 180);
-        expect(-120 + 110 + overhang + Number(keyframes![1])).toBeLessThanOrEqual(0);
-        expect(-120 - overhang + Number(keyframes![2])).toBeGreaterThanOrEqual(tile.w);
+        expect(sheenX + sheenWidth + overhang + Number(keyframes![1])).toBeLessThanOrEqual(0);
+        expect(sheenX - overhang + Number(keyframes![2])).toBeGreaterThanOrEqual(tile.w);
         expect(svg).toContain(`-tile-sheen-kf ${doc.timeline!.duration}s linear 0s 1 both;`);
         expect(svg).not.toContain('5.4s');
         expect(svg).not.toContain('45%, 100%');

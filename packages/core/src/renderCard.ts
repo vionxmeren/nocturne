@@ -120,6 +120,8 @@ function renderTheme(doc: CardDoc, themeConfig: ThemeConfig | ThemeName | undefi
       static: staticMode,
       prefix,
       layerId: layer.id,
+      width: layer.w,
+      height: layer.h,
       resolveColor: (value) => theme.color(value),
     });
     if (motion.css) css.push(motion.css);

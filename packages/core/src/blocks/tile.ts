@@ -78,13 +78,15 @@ export function renderTile(layer: TileLayer, context: BlockContext): string {
   if (variant === 'solid' && !context.static) {
     const sheenClass = `${id}-sheen`;
     const sweepId = `${id}-sweep`;
-    const sheenX = -120;
-    const sheenWidth = 110;
+    const sheenX = 0;
+    const sheenWidth = Math.max(0, Math.min(110, layer.w - 1));
     const skewDeg = 18;
     const margin = 12;
     const overhang = layer.h * Math.tan((skewDeg * Math.PI) / 180);
-    // Account for the skew overhang and a margin on both sides so the sheen
-    // is completely outside the clipped tile at both ends of its sweep.
+    // Keep the sweeping highlight inside the tile bounds so it does not skew
+    // the layer bounding box used as the scale origin during entrance motion.
+    // Account for the skew overhang and a margin on both sides so the sheen is
+    // completely outside the clipped tile at both ends of its sweep.
     const startX = -margin - (sheenX + sheenWidth + overhang);
     const endX = layer.w + margin - (sheenX - overhang);
     const duration = Math.max(0.1, context.duration);
@@ -96,7 +98,7 @@ export function renderTile(layer: TileLayer, context: BlockContext): string {
       `@keyframes ${sheenClass}-kf { 0% { transform: translateX(${formatNumber(startX)}px) skewX(-${skewDeg}deg); } 100% { transform: translateX(${formatNumber(endX)}px) skewX(-${skewDeg}deg); } }\n.${sheenClass} { animation: ${sheenClass}-kf ${formatNumber(duration)}s linear 0s ${iterations} both; }\n@media (prefers-reduced-motion: reduce) { .${sheenClass} { display: none; } }`,
     );
     parts.push(
-      `<g clip-path="url(#${id}-clip)"><rect class="${sheenClass}" x="${sheenX}" y="0" width="${sheenWidth}" height="${formatNumber(layer.h)}" fill="url(#${sweepId})"/></g>`,
+      `<g clip-path="url(#${id}-clip)"><rect class="${sheenClass}" x="${sheenX}" y="0" width="${formatNumber(sheenWidth)}" height="${formatNumber(layer.h)}" fill="url(#${sweepId})"/></g>`,
     );
   }
 

@@ -11,6 +11,9 @@ export interface MotionCompileOptions {
   prefix: string;
   layerId: string;
   resolveColor?: (value: string) => string;
+  /** Layer box size used to keep scale and rotate origins stable around the layer center. */
+  width?: number;
+  height?: number;
 }
 
 export interface CompiledMotionTrack {
@@ -191,7 +194,12 @@ function compileTrack(
   });
   const keyframesCss = `@keyframes ${animationName} {\n${blocks.join('\n')}\n}`;
   const iterations = loop ? 'infinite' : '1';
-  const origin = property === 'scale' || property === 'rotate' ? ' transform-origin: center; transform-box: fill-box;' : '';
+  const origin =
+    property === 'scale' || property === 'rotate'
+      ? options.width !== undefined && options.height !== undefined
+        ? ` transform-origin: ${formatNumber(options.width / 2)}px ${formatNumber(options.height / 2)}px; transform-box: view-box;`
+        : ' transform-origin: center; transform-box: fill-box;'
+      : '';
   const ruleCss = `.${className} { animation: ${animationName} ${formatNumber(duration)}s linear 0s ${iterations} both;${origin} }`;
   const reducedCss = `@media (prefers-reduced-motion: reduce) { .${className} { animation: none !important; } }`;
 
