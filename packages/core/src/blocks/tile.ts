@@ -78,14 +78,17 @@ export function renderTile(layer: TileLayer, context: BlockContext): string {
   if (variant === 'solid' && !context.static) {
     const sheenClass = `${id}-sheen`;
     const sweepId = `${id}-sweep`;
+    // Keep the sweeping highlight inside the tile bounds so it does not skew
+    // the layer bounding box used as the scale origin during entrance motion.
+    const sheenWidth = Math.max(0, Math.min(110, layer.w - 1));
     context.addDef(
       `<linearGradient id="${sweepId}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.28"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>`,
     );
     context.addCss(
-      `@keyframes ${sheenClass}-kf { 0% { transform: translateX(-160px) skewX(-18deg); } 45%, 100% { transform: translateX(${formatNumber(layer.w + 120)}px) skewX(-18deg); } }\n.${sheenClass} { animation: ${sheenClass}-kf 5.4s ease-in-out 1.2s infinite both; }\n@media (prefers-reduced-motion: reduce) { .${sheenClass} { display: none; } }`,
+      `@keyframes ${sheenClass}-kf { 0% { transform: translateX(${formatNumber(-170.5 - sheenWidth)}px) skewX(-18deg); } 45%, 100% { transform: translateX(${formatNumber(layer.w - 0.5)}px) skewX(-18deg); } }\n.${sheenClass} { animation: ${sheenClass}-kf 5.4s ease-in-out 1.2s infinite both; }\n@media (prefers-reduced-motion: reduce) { .${sheenClass} { display: none; } }`,
     );
     parts.push(
-      `<g clip-path="url(#${id}-clip)"><rect class="${sheenClass}" x="-120" y="0" width="110" height="${formatNumber(layer.h)}" fill="url(#${sweepId})"/></g>`,
+      `<g clip-path="url(#${id}-clip)"><rect class="${sheenClass}" x="0.5" y="0" width="${formatNumber(sheenWidth)}" height="${formatNumber(layer.h)}" fill="url(#${sweepId})"/></g>`,
     );
   }
 

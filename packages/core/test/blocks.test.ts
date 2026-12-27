@@ -96,6 +96,27 @@ describe('v1 blocks', () => {
     expect(svg).toContain('>42<');
   });
 
+  it('keeps the solid tile sheen inside the layer bounds for narrow tiles', () => {
+    const doc: CardDoc = {
+      version: 1,
+      name: 'narrow-tile',
+      canvas: { width: 80, height: 120 },
+      timeline: { duration: 3, loop: false },
+      layers: [{ id: 'tile', type: 'tile', x: 0, y: 0, w: 80, h: 120, props: { variant: 'solid', label: 'Tiny', value: 1 } }],
+    };
+    const svg = renderCard(doc);
+    assertInvariants(svg);
+    const sheen = /<rect class="[^"]+-sheen" x="([^"]+)" y="0" width="([^"]+)"/.exec(svg);
+    expect(sheen).not.toBeNull();
+    const left = Number(sheen![1]);
+    const width = Number(sheen![2]);
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(width).toBeGreaterThan(0);
+    expect(left + width).toBeLessThanOrEqual(80);
+    expect(svg).not.toContain('-280.5px');
+    expect(svg).toContain('translateX(79.5px)');
+  });
+
   it('falls back to a placeholder avatar when the asset is not a safe data image', () => {
     const doc: CardDoc = {
       version: 1,
