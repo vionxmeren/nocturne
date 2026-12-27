@@ -41,6 +41,10 @@ describe('oauth broker', () => {
     expect(cookie).toContain('HttpOnly');
     expect(cookie).toContain('Secure');
     expect(cookie).toContain('SameSite=Lax');
+    expect(response.headers.get('strict-transport-security')).toBe('max-age=31536000');
+    expect(response.headers.get('x-frame-options')).toBe('DENY');
+    expect(response.headers.get('referrer-policy')).toBe('no-referrer');
+    expect(response.headers.get('permissions-policy')).toContain('geolocation=()');
     expect((await broker.fetch(authorizeRequest('https://evil.example'))).status).toBe(400);
     expect((await broker.fetch(new Request(`${brokerUrl}/authorize`))).status).toBe(400);
   });
@@ -61,6 +65,9 @@ describe('oauth broker', () => {
     expect(callback.status).toBe(200);
     expect(callback.headers.get('cache-control')).toBe('no-store');
     expect(callback.headers.get('content-security-policy')).toContain("default-src 'none'");
+    expect(callback.headers.get('strict-transport-security')).toBe('max-age=31536000');
+    expect(callback.headers.get('x-frame-options')).toBe('DENY');
+    expect(callback.headers.get('permissions-policy')).toContain('camera=()');
     expect(callback.headers.get('set-cookie')).toContain('Max-Age=0');
     const html = await callback.text();
     expect(html).toContain('gho_test_token');
@@ -105,5 +112,51 @@ describe('oauth broker', () => {
     expect((await broker.fetch(new Request(`${brokerUrl}/health`))).status).toBe(200);
     expect(() => createOAuthBroker({ clientId: '', clientSecret: 'x', allowedOrigins: [origin] })).toThrow(/clientId/);
     expect(() => createOAuthBroker({ clientId: 'x', clientSecret: 'y', allowedOrigins: [] })).toThrow(/allowed origin/);
+    expect(health.headers.get('strict-transport-security')).toBe('max-age=31536000');
+    expect(health.headers.get('x-frame-options')).toBe('DENY');
+  });
+
+  it('enforces the Cloudflare rate limit binding and fails closed when it errors', async () => {
+    const limit = vi.fn(async () => ({ success: true }));
+    const broker = makeBroker(undefined as unknown as typeof fetch, { rateLimitBinding: { limit } });
+    const health = await broker.fetch(
+      new Request(`${brokerUrl}/health`, { headers: { 'cf-connecting-ip': '203.0.113.9' } }),
+    );
+    expect(health.status).toBe(200);
+    expect(limit).not.toHaveBeenCalled();
+    const auth = await broker.fetch(
+      new Request(`${brokerUrl}/authorize?origin=${encodeURIComponent(origin)}`, {
+        headers: { 'cf-connecting-ip': '203.0.113.9' },
+      }),
+    );
+    expect(auth.status).toBe(302);
+    expect(limit).toHaveBeenLastCalledWith({ key: 'oauth:203.0.113.9', delta: 1 });
+    const callback = await broker.fetch(
+      new Request(`${brokerUrl}/callback?code=x&state=y`, {
+        headers: { 'cf-connecting-ip': '203.0.113.9' },
+      }),
+    );
+    expect(callback.status).toBe(400);
+    expect(limit).toHaveBeenLastCalledWith({ key: 'oauth:203.0.113.9', delta: 2 });
+
+    const denied = makeBroker(undefined as unknown as typeof fetch, {
+      rateLimitBinding: { limit: vi.fn(async () => ({ success: false })) },
+    });
+    const deniedResponse = await denied.fetch(authorizeRequest());
+    expect(deniedResponse.status).toBe(429);
+    expect(deniedResponse.headers.get('retry-after')).toBe('60');
+    expect(await deniedResponse.json()).toEqual({ error: 'rate_limited' });
+
+    const broken = makeBroker(undefined as unknown as typeof fetch, {
+      rateLimitBinding: {
+        limit: vi.fn(async () => {
+          throw new Error('binding unavailable');
+        }),
+      },
+    });
+    const brokenResponse = await broken.fetch(authorizeRequest());
+    expect(brokenResponse.status).toBe(503);
+    expect(brokenResponse.headers.get('retry-after')).toBe('60');
+    expect(await brokenResponse.json()).toEqual({ error: 'rate_limiter_unavailable' });
   });
 });

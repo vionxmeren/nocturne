@@ -1,0 +1,15 @@
+name = "nocturne-oauth"
+main = "src/index.ts"
+compatibility_date = "2026-12-25"
+upload_source_maps = true
+
+[observability]
+enabled = true
+
+[[ratelimits]]
+name = "OAUTH_RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60
