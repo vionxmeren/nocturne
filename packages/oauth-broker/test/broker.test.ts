@@ -18,14 +18,12 @@ function authorizeRequest(originValue = origin): Request {
   return new Request(`${brokerUrl}/authorize?origin=${encodeURIComponent(originValue)}`);
 }
 
-function callbackRequest(cookieValue: string, state: string, code = 'code-1'): Request {
-  return new Request(`${brokerUrl}/callback?code=${code}&state=${encodeURIComponent(state)}`, {
-    headers: { cookie: `${oauthBrokerConstants.stateCookie}=${cookieValue}` },
-  });
+function callbackRequest(state: string, code = 'code-1'): Request {
+  return new Request(`${brokerUrl}/callback?code=${code}&state=${encodeURIComponent(state)}`);
 }
 
 describe('oauth broker', () => {
-  it('redirects to GitHub with state cookie and validates origin', async () => {
+  it('redirects to GitHub with signed state and validates origin', async () => {
     const broker = makeBroker();
     const response = await broker.fetch(authorizeRequest());
     expect(response.status).toBe(302);
@@ -35,12 +33,9 @@ describe('oauth broker', () => {
     expect(location.searchParams.get('scope')).toBe('public_repo');
     expect(location.searchParams.get('redirect_uri')).toBe('https://broker.example/callback');
     const state = location.searchParams.get('state')!;
-    expect(state.length).toBeGreaterThan(20);
-    const cookie = response.headers.get('set-cookie')!;
-    expect(cookie).toContain(`${oauthBrokerConstants.stateCookie}=${state}.`);
-    expect(cookie).toContain('HttpOnly');
-    expect(cookie).toContain('Secure');
-    expect(cookie).toContain('SameSite=Lax');
+    expect(state.length).toBeGreaterThan(40);
+    expect(state.split('.')).toHaveLength(2);
+    expect(response.headers.get('set-cookie')).toBeNull();
     expect(response.headers.get('strict-transport-security')).toBe('max-age=31536000');
     expect(response.headers.get('x-frame-options')).toBe('DENY');
     expect(response.headers.get('referrer-policy')).toBe('no-referrer');
@@ -59,16 +54,14 @@ describe('oauth broker', () => {
     const broker = makeBroker(fetchImpl);
     const auth = await broker.fetch(authorizeRequest());
     const state = new URL(auth.headers.get('location')!).searchParams.get('state')!;
-    const cookieHeader = auth.headers.get('set-cookie')!;
-    const cookieValue = cookieHeader.split(';')[0]!.split('=').slice(1).join('=');
-    const callback = await broker.fetch(callbackRequest(cookieValue, state));
+    const callback = await broker.fetch(callbackRequest(state));
     expect(callback.status).toBe(200);
     expect(callback.headers.get('cache-control')).toBe('no-store');
     expect(callback.headers.get('content-security-policy')).toContain("default-src 'none'");
     expect(callback.headers.get('strict-transport-security')).toBe('max-age=31536000');
     expect(callback.headers.get('x-frame-options')).toBe('DENY');
     expect(callback.headers.get('permissions-policy')).toContain('camera=()');
-    expect(callback.headers.get('set-cookie')).toContain('Max-Age=0');
+    expect(callback.headers.get('set-cookie')).toBeNull();
     const html = await callback.text();
     expect(html).toContain('gho_test_token');
     expect(html).toContain(`"${origin}"`);
@@ -80,19 +73,33 @@ describe('oauth broker', () => {
     expect(body).toMatchObject({ client_id: 'client-123', client_secret: 'secret-456', code: 'code-1' });
   });
 
-  it('rejects missing cookies, state mismatches and exchange failures without leaking secrets', async () => {
-    const broker = makeBroker();
-    expect((await broker.fetch(callbackRequest('missing', 'state', 'code'))).status).toBe(400);
+  it('rejects missing values, tampered or expired states and exchange failures without leaking secrets', async () => {
+    let time = 0;
+    const broker = makeBroker(undefined as unknown as typeof fetch, { now: () => time });
+    expect((await broker.fetch(new Request(`${brokerUrl}/callback?state=state`))).status).toBe(400);
+    expect(await (await broker.fetch(new Request(`${brokerUrl}/callback?code=code`))).json()).toEqual({
+      error: 'invalid_request',
+    });
     const auth = await broker.fetch(authorizeRequest());
     const state = new URL(auth.headers.get('location')!).searchParams.get('state')!;
-    const cookieValue = auth.headers.get('set-cookie')!.split(';')[0]!.split('=').slice(1).join('=');
-    expect((await broker.fetch(callbackRequest(cookieValue, 'wrong-state'))).status).toBe(400);
+    expect((await broker.fetch(callbackRequest(`${state}x`))).status).toBe(400);
+    expect(await (await broker.fetch(callbackRequest('not-a-signed-state'))).json()).toEqual({
+      error: 'state_mismatch',
+    });
+    const otherSecret = createOAuthBroker({
+      clientId: 'client-123',
+      clientSecret: 'other-secret',
+      allowedOrigins: [origin],
+      fetchImpl: vi.fn() as unknown as typeof fetch,
+    });
+    expect((await otherSecret.fetch(callbackRequest(state))).status).toBe(400);
+    time = oauthBrokerConstants.stateTtlMs + 1;
+    expect(await (await broker.fetch(callbackRequest(state))).json()).toEqual({ error: 'state_mismatch' });
     const failedFetch = vi.fn(async () => new Response(JSON.stringify({ error: 'bad_verification_code' }), { status: 200, headers: { 'content-type': 'application/json' } })) as unknown as typeof fetch;
     const failed = makeBroker(failedFetch);
     const auth2 = await failed.fetch(authorizeRequest());
     const state2 = new URL(auth2.headers.get('location')!).searchParams.get('state')!;
-    const cookie2 = auth2.headers.get('set-cookie')!.split(';')[0]!.split('=').slice(1).join('=');
-    const response = await failed.fetch(callbackRequest(cookie2, state2));
+    const response = await failed.fetch(callbackRequest(state2));
     expect(response.status).toBe(502);
     const html = await response.text();
     expect(html).toContain('exchange_failed');
