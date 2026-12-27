@@ -39,6 +39,52 @@ test.describe('landing page', () => {
     await expect(page.getByTestId('starter-handle')).toHaveValue('');
   });
 
+  test('keeps the hero username input and submit grouped and the plain editor link in the helper line', async ({ page }, testInfo) => {
+    await page.goto('/');
+    const group = page.getByTestId('landing-cta-group');
+    const handle = page.getByTestId('landing-handle');
+    const start = page.getByTestId('landing-start');
+    const openEditor = page.getByTestId('landing-open-editor');
+    const hint = page.locator('#landing-handle-hint');
+
+    await expect(group.getByTestId('landing-handle')).toBeVisible();
+    await expect(group.getByTestId('landing-start')).toBeVisible();
+    await expect(hint).toContainText('Opens the editor with the starter flow prefilled.');
+    await expect(openEditor).toContainText('Open the editor without a username');
+    await expect(openEditor).toHaveAttribute('href', /\/editor\/$/);
+
+    const hintBox = await hint.boundingBox();
+    const linkBox = await openEditor.boundingBox();
+    expect(hintBox).not.toBeNull();
+    expect(linkBox).not.toBeNull();
+    // The plain editor link sits with the helper copy, either on the same line or wrapped just below it.
+    expect(linkBox!.y).toBeGreaterThanOrEqual(hintBox!.y - 8);
+    expect(linkBox!.y).toBeLessThanOrEqual(hintBox!.y + hintBox!.height + 24);
+    expect(linkBox!.x).toBeGreaterThanOrEqual(hintBox!.x - 1);
+
+    if (testInfo.project.name !== 'phone') {
+      const handleBox = await handle.boundingBox();
+      const startBox = await start.boundingBox();
+      expect(handleBox).not.toBeNull();
+      expect(startBox).not.toBeNull();
+      const handleCenter = handleBox!.y + handleBox!.height / 2;
+      const startCenter = startBox!.y + startBox!.height / 2;
+      expect(Math.abs(handleCenter - startCenter)).toBeLessThanOrEqual(2);
+      expect(startBox!.x).toBeGreaterThanOrEqual(handleBox!.x + handleBox!.width - 1);
+    }
+  });
+
+  test('opens the editor from the inline helper link without the starter flow', async ({ page }) => {
+    await page.goto('/');
+    const openEditor = page.getByTestId('landing-open-editor');
+    await expect(openEditor).toBeVisible();
+    await openEditor.click();
+    await page.waitForURL(/\/editor\/$/);
+    await expect(page.getByTestId('editor-root')).toBeVisible();
+    await expect(page.getByTestId('card-svg').locator('svg')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Start with GitHub' })).toBeHidden();
+  });
+
   test('browses the live gallery by category and theme and opens a template in the editor', async ({ page }, testInfo) => {
     await page.goto('/');
     const gallery = page.getByTestId('landing-gallery');

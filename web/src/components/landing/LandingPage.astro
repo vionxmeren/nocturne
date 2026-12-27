@@ -268,7 +268,10 @@ const repoHref = 'https://github.com/vionxmeren/nocturne';
             class="flex max-w-xl flex-col gap-2.5"
           >
             <label for="landing-handle" class="text-xs font-medium text-foreground">{t('landing.hero.handleLabel')}</label>
-            <div class="flex flex-col gap-2 sm:flex-row">
+            <div
+              data-testid="landing-cta-group"
+              class="n-hero-cta flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-1.5 sm:rounded-full sm:border sm:border-border/80 sm:bg-card/70 sm:p-1.5"
+            >
               <div class="relative min-w-0 flex-1">
                 <span aria-hidden="true" class="n-mono pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">@</span>
                 <input
@@ -282,30 +285,31 @@ const repoHref = 'https://github.com/vionxmeren/nocturne';
                   data-error={t('landing.hero.errorInvalid')}
                   data-testid="landing-handle"
                   aria-describedby="landing-handle-hint"
-                  class="h-12 w-full rounded-full border border-border bg-card/80 pl-8 pr-4 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring"
+                  class="h-12 w-full rounded-full border border-border bg-card/80 pl-8 pr-4 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring sm:border-transparent sm:bg-transparent"
                 />
               </div>
               <button
                 type="submit"
                 data-testid="landing-start"
-                class="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring"
+                class="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
               >
                 {t('landing.hero.start')}
                 <ArrowRight class="size-4" aria-hidden="true" />
               </button>
             </div>
             <p id="landing-handle-error" role="alert" class="hidden text-xs text-destructive"></p>
-            <p id="landing-handle-hint" class="text-xs leading-relaxed text-muted-foreground">{t('landing.hero.hint')}</p>
+            <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-relaxed text-muted-foreground">
+              <span id="landing-handle-hint">{t('landing.hero.hint')}</span>
+              <a
+                href={editorHref}
+                data-testid="landing-open-editor"
+                class="inline-flex min-h-6 items-center gap-1 rounded-sm font-medium text-foreground underline decoration-primary/60 decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
+              >
+                {t('landing.hero.openEditor')}
+                <ArrowRight class="size-3" aria-hidden="true" />
+              </a>
+            </p>
           </form>
-
-          <div class="flex flex-wrap items-center gap-3">
-            <a
-              href={editorHref}
-              class="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-border bg-card/60 px-5 text-sm font-medium text-foreground outline-none transition-colors hover:border-primary/50 hover:bg-card focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {t('landing.hero.openEditor')}
-            </a>
-          </div>
         </div>
 
         <div class="flex min-w-0 flex-col gap-3" data-testid="hero-preview">

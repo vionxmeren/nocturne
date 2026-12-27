@@ -184,6 +184,22 @@
   color: var(--primary-foreground);
 }
 
+.n-hero-cta {
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+@media (min-width: 640px) {
+  .n-hero-cta:has(input:focus-visible) {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--ring);
+  }
+
+  .n-hero-cta input:focus-visible {
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+
 .n-hero-panel {
   display: none;
 }
