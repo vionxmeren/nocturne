@@ -32,7 +32,7 @@ Nocturne Action と CLI は、エディターが書き出すカードと設定�
 | `mode` | `direct` または `pr` の任意の上書き |
 | `base` | ベースまたは対象ブランチの任意の上書き |
 | `branch` | プルリクエスト ブランチの任意の上書き |
-| `commit-message` | コミットメッセージの任意の上書き。既定は `chore(cards): refresh cards [skip ci]` |
+| `commit-message` | コミットメッセージの任意の上書き。既定は `chore(cards): refresh cards` |
 | `repository` | `owner/name` の任意の上書き。既定は `GITHUB_REPOSITORY` |
 
 出力は `changed`、`files` (カンマ区切りの変更パス)、`commit-sha`、`pr-url`、`pr-number`、`branch` です。変更のない実行はコミットを作成せず、`changed` を `false` にします。

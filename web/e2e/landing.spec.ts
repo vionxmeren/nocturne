@@ -31,12 +31,123 @@ test.describe('landing page', () => {
     expect(overflow).toBeLessThanOrEqual(1);
   });
 
+  test('uses pointer cursors on enabled landing controls and not-allowed on disabled ones', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    for (const testId of ['hero-theme-dusk', 'hero-theme-paper', 'landing-start']) {
+      await expect(page.getByTestId(testId), `${testId} cursor`).toHaveCSS('cursor', 'pointer');
+    }
+    await expect(
+      page.getByRole('link', { name: 'Open the editor', exact: true }).first(),
+      'hero link cursor',
+    ).toHaveCSS('cursor', 'pointer');
+    await expect(page.locator('[data-locale-switch="en"]'), 'locale link cursor').toHaveCSS('cursor', 'pointer');
+
+    const gallery = page.getByTestId('landing-gallery');
+    await gallery.scrollIntoViewIfNeeded();
+    for (const testId of ['gallery-theme-dusk', 'gallery-theme-paper', 'gallery-category-all']) {
+      await expect(page.getByTestId(testId), `${testId} cursor`).toHaveCSS('cursor', 'pointer');
+    }
+    await expect(gallery.getByRole('button', { name: 'Previous page' }), 'disabled pagination cursor').toHaveCSS(
+      'cursor',
+      'not-allowed',
+    );
+    const ctaStart = page.getByRole('button', { name: 'Start with GitHub' }).last();
+    await expect(ctaStart, 'CTA button cursor').toHaveCSS('cursor', 'pointer');
+  });
+
+  test('does not pull the page down when overscrolling at the top', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const measure = () =>
+      page.evaluate(() => {
+        const header = document.querySelector('header');
+        const hero = document.querySelector('main section');
+        return {
+          scrollY: window.scrollY,
+          scrollHeight: document.documentElement.scrollHeight,
+          headerTop: header?.getBoundingClientRect().top ?? null,
+          heroTop: hero?.getBoundingClientRect().top ?? null,
+          bodyOverscrollY: getComputedStyle(document.body).overscrollBehaviorY,
+          rootOverscrollY: getComputedStyle(document.documentElement).overscrollBehaviorY,
+        };
+      });
+    const before = await measure();
+    expect(before.bodyOverscrollY).toBe('none');
+    expect(before.rootOverscrollY).toBe('none');
+
+    await page.mouse.move(200, 240);
+    await page.mouse.wheel(0, -800);
+    await page.waitForTimeout(250);
+    const overscrolled = await measure();
+    expect(overscrolled.scrollY).toBe(0);
+    expect(overscrolled.scrollHeight).toBe(before.scrollHeight);
+    expect(overscrolled.headerTop).toBe(before.headerTop);
+    expect(overscrolled.heroTop).toBe(before.heroTop);
+
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(250);
+    expect((await measure()).scrollY).toBeGreaterThan(0);
+    await page.mouse.wheel(0, -2000);
+    await page.waitForTimeout(250);
+    const backAtTop = await measure();
+    expect(backAtTop.scrollY).toBe(0);
+    expect(backAtTop.headerTop).toBe(before.headerTop);
+    expect(backAtTop.heroTop).toBe(before.heroTop);
+  });
+
   test('opens the starter flow without a handle from the empty landing form', async ({ page }) => {
     await page.goto('/');
     await page.getByTestId('landing-start').click();
     await page.waitForURL(/\/editor\/\?starter=1$/);
     await expect(page.getByRole('dialog', { name: 'Start with GitHub' })).toBeVisible();
     await expect(page.getByTestId('starter-handle')).toHaveValue('');
+  });
+
+  test('keeps the hero username input and submit grouped and the plain editor link in the helper line', async ({ page }, testInfo) => {
+    await page.goto('/');
+    const group = page.getByTestId('landing-cta-group');
+    const handle = page.getByTestId('landing-handle');
+    const start = page.getByTestId('landing-start');
+    const openEditor = page.getByTestId('landing-open-editor');
+    const hint = page.locator('#landing-handle-hint');
+
+    await expect(group.getByTestId('landing-handle')).toBeVisible();
+    await expect(group.getByTestId('landing-start')).toBeVisible();
+    await expect(hint).toContainText('Opens the editor with the starter flow prefilled.');
+    await expect(openEditor).toContainText('Open the editor without a username');
+    await expect(openEditor).toHaveAttribute('href', /\/editor\/$/);
+
+    const hintBox = await hint.boundingBox();
+    const linkBox = await openEditor.boundingBox();
+    expect(hintBox).not.toBeNull();
+    expect(linkBox).not.toBeNull();
+    // The plain editor link sits with the helper copy, either on the same line or wrapped just below it.
+    expect(linkBox!.y).toBeGreaterThanOrEqual(hintBox!.y - 8);
+    expect(linkBox!.y).toBeLessThanOrEqual(hintBox!.y + hintBox!.height + 24);
+    expect(linkBox!.x).toBeGreaterThanOrEqual(hintBox!.x - 1);
+
+    if (testInfo.project.name !== 'phone') {
+      const handleBox = await handle.boundingBox();
+      const startBox = await start.boundingBox();
+      expect(handleBox).not.toBeNull();
+      expect(startBox).not.toBeNull();
+      const handleCenter = handleBox!.y + handleBox!.height / 2;
+      const startCenter = startBox!.y + startBox!.height / 2;
+      expect(Math.abs(handleCenter - startCenter)).toBeLessThanOrEqual(2);
+      expect(startBox!.x).toBeGreaterThanOrEqual(handleBox!.x + handleBox!.width - 1);
+    }
+  });
+
+  test('opens the editor from the inline helper link without the starter flow', async ({ page }) => {
+    await page.goto('/');
+    const openEditor = page.getByTestId('landing-open-editor');
+    await expect(openEditor).toBeVisible();
+    await openEditor.click();
+    await page.waitForURL(/\/editor\/$/);
+    await expect(page.getByTestId('editor-root')).toBeVisible();
+    await expect(page.getByTestId('card-svg').locator('svg')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Start with GitHub' })).toBeHidden();
   });
 
   test('browses the live gallery by category and theme and opens a template in the editor', async ({ page }, testInfo) => {
@@ -67,6 +178,202 @@ test.describe('landing page', () => {
     await expect(page.getByTestId('editor-root')).toBeVisible();
     await expect(page.getByTestId('card-svg').locator('svg')).toBeVisible();
     await expect(page.getByTestId('project-menu-trigger')).not.toHaveText(/Untitled/);
+  });
+
+  test('clips the gallery theme wave to preview cards and starts it from the toggle', async ({ page }) => {
+    await page.goto('/');
+    const gallery = page.getByTestId('landing-gallery');
+    await gallery.scrollIntoViewIfNeeded();
+    await expect(gallery.locator('[data-testid="gallery-card-hero"]')).toHaveCount(2, { timeout: 10000 });
+
+    const wave = page.getByTestId('gallery-wave');
+    const stage = wave.locator(':scope > div.grid');
+    const effect = wave.locator(':scope > div[aria-hidden="true"]');
+    await expect(stage.locator('.n-landing-card[data-gallery-preview]')).toHaveCount(12);
+
+    const paper = page.getByTestId('gallery-theme-paper');
+    await paper.scrollIntoViewIfNeeded();
+    const paperBox = await paper.boundingBox();
+    expect(paperBox).not.toBeNull();
+    const clickX = paperBox!.x + paperBox!.width * 0.3;
+    const clickY = paperBox!.y + paperBox!.height * 0.35;
+    await page.mouse.click(clickX, clickY);
+    await expect(effect).toBeVisible();
+
+    const pointer = await page.evaluate(
+      ({ x, y }) => {
+        const root = document.querySelector('[data-testid="gallery-wave"]') as HTMLElement;
+        const stageEl = root.querySelector(':scope > div.grid') as HTMLElement;
+        const effectEl = root.querySelector(':scope > div[aria-hidden="true"]') as HTMLElement;
+        const layers = Array.from(stageEl.children) as HTMLElement[];
+        const computed = (el: HTMLElement) => {
+          const style = getComputedStyle(el);
+          return { clip: style.clipPath, mask: style.maskImage, zIndex: style.zIndex };
+        };
+        const gather = effectEl.querySelector('.size-28') as HTMLElement | null;
+        const rect = stageEl.getBoundingClientRect();
+        const zoom = rect.width > 0 ? stageEl.offsetWidth / rect.width : 1;
+        return {
+          effect: computed(effectEl),
+          layers: layers.map(computed),
+          expected: { x: (x - rect.left) * zoom, y: (y - rect.top) * zoom },
+          origin: gather ? { x: Number.parseFloat(gather.style.left), y: Number.parseFloat(gather.style.top) } : null,
+        };
+      },
+      { x: clickX, y: clickY },
+    );
+
+    expect(pointer.effect.clip).toMatch(/^path\(/);
+    expect(pointer.effect.clip.match(/M\s/g)).toHaveLength(6);
+    expect(pointer.origin).not.toBeNull();
+    expect(pointer.origin!.x).toBeCloseTo(pointer.expected.x, 0);
+    expect(pointer.origin!.y).toBeCloseTo(pointer.expected.y, 0);
+    const clipped = pointer.layers.filter((layer) => layer.clip === pointer.effect.clip);
+    expect(clipped).toHaveLength(1);
+    expect(clipped[0]!.mask).toContain('radial-gradient');
+    expect(clipped[0]!.zIndex).toBe('1');
+    const still = pointer.layers.find((layer) => layer.clip === 'none');
+    expect(still).toBeDefined();
+    expect(still!.mask).toBe('none');
+
+    await expect(gallery.locator('[data-theme="dusk"]')).toBeHidden();
+
+    const dusk = page.getByTestId('gallery-theme-dusk');
+    await dusk.focus();
+    await page.keyboard.press('Enter');
+    await expect(effect).toBeVisible();
+    const keyboard = await page.evaluate(() => {
+      const root = document.querySelector('[data-testid="gallery-wave"]') as HTMLElement;
+      const stageEl = root.querySelector(':scope > div.grid') as HTMLElement;
+      const effectEl = root.querySelector(':scope > div[aria-hidden="true"]') as HTMLElement;
+      const button = document.querySelector('[data-testid="gallery-theme-dusk"]') as HTMLElement;
+      const gather = effectEl.querySelector('.size-28') as HTMLElement | null;
+      const rect = stageEl.getBoundingClientRect();
+      const box = button.getBoundingClientRect();
+      const zoom = rect.width > 0 ? stageEl.offsetWidth / rect.width : 1;
+      return {
+        expected: {
+          x: (box.left + box.width / 2 - rect.left) * zoom,
+          y: (box.top + box.height / 2 - rect.top) * zoom,
+        },
+        origin: gather ? { x: Number.parseFloat(gather.style.left), y: Number.parseFloat(gather.style.top) } : null,
+      };
+    });
+    expect(keyboard.origin).not.toBeNull();
+    expect(keyboard.origin!.x).toBeCloseTo(keyboard.expected.x, 0);
+    expect(keyboard.origin!.y).toBeCloseTo(keyboard.expected.y, 0);
+
+    await expect(gallery.locator('[data-theme="paper"]')).toBeHidden();
+    await page.getByTestId('gallery-category-tiles').click();
+    await expect(gallery.locator('[data-theme="dusk"] [data-testid^="gallery-card-"]')).toHaveCount(3);
+    await page.waitForTimeout(400);
+    await expect(stage.locator('.n-landing-card:not([data-gallery-preview])')).toHaveCount(6);
+    await paper.click();
+    await expect(effect).toBeVisible();
+    const tileClip = await page.evaluate(() => {
+      const effectEl = document.querySelector('[data-testid="gallery-wave"] > div[aria-hidden="true"]') as HTMLElement;
+      return getComputedStyle(effectEl).clipPath;
+    });
+    expect(tileClip).toMatch(/^path\(/);
+    expect(tileClip.match(/M\s/g)).toHaveLength(3);
+  });
+
+  test('switches gallery themes without the wave when reduced motion is requested', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const gallery = page.getByTestId('landing-gallery');
+    await gallery.scrollIntoViewIfNeeded();
+    await expect(gallery.locator('[data-testid="gallery-card-hero"]')).toHaveCount(2, { timeout: 10000 });
+    await page.getByTestId('gallery-theme-paper').click();
+    await expect(gallery.locator('[data-theme="paper"]')).toBeVisible();
+    await expect(gallery.locator('[data-theme="dusk"]')).toBeHidden();
+    const wave = page.getByTestId('gallery-wave');
+    await expect(wave.locator(':scope > div[aria-hidden="true"]')).toHaveCount(0);
+  });
+
+  test('keeps gallery card and page geometry stable across category changes', async ({ page }) => {
+    await page.goto('/');
+    const gallery = page.getByTestId('landing-gallery');
+    await gallery.scrollIntoViewIfNeeded();
+    await expect(gallery.locator('[data-testid="gallery-card-hero"]')).toHaveCount(2, { timeout: 10000 });
+    const dusk = gallery.locator('[data-theme="dusk"]');
+    const nextSectionTop = async () =>
+      Math.round(
+        await page
+          .locator('#templates ~ section')
+          .first()
+          .evaluate((element) => element.getBoundingClientRect().top + window.scrollY),
+      );
+    const measure = async () =>
+      dusk.evaluate((element) => {
+        const cards = Array.from(element.querySelectorAll<HTMLElement>('[data-testid^="gallery-card-"]'));
+        const rects = cards.map((card) => {
+          const rect = card.getBoundingClientRect();
+          return { width: Math.round(rect.width), height: Math.round(rect.height) };
+        });
+        return {
+          gridHeight: Math.round(element.getBoundingClientRect().height),
+          rects,
+        };
+      });
+    const expectUniformCards = (measurement: { gridHeight: number; rects: Array<{ width: number; height: number }> }, count: number) => {
+      expect(measurement.rects).toHaveLength(count);
+      const first = measurement.rects[0]!;
+      for (const rect of measurement.rects) {
+        expect(Math.abs(rect.width - first.width), 'card width differs').toBeLessThanOrEqual(1);
+        expect(Math.abs(rect.height - first.height), 'card height differs').toBeLessThanOrEqual(1);
+      }
+    };
+
+    const baseline = await measure();
+    expectUniformCards(baseline, 6);
+    const baselineNextTop = await nextSectionTop();
+
+    await page.getByTestId('gallery-category-tiles').click();
+    await expect(dusk.locator('[data-testid^="gallery-card-"]')).toHaveCount(3);
+    const tiles = await measure();
+    expectUniformCards(tiles, 3);
+    expect(Math.abs(tiles.gridHeight - baseline.gridHeight), 'grid height jumped on Tiles').toBeLessThanOrEqual(1);
+    expect(Math.abs((await nextSectionTop()) - baselineNextTop), 'page below gallery jumped on Tiles').toBeLessThanOrEqual(1);
+
+    await page.getByTestId('gallery-category-stats').click();
+    await expect(dusk.locator('[data-testid^="gallery-card-"]')).toHaveCount(6);
+    const stats = await measure();
+    expectUniformCards(stats, 6);
+    expect(Math.abs(stats.gridHeight - baseline.gridHeight), 'grid height jumped on Stats').toBeLessThanOrEqual(1);
+    expect(Math.abs((await nextSectionTop()) - baselineNextTop), 'page below gallery jumped on Stats').toBeLessThanOrEqual(1);
+
+    await page.getByTestId('gallery-category-stats').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByTestId('gallery-category-repos')).toHaveAttribute('aria-selected', 'true');
+    await expect(dusk.locator('[data-testid^="gallery-card-"]')).toHaveCount(6);
+    await expect(dusk.locator('[data-testid="gallery-card-repo-data-analytics-core"]')).toBeVisible();
+    const repos = await measure();
+    expectUniformCards(repos, 6);
+    expect(Math.abs(repos.gridHeight - baseline.gridHeight), 'grid height jumped on Repositories').toBeLessThanOrEqual(1);
+    expect(Math.abs((await nextSectionTop()) - baselineNextTop), 'page below gallery jumped on Repositories').toBeLessThanOrEqual(1);
+  });
+
+  test('switches gallery categories immediately with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const gallery = page.getByTestId('landing-gallery');
+    await gallery.scrollIntoViewIfNeeded();
+    // Wait for hydration to mount the Dusk and Paper wave layers before clicking a tab.
+    await expect(gallery.locator('[data-testid="gallery-card-hero"]')).toHaveCount(2, { timeout: 10000 });
+    await page.getByTestId('gallery-category-tiles').click();
+    const dusk = gallery.locator('[data-theme="dusk"]');
+    await expect(dusk.locator('[data-testid^="gallery-card-"]')).toHaveCount(3);
+    const styles = await dusk.locator('[data-testid^="gallery-card-"]').evaluateAll((cards) =>
+      cards.map((card) => {
+        const style = getComputedStyle(card);
+        return { opacity: style.opacity, transform: style.transform };
+      }),
+    );
+    for (const style of styles) {
+      expect(style.opacity).toBe('1');
+      expect(style.transform).toBe('none');
+    }
   });
 
   test('switches landing languages and keeps the choice', async ({ page }, testInfo) => {

@@ -92,6 +92,36 @@
   ::selection {
     background: color-mix(in srgb, var(--primary) 40%, transparent);
   }
+
+  /* Tailwind v4 preflight leaves buttons on the UA default cursor. Keep every
+     enabled interactive control clickable and every disabled control explicit. */
+  a[href],
+  area[href],
+  button:not(:disabled):not([aria-disabled='true']),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']),
+  [role='switch']:not([aria-disabled='true']),
+  [role='checkbox']:not([aria-disabled='true']),
+  [role='radio']:not([aria-disabled='true']),
+  [role='menuitem']:not([aria-disabled='true']),
+  [role='option']:not([aria-disabled='true']),
+  [role='treeitem']:not([aria-disabled='true']),
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  button[aria-disabled='true'],
+  [role='button'][aria-disabled='true'],
+  [role='tab'][aria-disabled='true'],
+  [role='switch'][aria-disabled='true'],
+  [role='checkbox'][aria-disabled='true'],
+  [role='radio'][aria-disabled='true'],
+  [role='menuitem'][aria-disabled='true'],
+  [role='option'][aria-disabled='true'],
+  [role='treeitem'][aria-disabled='true'] {
+    cursor: not-allowed;
+  }
 }
 
 /* Editor shell primitives ------------------------------------------------- */
@@ -163,6 +193,11 @@
   font-optical-sizing: auto;
 }
 
+html:has(body.n-landing),
+.n-landing {
+  overscroll-behavior-y: none;
+}
+
 .n-landing {
   min-height: 100%;
   background: var(--nocturne-void);
@@ -174,6 +209,15 @@
   height: auto;
 }
 
+.n-landing-card.n-gallery-preview {
+  aspect-ratio: 880 / 432;
+}
+
+.n-landing-card.n-gallery-preview svg {
+  width: 100%;
+  height: 100%;
+}
+
 .n-hero-theme-button {
   color: var(--muted-foreground);
   transition: background-color 150ms ease, color 150ms ease;
@@ -182,6 +226,22 @@
 .n-hero-theme-button[data-active='true'] {
   background: var(--primary);
   color: var(--primary-foreground);
+}
+
+.n-hero-cta {
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+@media (min-width: 640px) {
+  .n-hero-cta:has(input:focus-visible) {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--ring);
+  }
+
+  .n-hero-cta input:focus-visible {
+    border-color: transparent;
+    box-shadow: none;
+  }
 }
 
 .n-hero-panel {

@@ -32,7 +32,7 @@ Nocturne Action 和 CLI 渲染与编辑器导出的相同的卡片和配置。Ac
 | `mode` | 可选的 `direct` 或 `pr` 覆盖值 |
 | `base` | 可选的基础分支或目标分支覆盖值 |
 | `branch` | 可选的拉取请求分支覆盖值 |
-| `commit-message` | 可选的提交信息覆盖值；默认 `chore(cards): refresh cards [skip ci]` |
+| `commit-message` | 可选的提交信息覆盖值；默认 `chore(cards): refresh cards` |
 | `repository` | 可选的 `owner/name` 覆盖值；默认为 `GITHUB_REPOSITORY` |
 
 输出包括 `changed`、`files`（逗号分隔的变更路径）、`commit-sha`、`pr-url`、`pr-number` 和 `branch`。没有变化的运行不会创建提交，并把 `changed` 设为 `false`。

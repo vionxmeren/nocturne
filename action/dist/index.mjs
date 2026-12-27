@@ -22727,7 +22727,7 @@ function projectDataOverride(snapshot) {
 }
 
 // packages/cli/src/commit.ts
-var DEFAULT_COMMIT_MESSAGE = "chore(cards): refresh cards [skip ci]";
+var DEFAULT_COMMIT_MESSAGE = "chore(cards): refresh cards";
 var DEFAULT_PR_TITLE = "chore(cards): refresh cards";
 var DEFAULT_API_BASE = "https://api.github.com";
 function parseRepository(value) {
