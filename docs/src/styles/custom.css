@@ -50,6 +50,10 @@
   --nocturne-font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --nocturne-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* UI radii matched to the landing cards (rounded-2xl) and icon tiles (rounded-xl). */
+  --nocturne-radius-card: 1rem;
+  --nocturne-radius-icon: 0.75rem;
+
   /* Starlight color scale (Dusk) */
   --sl-color-accent-low: #262644;
   --sl-color-accent: #8085c9;
@@ -191,6 +195,15 @@ kbd,
 
 header.header {
   backdrop-filter: blur(16px);
+}
+
+/* Round Starlight cards and their icon tiles to match the landing page. */
+.card-grid .card {
+  border-radius: var(--nocturne-radius-card);
+}
+
+.card-grid .card .icon {
+  border-radius: var(--nocturne-radius-icon);
 }
 
 :focus-visible {

@@ -19775,7 +19775,8 @@ var keyframeSchema = external_exports.strictObject({
 var propertySchema = external_exports.enum(["opacity", "x", "y", "scale", "rotate", "fill", "countUp"]);
 var motionTrackSchema = external_exports.strictObject({
   property: propertySchema,
-  keys: external_exports.array(keyframeSchema).min(1).max(240)
+  keys: external_exports.array(keyframeSchema).min(1).max(240),
+  loop: external_exports.boolean().optional()
 }).superRefine((track, ctx) => {
   let previous = -1;
   for (let index = 0; index < track.keys.length; index += 1) {
@@ -20622,7 +20623,7 @@ function compileTrack(track, property, options) {
   const keyframesCss = `@keyframes ${animationName} {
 ${blocks.join("\n")}
 }`;
-  const iterations = loop ? "infinite" : "1";
+  const iterations = loop || track.loop === true ? "infinite" : "1";
   const origin = property === "scale" || property === "rotate" ? options.width !== void 0 && options.height !== void 0 ? ` transform-origin: ${formatNumber(options.width / 2)}px ${formatNumber(options.height / 2)}px; transform-box: view-box;` : " transform-origin: center; transform-box: fill-box;" : "";
   const ruleCss = `.${className} { animation: ${animationName} ${formatNumber(duration3)}s linear 0s ${iterations} both;${origin} }`;
   const reducedCss = `@media (prefers-reduced-motion: reduce) { .${className} { animation: none !important; } }`;
@@ -22242,7 +22243,7 @@ function renderTile(layer, context) {
     const startX = -margin - (sheenX + sheenWidth + overhang);
     const endX = layer.w + margin - (sheenX - overhang);
     const duration3 = Math.max(0.1, context.duration);
-    const iterations = context.loop ? "infinite" : "1";
+    const iterations = "infinite";
     context.addDef(
       `<linearGradient id="${sweepId}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.28"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>`
     );

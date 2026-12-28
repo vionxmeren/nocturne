@@ -164,6 +164,7 @@ describe('templates', () => {
         assertValidSvg(staticSvg);
         expect(staticSvg, `${id}/${theme}`).toMatch(backgroundRect);
         expect(staticSvg, `${id}/${theme}`).not.toContain('@keyframes');
+        expect(svg, `${id}/${theme}`).toContain(`-tile-sheen-kf ${doc.timeline!.duration}s linear 0s infinite both;`);
       }
     }
   });

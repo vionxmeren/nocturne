@@ -466,6 +466,19 @@ function ShortcutsContent() {
         { keys: ['?'], label: t('shortcuts.help') },
         { keys: ['Esc'], label: t('shortcuts.escape') },
         { keys: ['Ctrl/⌘', 'S'], label: t('shortcuts.save') },
+        { keys: ['Ctrl/⌘', 'Shift', 'E'], label: t('shortcuts.export') },
+        { keys: ['Ctrl/⌘', 'Shift', 'P'], label: t('shortcuts.publish') },
+      ],
+    },
+    {
+      title: t('shortcuts.groupView'),
+      items: [
+        { keys: ['R'], label: t('shortcuts.replay') },
+        { keys: ['L'], label: t('shortcuts.loop') },
+        { keys: ['T'], label: t('shortcuts.themeToggle') },
+        { keys: ['F'], label: t('shortcuts.focus') },
+        { keys: ['Ctrl/⌘', 'B'], label: t('shortcuts.leftPanel') },
+        { keys: ['Ctrl/⌘', 'Alt', 'B'], label: t('shortcuts.rightPanel') },
       ],
     },
     {

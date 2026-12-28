@@ -48,7 +48,8 @@ export async function addBlock(page: Page, testInfo: TestInfo, type: string): Pr
     return;
   }
   if (mode === 'tablet') {
-    await page.getByRole('button', { name: 'Editor panels' }).click();
+    await page.getByTestId('topbar').getByRole('button', { name: 'View', exact: true }).click();
+    await page.getByRole('menuitemcheckbox', { name: /Left panel/ }).click();
     const drawer = page.getByTestId('tablet-drawer-left');
     await expect(drawer).toBeVisible();
     await drawer.getByTestId(`block-item-${type}`).click();
@@ -62,6 +63,52 @@ export async function addBlock(page: Page, testInfo: TestInfo, type: string): Pr
   await sheet.getByTestId(`block-item-${type}`).click();
   await sheet.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(sheet).toBeHidden();
+}
+
+/** Open the Export dialog. Phone keeps Export inside the More menu. */
+export async function clickTopbarExport(page: Page, testInfo: TestInfo): Promise<void> {
+  const topbar = page.getByTestId('topbar');
+  if (projectName(testInfo) === 'phone') {
+    await topbar.getByRole('button', { name: 'More', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Export', exact: true }).click();
+    return;
+  }
+  await topbar.getByRole('button', { name: 'Export', exact: true }).click();
+}
+
+/** Open the View menu on desktop and tablet, or the View section inside More on phone. */
+export async function openViewMenu(page: Page, testInfo: TestInfo): Promise<Locator> {
+  const topbar = page.getByTestId('topbar');
+  if (projectName(testInfo) === 'phone') {
+    await topbar.getByRole('button', { name: 'More', exact: true }).click();
+  } else {
+    await topbar.getByRole('button', { name: 'View', exact: true }).click();
+  }
+  const menu = page.getByRole('menu');
+  await expect(menu).toBeVisible();
+  return menu;
+}
+
+/** Open the Layers panel (with the Cards section) on desktop, tablet drawer or phone sheet. */
+export async function openLayersPanel(page: Page, testInfo: TestInfo): Promise<Locator> {
+  const mode = projectName(testInfo);
+  if (mode === 'desktop') {
+    const panel = page.getByTestId('left-panel');
+    await panel.getByRole('tab', { name: 'Layers' }).click();
+    return panel;
+  }
+  if (mode === 'tablet') {
+    await page.getByTestId('topbar').getByRole('button', { name: 'View', exact: true }).click();
+    await page.getByRole('menuitemcheckbox', { name: /Left panel/ }).click();
+    const drawer = page.getByTestId('tablet-drawer-left');
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole('tab', { name: 'Layers' }).click();
+    return drawer;
+  }
+  await page.getByRole('button', { name: 'Layers', exact: true }).click();
+  const sheet = page.getByTestId('bottom-sheet');
+  await expect(sheet).toBeVisible();
+  return sheet;
 }
 
 export function timelineDock(page: Page): Locator {

@@ -52,7 +52,7 @@
     "command": "コマンドパレット",
     "export": "書き出し",
     "publish": "公開",
-    "more": "プロジェクトメニュー",
+    "more": "その他",
     "projects": "プロジェクト",
     "newProject": "新しいプロジェクト",
     "newStarter": "スタータープロフィールから",
@@ -67,7 +67,14 @@
     "shortcuts": "キーボードショートカット",
     "settings": "設定",
     "themeStudio": "テーマスタジオ",
-    "remix": "スタイルをリミックス"
+    "remix": "スタイルをリミックス",
+    "view": "表示",
+    "loop": "ループ",
+    "undoNothing": "元に戻す操作はありません",
+    "redoNothing": "やり直す操作はありません",
+    "zoomLevel": "ズームレベル",
+    "zoomPresets": "ズームプリセット",
+    "region": "エディターツールバー"
   },
   "status": {
     "saving": "保存中…",
@@ -109,7 +116,11 @@
     "templateStatsPanel": "統計パネル",
     "templateAscii": "ASCII ポートレート",
     "templateLanguages": "言語の内訳",
-    "templateBlank": "空のカード"
+    "templateBlank": "空のカード",
+    "cardsCollapse": "カードを折りたたむ",
+    "cardsExpand": "カードを展開",
+    "cardsHint": "ハンドルをドラッグして並べ替えます。フォーカスしたカードは Alt と矢印キーで移動できます。",
+    "cardMoved": "{name} を {position} 番目に移動しました"
   },
   "blocks": {
     "text": "テキスト",
@@ -392,7 +403,16 @@
     "save": "プロジェクトは自動保存されます",
     "help": "このシートを表示",
     "pan": "Space を押しながらドラッグで移動",
-    "paste": "貼り付け"
+    "paste": "貼り付け",
+    "groupView": "表示とプレビュー",
+    "replay": "カードをリプレイ",
+    "loop": "カードのループを切り替え",
+    "themeToggle": "Dusk と Paper のプレビューを切り替え",
+    "focus": "フォーカスモードを切り替え",
+    "leftPanel": "左パネルを切り替え",
+    "rightPanel": "右パネルを切り替え",
+    "export": "書き出しダイアログを開く",
+    "publish": "公開ダイアログを開く"
   },
   "context": {
     "menuLabel": "レイヤー操作",
@@ -480,7 +500,16 @@
     "distributeY": "上下に等間隔で分布",
     "startGithub": "GitHub からプロジェクトを開始",
     "openTheme": "テーマスタジオを開く",
-    "remixProject": "プロジェクトのスタイルをリミックス"
+    "remixProject": "プロジェクトのスタイルをリミックス",
+    "toggleFocus": "フォーカスモードを切り替え",
+    "toggleLoop": "カードのループを切り替え",
+    "toggleLeftPanel": "左パネルを切り替え",
+    "toggleRightPanel": "右パネルを切り替え",
+    "resetPanels": "パネルをリセット",
+    "openExport": "書き出しダイアログを開く",
+    "openPublish": "公開ダイアログを開く",
+    "toggleTheme": "プレビューテーマを切り替え",
+    "groupShare": "共有と公開"
   },
   "beui": {
     "tabs": {
@@ -946,5 +975,14 @@
     "oauthConnected": "GitHub ????????????",
     "oauthFailed": "GitHub ????????????: {message}",
     "oauthHint": "??? OAuth ???????????????????????????????????????? ??????????????"
+  },
+  "view": {
+    "leftPanel": "左パネル",
+    "rightPanel": "右パネル",
+    "focusMode": "フォーカスモード",
+    "resetPanels": "パネルをリセット"
+  },
+  "focus": {
+    "exit": "フォーカスモードを終了"
   }
 }

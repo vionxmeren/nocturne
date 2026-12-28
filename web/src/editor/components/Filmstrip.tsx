@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Reorder } from 'motion/react';
 import { Copy, Plus, Trash2 } from '@keyline-icons/react/shadcn';
 import { useI18n } from '@/i18n/provider';
@@ -26,65 +27,6 @@ function reorderNames(cards: { name: string }[], next: string[]): { from: number
   return null;
 }
 
-/** Compact top-bar card chips with drag and keyboard reordering. */
-export function CardChips() {
-  const { t } = useI18n();
-  const project = useEditorStore(activeProjectOf);
-  const activeIndex = useEditorStore((state) => state.activeCardIndex);
-  const setActiveCard = useEditorStore((state) => state.setActiveCard);
-  const reorderCards = useEditorStore((state) => state.reorderCards);
-  const addBlankCard = useEditorStore((state) => state.addBlankCard);
-  const names = project.cards.map((card) => card.name);
-
-  return (
-    <div className="flex min-w-0 flex-1 items-center gap-1.5" data-testid="card-chips">
-      <Reorder.Group
-        axis="x"
-        values={names}
-        onReorder={(next) => {
-          const move = reorderNames(project.cards, next);
-          if (move) reorderCards(move.from, move.to);
-        }}
-        className="flex min-w-0 items-center gap-1.5 overflow-x-auto n-scroll py-1"
-        aria-label={t('topbar.cardChips')}
-      >
-        {project.cards.map((card, index) => {
-          const active = index === activeIndex;
-          return (
-            <Reorder.Item
-              key={card.name}
-              value={card.name}
-              className="shrink-0 list-none"
-              whileDrag={{ scale: 1.04, zIndex: 20 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-            >
-              <button
-                type="button"
-                onClick={() => setActiveCard(index)}
-                aria-current={active ? 'true' : undefined}
-                title={card.name}
-                className={cn(
-                  'inline-flex h-8 max-w-40 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors outline-none',
-                  'focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 pointer-coarse:px-4',
-                  active
-                    ? 'border-primary/60 bg-primary/15 text-foreground'
-                    : 'border-border bg-card/60 text-muted-foreground hover:border-border hover:text-foreground',
-                )}
-              >
-                <span className="n-mono text-[10px] text-muted-foreground">{String(index + 1).padStart(2, '0')}</span>
-                <span className="truncate">{card.name}</span>
-              </button>
-            </Reorder.Item>
-          );
-        })}
-      </Reorder.Group>
-      <IconButton label={t('left.addBlankCard')} tooltip={t('left.addBlankCard')} size="sm" onClick={() => addBlankCard()}>
-        <Plus className="size-4" aria-hidden="true" />
-      </IconButton>
-    </div>
-  );
-}
-
 /** Layers-tab filmstrip: thumbnails to switch cards, one-card actions, rename. */
 export function CardFilmstrip() {
   const { t } = useI18n();
@@ -101,6 +43,18 @@ export function CardFilmstrip() {
   const data = projectData(project);
   const names = project.cards.map((item) => item.name);
   const onlyOne = project.cards.length <= 1;
+  const itemRefs = useRef<Array<HTMLLIElement | null>>([]);
+
+  // Reveal the active thumbnail in the horizontal strip without scrolling the outer panel.
+  useEffect(() => {
+    const node = itemRefs.current[activeIndex];
+    const strip = node?.parentElement;
+    if (!node || !strip) return;
+    const left = node.offsetLeft;
+    const right = left + node.offsetWidth;
+    if (left < strip.scrollLeft) strip.scrollLeft = left;
+    else if (right > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = right - strip.clientWidth;
+  }, [activeIndex, project.id, project.cards.length]);
 
   return (
     <section className="flex flex-col gap-2 border-t border-border px-3 py-3" aria-label={t('left.cards')}>
@@ -115,7 +69,7 @@ export function CardFilmstrip() {
           const move = reorderNames(project.cards, next);
           if (move) reorderCards(move.from, move.to);
         }}
-        className="flex gap-2 overflow-x-auto n-scroll pb-1"
+        className="n-scroll relative flex gap-2 overflow-x-auto pb-1"
         aria-label={t('topbar.cardChips')}
       >
         {project.cards.map((item, index) => {
@@ -124,6 +78,10 @@ export function CardFilmstrip() {
             <Reorder.Item
               key={item.name}
               value={item.name}
+              ref={(node: HTMLLIElement | null) => {
+                itemRefs.current[index] = node;
+              }}
+              tabIndex={-1}
               className="w-32 shrink-0 list-none"
               whileDrag={{ scale: 1.04, zIndex: 20 }}
               transition={{ type: 'spring', stiffness: 420, damping: 34 }}

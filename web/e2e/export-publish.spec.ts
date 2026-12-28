@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
-import { editorRoot, screenshot } from './helpers';
+import { clickTopbarExport, editorRoot, screenshot } from './helpers';
 
 const CORS = {
   'access-control-allow-origin': '*',
@@ -28,7 +28,7 @@ test.describe('export, sharing and publish', () => {
   test('exports SVG pairs, a 2x PNG, README snippets and the project bundle', async ({ page }, testInfo) => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await openTemplate(page, 'hero');
-    await page.getByTestId('topbar').getByRole('button', { name: 'Export', exact: true }).click();
+    await clickTopbarExport(page, testInfo);
     const dialog = page.getByRole('dialog', { name: 'Export' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByTestId('export-preview').locator('svg')).toBeVisible();
@@ -138,7 +138,7 @@ test.describe('export, sharing and publish', () => {
       })
       .toBeGreaterThan(0);
 
-    await page.getByTestId('topbar').getByRole('button', { name: 'Export', exact: true }).click();
+    await clickTopbarExport(page, testInfo);
     const dialog = page.getByRole('dialog', { name: 'Export' });
     await dialog.getByRole('tab', { name: 'Share', exact: true }).click();
     const shareUrl = await dialog.getByTestId('export-share-url').inputValue();

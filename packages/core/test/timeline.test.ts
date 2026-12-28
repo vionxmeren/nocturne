@@ -47,6 +47,26 @@ describe('timeline compiler', () => {
     expect(compiled.css).toMatch(/17\.8571% \{ opacity: 1; \}/);
   });
 
+  it('honours an explicit track loop even when the timeline loop is off', () => {
+    const compiled = compileMotion(
+      {
+        tracks: [
+          { property: 'rotate', keys: [{ t: 0, v: 0, ease: 'linear' }, { t: 1, v: 360 }], loop: true },
+          { property: 'opacity', keys: [{ t: 0, v: 0, ease: 'ease-out' }, { t: 0.5, v: 1 }] },
+        ],
+      },
+      { duration: 2, loop: false, prefix: 'n-test', layerId: 'badge' },
+    );
+    expect(compiled.css).toContain('animation: n-test-badge-rotate-kf 2s linear 0s infinite both;');
+    expect(compiled.css).toContain('animation: n-test-badge-opacity-kf 2s linear 0s 1 both;');
+    const still = compileMotion(
+      { tracks: [{ property: 'rotate', keys: [{ t: 0, v: 0, ease: 'linear' }, { t: 1, v: 360 }], loop: true }] },
+      { duration: 2, loop: false, static: true, prefix: 'n-test', layerId: 'badge' },
+    );
+    expect(still.css).toBe('');
+    expect(still.wrappers[0]?.baseStyle).toBe('transform: rotate(360deg)');
+  });
+
   it('uses the final state as the base style in static mode', () => {
     const compiled = compileMotion(motion, { duration: 2, loop: true, static: true, prefix: 'n-test', layerId: 'hero' });
     expect(compiled.css).toBe('');

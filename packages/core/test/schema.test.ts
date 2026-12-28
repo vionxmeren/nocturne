@@ -47,6 +47,28 @@ describe('card schema', () => {
     expect(validateCardDoc(late).issues.join(' ')).toMatch(/exceeds timeline duration/);
   });
 
+  it('validates optional track loops while keeping old documents valid', () => {
+    const doc = createDemoDoc();
+    const identity = doc.layers.find((layer) => layer.type === 'identity')!;
+    const legacy = {
+      ...doc,
+      layers: [{ ...identity, motion: { tracks: [{ property: 'rotate', keys: [{ t: 0, v: 0 }, { t: 1, v: 90 }] }] } }],
+    };
+    expect(validateCardDoc(legacy).success).toBe(true);
+    expect(parseCardDoc(legacy).layers[0]!.motion?.tracks[0]?.loop).toBeUndefined();
+    const looped = {
+      ...doc,
+      layers: [{ ...identity, motion: { tracks: [{ property: 'rotate', keys: [{ t: 0, v: 0 }, { t: 1, v: 360 }], loop: true }] } }],
+    };
+    const parsed = parseCardDoc(looped);
+    expect(parsed.layers[0]!.motion?.tracks[0]?.loop).toBe(true);
+    const bad = {
+      ...doc,
+      layers: [{ ...identity, motion: { tracks: [{ property: 'rotate', keys: [{ t: 0, v: 0 }], loop: 'yes' }] } }],
+    };
+    expect(validateCardDoc(bad).success).toBe(false);
+  });
+
   it('rejects unsafe colors and easing strings', () => {
     const doc = createDemoDoc();
     const badColor = { ...doc, canvas: { ...doc.canvas, background: 'url(http://example.com)' } };
