@@ -7,7 +7,7 @@ The editor is a three-pane studio with a timeline dock. It runs as a client-only
 ## Studio layout
 
 - **Command bar:** one responsive row with the project switcher, View menu and zoom percentage, Dusk and Paper preview pill, undo and redo, replay and loop, command palette, save status, Export and Publish, and More. Fine-pointer desktop uses a compact 48 px bar with 32 px controls. Tablet and phone use a 56 px bar with 44 px touch targets. On phone the bar keeps the project switcher, undo and redo, a save status dot, Publish and More; Export and View live in More.
-- **Left panel:** Blocks, Layers and Templates. The Layers tab starts with a collapsible Cards section above the layer tree and filmstrip. On tablet it becomes a drawer; on phone a bottom sheet.
+- **Left panel:** a compact segmented tab bar for Blocks, Layers and Templates. Blocks is a search-first library grouped into Content, Data, Visuals and Layout, with category chips and one-column rows that click or drag to add. Layers keeps a collapsible Cards section with rename, duplicate and delete above a single layer outliner with row visibility and lock buttons, drag reorder and a selection action bar. Templates is a searchable, category-filtered browser with pagination and fixed-height previews. All three panels stay mounted so Cards collapse, group collapse, filters and per-tab scroll positions survive tab switches. On tablet it becomes a drawer; on phone it becomes a bottom sheet with the same Blocks, Layers and Templates tabs inside the Blocks and Layers sheets.
 - **Stage:** the live card SVG with drag, resize, rotate, snap guides, marquee selection, inline text editing and zoom controls.
 - **Inspector:** layout, content, style, data binding and card settings for the selected layer or card.
 - **Timeline dock:** transport, ruler, layer tracks and keyframes. Collapse it from its header or drag its top edge to resize.
@@ -27,7 +27,7 @@ Deep links also work:
 
 ### Layers and selection
 
-Click a layer on the stage or in the Layers tab to select it. Shift-click or drag a marquee selects several layers. Arrow keys nudge by 1 px, and Shift with an arrow key nudges by 10 px. Drag from the Blocks library onto the stage to add a block at the pointer.
+Click a layer on the stage or in the Layers tab to select it. Shift-click or drag a marquee selects several layers. Each row has hide and lock buttons, and selecting layers reveals an action bar with move, duplicate, group, ungroup, delete and overflow lock and hide actions. Arrow keys nudge by 1 px, and Shift with an arrow key nudges by 10 px. Drag from the Blocks library onto the stage to add a block at the pointer.
 
 ### Inline text
 
@@ -35,7 +35,7 @@ Double-click a text-bearing layer to edit its main text on the canvas. Press Esc
 
 ### Cards and projects
 
-A project holds an ordered set of cards that share one theme, GitHub snapshot and asset map. The Layers tab starts with a collapsible **Cards** section above the layer tree. Its header shows the card count and an add card button. Click a row to switch cards, drag its handle to reorder, or focus a row and press Alt with Arrow Up or Down. The active row scrolls into view when you switch cards from the command palette, filmstrip, template or add card. The filmstrip at the bottom of the Layers tab keeps thumbnails, rename, duplicate and delete. Cards remain reachable in the tablet drawer and the phone Layers sheet.
+A project holds an ordered set of cards that share one theme, GitHub snapshot and asset map. The Layers tab starts with a collapsible **Cards** section above the layer outliner. Its header shows the card count and an add card button. Click a row to switch cards, drag its handle to reorder, or focus a row and press Alt with Arrow Up or Down. The active row scrolls into view when you switch cards from the command palette, template or add card. The footer under the card list renames, duplicates and deletes the active card. The Layers header has a collapse or expand all groups button. Cards remain reachable in the tablet drawer and the phone Layers sheet, and the phone Blocks and Layers sheets carry the Blocks, Layers and Templates tabs.
 
 ## Command bar menus
 

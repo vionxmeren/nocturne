@@ -68,6 +68,16 @@ describe('UI catalog parity', () => {
     }
   });
 
+  it('never stores corrupted question-mark placeholders in translated catalogs', () => {
+    for (const locale of ['ja', 'zh-CN'] as const) {
+      for (const key of flattenKeys(CATALOGS[locale])) {
+        const value = resolveKey(CATALOGS[locale], key) ?? '';
+        const corrupted = /^\?+$/.test(value) || /\?{2,}/.test(value);
+        expect(corrupted, `${locale}:${key} is ${JSON.stringify(value)}`).toBe(false);
+      }
+    }
+  });
+
   it('covers every beUI message namespace used by vendored components', () => {
     const namespaces = [
       'tabs',
@@ -77,9 +87,7 @@ describe('UI catalog parity', () => {
       'checkbox',
       'commandPalette',
       'contextMenu',
-      'fileTree',
       'morphingModal',
-      'morphingTabs',
       'pagination',
       'breadcrumb',
       'colorPicker',

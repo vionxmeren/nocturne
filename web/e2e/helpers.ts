@@ -44,6 +44,9 @@ export async function newBlankProject(page: Page): Promise<void> {
 export async function addBlock(page: Page, testInfo: TestInfo, type: string): Promise<void> {
   const mode = projectName(testInfo);
   if (mode === 'desktop') {
+    const panel = page.getByTestId('left-panel');
+    const blocksTab = panel.getByRole('tab', { name: 'Blocks', exact: true });
+    if ((await blocksTab.getAttribute('aria-selected')) !== 'true') await blocksTab.click();
     await page.getByTestId(`block-item-${type}`).click();
     return;
   }
@@ -52,6 +55,8 @@ export async function addBlock(page: Page, testInfo: TestInfo, type: string): Pr
     await page.getByRole('menuitemcheckbox', { name: /Left panel/ }).click();
     const drawer = page.getByTestId('tablet-drawer-left');
     await expect(drawer).toBeVisible();
+    const blocksTab = drawer.getByRole('tab', { name: 'Blocks', exact: true });
+    if ((await blocksTab.getAttribute('aria-selected')) !== 'true') await blocksTab.click();
     await drawer.getByTestId(`block-item-${type}`).click();
     await drawer.getByRole('button', { name: 'Close' }).click();
     await expect(drawer).toBeHidden();
@@ -60,6 +65,8 @@ export async function addBlock(page: Page, testInfo: TestInfo, type: string): Pr
   await page.getByRole('button', { name: 'Blocks', exact: true }).click();
   const sheet = page.getByTestId('bottom-sheet');
   await expect(sheet).toBeVisible();
+  const sheetBlocksTab = sheet.getByRole('tab', { name: 'Blocks', exact: true });
+  if ((await sheetBlocksTab.getAttribute('aria-selected')) !== 'true') await sheetBlocksTab.click();
   await sheet.getByTestId(`block-item-${type}`).click();
   await sheet.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(sheet).toBeHidden();

@@ -17,6 +17,7 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 11. The unused `alert` component, its `ui/alert.tsx` wrapper, its `beui.alert` catalog key and its UI kit test case were dropped after B8. No runtime code imported it.
 12. `wave-reveal.tsx` takes optional `clipSelector` and `sourcePoint` props. `clipSelector` clips the reveal layer and wave effect to the matching screen elements and turns off the screen pull, so the landing gallery wave stays inside its preview cards. `sourcePoint` starts the wave from pointer client coordinates, with `sourceRef` as the keyboard or control-box fallback.
 13. `animated-sidebar.tsx` takes an optional `keyboardShortcut` prop (default `true`). Its built-in Ctrl/Cmd+B listener now skips alt or shift chords, already handled events and text fields. The editor passes `keyboardShortcut={false}` because `web/src/editor/useEditorShortcuts.ts` owns Ctrl/Cmd+B and Ctrl/Cmd+Alt+B for desktop, tablet and phone and respects modals, menus and gestures.
+14. The left panel refactor dropped the unused `morphing-tabs.tsx` and `file-tree.tsx` components, their `ui/` wrappers and their `beui.morphingTabs` and `beui.fileTree` catalog namespaces. The panel now uses a local segmented tab bar, a local accessible layer tree and its own search and filter controls. `shared-layout-bg.tsx` stays because `animated-sidebar.tsx` still renders it.
 
 ## Component mapping
 
@@ -38,10 +39,8 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 | `dock` | `ui/dock.tsx` | Stage tool rail and phone bottom tab bar |
 | `dropdown-menu` | `ui/dropdown.tsx` | Project, zoom and language menus |
 | `expandable-control` | `ui/expandable.tsx` | Zoom HUD percentage chip |
-| `file-tree` | `ui/file-tree.tsx` | Layers panel tree with wrapper drag reorder |
 | `input` | `ui/input.tsx` | Inspector and dialog fields |
 | `morphing-modal` | `ui/modal.tsx` | Projects, templates, settings and shortcuts dialogs |
-| `morphing-tabs` | `ui/tabs.tsx` | Left panel Blocks / Layers / Templates tabs |
 | `pagination` | `ui/pagination.tsx` | Template picker pages |
 | `radio` | `ui/radio.tsx` | Language radio group in settings |
 | `range-slider` / `range-slider-bubble` | `ui/slider.tsx` | Opacity and volume sliders; bubble variant reserved for the timeline step |
@@ -92,13 +91,11 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 | `dropdown-menu/menu-panel.tsx` | `dropdown-menu` | 2026-11-30 |
 | `dropdown-menu/placement.ts` | `dropdown-menu` | 2026-11-30 |
 | `expandable-control.tsx` | `expandable-control` | 2026-12-24 |
-| `file-tree.tsx` | `file-tree` | 2026-12-24 |
 | `input.tsx` | `input` | 2026-11-24 |
 | `magnetic.tsx` | `button-magnetic` | 2026-12-24 |
 | `menu/menu-item-highlight.tsx` | `select` | 2026-12-23 |
 | `menu/use-menu-navigation.ts` | `context-menu` | 2026-11-30 |
 | `morphing-modal.tsx` | `morphing-modal` | 2026-11-30 |
-| `morphing-tabs.tsx` | `morphing-tabs` | 2026-11-10 |
 | `pagination.tsx` | `pagination` | 2026-11-10 |
 | `popover-morph.tsx` | `breadcrumb` | 2026-11-30 |
 | `popover-position.ts` | `select` | 2026-12-23 |

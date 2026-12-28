@@ -86,12 +86,21 @@
   },
   "left": {
     "tabsLabel": "Editor panels",
+    "asideLabel": "Left panel",
     "blocks": "Blocks",
     "layers": "Layers",
     "templates": "Templates",
-    "blocksHint": "Click a block to add it to the card, or drag it onto the stage.",
-    "layersHint": "Drag to reorder. Toggle visibility and lock from each row.",
-    "templatesHint": "Open a template as a new project, or append its cards to this one.",
+    "blocksHint": "Search or pick a category, then click a block to add it, or drag it onto the stage.",
+    "searchBlocks": "Search blocks",
+    "blockCategories": "Block categories",
+    "blocksEmpty": "No blocks match your search.",
+    "clearSearch": "Clear search",
+    "layersHint": "Drag to reorder. Each row has hide and lock buttons. Select a layer for more actions.",
+    "moreActions": "More actions",
+    "searchTemplates": "Search templates",
+    "templateCategories": "Template categories",
+    "templatesEmpty": "No templates match your search.",
+    "clearFilters": "Clear filters",
     "layersEmpty": "No layers yet. Add a block from the Blocks tab.",
     "cards": "Cards",
     "addCard": "Add card",
@@ -120,7 +129,8 @@
     "cardsCollapse": "Collapse cards",
     "cardsExpand": "Expand cards",
     "cardsHint": "Drag the handle to reorder. Press Alt with the arrow keys to move the focused card.",
-    "cardMoved": "Moved {name} to position {position}"
+    "cardMoved": "Moved {name} to position {position}",
+    "templatesHint": "Open a template as a new project, or append its cards to this one."
   },
   "blocks": {
     "text": "Text",
@@ -143,7 +153,14 @@
     "quote": "Quote",
     "sparkline": "Sparkline",
     "progress": "Progress",
-    "group": "Group"
+    "group": "Group",
+    "categories": {
+      "all": "All",
+      "content": "Content",
+      "data": "Data",
+      "visuals": "Visuals",
+      "layout": "Layout"
+    }
   },
   "inspector": {
     "title": "Inspector",
@@ -335,7 +352,10 @@
     "rename": "Rename layer",
     "selected": "{count} selected",
     "group": "Group layers",
-    "ungroup": "Ungroup layers"
+    "ungroup": "Ungroup layers",
+    "actions": "Layer actions",
+    "collapseAll": "Collapse all groups",
+    "expandAll": "Expand all groups"
   },
   "projects": {
     "modalTitle": "Projects",
@@ -364,7 +384,9 @@
     "categoryUtility": "Utility",
     "categoryAll": "All",
     "close": "Close template picker",
-    "page": "Page {page} of {total}"
+    "page": "Page {page} of {total}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page"
   },
   "settings": {
     "title": "Settings",
@@ -550,15 +572,8 @@
     "contextMenu": {
       "label": "Context menu"
     },
-    "fileTree": {
-      "label": "Layers"
-    },
     "morphingModal": {
       "close": "Close modal"
-    },
-    "morphingTabs": {
-      "label": "Tabs",
-      "close": "Close {label}"
     },
     "pagination": {
       "label": "Pagination",

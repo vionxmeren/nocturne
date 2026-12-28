@@ -41,7 +41,7 @@ Every card is a stack of layers. Each layer has one block type, a rectangle on t
 
 ## Layers and geometry
 
-Select a layer to edit X, Y, width, height, rotation, opacity and Z order in the inspector. Lock or hide layers from the Layers tab. Hidden layers stay in the document but are skipped when the card renders. Locked layers cannot be moved on the stage.
+Select a layer to edit X, Y, width, height, rotation, opacity and Z order in the inspector. Use the eye and lock buttons on each row in the Layers tab, or the selection action bar and its More menu, to hide or lock layers. Hidden layers stay in the document but are skipped when the card renders. Locked layers cannot be moved on the stage.
 
 Canvas templates use an 880 px width so cards align with a GitHub README body. Tiles and cards use 12 px gutters, so three 293.33 px tiles or two wider tiles line up cleanly.
 

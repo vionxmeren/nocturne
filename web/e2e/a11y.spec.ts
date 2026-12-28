@@ -95,6 +95,46 @@ test.describe('accessibility audits', () => {
     await audit(page, 'theme dialog', { include: ['[role="dialog"]'] });
   });
 
+  test('left panel tabs have no WCAG 2.2 AA violations', async ({ page }, testInfo) => {
+    await gotoEditor(page);
+    const mode = projectName(testInfo);
+    if (mode === 'tablet') {
+      await page.getByTestId('topbar').getByRole('button', { name: 'View', exact: true }).click();
+      await page.getByRole('menuitemcheckbox', { name: /Left panel/ }).click();
+      await expect(page.getByTestId('tablet-drawer-left')).toBeVisible();
+      await page.waitForTimeout(400);
+    } else if (mode === 'phone') {
+      await page.getByRole('button', { name: 'Layers', exact: true }).click();
+      await expect(page.getByTestId('bottom-sheet')).toBeVisible();
+      await page.waitForTimeout(450);
+    }
+    const panel =
+      mode === 'desktop'
+        ? page.getByTestId('left-panel')
+        : mode === 'tablet'
+          ? page.getByTestId('tablet-drawer-left')
+          : page.getByTestId('bottom-sheet');
+    const include =
+      mode === 'desktop'
+        ? ['[data-testid="left-panel"]']
+        : mode === 'tablet'
+          ? ['[data-testid="tablet-drawer-left"]']
+          : ['[data-testid="bottom-sheet"]'];
+
+    for (const name of ['Blocks', 'Layers', 'Templates']) {
+      await panel.getByRole('tab', { name, exact: true }).click();
+      await page.waitForTimeout(200);
+      if (name === 'Layers') {
+        await panel.locator('[role="treeitem"]').first().click({ position: { x: 50, y: 14 } });
+        await page.waitForTimeout(150);
+      }
+      await audit(page, `${mode} left panel ${name}`, { include });
+    }
+
+    if (mode === 'tablet') await page.getByTestId('tablet-drawer-left').getByRole('button', { name: 'Close' }).click();
+    if (mode === 'phone') await page.getByTestId('bottom-sheet').getByRole('button', { name: 'Close', exact: true }).click();
+  });
+
   test('toolbar View and More menus have no WCAG 2.2 AA violations', async ({ page }, testInfo) => {
     await gotoEditor(page);
     const topbar = page.getByTestId('topbar');

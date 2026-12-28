@@ -17,7 +17,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../sr
 import { Checkbox } from '../src/components/ui/checkbox';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../src/components/ui/collapsible';
 import { Dock, DockItem } from '../src/components/ui/dock';
-import { FileTree, FileTreeFile } from '../src/components/ui/file-tree';
 import { Input } from '../src/components/ui/input';
 import { NocturneMark } from '../src/components/ui/mark';
 import { Pagination } from '../src/components/ui/pagination';
@@ -96,10 +95,6 @@ function KitHarness() {
             B
           </DockItem>
         </Dock>
-        <FileTree value="layer-a" onValueChange={() => undefined}>
-          <FileTreeFile value="layer-a" name="Layer A" />
-          <FileTreeFile value="layer-b" name="Layer B" />
-        </FileTree>
         <RangeSlider min={0} max={100} value={range} onValueChange={setRange} aria-label="Opacity" />
         <Tooltip content="Tooltip text">
           <button type="button">Hover target</button>
@@ -119,7 +114,6 @@ describe('Dusk UI kit', () => {
     expect(screen.getByText('Section body')).toBeInTheDocument();
     expect(screen.getByText('Panel one')).toBeInTheDocument();
     expect(screen.getByText('Home')).toBeInTheDocument();
-    expect(screen.getByText('Layer A')).toBeInTheDocument();
     expect(screen.getByRole('slider', { name: 'Opacity' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Blocks' })).toBeInTheDocument();
 
@@ -212,7 +206,7 @@ describe('Dusk UI kit', () => {
       .filter(({ file }) => file.includes(`${join('src', 'components', 'ui')}`) || file.includes(`${join('src', 'i18n')}`))
       .map(({ text }) => text)
       .join('\n');
-    for (const name of ['action-swap-blur', 'animated-badge', 'card', 'checkbox', 'collapsible', 'command-palette', 'context-menu', 'dock', 'dropdown-menu', 'expandable-control', 'file-tree', 'input', 'pagination', 'radio', 'range-slider', 'select', 'switch', 'tabs', 'tooltip', 'animated-toast-stack', 'breadcrumb', 'animated-sidebar', 'morphing-modal', 'color-picker', 'scroll-progress', 'scroll-reveal', 'text-reveal', 'text-shimmer', 'text-cascade', 'wave-reveal', 'shader-background', 'magnetic', 'button-magnetic']) {
+    for (const name of ['action-swap-blur', 'animated-badge', 'card', 'checkbox', 'collapsible', 'command-palette', 'context-menu', 'dock', 'dropdown-menu', 'expandable-control', 'input', 'pagination', 'radio', 'range-slider', 'select', 'switch', 'tabs', 'tooltip', 'animated-toast-stack', 'breadcrumb', 'animated-sidebar', 'morphing-modal', 'color-picker', 'scroll-progress', 'scroll-reveal', 'text-reveal', 'text-shimmer', 'text-cascade', 'wave-reveal', 'shader-background', 'magnetic', 'button-magnetic']) {
       expect(wrapperText, name).toContain(name);
     }
   });
