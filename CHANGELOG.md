@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/vionxmeren/nocturne/compare/v0.8.0...v0.9.0) (2026-12-28)
+
+
+### Features
+
+* promote development to production ([bc91221](https://github.com/vionxmeren/nocturne/commit/bc91221cd75571212deb371d315ab6f89736c22f))
+
 ## [0.8.0](https://github.com/vionxmeren/nocturne/compare/v0.7.0...v0.8.0) (2026-12-28)
 
 
