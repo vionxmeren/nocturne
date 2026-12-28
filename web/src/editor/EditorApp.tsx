@@ -21,12 +21,13 @@ import { TEMPLATE_META } from './project';
 import { CanvasStage } from './components/CanvasStage';
 import { CommandPaletteLayer } from './components/CommandPaletteLayer';
 import { Dialogs } from './components/Dialogs';
-import { BlocksPanel, LayersPanel, LeftPanel } from './components/LeftPanel';
+import { LeftPanel, LeftPanelBody } from './components/LeftPanel';
 import { Inspector } from './components/Inspector';
 import { TimelineDock } from './components/TimelineDock';
 import { TopBar } from './components/TopBar';
 
 function DesktopWorkspace() {
+  const { t } = useI18n();
   const leftOpen = useEditorStore((state) => state.leftOpen);
   const rightOpen = useEditorStore((state) => state.rightOpen);
   const focusMode = useEditorStore((state) => state.focusMode);
@@ -45,7 +46,7 @@ function DesktopWorkspace() {
           <AnimatedSidebar
             collapsible="offcanvas"
             variant="sidebar"
-            ariaLabel="Editor panels"
+            ariaLabel={t('left.asideLabel')}
             className="h-full"
             panelClassName="n-sidebar-panel"
           >
@@ -120,7 +121,7 @@ function TabletDrawer({
           data-testid={`tablet-drawer-${side}`}
         >
           <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border px-3">
-            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{title}</span>
+            <span className="text-xs font-semibold text-muted-foreground">{title}</span>
             <IconButton label={t('common.close')} size="sm" onClick={onClose}>
               <X className="size-4" aria-hidden="true" />
             </IconButton>
@@ -148,7 +149,7 @@ function TabletWorkspace() {
         </main>
       </div>
       {focusMode ? null : <TimelineDock />}
-      <TabletDrawer side="left" open={leftOpen} title={t('left.tabsLabel')} onClose={() => setLeftOpen(false)}>
+      <TabletDrawer side="left" open={leftOpen} title={t('left.asideLabel')} onClose={() => setLeftOpen(false)}>
         <LeftPanel />
       </TabletDrawer>
       <TabletDrawer side="right" open={rightOpen} title={t('inspector.title')} onClose={() => setRightOpen(false)}>
@@ -207,13 +208,13 @@ function BottomSheet({
           <div className="flex shrink-0 flex-col items-center gap-1 border-b border-border pb-2 pt-1.5">
             <span aria-hidden="true" className="h-1 w-10 rounded-full bg-border" />
             <div className="flex w-full items-center justify-between px-3">
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{title}</span>
+              <span className="text-xs font-semibold text-muted-foreground">{title}</span>
               <IconButton label={t('common.close')} size="sm" onClick={onClose}>
                 <X className="size-4" aria-hidden="true" />
               </IconButton>
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-hidden pb-[env(safe-area-inset-bottom)]">{children}</div>
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]">{children}</div>
         </motion.section>
       ) : null}
     </AnimatePresence>
@@ -233,11 +234,12 @@ function PhoneWorkspace() {
     { id: 'timeline', label: t('timeline.phoneTab'), icon: <Play className="size-5" aria-hidden="true" /> },
   ];
   const titles: Record<Exclude<MobilePanel, null>, string> = {
-    blocks: t('left.blocks'),
-    layers: t('left.layers'),
+    blocks: t('left.asideLabel'),
+    layers: t('left.asideLabel'),
     inspector: t('inspector.title'),
     timeline: t('timeline.title'),
   };
+  const leftSheetOpen = activePanel === 'blocks' || activePanel === 'layers';
 
   const toggle = (id: Exclude<MobilePanel, null>) => {
     setActivePanel(activePanel === id ? null : id);
@@ -269,16 +271,7 @@ function PhoneWorkspace() {
         title={activePanel ? titles[activePanel] : ''}
         onClose={() => setActivePanel(null)}
       >
-        {activePanel === 'blocks' ? (
-          <div className="n-scroll h-full overflow-y-auto">
-            <BlocksPanel />
-          </div>
-        ) : null}
-        {activePanel === 'layers' ? (
-          <div className="n-scroll h-full overflow-y-auto">
-            <LayersPanel />
-          </div>
-        ) : null}
+        {leftSheetOpen ? <LeftPanelBody /> : null}
         {activePanel === 'inspector' ? <Inspector /> : null}
         {activePanel === 'timeline' ? <TimelineDock embedded /> : null}
       </BottomSheet>

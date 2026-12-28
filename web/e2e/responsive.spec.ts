@@ -101,6 +101,182 @@ test.describe('responsive layout and touch targets', () => {
     }
   });
 
+  test('left panel stays inside the viewport and meets target sizes', async ({ page }, testInfo) => {
+    await gotoEditor(page);
+    const mode = projectName(testInfo);
+    const coarse = await page.evaluate(() => window.matchMedia('(pointer: coarse)').matches);
+    let panel: Locator;
+    if (mode === 'desktop') {
+      panel = page.getByTestId('left-panel');
+      await expect(panel).toBeVisible();
+    } else if (mode === 'tablet') {
+      await page.getByTestId('topbar').getByRole('button', { name: 'View', exact: true }).click();
+      await page.getByRole('menuitemcheckbox', { name: /Left panel/ }).click();
+      panel = page.getByTestId('tablet-drawer-left');
+      await expect(panel).toBeVisible();
+      await page.waitForTimeout(350);
+    } else {
+      await page.getByRole('button', { name: 'Layers', exact: true }).click();
+      panel = page.getByTestId('bottom-sheet');
+      await expect(panel).toBeVisible();
+      await page.waitForTimeout(450);
+    }
+
+    const expectPanelFit = async (label: string) => {
+      const result = await panel.evaluate((el) => {
+        const root = el.getBoundingClientRect();
+        const scrollers = Array.from(el.querySelectorAll<HTMLElement>('[data-testid="blocks-scroll"], [data-testid="templates-scroll"], [data-testid="layers-tree"], [data-testid="cards-list"]'));
+        return {
+          panelOverflow: el.scrollWidth - el.clientWidth,
+          rootRight: root.right,
+          vw: window.innerWidth,
+          scrollerOverflows: scrollers
+            .filter((node) => node.scrollWidth > node.clientWidth + 1)
+            .map((node) => node.getAttribute('data-testid') ?? node.className.slice(0, 40)),
+        };
+      });
+      expect(result.panelOverflow, `${label} panel overflow`).toBeLessThanOrEqual(1);
+      expect(result.rootRight, `${label} panel right edge`).toBeLessThanOrEqual(result.vw + 1);
+      expect(result.scrollerOverflows, `${label} horizontal scroll regions`).toEqual([]);
+      await expectNoOverflow(page, `${label} document`);
+    };
+
+    const expectHeights = async (locator: Locator, min: number, label: string) => {
+      const count = await locator.count();
+      expect(count, `${label} count`).toBeGreaterThan(0);
+      const heights = await locator.evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().height)));
+      expect(Math.min(...heights), `${label} height`).toBeGreaterThanOrEqual(min);
+    };
+
+    const expectWidths = async (locator: Locator, min: number, label: string) => {
+      const count = await locator.count();
+      expect(count, `${label} count`).toBeGreaterThan(0);
+      const widths = await locator.evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
+      expect(Math.min(...widths), `${label} width`).toBeGreaterThanOrEqual(min);
+    };
+
+    // Blocks tab.
+    await panel.getByRole('tab', { name: 'Blocks', exact: true }).click();
+    const tabs = panel.getByRole('tab');
+    await expectHeights(tabs, coarse ? 44 : 32, 'left panel tabs');
+    await expectWidths(tabs, 44, 'left panel tabs');
+    const tabRowOverflow = await panel.getByRole('tablist').evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(tabRowOverflow, 'tablist overflow').toBeLessThanOrEqual(1);
+    await expectHeights(panel.locator('[data-testid^="block-item-"]'), coarse ? 44 : 32, 'block rows');
+    await expectHeights(panel.locator('[data-testid^="block-category-"]'), coarse ? 44 : 28, 'block chips');
+    await expectHeights(panel.getByTestId('blocks-search'), coarse ? 44 : 32, 'blocks search');
+    await expect(panel.locator('[data-testid^="block-item-"]')).toHaveCount(21);
+    await expectPanelFit(`${mode} blocks`);
+
+    // Layers tab with a selection.
+    await panel.getByRole('tab', { name: 'Layers', exact: true }).click();
+    await expectHeights(panel.locator('[role="treeitem"]'), coarse ? 44 : 32, 'layer rows');
+    await expectHeights(panel.locator('[data-testid^="card-row-"]:not([data-testid^="card-row-handle"])'), coarse ? 44 : 32, 'card rows');
+    await expectHeights(panel.getByTestId('cards-add'), coarse ? 44 : 32, 'card add');
+    await expectHeights(panel.getByRole('textbox', { name: 'Rename card', exact: true }), coarse ? 44 : 32, 'card rename');
+    await panel.locator('[role="treeitem"]').first().click({ position: { x: 50, y: 14 } });
+    const bar = panel.getByTestId('layers-selection-bar');
+    await expect(bar).toBeVisible();
+    const barButtons = bar.locator('button');
+    await expectHeights(barButtons, coarse ? 44 : 28, 'selection bar buttons');
+    await expectWidths(barButtons, coarse ? 44 : 28, 'selection bar buttons');
+    const buttonRows = await barButtons.evaluateAll((nodes) => new Set(nodes.map((node) => Math.round(node.getBoundingClientRect().top))).size);
+    expect(buttonRows, 'selection bar rows').toBe(1);
+    const rowButtons = panel.locator('[role="treeitem"]').first().locator('button');
+    await expectHeights(rowButtons, coarse ? 44 : 28, 'row action buttons');
+    await expectWidths(rowButtons, coarse ? 44 : 28, 'row action buttons');
+    await expectPanelFit(`${mode} layers`);
+
+    // Templates tab.
+    await panel.getByRole('tab', { name: 'Templates', exact: true }).click();
+    await expectHeights(panel.getByTestId('templates-search'), coarse ? 44 : 32, 'templates search');
+    await expectHeights(panel.locator('[data-testid^="template-category-"]'), coarse ? 44 : 28, 'template chips');
+    await expectHeights(panel.locator('[data-testid^="template-item-"] button'), coarse ? 44 : 32, 'template actions');
+    await expectHeights(panel.locator('[data-testid="templates-prev"], [data-testid="templates-next"]'), coarse ? 44 : 32, 'template pager');
+    await expect(panel.locator('[data-testid^="template-item-"]')).toHaveCount(4);
+    await expectPanelFit(`${mode} templates`);
+
+    if (mode === 'tablet') await page.getByTestId('tablet-drawer-left').getByRole('button', { name: 'Close' }).click();
+    if (mode === 'phone') await page.getByTestId('bottom-sheet').getByRole('button', { name: 'Close', exact: true }).click();
+  });
+
+  test('left panel fits a 320px phone width', async ({ page }, testInfo) => {
+    test.skip(projectName(testInfo) !== 'phone', 'Phone width check');
+    await gotoEditor(page);
+    await page.setViewportSize({ width: 320, height: 700 });
+    await expect(editorRoot(page)).toHaveAttribute('data-breakpoint', 'phone');
+    await page.getByRole('button', { name: 'Blocks', exact: true }).click();
+    const sheet = page.getByTestId('bottom-sheet');
+    await expect(sheet).toBeVisible();
+    const fit = await sheet.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const within = (node: HTMLElement) => {
+        const box = node.getBoundingClientRect();
+        return box.left >= rect.left - 1 && box.right <= rect.right + 1;
+      };
+      const tabs = Array.from(el.querySelectorAll<HTMLElement>('[role="tab"]'));
+      const chips = Array.from(el.querySelectorAll<HTMLElement>('[data-testid^="block-category-"]'));
+      const rows = Array.from(el.querySelectorAll<HTMLElement>('[data-testid^="block-item-"]'));
+      const list = el.querySelector('[role="tablist"]') as HTMLElement;
+      return {
+        left: rect.left,
+        right: rect.right,
+        vw: window.innerWidth,
+        tabOverflow: list.scrollWidth - list.clientWidth,
+        tabsWithin: tabs.every(within),
+        rowsWithin: rows.every(within),
+        rowsHeight: Math.min(...rows.map((row) => row.getBoundingClientRect().height)),
+        chipsWithin: chips.every(within),
+        scrollOverflow: (el.querySelector('[data-testid="blocks-scroll"]') as HTMLElement).scrollWidth - (el.querySelector('[data-testid="blocks-scroll"]') as HTMLElement).clientWidth,
+      };
+    });
+    expect(fit.left).toBeGreaterThanOrEqual(-0.5);
+    expect(fit.right).toBeLessThanOrEqual(fit.vw + 0.5);
+    expect(fit.tabOverflow).toBeLessThanOrEqual(1);
+    expect(fit.tabsWithin).toBe(true);
+    expect(fit.rowsWithin).toBe(true);
+    expect(fit.rowsHeight).toBeGreaterThanOrEqual(44);
+    expect(fit.chipsWithin).toBe(true);
+    expect(fit.scrollOverflow).toBeLessThanOrEqual(1);
+    await expectNoOverflow(page, '320px blocks sheet');
+
+    await sheet.getByRole('tab', { name: 'Layers', exact: true }).click();
+    const layersFit = await sheet.evaluate((el) => {
+      const rows = Array.from(el.querySelectorAll<HTMLElement>('[role="treeitem"]'));
+      const tree = el.querySelector('[data-testid="layers-tree"]') as HTMLElement;
+      return {
+        rowsHeight: Math.min(...rows.map((row) => row.getBoundingClientRect().height)),
+        treeOverflow: tree.scrollWidth - tree.clientWidth,
+      };
+    });
+    expect(layersFit.rowsHeight).toBeGreaterThanOrEqual(44);
+    expect(layersFit.treeOverflow).toBeLessThanOrEqual(1);
+    await expectNoOverflow(page, '320px layers sheet');
+
+    await sheet.getByRole('tab', { name: 'Templates', exact: true }).click();
+    const templatesFit = await sheet.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const within = (node: HTMLElement) => {
+        const box = node.getBoundingClientRect();
+        return box.left >= rect.left - 1 && box.right <= rect.right + 1;
+      };
+      const chips = Array.from(el.querySelectorAll<HTMLElement>('[data-testid^="template-category-"]'));
+      const buttons = Array.from(el.querySelectorAll<HTMLElement>('[data-testid^="template-item-"] button'));
+      const scroll = el.querySelector('[data-testid="templates-scroll"]') as HTMLElement;
+      return {
+        chipsWithin: chips.every(within),
+        buttonsWithin: buttons.every(within),
+        buttonsHeight: Math.min(...buttons.map((button) => button.getBoundingClientRect().height)),
+        scrollOverflow: scroll.scrollWidth - scroll.clientWidth,
+      };
+    });
+    expect(templatesFit.chipsWithin).toBe(true);
+    expect(templatesFit.buttonsWithin).toBe(true);
+    expect(templatesFit.buttonsHeight).toBeGreaterThanOrEqual(44);
+    expect(templatesFit.scrollOverflow).toBeLessThanOrEqual(1);
+    await expectNoOverflow(page, '320px templates sheet');
+  });
+
   test('editor toolbar fits a 320px phone width without clipping', async ({ page }) => {
     await gotoEditor(page);
     await page.setViewportSize({ width: 320, height: 700 });

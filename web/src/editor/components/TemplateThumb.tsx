@@ -8,6 +8,8 @@ export interface TemplateThumbProps {
   theme?: ThemeName | ThemeConfig;
   className?: string;
   animated?: boolean;
+  /** "aspect" keeps the document ratio; "contain" fits the whole preview inside its frame. */
+  fit?: 'aspect' | 'contain';
 }
 
 /**
@@ -15,7 +17,14 @@ export interface TemplateThumbProps {
  * renderer as the stage, so thumbnails can never drift from the real output.
  * Marked aria-hidden: the surrounding control carries the accessible name.
  */
-export function TemplateThumb({ doc, data, theme = 'dusk', className, animated = false }: TemplateThumbProps) {
+export function TemplateThumb({
+  doc,
+  data,
+  theme = 'dusk',
+  className,
+  animated = false,
+  fit = 'aspect',
+}: TemplateThumbProps) {
   const svg = useMemo(
     () =>
       renderCard(doc, {
@@ -30,10 +39,13 @@ export function TemplateThumb({ doc, data, theme = 'dusk', className, animated =
     <div
       aria-hidden="true"
       className={cn(
-        'pointer-events-none w-full overflow-hidden rounded-lg border border-border bg-background [&_svg]:block [&_svg]:h-auto [&_svg]:w-full',
+        'pointer-events-none w-full overflow-hidden rounded-lg border border-border bg-background',
+        fit === 'contain'
+          ? 'flex h-full w-full items-center justify-center [&_svg]:block [&_svg]:h-full [&_svg]:w-auto [&_svg]:max-w-full'
+          : '[&_svg]:block [&_svg]:h-auto [&_svg]:w-full',
         className,
       )}
-      style={{ aspectRatio: `${doc.canvas.width} / ${doc.canvas.height}` }}
+      style={fit === 'aspect' ? { aspectRatio: `${doc.canvas.width} / ${doc.canvas.height}` } : undefined}
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );
