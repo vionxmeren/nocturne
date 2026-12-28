@@ -303,6 +303,131 @@ test.describe('editor command bar', () => {
     await expect(popover).toBeHidden();
   });
 
+  test('zoom slider track, ring and progress fill stay cleanly clipped', async ({ page }, testInfo) => {
+    test.skip(projectName(testInfo) === 'phone', 'Phone keeps zoom in the stage HUD and Fit in More.');
+    await gotoEditor(page);
+    const topbar = page.getByTestId('topbar');
+    await topbar.getByRole('button', { name: /^Zoom / }).click();
+    const popover = page.getByRole('dialog', { name: 'Zoom', exact: true });
+    await expect(popover).toBeVisible();
+    const slider = popover.getByRole('slider', { name: 'Zoom level' });
+    await expect(slider).toBeVisible();
+
+    const readGeometry = () =>
+      popover.evaluate((root) => {
+        const thumb = root.querySelector('[role="slider"]') as HTMLElement;
+        const track = thumb.parentElement as HTMLElement;
+        const clip = track.children[0] as HTMLElement;
+        const fill = clip.children[0] as HTMLElement;
+        const row = track.parentElement?.parentElement as HTMLElement;
+        const box = (element: Element) => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            left: rect.left,
+            right: rect.right,
+            top: rect.top,
+            bottom: rect.bottom,
+            width: rect.width,
+            height: rect.height,
+            overflow: style.overflow,
+            outlineStyle: style.outlineStyle,
+            outlineWidth: style.outlineWidth,
+            outlineOffset: style.outlineOffset,
+          };
+        };
+        const trackStyle = getComputedStyle(track);
+        const clipStyle = getComputedStyle(clip);
+        const fillStyle = getComputedStyle(fill);
+        return {
+          value: Number(thumb.getAttribute('aria-valuenow')),
+          track: box(track),
+          clip: box(clip),
+          fill: box(fill),
+          thumb: box(thumb),
+          row: box(row),
+          popover: box(root),
+          trackRadius: parseFloat(trackStyle.borderTopLeftRadius),
+          clipRadius: parseFloat(clipStyle.borderTopLeftRadius),
+          fillRadius: parseFloat(fillStyle.borderTopLeftRadius),
+          trackRing: trackStyle.boxShadow,
+        };
+      });
+
+    const assertCleanGeometry = async (target: number) => {
+      await expect
+        .poll(async () => {
+          const geometry = await readGeometry();
+          const fraction = (target - 25) / 375;
+          const expected = geometry.track.left + 8 + (geometry.track.width - 20) * fraction;
+          return Math.abs(geometry.thumb.left - expected);
+        })
+        .toBeLessThan(1);
+      const geometry = await readGeometry();
+      expect(geometry.value, 'slider value').toBe(target);
+      expect(geometry.trackRadius, 'track radius').toBeGreaterThan(0);
+      expect(geometry.clipRadius, 'fill clip radius matches track radius').toBe(geometry.trackRadius);
+      expect(geometry.fillRadius, 'fill radius matches track radius').toBe(geometry.trackRadius);
+      expect(geometry.track.overflow, 'track clips children').toBe('hidden');
+      expect(geometry.clip.overflow, 'fill clip clips translated fill').toBe('hidden');
+      expect(geometry.trackRing, 'track keeps its inset ring').toContain('inset');
+      // The fill clip is the track shape itself: no inset offset that cuts the left cap.
+      expect(geometry.clip.left, 'fill clip left').toBeCloseTo(geometry.track.left, 0);
+      expect(geometry.clip.right, 'fill clip right').toBeCloseTo(geometry.track.right, 0);
+      expect(geometry.clip.top, 'fill clip top').toBeCloseTo(geometry.track.top, 0);
+      expect(geometry.clip.bottom, 'fill clip bottom').toBeCloseTo(geometry.track.bottom, 0);
+      expect(geometry.clip.width, 'fill clip width').toBeCloseTo(geometry.track.width, 0);
+      // Fill covers the left cap radius and its right cap stays inside the track.
+      expect(geometry.fill.left, 'fill reaches track left').toBeLessThanOrEqual(geometry.track.left + 0.5);
+      expect(geometry.fill.right, 'fill stays inside track right').toBeLessThanOrEqual(geometry.track.right + 0.5);
+      expect(geometry.fill.right, 'fill covers the thumb').toBeGreaterThanOrEqual(geometry.thumb.right - 0.5);
+      // Handle stays inside the track, and the track stays inside its row and popover padding.
+      expect(geometry.thumb.left, 'thumb left').toBeGreaterThanOrEqual(geometry.track.left - 0.5);
+      expect(geometry.thumb.right, 'thumb right').toBeLessThanOrEqual(geometry.track.right + 0.5);
+      expect(geometry.thumb.top, 'thumb top').toBeGreaterThanOrEqual(geometry.track.top - 0.5);
+      expect(geometry.thumb.bottom, 'thumb bottom').toBeLessThanOrEqual(geometry.track.bottom + 0.5);
+      expect(geometry.track.left, 'track inside row left').toBeGreaterThanOrEqual(geometry.row.left - 0.5);
+      expect(geometry.track.right, 'track inside row right').toBeLessThanOrEqual(geometry.row.right + 0.5);
+      expect(geometry.track.top, 'track inside row top').toBeGreaterThanOrEqual(geometry.row.top - 0.5);
+      expect(geometry.track.bottom, 'track inside row bottom').toBeLessThanOrEqual(geometry.row.bottom + 0.5);
+      expect(geometry.track.left, 'track inside popover padding').toBeGreaterThanOrEqual(geometry.popover.left + 12 - 0.5);
+      expect(geometry.track.right, 'track inside popover padding').toBeLessThanOrEqual(geometry.popover.right - 12 + 0.5);
+      return geometry;
+    };
+
+    // Default fitted zoom (83% at 1440px) before touching the slider.
+    await assertCleanGeometry(Number(await slider.getAttribute('aria-valuenow')));
+
+    // Keyboard focus and Home move to the left end; the focus ring stays inside the track.
+    await slider.focus();
+    await page.keyboard.press('Home');
+    const atMin = await assertCleanGeometry(25);
+    expect(atMin.track.outlineStyle, 'focus ring style').toBe('solid');
+    expect(atMin.track.outlineWidth, 'focus ring width').toBe('2px');
+    expect(atMin.track.outlineOffset, 'focus ring drawn inside').toBe('-2px');
+
+    await page.keyboard.press('ArrowRight');
+    await assertCleanGeometry(30);
+
+    await popover.getByRole('button', { name: '50%', exact: true }).click();
+    await assertCleanGeometry(50);
+
+    await popover.getByRole('button', { name: '100%', exact: true }).click();
+    await assertCleanGeometry(100);
+
+    await popover.getByRole('button', { name: '200%', exact: true }).click();
+    await assertCleanGeometry(200);
+
+    await popover.getByRole('button', { name: '400%', exact: true }).click();
+    await assertCleanGeometry(400);
+
+    await slider.focus();
+    await page.keyboard.press('End');
+    await assertCleanGeometry(400);
+    await page.keyboard.press('ArrowLeft');
+    await assertCleanGeometry(395);
+  });
+
   test('Replay and Loop stay in sync with the timeline dock', async ({ page }, testInfo) => {
     await gotoEditor(page);
     const mode = projectName(testInfo);

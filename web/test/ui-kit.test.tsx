@@ -127,6 +127,29 @@ describe('Dusk UI kit', () => {
     expect(document.querySelector('[class*="bg-emerald-500"]')).toBeTruthy();
   });
 
+  it('clips the RangeSlider progress fill to the track capsule', () => {
+    render(
+      <RangeSlider
+        min={25}
+        max={400}
+        step={5}
+        value={83}
+        showTicks={false}
+        className="ring-1 ring-inset ring-border"
+        aria-label="Zoom level"
+        onValueChange={() => undefined}
+      />,
+    );
+    const slider = screen.getByRole('slider', { name: 'Zoom level' });
+    const track = slider.parentElement as HTMLElement;
+    const fillClip = track.children[0] as HTMLElement;
+    const fill = fillClip.children[0] as HTMLElement;
+    expect(track).toHaveClass('overflow-hidden', 'rounded-lg', 'ring-1', 'ring-inset');
+    expect(fillClip).toHaveClass('pointer-events-none', 'absolute', 'inset-0', 'overflow-hidden', 'rounded-lg');
+    expect(fillClip.className).not.toContain('inset-x-[2px]');
+    expect(fill).toHaveClass('rounded-lg');
+  });
+
   it('renders the Keyline Moon Haze logo mark', () => {
     const { container } = render(<NocturneMark />);
     const path = container.querySelector('svg path');
