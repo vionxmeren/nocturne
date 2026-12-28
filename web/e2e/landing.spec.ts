@@ -629,6 +629,55 @@ test.describe('landing page', () => {
     await page.goto('/docs/stack/');
     await expect(page.getByText('THIRD_PARTY_NOTICES.md').first()).toBeVisible();
   });
+
+  test('rounds docs home cards and renders all six icons in every locale and theme', async ({ page }) => {
+    const locales = [
+      {
+        path: '/docs/',
+        titles: ['Editor', 'Blocks and data', 'Themes and fonts', 'Timeline', 'Starter flow', 'Stack and credits'],
+      },
+      {
+        path: '/docs/ja/',
+        titles: ['エディター', 'ブロックとデータ', 'テーマとフォント', 'タイムライン', 'スターターフロー', 'スタックとクレジット'],
+      },
+      {
+        path: '/docs/zh-cn/',
+        titles: ['编辑器', '区块与数据', '主题与字体', '时间轴', '入门流程', '技术栈与致谢'],
+      },
+    ];
+
+    for (const theme of ['dark', 'light'] as const) {
+      for (const locale of locales) {
+        await page.goto(locale.path);
+        await page.evaluate((value) => document.documentElement.setAttribute('data-theme', value), theme);
+        const cards = page.locator('.card-grid > article.card');
+        await expect(cards).toHaveCount(6);
+        await expect(cards.locator('.title > span')).toHaveText(locale.titles);
+        const cardStyles = await cards.evaluateAll((nodes) =>
+          nodes.map((card) => {
+            const icon = card.querySelector('svg.icon');
+            const iconStyle = icon ? getComputedStyle(icon) : null;
+            const iconRect = icon?.getBoundingClientRect();
+            return {
+              radius: getComputedStyle(card).borderRadius,
+              iconShapes: icon?.childElementCount ?? 0,
+              iconWidth: iconRect?.width ?? 0,
+              iconHeight: iconRect?.height ?? 0,
+              iconRadius: iconStyle?.borderRadius ?? '',
+            };
+          }),
+        );
+        for (const [index, style] of cardStyles.entries()) {
+          const label = `${theme} ${locale.path} card ${index + 1}`;
+          expect(style.radius, `${label} radius`).toBe('16px');
+          expect(style.iconRadius, `${label} icon radius`).toBe('12px');
+          expect(style.iconShapes, `${label} icon shapes`).toBeGreaterThan(0);
+          expect(style.iconWidth, `${label} icon width`).toBeGreaterThan(0);
+          expect(style.iconHeight, `${label} icon height`).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
 });
 
 test.describe('landing stats without JavaScript', () => {
