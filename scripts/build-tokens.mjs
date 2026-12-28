@@ -129,20 +129,6 @@ const lines = [
   `  --font-mono-family: "${typography.mono ?? 'JetBrains Mono'}", ui-monospace, "SFMono-Regular", Menlo, monospace;`,
   '}',
   '',
-  '/* Card-preview scope. Paper never restyles the app chrome. */',
-  '[data-card-theme="paper"] {',
-  `  --background: ${p.paper};`,
-  `  --foreground: ${p.graphite};`,
-  `  --card: ${p.cloud};`,
-  `  --card-foreground: ${p.graphite};`,
-  `  --muted: ${p.cloud};`,
-  `  --muted-foreground: ${p.haze};`,
-  `  --primary: ${p.violet};`,
-  `  --primary-foreground: ${p.paper};`,
-  `  --border: ${p.line};`,
-  `  --ring: ${p['iris-lt']};`,
-  '}',
-  '',
 ];
 
 const output = `${lines.join('\n')}`;

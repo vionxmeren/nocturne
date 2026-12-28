@@ -18,6 +18,11 @@ export const SHORTCUTS = {
   publish: ['Ctrl/⌘', 'Shift', 'P'],
   fit: ['Shift', '1'],
   shortcuts: ['?'],
+  selectTool: ['V'],
+  handTool: ['H'],
+  zoomReset: ['Ctrl/⌘', '0'],
+  zoomIn: ['Ctrl/⌘', '+'],
+  zoomOut: ['Ctrl/⌘', '-'],
 } as const;
 
 export function Kbd({ children, className }: { children: ReactNode; className?: string }) {

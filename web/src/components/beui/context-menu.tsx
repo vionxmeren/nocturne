@@ -40,6 +40,7 @@ import { cn } from "@/components/beui/lib/utils";
 
 type OpenModality = "pointer" | "keyboard" | "touch";
 type MenuPoint = { x: number; y: number };
+export type ContextMenuBounds = { left: number; top: number; right: number; bottom: number };
 
 const VIEWPORT_PADDING = 8;
 const LONG_PRESS_DELAY = 520;
@@ -76,6 +77,8 @@ interface ContextMenuContextValue {
   closeFromKey: () => void;
   reduce: boolean;
   t: (key: keyof ContextMenuMessages) => string;
+  /** Optional viewport-space bounds, e.g. the stage, to keep the menu inside. */
+  getBoundary?: () => ContextMenuBounds | null;
 }
 
 const ContextMenuContext = createContext<ContextMenuContextValue | null>(null);
@@ -116,6 +119,12 @@ export interface ContextMenuProps {
   labels?: Partial<ContextMenuMessages>;
   /** Classes merged onto the wrapper around the trigger and menu. */
   className?: string;
+  /**
+   * Optional viewport-space region (client coordinates) the menu stays inside.
+   * When given, the panel flips upward near the bottom edge, clamps inside the
+   * region and caps its height with internal scrolling.
+   */
+  boundary?: () => ContextMenuBounds | null;
 }
 
 export function ContextMenu({
@@ -125,6 +134,7 @@ export function ContextMenu({
   onOpenChange,
   labels,
   className,
+  boundary,
 }: ContextMenuProps) {
   const t = useMessages("contextMenu", contextMenuMessages, labels);
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
@@ -206,6 +216,7 @@ export function ContextMenu({
       closeFromKey,
       reduce,
       t,
+      getBoundary: boundary,
     }),
     [
       open,
@@ -219,6 +230,7 @@ export function ContextMenu({
       closeFromKey,
       reduce,
       t,
+      boundary,
     ],
   );
 
@@ -421,6 +433,20 @@ function ContextMenuPanel({
   const navigate = useMenuNavigation();
   const instant = reduce || modality === "keyboard";
 
+  // Viewport bounds intersected with an optional boundary such as the stage.
+  const viewportWidth = typeof window === "undefined" ? 0 : window.innerWidth;
+  const viewportHeight = typeof window === "undefined" ? 0 : window.innerHeight;
+  const requested = context.getBoundary?.() ?? null;
+  const bounds = {
+    left: clamp(requested?.left ?? 0, 0, viewportWidth),
+    top: clamp(requested?.top ?? 0, 0, viewportHeight),
+    right: clamp(requested?.right ?? viewportWidth, 0, viewportWidth),
+    bottom: clamp(requested?.bottom ?? viewportHeight, 0, viewportHeight),
+  };
+  const minLeft = bounds.left + VIEWPORT_PADDING;
+  const minTop = bounds.top + VIEWPORT_PADDING;
+  const maxHeight = Math.max(160, bounds.bottom - bounds.top - VIEWPORT_PADDING * 2);
+
   // Runs again for a new invocation, and when the menu reopens during its exit.
   useLayoutEffect(() => {
     if (!present) return;
@@ -428,26 +454,30 @@ function ContextMenuPanel({
     if (!content) return;
 
     const rect = content.getBoundingClientRect();
-    const left = Math.max(
-      VIEWPORT_PADDING,
-      Math.min(
-        Math.max(point.x, VIEWPORT_PADDING),
-        window.innerWidth - rect.width - VIEWPORT_PADDING,
-      ),
+    const width = rect.width;
+    const height = Math.min(rect.height, maxHeight);
+    const left = clamp(
+      point.x,
+      minLeft,
+      Math.max(minLeft, bounds.right - width - VIEWPORT_PADDING),
     );
-    const top = Math.max(
-      VIEWPORT_PADDING,
-      Math.min(
-        Math.max(point.y, VIEWPORT_PADDING),
-        window.innerHeight - rect.height - VIEWPORT_PADDING,
-      ),
+    const maxTop = Math.max(
+      minTop,
+      bounds.bottom - height - VIEWPORT_PADDING,
     );
+    // Flip above the pointer near the bottom edge, then clamp inside bounds.
+    let top = point.y;
+    if (top + height > bounds.bottom - VIEWPORT_PADDING) {
+      const flipped = point.y - height;
+      top = flipped >= minTop ? flipped : maxTop;
+    }
+    top = clamp(top, minTop, maxTop);
 
     setPosition({ x: left, y: top });
-    setSize({ width: rect.width, height: rect.height });
+    setSize({ width, height });
     setOrigin({
-      x: clamp(point.x - left, 12, Math.max(12, rect.width - 12)),
-      y: clamp(point.y - top, 12, Math.max(12, rect.height - 12)),
+      x: clamp(point.x - left, 12, Math.max(12, width - 12)),
+      y: clamp(point.y - top, 12, Math.max(12, height - 12)),
     });
     setMorphReady(false);
 
@@ -468,7 +498,7 @@ function ContextMenuPanel({
       cancelAnimationFrame(openFrame);
     };
     // Every invocation sets a new `point` object, even at the same spot.
-  }, [present, point, instant, contentRef]);
+  }, [present, point, instant, contentRef, minLeft, minTop, maxHeight, bounds.right, bounds.bottom]);
 
   useEffect(() => {
     if (!present) return;
@@ -538,8 +568,9 @@ function ContextMenuPanel({
           if (event.pointerType !== "touch") context.setGlide(true);
         }}
         onContextMenu={(event) => event.preventDefault()}
+        style={{ maxHeight, overflowY: "auto", overflowX: "hidden" }}
         className={cn(
-          "min-w-56 overflow-hidden rounded-2xl border border-border bg-background p-2 text-foreground outline-none",
+          "min-w-56 overscroll-contain rounded-2xl border border-border bg-background p-2 text-foreground outline-none",
           className,
         )}
       >

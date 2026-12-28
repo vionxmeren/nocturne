@@ -138,13 +138,9 @@
 }
 
 .n-stage-grid {
-  background-color: var(--nocturne-void);
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--nocturne-fog) 16%, transparent) 1px, transparent 1px);
+  background-color: #08080e;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--nocturne-fog) 26%, transparent) 1px, transparent 1px);
   background-size: 20px 20px;
-}
-
-.n-stage-grid[data-snap='true'] {
-  background-size: 16px 16px;
 }
 
 .n-scroll {

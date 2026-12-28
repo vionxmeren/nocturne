@@ -247,3 +247,64 @@ test.describe('accessibility audits', () => {
     }
   });
 });
+
+test.describe('stage accessibility', () => {
+  async function quotePoint(page: Page): Promise<{ x: number; y: number } | null> {
+    return page.evaluate(() => {
+      const stage = document.querySelector('[data-testid="stage-viewport"]')?.getBoundingClientRect();
+      if (!stage) return null;
+      const nodes = Array.from(document.querySelectorAll('[data-testid="card-svg"] svg text'));
+      const target = nodes.find((node) => (node.textContent ?? '').includes('Cards that compose') && node.getBoundingClientRect().width > 4);
+      if (!target) return null;
+      const rect = target.getBoundingClientRect();
+      return {
+        x: Math.min(stage.right - 6, Math.max(stage.left + 6, rect.x + Math.min(rect.width / 2, 40))),
+        y: Math.min(stage.bottom - 6, Math.max(stage.top + 6, rect.y + rect.height / 2)),
+      };
+    });
+  }
+
+  test('stage controls, selection toolbar, Arrange menu, context menu, focus mode and empty state have no WCAG 2.2 AA violations', async ({ page }, testInfo) => {
+    const mode = projectName(testInfo);
+    await gotoEditor(page);
+    await expect(page.getByTestId('stage-viewport')).toBeVisible();
+    await audit(page, `${mode} stage chrome`, { include: ['[data-testid="stage-viewport"]'] });
+
+    await page.keyboard.press('Control+a');
+    await expect(page.getByTestId('selection-toolbar')).toBeVisible();
+    await page.waitForTimeout(400);
+    await audit(page, `${mode} stage selection toolbar`, { include: ['[data-testid="selection-toolbar"]'] });
+    if (mode !== 'desktop') {
+      await page.getByTestId('selection-arrange').click();
+      const menu = page.getByRole('menu');
+      await expect(menu).toBeVisible();
+      await page.waitForTimeout(350);
+      await audit(page, `${mode} stage arrange menu`, { include: ['[role="menu"]'] });
+      await page.keyboard.press('Escape');
+      await expect(menu).toHaveCount(0);
+    }
+    await page.keyboard.press('Escape');
+
+    const point = await quotePoint(page);
+    expect(point).not.toBeNull();
+    await page.mouse.click(point!.x, point!.y, { button: 'right' });
+    const contextMenu = page.getByRole('menu');
+    await expect(contextMenu).toBeVisible();
+    await page.waitForTimeout(350);
+    await audit(page, `${mode} stage context menu`, { include: ['[role="menu"]'] });
+    await page.keyboard.press('Escape');
+    await expect(contextMenu).toHaveCount(0);
+
+    await page.keyboard.press('f');
+    await expect(page.getByTestId('focus-exit')).toBeVisible();
+    await page.waitForTimeout(350);
+    await audit(page, `${mode} stage focus mode`, { include: ['[data-testid="stage-viewport"]', '[data-testid="focus-exit"]'] });
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('focus-exit')).toHaveCount(0);
+
+    await newBlankProject(page);
+    await expect(page.getByTestId('stage-empty-action')).toBeVisible();
+    await page.waitForTimeout(250);
+    await audit(page, `${mode} stage empty state`, { include: ['[data-testid="stage-empty-state"]'] });
+  });
+});

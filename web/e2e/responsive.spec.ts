@@ -403,3 +403,114 @@ test.describe('responsive layout and touch targets', () => {
     await expect(page.getByRole('dialog', { name: 'Export' })).toBeVisible();
   });
 });
+
+test.describe('stage chrome responsive', () => {
+  test('tool rail, zoom HUD, focus exit and selection toolbar fit the stage', async ({ page }, testInfo) => {
+    await gotoEditor(page);
+    const mode = projectName(testInfo);
+    const coarse = await page.evaluate(() => window.matchMedia('(pointer: coarse)').matches);
+    const overlap = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
+      Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+      Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+    const stage = (await page.getByTestId('stage-viewport').boundingBox())!;
+    const rail = page.getByRole('toolbar', { name: 'Canvas tools' });
+    const hud = page.getByTestId('zoom-hud');
+    const railBox = (await rail.boundingBox())!;
+    const hudBox = (await hud.boundingBox())!;
+    for (const [label, box] of [['rail', railBox], ['hud', hudBox]] as const) {
+      expect(box.x, `${label} left`).toBeGreaterThanOrEqual(stage.x - 0.5);
+      expect(box.y, `${label} top`).toBeGreaterThanOrEqual(stage.y - 0.5);
+      expect(box.x + box.width, `${label} right`).toBeLessThanOrEqual(stage.x + stage.width + 0.5);
+      expect(box.y + box.height, `${label} bottom`).toBeLessThanOrEqual(stage.y + stage.height + 0.5);
+    }
+    expect(overlap(railBox, hudBox), 'rail and HUD overlap').toBe(0);
+    if (coarse) {
+      for (const name of ['Zoom out', 'Zoom in', 'Fit card to stage', 'Zoom to selection']) {
+        await expectMinSize(hud.getByRole('button', { name }), 44, 44, `hud ${name}`);
+      }
+      await expectMinSize(hud.getByTestId('zoom-reset'), 44, 44, 'hud reset');
+      await expectMinSize(rail.getByRole('button', { name: 'Select tool' }), 44, 44, 'rail select');
+      await expectMinSize(rail.getByRole('button', { name: 'Hand tool' }), 44, 44, 'rail hand');
+    }
+
+    await page.keyboard.press('f');
+    const exit = page.getByTestId('focus-exit');
+    await expect(exit).toBeVisible();
+    const exitBox = (await exit.boundingBox())!;
+    const focusHudBox = (await hud.boundingBox())!;
+    const focusRailBox = (await rail.boundingBox())!;
+    expect(overlap(exitBox, focusHudBox), 'focus exit overlaps HUD').toBe(0);
+    expect(overlap(exitBox, focusRailBox), 'focus exit overlaps rail').toBe(0);
+    expect(exitBox.x).toBeGreaterThanOrEqual(0);
+    expect(exitBox.x + exitBox.width).toBeLessThanOrEqual(stage.x + stage.width + 0.5);
+    if (coarse) await expectMinSize(exit, 44, 44, 'focus exit');
+    await page.keyboard.press('Escape');
+    await expect(exit).toHaveCount(0);
+
+    await page.keyboard.press('Control+a');
+    const toolbar = page.getByTestId('selection-toolbar');
+    await expect(toolbar).toBeVisible();
+    await page.waitForTimeout(450);
+    const bar = (await toolbar.boundingBox())!;
+    expect(bar.x, 'toolbar left').toBeGreaterThanOrEqual(stage.x + 7);
+    expect(bar.y, 'toolbar top').toBeGreaterThanOrEqual(stage.y + 7);
+    expect(bar.x + bar.width, 'toolbar right').toBeLessThanOrEqual(stage.x + stage.width - 7);
+    expect(bar.y + bar.height, 'toolbar bottom').toBeLessThanOrEqual(stage.y + stage.height - 7);
+    const overflow = await toolbar.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(overflow, 'toolbar horizontal scroll').toBeLessThanOrEqual(1);
+    if (coarse) {
+      for (const name of ['Duplicate', 'Group selection', 'Lock', 'Delete']) {
+        await expectMinSize(toolbar.getByRole('button', { name, exact: true }), 44, 44, `toolbar ${name}`);
+      }
+    }
+    if (mode !== 'desktop') await expectMinSize(toolbar.getByTestId('selection-arrange'), 44, 44, 'arrange trigger');
+  });
+
+  test('stage chrome fits a 320 px phone width', async ({ page }, testInfo) => {
+    test.skip(projectName(testInfo) !== 'phone', '320 px stage check runs on the phone project');
+    await gotoEditor(page);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await expect(page.getByTestId('card-svg').locator('svg')).toBeVisible();
+    await page.waitForTimeout(550);
+    await expectNoOverflow(page, 'stage at 320px');
+    const overlap = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
+      Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+      Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+    const stage = (await page.getByTestId('stage-viewport').boundingBox())!;
+    const rail = page.getByRole('toolbar', { name: 'Canvas tools' });
+    const hud = page.getByTestId('zoom-hud');
+    const railBox = (await rail.boundingBox())!;
+    const hudBox = (await hud.boundingBox())!;
+    expect(hudBox.x).toBeGreaterThanOrEqual(stage.x);
+    expect(hudBox.x + hudBox.width).toBeLessThanOrEqual(stage.x + stage.width);
+    expect(hudBox.y + hudBox.height).toBeLessThanOrEqual(stage.y + stage.height);
+    expect(overlap(railBox, hudBox), 'rail and HUD overlap at 320').toBe(0);
+    for (const name of ['Zoom out', 'Zoom in', 'Fit card to stage', 'Zoom to selection']) {
+      await expectMinSize(hud.getByRole('button', { name }), 44, 44, `320 hud ${name}`);
+    }
+    await expectMinSize(hud.getByTestId('zoom-reset'), 44, 44, '320 hud reset');
+
+    await page.keyboard.press('f');
+    const exit = page.getByTestId('focus-exit');
+    await expect(exit).toBeVisible();
+    const exitBox = (await exit.boundingBox())!;
+    expect(exitBox.x).toBeGreaterThanOrEqual(0);
+    expect(exitBox.x + exitBox.width).toBeLessThanOrEqual(320);
+    expect(overlap(exitBox, (await hud.boundingBox())!), '320 exit overlaps HUD').toBe(0);
+    expect(overlap(exitBox, (await rail.boundingBox())!), '320 exit overlaps rail').toBe(0);
+    await page.keyboard.press('Escape');
+    await expect(exit).toHaveCount(0);
+
+    await page.keyboard.press('Control+a');
+    const toolbar = page.getByTestId('selection-toolbar');
+    await expect(toolbar).toBeVisible();
+    await page.waitForTimeout(450);
+    const bar = (await toolbar.boundingBox())!;
+    expect(bar.x, '320 toolbar left').toBeGreaterThanOrEqual(stage.x + 7);
+    expect(bar.x + bar.width, '320 toolbar right').toBeLessThanOrEqual(stage.x + stage.width - 7);
+    expect(bar.y, '320 toolbar top').toBeGreaterThanOrEqual(stage.y + 7);
+    expect(bar.y + bar.height, '320 toolbar bottom').toBeLessThanOrEqual(stage.y + stage.height - 7);
+    expect(await toolbar.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await expectMinSize(toolbar.getByTestId('selection-arrange'), 44, 44, '320 arrange trigger');
+  });
+});

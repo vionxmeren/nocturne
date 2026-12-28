@@ -1,3 +1,4 @@
+import './editorChunks';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import EditorApp from '../src/editor/EditorApp';

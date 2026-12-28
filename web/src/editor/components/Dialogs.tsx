@@ -507,7 +507,10 @@ function ShortcutsContent() {
     {
       title: t('shortcuts.groupStage'),
       items: [
+        { keys: ['V'], label: t('stage.selectTool') },
+        { keys: ['H'], label: t('stage.handTool') },
         { keys: ['Shift', '1'], label: t('shortcuts.zoomFit') },
+        { keys: ['Ctrl/⌘', '0'], label: t('stage.zoomReset') },
         { keys: ['Ctrl/⌘', '+'], label: t('shortcuts.zoomIn') },
         { keys: ['Ctrl/⌘', '-'], label: t('shortcuts.zoomOut') },
         { keys: ['Space', 'Drag'], label: t('shortcuts.pan') },
