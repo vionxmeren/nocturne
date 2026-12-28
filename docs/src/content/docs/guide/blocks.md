@@ -55,6 +55,8 @@ Any layer can carry tracks for opacity, x, y, scale, rotate, fill and countUp. N
 
 A layer can also have a spatial motion path from the Motion section of the inspector. A path has two to sixty time-stamped points with x and y offsets plus per-point easing. Exports compile the path to sampled translate keyframes so playback matches the editor in Chromium, Firefox and WebKit, and static twins sit at the final path point.
 
+Ambient effects loop on their own even when the card timeline loop is off: the solid tile sheen, the identity live dot and display-name sheen, and drifting staff lines. The `ring` and `marquee` presets mark their tracks with `loop: true`, an optional boolean on any motion track, so those tracks keep repeating while one-shot presets such as `rise`, `fade`, `grow`, `pop`, `tilein`, `slidein`, `arrowin`, `roll` and `sheen` stay single unless the card timeline loop is on.
+
 ## Related guides
 
 - [Editor](editor/)

@@ -153,7 +153,7 @@ describe('v1 blocks', () => {
     expect(dusk).not.toContain('data:image');
   });
 
-  it('sweeps the tile sheen fully outside the tile and ends cleanly on non-looping cards', () => {
+  it('sweeps the tile sheen fully outside the tile and loops it on non-looping cards', () => {
     const doc = createTileDocs()[0]!;
     const svg = renderCard(doc, { themeOverride: 'dusk' });
     const tile = doc.layers[0]!;
@@ -173,7 +173,7 @@ describe('v1 blocks', () => {
     const animation = new RegExp(`\\.${sheenClass} \\{ animation: ${sheenClass}-kf ([\\d.]+)s linear 0s (\\d|infinite) both; \\}`).exec(svg);
     expect(animation).not.toBeNull();
     expect(Number(animation![1])).toBe(doc.timeline!.duration);
-    expect(animation![2]).toBe('1');
+    expect(animation![2]).toBe('infinite');
     expect(svg).not.toMatch(/45%, 100%/);
     expect(svg).toContain('@media (prefers-reduced-motion: reduce) { .' + sheenClass + ' { display: none; } }');
   });
@@ -193,7 +193,7 @@ describe('v1 blocks', () => {
         const overhang = tile.h * Math.tan((18 * Math.PI) / 180);
         expect(sheenX + sheenWidth + overhang + Number(keyframes![1])).toBeLessThanOrEqual(0);
         expect(sheenX - overhang + Number(keyframes![2])).toBeGreaterThanOrEqual(tile.w);
-        expect(svg).toContain(`-tile-sheen-kf ${doc.timeline!.duration}s linear 0s 1 both;`);
+        expect(svg).toContain(`-tile-sheen-kf ${doc.timeline!.duration}s linear 0s infinite both;`);
         expect(svg).not.toContain('5.4s');
         expect(svg).not.toContain('45%, 100%');
       }
@@ -206,6 +206,43 @@ describe('v1 blocks', () => {
     const svg = renderCard(looping, { themeOverride: 'paper' });
     expect(svg).toContain('-tile-sheen-kf 2.6s linear 0s infinite both;');
     expect(svg).not.toContain('45%, 100%');
+  });
+
+  it('loops ambient block effects when the timeline loop is off', () => {
+    const doc: CardDoc = {
+      version: 1,
+      name: 'ambient-blocks',
+      canvas: { width: 880, height: 360 },
+      timeline: { duration: 3, loop: false },
+      layers: [
+        { id: 'staff', type: 'lines', x: 20, y: 20, w: 400, h: 120, props: { variant: 'staff', count: 4 } },
+        { id: 'tile', type: 'tile', x: 460, y: 20, w: 280, h: 160, props: { variant: 'solid', label: 'Stars', value: 42 } },
+        {
+          id: 'identity',
+          type: 'identity',
+          x: 20,
+          y: 180,
+          w: 520,
+          h: 140,
+          props: { first: 'Ada', last: 'Lovelace', eyebrow: 'Engineer', handle: 'ada' },
+        },
+      ],
+    };
+    const svg = renderCard(doc, { themeOverride: 'dusk' });
+    assertInvariants(svg);
+    expect(svg).toMatch(/\.n-[a-f0-9]+-staff-drift \{ animation: n-[a-f0-9]+-staff-drift-kf 14s ease-in-out 0s infinite both; \}/);
+    expect(svg).toMatch(/\.n-[a-f0-9]+-tile-tile-sheen \{ animation: n-[a-f0-9]+-tile-tile-sheen-kf 3s linear 0s infinite both; \}/);
+    expect(svg).toMatch(/\.n-[a-f0-9]+-identity-live \{ animation: n-[a-f0-9]+-identity-live-kf 2\.8s ease-in-out 0s infinite both; \}/);
+    expect(svg).toMatch(/\.n-[a-f0-9]+-identity-sheen \{ animation: n-[a-f0-9]+-identity-sheen-kf 4\.2s ease-in-out 0\.9s infinite both; \}/);
+    expect(svg).not.toMatch(/animation:[^;}]+ 0s 1 both/);
+    for (const className of ['staff-drift', 'tile-tile-sheen', 'identity-live', 'identity-sheen']) {
+      expect(svg).toMatch(new RegExp(`@media \\(prefers-reduced-motion: reduce\\) \\{ \\.n-[a-f0-9]+-${className} \\{`));
+    }
+    const staticSvg = renderCard(doc, { static: true });
+    assertInvariants(staticSvg);
+    expect(staticSvg).not.toContain('@keyframes');
+    expect(staticSvg).not.toContain('animation:');
+    expect(staticSvg).not.toContain('tile-sheen');
   });
 
   it('omits the tile sheen from static twins', () => {

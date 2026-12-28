@@ -38,6 +38,8 @@ export type MotionProperty =
 export interface MotionTrack {
   property: MotionProperty;
   keys: Keyframe[];
+  /** Repeat this track forever even when the card timeline loop is off. Ambient presets set this. */
+  loop?: boolean;
 }
 
 export interface MotionPathPoint {

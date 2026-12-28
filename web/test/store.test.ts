@@ -411,6 +411,26 @@ describe('editor store: B4 timeline, themes and remix', () => {
     expect(state().expandedTimelineLayers).toContain(a.id);
   });
 
+  it('keeps loop flags from ambient presets and clears them with one-shot presets', () => {
+    const layer = state().addLayer('badge');
+    state().setPlayhead(0);
+    expect(state().applyPresetToSelection('ring')).toBe(1);
+    const ring = card().layers.find((item) => item.id === layer.id)!.motion!;
+    expect(ring.tracks.map((track) => track.property).sort()).toEqual(['rotate', 'scale']);
+    expect(ring.tracks.every((track) => track.loop === true)).toBe(true);
+    expect(card().timeline?.loop).toBe(false);
+
+    state().applyPresetToSelection('marquee');
+    const marquee = card().layers.find((item) => item.id === layer.id)!.motion!;
+    expect(marquee.tracks.map((track) => track.property).sort()).toEqual(['x', 'y']);
+    expect(marquee.tracks.every((track) => track.loop === true)).toBe(true);
+
+    state().applyPresetToSelection('pop');
+    const pop = card().layers.find((item) => item.id === layer.id)!.motion!;
+    expect(pop.tracks.map((track) => track.property).sort()).toEqual(['opacity', 'scale']);
+    expect(pop.tracks.every((track) => track.loop === undefined)).toBe(true);
+  });
+
   it('switches the card font mode between embedded and system', () => {
     expect(card().export?.fonts).toBeUndefined();
     state().updateCardSettings({ export: { fonts: 'system' } });
