@@ -153,7 +153,7 @@ function TabletWorkspace() {
         <LeftPanel />
       </TabletDrawer>
       <TabletDrawer side="right" open={rightOpen} title={t('inspector.title')} onClose={() => setRightOpen(false)}>
-        <Inspector />
+        <Inspector embedded />
       </TabletDrawer>
     </div>
   );
@@ -272,7 +272,7 @@ function PhoneWorkspace() {
         onClose={() => setActivePanel(null)}
       >
         {leftSheetOpen ? <LeftPanelBody /> : null}
-        {activePanel === 'inspector' ? <Inspector /> : null}
+        {activePanel === 'inspector' ? <Inspector embedded /> : null}
         {activePanel === 'timeline' ? <TimelineDock embedded /> : null}
       </BottomSheet>
     </div>
@@ -308,6 +308,7 @@ function EditorShell() {
   const breakpoint = useBreakpoint();
   const saveStatus = useEditorStore((state) => state.saveStatus);
   const focusMode = useEditorStore((state) => state.focusMode);
+  const rightOpen = useEditorStore((state) => state.rightOpen);
   const quotaWarnedRef = useRef(false);
   const previousRef = useRef<Breakpoint | null>(null);
 
@@ -402,7 +403,18 @@ function EditorShell() {
       {focusMode ? <FocusExit /> : null}
       <CommandPaletteLayer />
       <Dialogs />
-      <Toaster position="bottom-right" offset={24} mobileOffset={{ bottom: 84, right: 12 }} closeButton />
+      <Toaster
+        position={breakpoint === 'phone' ? 'top-center' : 'bottom-right'}
+        offset={
+          breakpoint === 'phone'
+            ? { top: 72, right: 24, bottom: 24, left: 24 }
+            : breakpoint === 'tablet'
+              ? { bottom: 24, right: rightOpen ? 364 : 24 }
+              : { bottom: 24, right: 336 }
+        }
+        mobileOffset={breakpoint === 'phone' ? { top: 72, right: 24, bottom: 24, left: 24 } : { bottom: 84, right: 12 }}
+        closeButton
+      />
     </div>
   );
 }
