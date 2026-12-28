@@ -43,12 +43,16 @@ export interface WaveRevealProps
   type?: WaveRevealType;
   /** Element the wave leaves from, such as the confirm button. Without it the wave leaves from the last press inside, else from the bottom edge, the left edge or the centre. */
   sourceRef?: RefObject<HTMLElement | null>;
+  /** Pointer position in client coordinates, such as a click on a control outside the screen. Takes priority over `sourceRef`. */
+  sourcePoint?: { x: number; y: number } | null;
   /** Time the wave takes to cross the screen, in seconds. A short gather before it and the fading edge glow after it add about 1.3s. Default: 1.6 */
   duration?: number;
   /** Colours of the wave and the glow it leaves on the edges, any CSS colour. Default: amber, sky, pink, peach and cyan */
   colors?: string[];
   /** How far the wave swells the screen under it, in px. 0 turns the swell off. Default: 26 */
   distortion?: number;
+  /** Optional selector for screen elements the wave may touch. When set, the reveal and effect are clipped to their boxes and the screen pull is turned off. */
+  clipSelector?: string;
   /** Called when a wave finishes, with the `revealed` value it carried in. */
   onRevealComplete?: (revealed: boolean) => void;
 }
@@ -201,15 +205,54 @@ function ellipseGradient(
 
 const a = (alpha: number) => `rgb(0 0 0 / ${alpha})`;
 
+/** A rounded rectangle as a clip-path `path()` subpath, in stage-local px. */
+function roundedRectPath(x: number, y: number, width: number, height: number, radius: number) {
+  const n = (value: number) => Number(value.toFixed(2));
+  const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+  if (r <= 0.01) {
+    return `M ${n(x)} ${n(y)} H ${n(x + width)} V ${n(y + height)} H ${n(x)} Z`;
+  }
+  return (
+    `M ${n(x + r)} ${n(y)} H ${n(x + width - r)} A ${n(r)} ${n(r)} 0 0 1 ${n(x + width)} ${n(y + r)} ` +
+    `V ${n(y + height - r)} A ${n(r)} ${n(r)} 0 0 1 ${n(x + width - r)} ${n(y + height)} ` +
+    `H ${n(x + r)} A ${n(r)} ${n(r)} 0 0 1 ${n(x)} ${n(y + height - r)} ` +
+    `V ${n(y + r)} A ${n(r)} ${n(r)} 0 0 1 ${n(x + r)} ${n(y)} Z`
+  );
+}
+
+/** Union of the selected screen elements as a clip-path, deduplicated across layers. */
+function measureClipPath(stage: HTMLDivElement, selector: string) {
+  const stageRect = stage.getBoundingClientRect();
+  const zoom = stageRect.width > 0 ? stage.offsetWidth / stageRect.width : 1;
+  const seen = new Set<string>();
+  const paths: string[] = [];
+  for (const node of Array.from(stage.querySelectorAll<HTMLElement>(selector))) {
+    const box = node.getBoundingClientRect();
+    const width = box.width * zoom;
+    const height = box.height * zoom;
+    if (width <= 0 || height <= 0) continue;
+    const x = (box.left - stageRect.left) * zoom;
+    const y = (box.top - stageRect.top) * zoom;
+    const radius = (Number.parseFloat(window.getComputedStyle(node).borderTopLeftRadius) || 0) * zoom;
+    const key = [x, y, width, height, radius].map((value) => Math.round(value * 100)).join(",");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    paths.push(roundedRectPath(x, y, width, height, radius));
+  }
+  return paths.length > 0 ? `path("${paths.join(" ")}")` : "inset(100%)";
+}
+
 export function WaveReveal({
   children,
   revealedContent,
   revealed,
   type = "vertical",
   sourceRef,
+  sourcePoint,
   duration = 1.6,
   colors = DEFAULT_COLORS,
   distortion = 26,
+  clipSelector,
   onRevealComplete,
   className,
   onPointerDownCapture,
@@ -245,6 +288,7 @@ export function WaveReveal({
   });
   const [map, setMap] = useState<string | null>(null);
   const [noise, setNoise] = useState<string | null>(null);
+  const [clipPath, setClipPath] = useState<string | undefined>(undefined);
   useEffect(() => {
     setMap(getLensMap());
     setNoise(getNoiseMap());
@@ -456,7 +500,10 @@ export function WaveReveal({
     let y = type === "vertical" ? height : height / 2;
     const source = sourceRef?.current;
     const press = pressRef.current;
-    if (type !== "center" && source) {
+    if (type !== "center" && sourcePoint) {
+      x = (sourcePoint.x - rect.left) * zoom;
+      y = (sourcePoint.y - rect.top) * zoom;
+    } else if (type !== "center" && source) {
       const box = source.getBoundingClientRect();
       x = (box.left + box.width / 2 - rect.left) * zoom;
       y = (box.top + box.height / 2 - rect.top) * zoom;
@@ -518,35 +565,69 @@ export function WaveReveal({
     };
 
     if (reduce) {
+      setClipPath(undefined);
       fade.set(1);
       const crossfade = animate(fade, 0, { duration: REDUCED_S, ease: "linear", onComplete: finish });
       return () => crossfade.stop();
     }
 
+    let resizeObserver: ResizeObserver | undefined;
+    if (clipSelector) {
+      const updateClip = () => setClipPath(measureClipPath(stage, clipSelector));
+      updateClip();
+      if (typeof ResizeObserver !== "undefined") {
+        resizeObserver = new ResizeObserver(updateClip);
+        resizeObserver.observe(stage);
+      }
+    } else {
+      setClipPath(undefined);
+    }
+
     t.set(0);
-    const pull = animate(scale, PULL, {
-      duration: GATHER_S,
-      ease: EASE_OUT,
-      onComplete: () => {
-        animate(scale, 1, SPRING_PRESS);
-      },
-    });
+    const pull = clipSelector
+      ? undefined
+      : animate(scale, PULL, {
+          duration: GATHER_S,
+          ease: EASE_OUT,
+          onComplete: () => {
+            animate(scale, 1, SPRING_PRESS);
+          },
+        });
     const clock = animate(t, GATHER_S + duration + LINGER_S, {
       duration: GATHER_S + duration + LINGER_S,
       ease: "linear",
       onComplete: finish,
     });
     return () => {
-      pull.stop();
+      resizeObserver?.disconnect();
+      pull?.stop();
       clock.stop();
       scale.set(1);
     };
-  }, [run, type, sourceRef, duration, reduce, ox, oy, ax, ay, reach, travel, t, fade, scale]);
+  }, [run, type, sourceRef, sourcePoint, duration, reduce, clipSelector, ox, oy, ax, ay, reach, travel, t, fade, scale]);
+
+  const effectClip = clipSelector ? clipPath ?? "inset(100%)" : undefined;
 
   const layer = (index: 0 | 1, content: ReactNode) => {
     const isTarget = (index === 1) === target;
     const visible = isTarget || run !== null;
-    const mask = run && !reduce ? (isTarget ? insideMask : outsideMask) : undefined;
+    const active = run !== null && !reduce;
+    let mask: MotionValue<string> | string | undefined;
+    let clip: string | undefined;
+    let zIndex: number | undefined;
+    if (active) {
+      if (clipSelector) {
+        if (isTarget) {
+          mask = insideMask;
+          clip = effectClip;
+          zIndex = 1;
+        } else {
+          zIndex = 0;
+        }
+      } else {
+        mask = isTarget ? insideMask : outsideMask;
+      }
+    }
     let opacity: MotionValue<number> | number = 1;
     if (run && reduce) opacity = isTarget ? fadeIn : fade;
     return (
@@ -557,7 +638,14 @@ export function WaveReveal({
         aria-hidden={isTarget ? undefined : true}
         inert={!isTarget}
         className={cn("[grid-area:1/1]", !visible && "invisible")}
-        style={{ maskImage: mask, WebkitMaskImage: mask, opacity }}
+        style={{
+          maskImage: mask,
+          WebkitMaskImage: mask,
+          opacity,
+          clipPath: clip,
+          WebkitClipPath: clip,
+          zIndex,
+        }}
       >
         {content}
       </motion.div>
@@ -586,7 +674,11 @@ export function WaveReveal({
       </div>
 
       {wave ? (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-[inherit]"
+          style={{ zIndex: 2, clipPath: effectClip, WebkitClipPath: effectClip }}
+        >
           {/* Blur under the front, strongest at it and trailing far behind. */}
           <motion.div
             className="absolute inset-0"

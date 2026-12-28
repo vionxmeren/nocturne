@@ -15,7 +15,7 @@
   22.619% { transform: scale(1); }
   100% { transform: scale(1); }
 }
-.n-60eec2c5-tile-scale { animation: n-60eec2c5-tile-scale-kf 4.2s linear 0s infinite both; transform-origin: center; transform-box: fill-box; }
+.n-60eec2c5-tile-scale { animation: n-60eec2c5-tile-scale-kf 4.2s linear 0s infinite both; transform-origin: 118px 76px; transform-box: view-box; }
 @media (prefers-reduced-motion: reduce) { .n-60eec2c5-tile-scale { animation: none !important; } }
 @keyframes n-60eec2c5-identity-opacity-kf {
   0% { opacity: 0; animation-timing-function: ease-out; }

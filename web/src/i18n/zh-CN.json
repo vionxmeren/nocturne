@@ -730,7 +730,7 @@
       "handleLabel": "GitHub 用户名",
       "handlePlaceholder": "octocat",
       "start": "从 GitHub 开始",
-      "openEditor": "打开编辑器",
+      "openEditor": "不填写用户名，直接打开编辑器",
       "hint": "打开编辑器，并在入门流程中预填你的用户名。",
       "errorInvalid": "请输入有效的 GitHub 用户名。",
       "previewLabel": "实时卡片预览",

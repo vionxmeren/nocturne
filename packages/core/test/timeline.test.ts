@@ -27,6 +27,9 @@ describe('timeline compiler', () => {
     expect(compiled).toMatchSnapshot();
     expect(compiled.wrappers.map((wrapper) => wrapper.property)).toEqual(['fill', 'opacity', 'x', 'y', 'scale', 'rotate']);
     expect(compiled.css).toContain('animation: n-test-hero-opacity-kf 2s linear 0s infinite both;');
+    const sized = compileMotion(motion, { duration: 2, loop: false, prefix: 'n-test', layerId: 'hero', width: 320, height: 180 });
+    expect(sized.css).toContain('transform-origin: 160px 90px; transform-box: view-box;');
+    expect(sized.css).not.toContain('transform-box: fill-box;');
     expect(compiled.css).toContain('animation-timing-function: ease-out;');
     expect(compiled.css).toContain('cubic-bezier(0.2, 0.8, 0.2, 1)');
     expect(compiled.css).toContain('transform-origin: center; transform-box: fill-box;');

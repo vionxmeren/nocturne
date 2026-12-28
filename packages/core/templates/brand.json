@@ -4,7 +4,7 @@
   "canvas": {
     "width": 293.333,
     "height": 222,
-    "background": "bg",
+    "background": "accentBright",
     "radius": 14
   },
   "timeline": {

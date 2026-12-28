@@ -287,7 +287,7 @@
       "canvas": {
         "width": 293.333,
         "height": 222,
-        "background": "bg",
+        "background": "accent",
         "radius": 14
       },
       "timeline": {
@@ -371,7 +371,7 @@
       "canvas": {
         "width": 293.333,
         "height": 222,
-        "background": "bg",
+        "background": "accentBright",
         "radius": 14
       },
       "timeline": {
@@ -455,7 +455,7 @@
       "canvas": {
         "width": 293.333,
         "height": 222,
-        "background": "bg",
+        "background": "quiet",
         "radius": 14
       },
       "timeline": {

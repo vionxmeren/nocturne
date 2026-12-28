@@ -730,7 +730,7 @@
       "handleLabel": "GitHub ユーザー名",
       "handlePlaceholder": "octocat",
       "start": "GitHub から始める",
-      "openEditor": "エディターを開く",
+      "openEditor": "ユーザー名なしでエディターを開く",
       "hint": "ユーザー名を入れた状態でスターターフローを開きます。",
       "errorInvalid": "有効な GitHub ユーザー名を入力してください。",
       "previewLabel": "ライブカードプレビュー",

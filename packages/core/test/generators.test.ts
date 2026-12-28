@@ -86,6 +86,26 @@ describe('starter generator', () => {
     expect(compact.cards.find((card) => card.name === 'hero')!.canvas.height).toBeGreaterThanOrEqual(400);
   });
 
+  it('keeps full-bleed tile backgrounds matched to their recolored fill', () => {
+    const colors = new Set<string>();
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const project = generateStarterProject(FIXTURE_SNAPSHOT, {
+        theme: 'dusk',
+        density: 'comfortable',
+        cardSet: 'compact',
+        template: 'starter',
+        seed,
+      });
+      for (const card of project.cards) {
+        const tile = card.layers.find((layer) => layer.type === 'tile');
+        if (!tile || tile.type !== 'tile') continue;
+        expect(card.canvas.background, `${card.name}/${seed}`).toBe(tile.props.color);
+        colors.add(String(tile.props.color));
+      }
+    }
+    expect(colors.size).toBeGreaterThan(1);
+  });
+
   it('uses a safe avatar only for the portrait template', () => {
     const options = { theme: 'dusk' as const, density: 'comfortable' as const, cardSet: 'compact' as const, seed: 1, avatarDataUrl: PNG };
     const portrait = generateStarterProject(FIXTURE_SNAPSHOT, { ...options, template: 'portrait' });
