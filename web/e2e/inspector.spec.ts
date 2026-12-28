@@ -67,6 +67,21 @@ async function expectNoHorizontalOverflow(inspector: Locator): Promise<void> {
   expect(metrics.scrollWidth, 'inspector horizontal overflow').toBeLessThanOrEqual(metrics.clientWidth + 1);
 }
 
+async function expectToastClearOfInspector(page: Page, inspector: Locator): Promise<void> {
+  const toastStack = page.locator('div.fixed.z-\\[200\\]').filter({ hasText: 'Added Text' }).first();
+  await expect(toastStack).toBeVisible();
+  const toastBox = await toastStack.boundingBox();
+  const inspectorBox = await inspector.boundingBox();
+  expect(toastBox).not.toBeNull();
+  expect(inspectorBox).not.toBeNull();
+  const overlaps =
+    toastBox!.x < inspectorBox!.x + inspectorBox!.width &&
+    toastBox!.x + toastBox!.width > inspectorBox!.x &&
+    toastBox!.y < inspectorBox!.y + inspectorBox!.height &&
+    toastBox!.y + toastBox!.height > inspectorBox!.y;
+  expect(overlaps, 'toast overlaps the Inspector').toBe(false);
+}
+
 async function expectFitsViewport(page: Page, inspector: Locator): Promise<void> {
   const box = await inspector.boundingBox();
   const viewport = page.viewportSize()!;
@@ -184,6 +199,7 @@ test.describe('inspector refactor', () => {
     await gotoEditor(page);
     await newBlankProject(page);
     let inspector = await inspectorWithBlock(page, testInfo, 'text');
+    await expectToastClearOfInspector(page, inspector);
     const nav = inspector.getByRole('navigation', { name: 'Breadcrumb' });
     await expect(nav).toContainText('Text');
     await expect(inspector.getByLabel('Layer name', { exact: true })).toHaveValue('text');

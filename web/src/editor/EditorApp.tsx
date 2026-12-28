@@ -308,6 +308,7 @@ function EditorShell() {
   const breakpoint = useBreakpoint();
   const saveStatus = useEditorStore((state) => state.saveStatus);
   const focusMode = useEditorStore((state) => state.focusMode);
+  const rightOpen = useEditorStore((state) => state.rightOpen);
   const quotaWarnedRef = useRef(false);
   const previousRef = useRef<Breakpoint | null>(null);
 
@@ -403,9 +404,15 @@ function EditorShell() {
       <CommandPaletteLayer />
       <Dialogs />
       <Toaster
-        position="bottom-right"
-        offset={{ bottom: 24, right: 336 }}
-        mobileOffset={{ bottom: 84, right: 12 }}
+        position={breakpoint === 'phone' ? 'top-center' : 'bottom-right'}
+        offset={
+          breakpoint === 'phone'
+            ? { top: 72, right: 24, bottom: 24, left: 24 }
+            : breakpoint === 'tablet'
+              ? { bottom: 24, right: rightOpen ? 364 : 24 }
+              : { bottom: 24, right: 336 }
+        }
+        mobileOffset={breakpoint === 'phone' ? { top: 72, right: 24, bottom: 24, left: 24 } : { bottom: 84, right: 12 }}
         closeButton
       />
     </div>
