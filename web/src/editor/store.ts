@@ -2102,7 +2102,12 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     },
 
     setActiveMobilePanel(panel) {
-      set({ activeMobilePanel: panel });
+      // Opening Blocks or Layers from the dock or the View menu selects that
+      // tab; the Templates tab stays reachable from the sheet tab row.
+      const patch: Partial<EditorState> = { activeMobilePanel: panel };
+      if (panel === 'blocks') patch.leftTab = 'blocks';
+      else if (panel === 'layers') patch.leftTab = 'layers';
+      set(patch);
     },
 
     setModal(modal) {

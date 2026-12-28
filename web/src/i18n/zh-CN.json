@@ -86,12 +86,21 @@
   },
   "left": {
     "tabsLabel": "编辑器面板",
+    "asideLabel": "左侧面板",
     "blocks": "区块",
     "layers": "图层",
     "templates": "模板",
-    "blocksHint": "点击区块将其添加到卡片，也可以拖到画布上。",
-    "layersHint": "拖动可调整顺序，每行可切换显示和锁定。",
-    "templatesHint": "将模板作为新项目打开，或把模板卡片追加到当前项目。",
+    "blocksHint": "搜索或选择分类，点击区块将其添加到卡片，也可以拖到画布上。",
+    "searchBlocks": "搜索区块",
+    "blockCategories": "区块分类",
+    "blocksEmpty": "没有匹配的区块。",
+    "clearSearch": "清除搜索",
+    "layersHint": "拖动可调整顺序。每行都有显示和锁定按钮。选择图层后会显示更多操作。",
+    "moreActions": "更多操作",
+    "searchTemplates": "搜索模板",
+    "templateCategories": "模板分类",
+    "templatesEmpty": "没有匹配的模板。",
+    "clearFilters": "清除筛选",
     "layersEmpty": "还没有图层。请从区块标签添加。",
     "cards": "卡片",
     "addCard": "添加卡片",
@@ -120,7 +129,8 @@
     "cardsCollapse": "收起卡片",
     "cardsExpand": "展开卡片",
     "cardsHint": "拖动控制柄可重新排序。聚焦卡片后，按 Alt 加方向键可移动卡片。",
-    "cardMoved": "已将 {name} 移动到第 {position} 位"
+    "cardMoved": "已将 {name} 移动到第 {position} 位",
+    "templatesHint": "将模板作为新项目打开，或把模板卡片追加到当前项目。"
   },
   "blocks": {
     "text": "文本",
@@ -138,12 +148,19 @@
     "stats-panel": "统计面板",
     "section-title": "章节标题",
     "badge": "徽章",
-    "shape": "??",
-    "icon": "??",
-    "quote": "??",
-    "sparkline": "?????",
-    "progress": "???",
-    "group": "??"
+    "shape": "形状",
+    "icon": "图标",
+    "quote": "引用",
+    "sparkline": "迷你折线图",
+    "progress": "进度条",
+    "group": "分组",
+    "categories": {
+      "all": "全部",
+      "content": "内容",
+      "data": "数据",
+      "visuals": "视觉",
+      "layout": "布局"
+    }
   },
   "inspector": {
     "title": "检查器",
@@ -228,18 +245,18 @@
     "invalidName": "只能使用字母、数字、连字符或下划线。同一卡片内名称不能重复。",
     "fontMode": "字体模式",
     "fontModeHint": "嵌入字体会让导出的 SVG 自包含。系统字体可让文件更小。",
-    "kind": "??",
-    "fill": "??",
-    "stroke": "??",
-    "strokeWidth": "????",
-    "filled": "??",
-    "iconName": "??",
-    "author": "??",
-    "values": "????",
-    "showDot": "????",
-    "track": "????",
-    "showValue": "????",
-    "max": "???"
+    "kind": "类型",
+    "fill": "填充",
+    "stroke": "描边",
+    "strokeWidth": "描边宽度",
+    "filled": "填充",
+    "iconName": "图标",
+    "author": "作者",
+    "values": "数值",
+    "showDot": "末端圆点",
+    "track": "轨道颜色",
+    "showValue": "显示数值",
+    "max": "最大值"
   },
   "timeline": {
     "title": "时间轴",
@@ -275,17 +292,17 @@
     "expandLayer": "展开图层轨道",
     "addKeyAtPlayhead": "在播放头处添加或选择关键帧",
     "keyTime": "时间",
-    "motionPath": "????",
-    "addPath": "??????",
-    "removePath": "????",
-    "pathPoint": "? {index}",
-    "pathTime": "??",
-    "addPoint": "???",
-    "removePoint": "???",
-    "curveX1": "?? x1",
-    "curveY1": "?? y1",
-    "curveX2": "?? x2",
-    "curveY2": "?? y2"
+    "motionPath": "运动路径",
+    "addPath": "添加运动路径",
+    "removePath": "移除路径",
+    "pathPoint": "点 {index}",
+    "pathTime": "时间",
+    "addPoint": "添加点",
+    "removePoint": "移除点",
+    "curveX1": "曲线 x1",
+    "curveY1": "曲线 y1",
+    "curveX2": "曲线 x2",
+    "curveY2": "曲线 y2"
   },
   "stage": {
     "canvasLabel": "卡片画布",
@@ -322,8 +339,8 @@
     "dropHint": "松开以添加区块",
     "selectTool": "选择工具",
     "handTool": "抓手工具",
-    "group": "??????",
-    "ungroup": "????"
+    "group": "将选区编组",
+    "ungroup": "取消选区编组"
   },
   "layers": {
     "moveUp": "上移",
@@ -334,8 +351,11 @@
     "unlock": "解锁图层",
     "rename": "重命名图层",
     "selected": "已选择 {count} 个",
-    "group": "?????",
-    "ungroup": "??????"
+    "group": "将图层编组",
+    "ungroup": "取消图层编组",
+    "actions": "图层操作",
+    "collapseAll": "折叠所有分组",
+    "expandAll": "展开所有分组"
   },
   "projects": {
     "modalTitle": "项目",
@@ -364,7 +384,9 @@
     "categoryUtility": "实用",
     "categoryAll": "全部",
     "close": "关闭模板选择",
-    "page": "第 {page} / {total} 页"
+    "page": "第 {page} / {total} 页",
+    "previousPage": "上一页",
+    "nextPage": "下一页"
   },
   "settings": {
     "title": "设置",
@@ -550,15 +572,8 @@
     "contextMenu": {
       "label": "上下文菜单"
     },
-    "fileTree": {
-      "label": "图层"
-    },
     "morphingModal": {
       "close": "关闭弹窗"
-    },
-    "morphingTabs": {
-      "label": "标签",
-      "close": "关闭 {label}"
     },
     "pagination": {
       "label": "分页",
@@ -671,12 +686,12 @@
       "violet": "Violet",
       "iris-lt": "Iris Light"
     },
-    "imagePalette": "????????",
-    "imageHint": "???????? Dusk ? Paper ?????????????????????????",
-    "imageInput": "??????????",
-    "imageButton": "????",
-    "imageApplied": "???????? Dusk ? Paper",
-    "imageInvalid": "???????"
+    "imagePalette": "从图片提取配色",
+    "imageHint": "选择本地图片来生成 Dusk 和 Paper 的令牌。处理过程仅在浏览器中进行，图片不会上传或保存。",
+    "imageInput": "选择用于配色的图片",
+    "imageButton": "选择图片",
+    "imageApplied": "已将配色应用到 Dusk 和 Paper",
+    "imageInvalid": "无法读取该图片"
   },
   "starter": {
     "modalTitle": "从 GitHub 开始",
@@ -812,7 +827,7 @@
       "open": "在编辑器中打开",
       "count": "{count} 个模板",
       "repoSlot": "仓库卡片 {index}",
-      "by": "???{author}"
+      "by": "作者：{author}"
     },
     "cta": {
       "title": "准备好组合你的卡片了吗？",
@@ -970,11 +985,11 @@
     "statusFailed": "失败",
     "partialWarning": "部分文件失败。请查看下面的报告。",
     "prError": "文件已写入，但无法打开拉取请求：{message}",
-    "oauthConnect": "?? GitHub ??",
-    "oauthWaiting": "?? GitHub ??...",
-    "oauthConnected": "GitHub ????",
-    "oauthFailed": "GitHub ?????{message}",
-    "oauthHint": "????? OAuth ???????????????????????????"
+    "oauthConnect": "使用 GitHub 连接",
+    "oauthWaiting": "正在等待 GitHub...",
+    "oauthConnected": "GitHub 登录完成",
+    "oauthFailed": "GitHub 登录失败：{message}",
+    "oauthHint": "使用可选的 OAuth 代理服务。令牌仅保存在内存或当前标签页中，绝不会写入项目文件。"
   },
   "view": {
     "leftPanel": "左侧面板",
