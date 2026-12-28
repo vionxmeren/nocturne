@@ -33,15 +33,22 @@ function roundTime(value: number): number {
   return Math.round(Math.max(0, Math.min(120, value)) * 1000) / 1000;
 }
 
-function track(property: MotionProperty, keys: Array<{ t: number; v: number | string; ease?: Easing }>, start: number): MotionTrack {
-  return {
+function track(
+  property: MotionProperty,
+  keys: Array<{ t: number; v: number | string; ease?: Easing }>,
+  start: number,
+  loop = false,
+): MotionTrack {
+  const next: MotionTrack = {
     property,
     keys: keys.map((key) => {
-      const next: Keyframe = { t: roundTime(start + key.t), v: key.v };
-      if (key.ease) next.ease = key.ease;
-      return next;
+      const frame: Keyframe = { t: roundTime(start + key.t), v: key.v };
+      if (key.ease) frame.ease = key.ease;
+      return frame;
     }),
   };
+  if (loop) next.loop = true;
+  return next;
 }
 
 /**
@@ -117,15 +124,15 @@ export function createMotionPreset(name: MotionPresetName, timing: PresetTiming 
     case 'ring':
       return {
         tracks: [
-          track('rotate', [{ t: 0, v: 0, ease: 'linear' }, { t: d, v: 360 }], start),
-          track('scale', [{ t: 0, v: 0.96, ease: EASE_IN_OUT }, { t: d / 2, v: 1.03, ease: EASE_IN_OUT }, { t: d, v: 0.96 }], start),
+          track('rotate', [{ t: 0, v: 0, ease: 'linear' }, { t: d, v: 360 }], start, true),
+          track('scale', [{ t: 0, v: 0.96, ease: EASE_IN_OUT }, { t: d / 2, v: 1.03, ease: EASE_IN_OUT }, { t: d, v: 0.96 }], start, true),
         ],
       };
     case 'marquee':
       return {
         tracks: [
-          track('x', [{ t: 0, v: -16, ease: 'linear' }, { t: d, v: 16 }], start),
-          track('y', [{ t: 0, v: 0, ease: EASE_IN_OUT }, { t: d / 2, v: -4, ease: EASE_IN_OUT }, { t: d, v: 0 }], start),
+          track('x', [{ t: 0, v: -16, ease: 'linear' }, { t: d, v: 16 }], start, true),
+          track('y', [{ t: 0, v: 0, ease: EASE_IN_OUT }, { t: d / 2, v: -4, ease: EASE_IN_OUT }, { t: d, v: 0 }], start, true),
         ],
       };
   }

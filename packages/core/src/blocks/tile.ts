@@ -90,7 +90,8 @@ export function renderTile(layer: TileLayer, context: BlockContext): string {
     const startX = -margin - (sheenX + sheenWidth + overhang);
     const endX = layer.w + margin - (sheenX - overhang);
     const duration = Math.max(0.1, context.duration);
-    const iterations = context.loop ? 'infinite' : '1';
+    // The sheen is an ambient effect, so it loops independently of timeline.loop.
+    const iterations = 'infinite';
     context.addDef(
       `<linearGradient id="${sweepId}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.28"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>`,
     );

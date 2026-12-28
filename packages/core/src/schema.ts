@@ -38,6 +38,7 @@ export const motionTrackSchema = z
   .strictObject({
     property: propertySchema,
     keys: z.array(keyframeSchema).min(1).max(240),
+    loop: z.boolean().optional(),
   })
   .superRefine((track, ctx) => {
     let previous = -1;

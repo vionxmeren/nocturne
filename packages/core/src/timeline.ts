@@ -193,7 +193,9 @@ function compileTrack(
     return `  ${formatPercent((frame.t / duration) * 100)} { ${declarations.join('; ')}; }`;
   });
   const keyframesCss = `@keyframes ${animationName} {\n${blocks.join('\n')}\n}`;
-  const iterations = loop ? 'infinite' : '1';
+  // A track can opt into continuous looping (ambient presets) even when the
+  // card timeline loop is off; otherwise timeline.loop controls repetition.
+  const iterations = loop || track.loop === true ? 'infinite' : '1';
   const origin =
     property === 'scale' || property === 'rotate'
       ? options.width !== undefined && options.height !== undefined

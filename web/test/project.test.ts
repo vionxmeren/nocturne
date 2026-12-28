@@ -152,6 +152,34 @@ describe('projects and templates', () => {
     expect(backup.cards[0]!.export).toEqual({ fonts: 'system', themePair: true });
   });
 
+  it('preserves optional track loop flags through sanitize and backups', () => {
+    const project = createBlankProject('Loop flags');
+    const card = project.cards[0]!;
+    card.layers = [
+      {
+        id: 'badge',
+        type: 'badge',
+        x: 20,
+        y: 20,
+        w: 120,
+        h: 28,
+        props: { label: 'Ring' },
+        motion: {
+          tracks: [
+            { property: 'rotate', keys: [{ t: 0, v: 0, ease: 'linear' }, { t: 1, v: 360 }], loop: true },
+            { property: 'opacity', keys: [{ t: 0, v: 0 }, { t: 0.5, v: 1 }] },
+          ],
+        },
+      },
+    ];
+    const cleaned = sanitizeProject(JSON.parse(JSON.stringify(project)))!;
+    const tracks = cleaned.cards[0]!.layers[0]!.motion!.tracks;
+    expect(tracks.find((track) => track.property === 'rotate')?.loop).toBe(true);
+    expect(tracks.find((track) => track.property === 'opacity')?.loop).toBeUndefined();
+    const backup = parseProjectBackup(JSON.parse(buildBackup(cleaned)))!;
+    expect(backup.cards[0]!.layers[0]!.motion!.tracks.find((track) => track.property === 'rotate')?.loop).toBe(true);
+  });
+
   it('reports write failures when storage throws', () => {
     const broken = {
       getItem: () => null,
