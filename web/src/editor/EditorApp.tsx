@@ -1,4 +1,4 @@
-import { Layers, Play, Plus, SlidersHorizontal, X } from '@keyline-icons/react';
+import { Layers, Minimize, Play, Plus, SlidersHorizontal, X } from '@keyline-icons/react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Dock, DockItem } from '@/components/ui/dock';
@@ -29,6 +29,7 @@ import { TopBar } from './components/TopBar';
 function DesktopWorkspace() {
   const leftOpen = useEditorStore((state) => state.leftOpen);
   const rightOpen = useEditorStore((state) => state.rightOpen);
+  const focusMode = useEditorStore((state) => state.focusMode);
   const setLeftOpen = useEditorStore((state) => state.setLeftOpen);
 
   return (
@@ -36,6 +37,7 @@ function DesktopWorkspace() {
       <AnimatedSidebarProvider
         open={leftOpen}
         onOpenChange={setLeftOpen}
+        keyboardShortcut={false}
         style={{ '--sidebar-width': '288px' } as CSSProperties}
         className="h-full min-h-0 min-w-0 flex-1"
       >
@@ -54,7 +56,7 @@ function DesktopWorkspace() {
           <div className="flex min-h-0 flex-1">
             <CanvasStage />
           </div>
-          <TimelineDock />
+          {focusMode ? null : <TimelineDock />}
         </main>
         {rightOpen ? (
           <div className="hidden h-full w-[var(--right-panel-width)] shrink-0 lg:block">
@@ -134,6 +136,7 @@ function TabletWorkspace() {
   const { t } = useI18n();
   const leftOpen = useEditorStore((state) => state.leftOpen);
   const rightOpen = useEditorStore((state) => state.rightOpen);
+  const focusMode = useEditorStore((state) => state.focusMode);
   const setLeftOpen = useEditorStore((state) => state.setLeftOpen);
   const setRightOpen = useEditorStore((state) => state.setRightOpen);
 
@@ -144,7 +147,7 @@ function TabletWorkspace() {
           <CanvasStage />
         </main>
       </div>
-      <TimelineDock />
+      {focusMode ? null : <TimelineDock />}
       <TabletDrawer side="left" open={leftOpen} title={t('left.tabsLabel')} onClose={() => setLeftOpen(false)}>
         <LeftPanel />
       </TabletDrawer>
@@ -220,6 +223,7 @@ function BottomSheet({
 function PhoneWorkspace() {
   const { t } = useI18n();
   const activePanel = useEditorStore((state) => state.activeMobilePanel);
+  const focusMode = useEditorStore((state) => state.focusMode);
   const setActivePanel = useEditorStore((state) => state.setActiveMobilePanel);
 
   const tabs: Array<{ id: Exclude<MobilePanel, null>; label: string; icon: ReactNode }> = [
@@ -244,20 +248,22 @@ function PhoneWorkspace() {
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
         <CanvasStage />
       </main>
-      <div className="relative z-30 flex h-16 shrink-0 items-center justify-center border-t border-border bg-card/95 px-3 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-        <Dock size={44} className="border-border bg-card/90 shadow-none">
-          {tabs.map((tab) => (
-            <DockItem
-              key={tab.id}
-              active={activePanel === tab.id}
-              onClick={() => toggle(tab.id)}
-              aria-label={tab.label}
-            >
-              {tab.icon}
-            </DockItem>
-          ))}
-        </Dock>
-      </div>
+      {focusMode ? null : (
+        <div className="relative z-30 flex h-16 shrink-0 items-center justify-center border-t border-border bg-card/95 px-3 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+          <Dock size={44} className="border-border bg-card/90 shadow-none">
+            {tabs.map((tab) => (
+              <DockItem
+                key={tab.id}
+                active={activePanel === tab.id}
+                onClick={() => toggle(tab.id)}
+                aria-label={tab.label}
+              >
+                {tab.icon}
+              </DockItem>
+            ))}
+          </Dock>
+        </div>
+      )}
       <BottomSheet
         open={activePanel !== null}
         title={activePanel ? titles[activePanel] : ''}
@@ -280,11 +286,35 @@ function PhoneWorkspace() {
   );
 }
 
+/** Floating way out of focus mode, reachable by pointer, touch and keyboard. */
+function FocusExit() {
+  const { t } = useI18n();
+  const setFocusMode = useEditorStore((state) => state.setFocusMode);
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4 pb-[env(safe-area-inset-bottom)]">
+      <button
+        type="button"
+        data-testid="focus-exit"
+        onClick={() => {
+          setFocusMode(false);
+          playSound('expand');
+        }}
+        className="pointer-events-auto inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-primary/45 bg-card/95 px-4 text-xs font-medium text-foreground shadow-2xl backdrop-blur outline-none transition-colors hover:border-primary hover:bg-card focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-12"
+      >
+        <Minimize className="size-4 text-primary" aria-hidden="true" />
+        <span>{t('focus.exit')}</span>
+        <kbd className="n-mono rounded border border-border bg-background px-1.5 py-0.5 text-[10px] text-muted-foreground">F</kbd>
+      </button>
+    </div>
+  );
+}
+
 function EditorShell() {
   const { t } = useI18n();
   useEditorShortcuts();
   const breakpoint = useBreakpoint();
   const saveStatus = useEditorStore((state) => state.saveStatus);
+  const focusMode = useEditorStore((state) => state.focusMode);
   const quotaWarnedRef = useRef(false);
   const previousRef = useRef<Breakpoint | null>(null);
 
@@ -353,6 +383,7 @@ function EditorShell() {
     if (previousRef.current === breakpoint) return;
     previousRef.current = breakpoint;
     const state = useEditorStore.getState();
+    if (state.focusMode) state.setFocusMode(false);
     state.setActiveMobilePanel(null);
     if (breakpoint === 'desktop') {
       state.setLeftOpen(true);
@@ -375,6 +406,7 @@ function EditorShell() {
       {breakpoint === 'desktop' ? <DesktopWorkspace /> : null}
       {breakpoint === 'tablet' ? <TabletWorkspace /> : null}
       {breakpoint === 'phone' ? <PhoneWorkspace /> : null}
+      {focusMode ? <FocusExit /> : null}
       <CommandPaletteLayer />
       <Dialogs />
       <Toaster position="bottom-right" offset={24} mobileOffset={{ bottom: 84, right: 12 }} closeButton />

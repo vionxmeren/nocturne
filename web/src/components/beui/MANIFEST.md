@@ -16,6 +16,7 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 10. Landing motion files keep their built-in `useReducedMotion` paths. `wave-reveal.tsx` is used with `distortion={0}` on the landing gallery so the SVG displacement filter is never applied to animated previews.
 11. The unused `alert` component, its `ui/alert.tsx` wrapper, its `beui.alert` catalog key and its UI kit test case were dropped after B8. No runtime code imported it.
 12. `wave-reveal.tsx` takes optional `clipSelector` and `sourcePoint` props. `clipSelector` clips the reveal layer and wave effect to the matching screen elements and turns off the screen pull, so the landing gallery wave stays inside its preview cards. `sourcePoint` starts the wave from pointer client coordinates, with `sourceRef` as the keyboard or control-box fallback.
+13. `animated-sidebar.tsx` takes an optional `keyboardShortcut` prop (default `true`). Its built-in Ctrl/Cmd+B listener now skips alt or shift chords, already handled events and text fields. The editor passes `keyboardShortcut={false}` because `web/src/editor/useEditorShortcuts.ts` owns Ctrl/Cmd+B and Ctrl/Cmd+Alt+B for desktop, tablet and phone and respects modals, menus and gestures.
 
 ## Component mapping
 

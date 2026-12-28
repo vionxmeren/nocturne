@@ -52,7 +52,7 @@
     "command": "Command palette",
     "export": "Export",
     "publish": "Publish",
-    "more": "Project menu",
+    "more": "More",
     "projects": "Projects",
     "newProject": "New project",
     "newStarter": "From starter profile",
@@ -67,7 +67,14 @@
     "shortcuts": "Keyboard shortcuts",
     "settings": "Settings",
     "themeStudio": "Theme studio",
-    "remix": "Remix style"
+    "remix": "Remix style",
+    "view": "View",
+    "loop": "Loop",
+    "undoNothing": "Nothing to undo",
+    "redoNothing": "Nothing to redo",
+    "zoomLevel": "Zoom level",
+    "zoomPresets": "Zoom presets",
+    "region": "Editor command bar"
   },
   "status": {
     "saving": "Saving…",
@@ -109,7 +116,11 @@
     "templateStatsPanel": "Stats panel",
     "templateAscii": "ASCII portrait",
     "templateLanguages": "Language mix",
-    "templateBlank": "Blank card"
+    "templateBlank": "Blank card",
+    "cardsCollapse": "Collapse cards",
+    "cardsExpand": "Expand cards",
+    "cardsHint": "Drag the handle to reorder. Press Alt with the arrow keys to move the focused card.",
+    "cardMoved": "Moved {name} to position {position}"
   },
   "blocks": {
     "text": "Text",
@@ -392,7 +403,16 @@
     "save": "Projects save automatically",
     "help": "Show this sheet",
     "pan": "Hold Space and drag to pan",
-    "paste": "Paste"
+    "paste": "Paste",
+    "groupView": "View and preview",
+    "replay": "Replay card",
+    "loop": "Toggle card loop",
+    "themeToggle": "Switch Dusk or Paper preview",
+    "focus": "Toggle focus mode",
+    "leftPanel": "Toggle left panel",
+    "rightPanel": "Toggle right panel",
+    "export": "Open export dialog",
+    "publish": "Open publish dialog"
   },
   "context": {
     "menuLabel": "Layer actions",
@@ -480,7 +500,16 @@
     "distributeY": "Distribute vertically",
     "startGithub": "Start a project from GitHub",
     "openTheme": "Open theme studio",
-    "remixProject": "Remix project style"
+    "remixProject": "Remix project style",
+    "toggleFocus": "Toggle focus mode",
+    "toggleLoop": "Toggle card loop",
+    "toggleLeftPanel": "Toggle left panel",
+    "toggleRightPanel": "Toggle right panel",
+    "resetPanels": "Reset panels",
+    "openExport": "Open export dialog",
+    "openPublish": "Open publish dialog",
+    "toggleTheme": "Switch preview theme",
+    "groupShare": "Share and publish"
   },
   "beui": {
     "tabs": {
@@ -946,5 +975,14 @@
     "oauthConnected": "GitHub sign-in complete",
     "oauthFailed": "GitHub sign-in failed: {message}",
     "oauthHint": "Uses the optional OAuth broker. The token is kept in memory or this tab only; it is never stored in project files."
+  },
+  "view": {
+    "leftPanel": "Left panel",
+    "rightPanel": "Right panel",
+    "focusMode": "Focus mode",
+    "resetPanels": "Reset panels"
+  },
+  "focus": {
+    "exit": "Exit focus mode"
   }
 }

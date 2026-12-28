@@ -40,8 +40,9 @@ describe('editor shell', () => {
     setViewportWidth(800);
     render(<EditorApp />);
     expect(screen.getByTestId('editor-root')).toHaveAttribute('data-breakpoint', 'tablet');
-    const leftToggle = screen.getByRole('button', { name: 'Editor panels' });
-    fireEvent.click(leftToggle);
+    // Panels now live in the View menu instead of the toolbar edge.
+    fireEvent.click(screen.getByTestId('view-menu-trigger'));
+    fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: /Left panel/ }));
     const drawer = await screen.findByTestId('tablet-drawer-left');
     expect(drawer).toBeInTheDocument();
     expect(useEditorStore.getState().leftOpen).toBe(true);

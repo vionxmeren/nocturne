@@ -181,6 +181,13 @@
     min-height: 44px;
     min-width: 44px;
   }
+
+  /* Touch menus keep 44px rows, including the toolbar View and More menus. */
+  [role='menuitem'],
+  [role='menuitemcheckbox'],
+  [role='menuitemradio'] {
+    min-height: 44px;
+  }
 }
 
 .n-mono {

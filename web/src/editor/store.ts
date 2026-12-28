@@ -120,6 +120,9 @@ export interface EditorState {
   leftOpen: boolean;
   rightOpen: boolean;
   timelineOpen: boolean;
+  /** UI-only focus mode hides panels and timeline; it is never persisted to a project. */
+  focusMode: boolean;
+  focusRestore: { leftOpen: boolean; rightOpen: boolean; timelineOpen: boolean; activeMobilePanel: MobilePanel } | null;
   editingLayerId: string | null;
   activeMobilePanel: MobilePanel;
   modal: EditorModal;
@@ -220,6 +223,9 @@ export interface EditorState {
   setLeftOpen: (open: boolean) => void;
   setRightOpen: (open: boolean) => void;
   setTimelineOpen: (open: boolean) => void;
+  setFocusMode: (enabled: boolean) => void;
+  toggleFocusMode: () => void;
+  resetPanels: () => void;
   setEditingLayerId: (id: string | null) => void;
   setActiveMobilePanel: (panel: MobilePanel) => void;
   setModal: (modal: EditorModal) => void;
@@ -450,6 +456,8 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     leftOpen: true,
     rightOpen: true,
     timelineOpen: true,
+    focusMode: false,
+    focusRestore: null,
     editingLayerId: null,
     activeMobilePanel: null,
     modal: null,
@@ -2039,6 +2047,56 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       set({ timelineOpen: open });
     },
 
+    setFocusMode(enabled) {
+      const state = get();
+      if (enabled === state.focusMode) return;
+      if (enabled) {
+        set({
+          focusMode: true,
+          focusRestore: {
+            leftOpen: state.leftOpen,
+            rightOpen: state.rightOpen,
+            timelineOpen: state.timelineOpen,
+            activeMobilePanel: state.activeMobilePanel,
+          },
+          leftOpen: false,
+          rightOpen: false,
+          timelineOpen: false,
+          activeMobilePanel: null,
+        });
+        return;
+      }
+      const restore = state.focusRestore ?? {
+        leftOpen: true,
+        rightOpen: true,
+        timelineOpen: true,
+        activeMobilePanel: null as MobilePanel,
+      };
+      set({
+        focusMode: false,
+        focusRestore: null,
+        leftOpen: restore.leftOpen,
+        rightOpen: restore.rightOpen,
+        timelineOpen: restore.timelineOpen,
+        activeMobilePanel: restore.activeMobilePanel,
+      });
+    },
+
+    toggleFocusMode() {
+      get().setFocusMode(!get().focusMode);
+    },
+
+    resetPanels() {
+      set({
+        focusMode: false,
+        focusRestore: null,
+        leftOpen: true,
+        rightOpen: true,
+        timelineOpen: true,
+        activeMobilePanel: null,
+      });
+    },
+
     setEditingLayerId(id) {
       set({ editingLayerId: id });
     },
@@ -2174,6 +2232,8 @@ export function resetEditorForTests(): void {
     leftOpen: true,
     rightOpen: true,
     timelineOpen: true,
+    focusMode: false,
+    focusRestore: null,
     editingLayerId: null,
     activeMobilePanel: null,
     modal: null,

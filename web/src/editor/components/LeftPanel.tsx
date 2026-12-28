@@ -38,6 +38,7 @@ import { showUndoToast } from '../feedback';
 import { LAYER_TYPES, isDescendant, layerSummary, layersTopDown, rootLayers } from '../layerDefaults';
 import { TEMPLATE_META, projectData, projectThemeConfig, templateById } from '../project';
 import { activeCardOf, activeProjectOf, useEditorStore } from '../store';
+import { CardsSection } from './CardsPanel';
 import { CardFilmstrip } from './Filmstrip';
 import { TemplateThumb } from './TemplateThumb';
 
@@ -289,6 +290,7 @@ export function LayersPanel() {
 
   return (
     <div className="flex min-h-0 flex-col">
+      <CardsSection />
       <div className="flex flex-col gap-2 p-3">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs text-muted-foreground">{t('left.layersHint')}</span>

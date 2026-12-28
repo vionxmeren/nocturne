@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { playSound } from '@/lib/sound';
 import { detectLocale, readStoredLocale, translate } from '@/i18n/catalog';
 import { showToast, showUndoToast } from './feedback';
-import { isGestureActive, useEditorStore } from './store';
+import { toggleLeftPanel, toggleRightPanel } from './components/toolbar/panelToggles';
+import { activeCardOf, isGestureActive, useEditorStore } from './store';
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -22,11 +23,13 @@ export function useEditorShortcuts(): void {
       translate(readStoredLocale() ?? detectLocale(), key, values);
 
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.key === 'Process') return;
       const state = useEditorStore.getState();
       const key = event.key;
       const lower = key.toLowerCase();
       const mod = event.metaKey || event.ctrlKey;
       const editable = isEditableTarget(event.target);
+      const inOverlay = event.target instanceof Element && event.target.closest('[role="menu"], [role="dialog"], [role="listbox"]') !== null;
 
       if (key === 'Escape') {
         if (editable) return;
@@ -41,10 +44,71 @@ export function useEditorShortcuts(): void {
         }
         if (state.selectedLayerIds.length > 0) state.clearSelection();
         else if (state.handTool) state.setHandTool(false);
+        else if (state.focusMode) state.setFocusMode(false);
         return;
       }
 
-      if (state.modal || state.commandOpen || editable || isGestureActive()) return;
+      if (state.modal || state.commandOpen || editable || isGestureActive() || inOverlay) return;
+
+      const toggleLoop = () => {
+        const next = !(activeCardOf(state).timeline?.loop ?? false);
+        state.updateCardSettings({ timeline: { loop: next } });
+        playSound(next ? 'toggleOn' : 'toggleOff');
+      };
+      const toggleTheme = () => {
+        state.setPreviewTheme(state.previewTheme === 'dusk' ? 'paper' : 'dusk');
+        playSound('toggleOn');
+      };
+      const toggleFocus = () => {
+        state.toggleFocusMode();
+        playSound(state.focusMode ? 'expand' : 'collapse');
+      };
+
+      if (mod && event.altKey && event.code === 'KeyB') {
+        event.preventDefault();
+        toggleRightPanel();
+        return;
+      }
+      if (mod && !event.altKey && event.code === 'KeyB') {
+        event.preventDefault();
+        toggleLeftPanel();
+        return;
+      }
+      if (mod && event.shiftKey && event.code === 'KeyE') {
+        event.preventDefault();
+        state.setModal('export');
+        playSound('open');
+        return;
+      }
+      if (mod && event.shiftKey && event.code === 'KeyP') {
+        event.preventDefault();
+        state.setModal('publish');
+        playSound('open');
+        return;
+      }
+      if (!mod && !event.altKey && !event.repeat && !event.shiftKey) {
+        if (lower === 'r') {
+          event.preventDefault();
+          state.replayCard();
+          playSound('play');
+          return;
+        }
+        if (lower === 'l') {
+          event.preventDefault();
+          toggleLoop();
+          return;
+        }
+        if (lower === 't') {
+          event.preventDefault();
+          toggleTheme();
+          return;
+        }
+        if (lower === 'f') {
+          event.preventDefault();
+          toggleFocus();
+          return;
+        }
+      }
 
       if (mod && lower === 'z') {
         event.preventDefault();

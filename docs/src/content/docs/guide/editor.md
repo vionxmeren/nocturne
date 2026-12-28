@@ -6,15 +6,15 @@ The editor is a three-pane studio with a timeline dock. It runs as a client-only
 
 ## Studio layout
 
-- **Top bar:** project menu, card chips, undo and redo, replay, Dusk and Paper preview, zoom, save status, sound, command palette, export and publish.
-- **Left panel:** Blocks, Layers and Templates. On tablet it becomes a drawer; on phone a bottom sheet.
+- **Command bar:** one responsive row with the project switcher, View menu and zoom percentage, Dusk and Paper preview pill, undo and redo, replay and loop, command palette, save status, Export and Publish, and More. Fine-pointer desktop uses a compact 48 px bar with 32 px controls. Tablet and phone use a 56 px bar with 44 px touch targets. On phone the bar keeps the project switcher, undo and redo, a save status dot, Publish and More; Export and View live in More.
+- **Left panel:** Blocks, Layers and Templates. The Layers tab starts with a collapsible Cards section above the layer tree and filmstrip. On tablet it becomes a drawer; on phone a bottom sheet.
 - **Stage:** the live card SVG with drag, resize, rotate, snap guides, marquee selection, inline text editing and zoom controls.
 - **Inspector:** layout, content, style, data binding and card settings for the selected layer or card.
 - **Timeline dock:** transport, ruler, layer tracks and keyframes. Collapse it from its header or drag its top edge to resize.
 
 ## Opening a project
 
-The first visit starts with a ready starter profile. Use the project menu to create a blank project, open the template picker, or open **From starter profile** for the three-step GitHub flow.
+The first visit starts with a ready starter profile. Use the project menu to create a blank project, open the template picker, or open **From starter profile** for the three-step GitHub flow. The project menu also keeps Theme studio, Remix style, Export and Publish entries, backup as `.nocturne.json`, import, language and settings. Keyboard shortcuts now live in the More menu.
 
 Deep links also work:
 
@@ -35,15 +35,24 @@ Double-click a text-bearing layer to edit its main text on the canvas. Press Esc
 
 ### Cards and projects
 
-A project holds an ordered set of cards that share one theme, GitHub snapshot and asset map. Use the top-bar chips or the filmstrip to switch cards, and the Layers tab to reorder, duplicate or delete them.
+A project holds an ordered set of cards that share one theme, GitHub snapshot and asset map. The Layers tab starts with a collapsible **Cards** section above the layer tree. Its header shows the card count and an add card button. Click a row to switch cards, drag its handle to reorder, or focus a row and press Alt with Arrow Up or Down. The active row scrolls into view when you switch cards from the command palette, filmstrip, template or add card. The filmstrip at the bottom of the Layers tab keeps thumbnails, rename, duplicate and delete. Cards remain reachable in the tablet drawer and the phone Layers sheet.
+
+## Command bar menus
+
+- **View menu:** Left panel, Right panel, Focus mode, Fit to screen, Zoom to selection and Reset panels. On phone the same items sit in the View section of More.
+- **Focus mode:** hides the left and right panels and the timeline, and hides the bottom dock on phone. Exit with the floating **Exit focus mode** button, `F`, or `Escape`, and the previous panel and timeline state returns.
+- **Zoom:** the percentage button opens a popover with minus and plus buttons, a slider, 50, 100, 200 and 400 percent presets, Fit and Zoom to selection.
+- **Theme preview:** the Dusk and Paper segmented pill switches the preview. It shows labels at wide desktop widths, icons only when tighter, and lives in More on tablet and phone.
+- **Save status:** a colored dot and label before Export and Publish, announced through a live region. On phone it is a dot with an accessible label. Hovering shows the snapshot details.
+- **More menu:** Interface sound, Keyboard shortcuts and every control the current width moved out of the bar. Tablet adds the theme radios, Replay, Loop and Command palette. Phone adds Export, the View items, the theme radios, Replay, Loop and Command palette.
 
 ## Export, share and publish
 
-The top-bar **Export** button opens the Cards, Project and Share tabs for SVG, PNG, README snippet, bundle and share-link downloads. The **Publish** button opens the GitHub publish dialog. Both are described in [Publish and share](publish/).
+The **Export** button in the command bar (inside More on phone) opens the Cards, Project and Share tabs for SVG, PNG, README snippet, bundle and share-link downloads. The **Publish** button opens the GitHub publish dialog. Both are described in [Publish and share](publish/).
 
 ## Playback and static preview
 
-Play, pause, stop and replay from the top bar or the timeline dock. Scrubbing the ruler moves the same compiled CSS animations and count-up frames that the exported SVG uses. Turn on **Static** to freeze the final layout. When the system asks for reduced motion, the editor pauses on the final frame and exported SVG files skip animation through a media query.
+Play, pause and stop from the timeline dock, and use Replay and Loop from the command bar or the dock. The Loop toggle mirrors the active card's timeline loop switch. Scrubbing the ruler moves the same compiled CSS animations and count-up frames that the exported SVG uses. Turn on **Static** to freeze the final layout. When the system asks for reduced motion, the editor pauses on the final frame and exported SVG files skip animation through a media query.
 
 ## Keyboard shortcuts
 
@@ -51,12 +60,22 @@ Play, pause, stop and replay from the top bar or the timeline dock. Scrubbing th
 | --- | --- |
 | Command palette | Ctrl or Cmd + K |
 | Undo and redo | Ctrl or Cmd + Z, Shift + Z |
+| Replay card | R |
+| Toggle card loop | L |
+| Switch Dusk or Paper preview | T |
+| Toggle focus mode | F |
+| Toggle left panel | Ctrl or Cmd + B |
+| Toggle right panel | Ctrl or Cmd + Alt + B |
+| Open export dialog | Ctrl or Cmd + Shift + E |
+| Open publish dialog | Ctrl or Cmd + Shift + P |
 | Duplicate layers | Ctrl or Cmd + D |
 | Copy, paste, select all | Ctrl or Cmd + C, V, A |
 | Reorder layers | Ctrl or Cmd + ] and [ |
 | Fit stage | Shift + 1 |
 | Zoom | Ctrl or Cmd + plus and minus |
 | Shortcut sheet | ? |
+
+Single letter shortcuts are ignored while you type in a text field, while a menu or dialog is open, and while the command palette or a drag gesture is active.
 
 ## Community gallery
 
