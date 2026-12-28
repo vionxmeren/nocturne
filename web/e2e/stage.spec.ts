@@ -35,6 +35,39 @@ async function stagePoint(page: Page, needle: string): Promise<{ x: number; y: n
   }, needle);
 }
 
+const SETTLED_TRANSFORM = /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/;
+
+/** Waits for an animated container to reach its rest transform. */
+async function waitForTransformSettled(target: Locator, label: string): Promise<void> {
+  await expect
+    .poll(async () => target.evaluate((el) => getComputedStyle(el).transform), {
+      message: `${label} transform settles`,
+      timeout: 5000,
+    })
+    .toMatch(SETTLED_TRANSFORM);
+}
+
+/**
+ * beUI dropdown panels open with a 0.94 to 1 scale over about 200 ms, and
+ * getBoundingClientRect includes that transform. Poll until the panel is at its
+ * rest transform and every row reaches its full layout height before measuring.
+ */
+async function waitForMenuSettled(menu: Locator, label: string): Promise<void> {
+  await expect
+    .poll(
+      async () =>
+        menu.evaluate((el) => {
+          const transform = getComputedStyle(el).transform;
+          const identity = transform === 'none' || transform === 'matrix(1, 0, 0, 1, 0, 0)';
+          const items = Array.from(el.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+          const minHeight = items.length > 0 ? Math.min(...items.map((item) => item.getBoundingClientRect().height)) : 0;
+          return { settled: identity && minHeight >= 44, transform, minHeight: Math.round(minHeight * 100) / 100 };
+        }),
+      { message: `${label} opening animation settles`, timeout: 5000 },
+    )
+    .toMatchObject({ settled: true });
+}
+
 test.describe('canvas stage', () => {
   test('stage chrome exposes labelled toolbars, real HUD buttons and a transient fine-pointer hint', async ({ page }, testInfo) => {
     const mode = projectName(testInfo);
@@ -170,7 +203,8 @@ test.describe('canvas stage', () => {
     await page.keyboard.press('Control+a');
     const toolbar = page.getByTestId('selection-toolbar');
     await expect(toolbar).toBeVisible();
-    await page.waitForTimeout(400);
+    await expect(toolbar).not.toHaveAttribute('data-placement', 'pending');
+    await waitForTransformSettled(toolbar, 'selection toolbar');
     const stage = await boxOf(page.getByTestId('stage-viewport'));
 
     const checkInside = async (label: string) => {
@@ -208,17 +242,28 @@ test.describe('canvas stage', () => {
       for (const name of ['Bring forward', 'Send backward', 'Align', 'Distribute']) {
         await expect(menu.getByRole('menuitem', { name, exact: true })).toBeVisible();
       }
+      // Wait out the beUI opening scale before reading rendered geometry.
+      await waitForMenuSettled(menu, 'Arrange menu');
       const menuBox = await boxOf(menu);
       expect(menuBox.y).toBeGreaterThanOrEqual(stage.y + 7);
       expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(stage.y + stage.height - 7);
       expect(overlapArea(menuBox, await boxOf(page.getByTestId('zoom-hud'))), 'arrange menu overlaps HUD').toBe(0);
       for (const item of await menu.getByRole('menuitem').all()) {
-        expect((await boxOf(item)).height, 'arrange row height').toBeGreaterThanOrEqual(44);
+        const box = await boxOf(item);
+        expect(box.height, 'arrange row height').toBeGreaterThanOrEqual(44);
+        expect(box.width, 'arrange row width').toBeGreaterThanOrEqual(44);
       }
       await screenshot(page, testInfo, 'stage-arrange-menu');
       await menu.getByRole('menuitem', { name: 'Align', exact: true }).click();
       const alignLeft = page.getByRole('menuitem', { name: 'Align left', exact: true });
       await expect(alignLeft).toBeVisible();
+      const alignMenu = page.locator('[role="menu"]').filter({ has: alignLeft });
+      await waitForMenuSettled(alignMenu, 'Align submenu');
+      for (const item of await alignMenu.getByRole('menuitem').all()) {
+        const box = await boxOf(item);
+        expect(box.height, 'align submenu row height').toBeGreaterThanOrEqual(44);
+        expect(box.width, 'align submenu row width').toBeGreaterThanOrEqual(44);
+      }
       await alignLeft.click();
       await expect(page.getByRole('menu')).toHaveCount(0);
     }
@@ -241,7 +286,7 @@ test.describe('canvas stage', () => {
     expect(point, 'quote layer point').not.toBeNull();
     await page.mouse.click(point!.x, point!.y);
     await expect(toolbar).toBeVisible();
-    await page.waitForTimeout(400);
+    await waitForTransformSettled(toolbar, 'single selection toolbar');
     await checkInside('single');
   });
 
@@ -253,7 +298,8 @@ test.describe('canvas stage', () => {
       await page.mouse.click(point!.x, point!.y, { button: 'right' });
       const menu = page.getByRole('menu');
       await expect(menu).toBeVisible();
-      await page.waitForTimeout(350);
+      await expect(menu).toHaveAttribute('data-morph-ready', 'true');
+      await waitForTransformSettled(menu, 'context menu');
       const portal = page.locator('[data-context-menu-portal]');
       const portalBox = await boxOf(portal);
       const stageBox = await boxOf(page.getByTestId('stage-viewport'));
@@ -393,6 +439,11 @@ test.describe('canvas stage', () => {
     await editor.press('Escape');
     await expect(editor).toHaveCount(0);
     await expect(page.getByTestId('card-svg')).toContainText('Edited on the stage');
+    // Edits persist through a 200 ms debounce. Save synchronously with Ctrl+S
+    // and wait for the saved status before resizing and reloading, otherwise
+    // the reload can beat the pending timer and load the old text.
+    await page.keyboard.press('Control+s');
+    await expect(page.getByTestId('save-status')).toHaveAttribute('data-status', 'saved');
 
     if (projectName(testInfo) === 'phone') {
       await page.setViewportSize({ width: 320, height: 640 });
