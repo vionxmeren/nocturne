@@ -22,10 +22,14 @@ export interface SwitchProps {
   label?: string;
   /** Accessible name when there is no visible `label`. */
   ariaLabel?: string;
+  /** Mixed state for a group of values that disagree. Announced as mixed. */
+  indeterminate?: boolean;
   /** Play a rising blip on, a falling one off. Off by default; a `SoundProvider` can mute it app-wide. */
   sound?: boolean;
   /** Classes merged onto the root element. */
   className?: string;
+  /** Classes merged onto the switch button for local sizing. */
+  controlClassName?: string;
 }
 
 export function Switch({
@@ -34,8 +38,10 @@ export function Switch({
   disabled,
   label,
   ariaLabel,
+  indeterminate = false,
   sound = false,
   className,
+  controlClassName,
 }: SwitchProps) {
   const id = useId();
   const playOn = useSound(toggleOnSound, { enabled: sound });
@@ -65,7 +71,7 @@ export function Switch({
           id={id}
           type="button"
           role="switch"
-          aria-checked={checked}
+          aria-checked={indeterminate ? "mixed" : checked}
           aria-label={ariaLabel}
           disabled={disabled}
           onClick={() => {
@@ -78,12 +84,17 @@ export function Switch({
           onPointerUp={() => setIsPressed(false)}
           onPointerLeave={() => setIsPressed(false)}
           initial={false}
-          data-state={checked ? "checked" : "unchecked"}
+          data-state={indeterminate ? "indeterminate" : checked ? "checked" : "unchecked"}
           className={cn(
             "group peer inline-flex h-7 w-12 shrink-0 cursor-pointer items-center px-1 rounded-full outline-none transition-colors duration-200",
             "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             "disabled:cursor-not-allowed disabled:opacity-60",
-            checked ? "justify-end bg-primary" : "justify-start bg-muted-foreground/60",
+            indeterminate
+              ? "justify-center bg-muted-foreground/40"
+              : checked
+                ? "justify-end bg-primary"
+                : "justify-start bg-muted-foreground/60",
+            controlClassName,
           )}
         >
           <motion.div

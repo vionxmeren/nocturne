@@ -346,10 +346,22 @@ export function Select({
 export interface SelectTriggerProps {
   /** Classes merged onto the trigger button. */
   className?: string;
+  /** Resting corner radius. Default: 20 (pill) */
+  radius?: number;
+  /** Accessible name when no visible label names the trigger. */
+  "aria-label"?: string;
+  /** Id of the visible label naming the trigger. */
+  "aria-labelledby"?: string;
   children: ReactNode;
 }
 
-export function SelectTrigger({ className, children }: SelectTriggerProps) {
+export function SelectTrigger({
+  className,
+  children,
+  radius = TRIGGER_RADIUS,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+}: SelectTriggerProps) {
   const ctx = useSelectContext("SelectTrigger");
   const isTop = ctx.placement === "top";
   // The edge facing the panel flattens while the panel is attached to it and
@@ -358,17 +370,26 @@ export function SelectTrigger({ className, children }: SelectTriggerProps) {
   const nearRadius = useTransform(
     ctx.progress,
     [0, 0.2, 0.4, 1],
-    [TRIGGER_RADIUS, 0, 0, TRIGGER_RADIUS],
+    [radius, 0, 0, radius],
   );
   const rotate = useTransform(ctx.progress, (p) =>
     ctx.reduce ? (ctx.open ? 180 : 0) : Math.min(1, Math.max(0, p)) * 180,
   );
+  // Keep the visible value inside the accessible name so label-in-name holds.
+  const selectedLabel = ctx.labelFor(ctx.value);
+  const resolvedAriaLabel = ariaLabel
+    ? selectedLabel && !ariaLabel.includes(selectedLabel)
+      ? `${ariaLabel}: ${selectedLabel}`
+      : ariaLabel
+    : undefined;
   return (
     <motion.button
       ref={ctx.triggerRef}
       type="button"
       id={ctx.triggerId}
       disabled={ctx.disabled}
+      aria-label={resolvedAriaLabel}
+      aria-labelledby={ariaLabelledBy}
       aria-haspopup="listbox"
       aria-expanded={ctx.open}
       aria-controls={ctx.listId}
@@ -384,10 +405,10 @@ export function SelectTrigger({ className, children }: SelectTriggerProps) {
         }
       }}
       style={{
-        borderTopLeftRadius: ctx.reduce || !isTop ? TRIGGER_RADIUS : nearRadius,
-        borderTopRightRadius: ctx.reduce || !isTop ? TRIGGER_RADIUS : nearRadius,
-        borderBottomLeftRadius: ctx.reduce || isTop ? TRIGGER_RADIUS : nearRadius,
-        borderBottomRightRadius: ctx.reduce || isTop ? TRIGGER_RADIUS : nearRadius,
+        borderTopLeftRadius: ctx.reduce || !isTop ? radius : nearRadius,
+        borderTopRightRadius: ctx.reduce || !isTop ? radius : nearRadius,
+        borderBottomLeftRadius: ctx.reduce || isTop ? radius : nearRadius,
+        borderBottomRightRadius: ctx.reduce || isTop ? radius : nearRadius,
       }}
       className={cn(
         "relative z-10 flex h-10 w-full items-center justify-between gap-2 border border-border bg-background px-4 text-sm text-foreground outline-none transition-colors",

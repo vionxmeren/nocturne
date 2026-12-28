@@ -164,8 +164,6 @@
   },
   "inspector": {
     "title": "检查器",
-    "noSelection": "在画布或图层面板中选择一个图层进行编辑。",
-    "multiSelection": "已选择 {count} 个图层。布局修改会应用到所有选中图层。",
     "layout": "布局",
     "content": "内容",
     "style": "样式",
@@ -227,24 +225,17 @@
     "seed": "种子",
     "fillOpacity": "纹理不透明度",
     "source": "来源",
-    "bindingPath": "数据路径",
     "bindingPlaceholder": "github.user.name",
     "bind": "绑定到数据",
     "unbind": "解除绑定",
-    "noEditableProps": "此区块还没有可编辑的字段。",
-    "motionHint": "拖动或播放时间轴，然后拖动关键帧，或选择图层后在时间轴停靠栏中编辑动效。",
-    "true": "开",
-    "false": "关",
     "notBound": "未绑定",
     "bindingNotAvailable": "此属性由数据绑定控制，会从快照更新。",
-    "geometryForMulti": "X 和 Y 移动整个选区。宽度和高度需要逐个图层编辑。",
     "meta": "元信息",
     "updated": "更新时间",
     "highlightColor": "强调色",
     "background": "背景",
     "invalidName": "只能使用字母、数字、连字符或下划线。同一卡片内名称不能重复。",
     "fontMode": "字体模式",
-    "fontModeHint": "嵌入字体会让导出的 SVG 自包含。系统字体可让文件更小。",
     "kind": "类型",
     "fill": "填充",
     "stroke": "描边",
@@ -256,7 +247,133 @@
     "showDot": "末端圆点",
     "track": "轨道颜色",
     "showValue": "显示数值",
-    "max": "最大值"
+    "max": "最大值",
+    "canvas": "画布",
+    "playback": "播放",
+    "export": "导出",
+    "photo": "照片",
+    "frame": "边框",
+    "typography": "排版",
+    "appearance": "外观",
+    "dataSnapshot": "数据快照",
+    "repoName": "仓库名称",
+    "accentPhrase": "强调短语",
+    "imageAsset": "图片资源",
+    "asciiSize": "ASCII 尺寸",
+    "iconLabel": "无障碍标签",
+    "chartData": "图表数据",
+    "heatmapDays": "贡献天数",
+    "languagesField": "编程语言",
+    "fieldStreak": "当前连续天数",
+    "fieldTotal": "贡献总数",
+    "fieldActiveDays": "活跃天数",
+    "fieldBestDay": "最佳单日",
+    "fieldMonthly": "每月合计",
+    "noLimit": "不限制",
+    "autoFit": "自动适配",
+    "asciiAutoNote": "留空尺寸可将 ASCII 图案自动适配到图层。",
+    "groupPlainNote": "普通分组只设置边界。要绘制表面请选择边框或面板。",
+    "colorAuto": "自动",
+    "colorCustom": "自定义颜色",
+    "pickColor": "为{field}选择颜色",
+    "resetField": "将{field}重置为默认值",
+    "mixed": "混合",
+    "boundTag": "已绑定",
+    "unbindField": "解除{field}的绑定",
+    "lockedNotice": "此图层已锁定。请在顶部取消锁定后再编辑属性。",
+    "multiHeader": "已选择 {count} 个图层",
+    "footerCard": "{count} 个图层 · {width} × {height}",
+    "footerLayer": "{type} · {index} / {count} · {width} × {height}",
+    "footerMulti": "已选择 {count} 个图层 · {width} × {height}",
+    "tracksCount": "{count} 条轨道",
+    "boundCount": "已绑定 {count} 项",
+    "motionShort": "在时间轴面板中编辑关键帧。",
+    "easingForPoint": "第 {index} 个点的缓动",
+    "pathPreview": "运动路径预览",
+    "imageChoose": "选择图片",
+    "imageReplace": "替换图片",
+    "imageInvalid": "图片过大或格式不受支持。请使用小于 200 KB 的图片。",
+    "assetPlaceholder": "data:image/png;base64,… 或资源名称",
+    "assetEmpty": "尚未选择图片",
+    "valuesInvalid": "只能输入数字。",
+    "fontModeShort": "在导出的 SVG 中嵌入字体，或使用系统字体以减小文件体积。",
+    "snapshot": {
+      "account": "账户",
+      "source": "来源",
+      "fetched": "获取时间",
+      "repositories": "仓库",
+      "contributionDays": "贡献天数"
+    },
+    "options": {
+      "textVariant": {
+        "heading": "标题",
+        "body": "正文",
+        "mono": "等宽"
+      },
+      "align": {
+        "start": "起始",
+        "center": "居中",
+        "end": "末尾"
+      },
+      "linesVariant": {
+        "staff": "线条",
+        "dot-grid": "点阵",
+        "grain": "颗粒"
+      },
+      "panelVariant": {
+        "outline": "描边",
+        "soft": "柔和",
+        "solid": "实心"
+      },
+      "tileVariant": {
+        "solid": "实心",
+        "outline": "描边",
+        "soft": "柔和"
+      },
+      "repoVariant": {
+        "soft": "柔和",
+        "outline": "描边"
+      },
+      "avatarMode": {
+        "image": "图片",
+        "ascii": "ASCII"
+      },
+      "avatarShape": {
+        "circle": "圆形",
+        "squircle": "超椭圆",
+        "square": "方形"
+      },
+      "groupVariant": {
+        "plain": "普通",
+        "frame": "边框",
+        "panel": "面板"
+      },
+      "shapeKind": {
+        "rect": "矩形",
+        "ellipse": "椭圆",
+        "line": "直线",
+        "arrow": "箭头"
+      },
+      "iconName": {
+        "star": "星标",
+        "heart": "爱心",
+        "code": "代码",
+        "globe": "地球",
+        "mail": "邮件",
+        "link": "链接",
+        "terminal": "终端",
+        "sparkles": "闪光",
+        "briefcase": "公文包",
+        "layers": "图层"
+      },
+      "fontMode": {
+        "embedded": "嵌入",
+        "system": "系统"
+      }
+    },
+    "bindingFor": "{label} 绑定路径",
+    "multiLockedNotice": "所有选中的图层均已锁定。请在顶部取消锁定后再编辑。",
+    "cardContext": "卡片"
   },
   "timeline": {
     "title": "时间轴",

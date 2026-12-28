@@ -200,6 +200,75 @@ test.describe('responsive layout and touch targets', () => {
     if (mode === 'phone') await page.getByTestId('bottom-sheet').getByRole('button', { name: 'Close', exact: true }).click();
   });
 
+  test('inspector stays inside the viewport and meets target sizes', async ({ page }, testInfo) => {
+    await gotoEditor(page);
+    const mode = projectName(testInfo);
+    const coarse = await page.evaluate(() => window.matchMedia('(pointer: coarse)').matches);
+    let inspector: Locator;
+    if (mode === 'desktop') {
+      inspector = page.getByTestId('inspector');
+      await expect(inspector).toBeVisible();
+    } else if (mode === 'tablet') {
+      await page.getByTestId('topbar').getByRole('button', { name: 'View', exact: true }).click();
+      await page.getByRole('menuitemcheckbox', { name: /Right panel/ }).click();
+      inspector = page.getByTestId('tablet-drawer-right').getByTestId('inspector');
+      await expect(inspector).toBeVisible();
+      await page.waitForTimeout(550);
+    } else {
+      await page.getByRole('button', { name: 'Inspector', exact: true }).click();
+      inspector = page.getByTestId('bottom-sheet').getByTestId('inspector');
+      await expect(inspector).toBeVisible();
+      await page.waitForTimeout(450);
+    }
+
+    const expectInspectorFit = async (label: string) => {
+      const result = await inspector.evaluate((el) => {
+        const root = el.getBoundingClientRect();
+        const scrollers = Array.from(el.querySelectorAll<HTMLElement>('.n-scroll'));
+        return {
+          overflow: el.scrollWidth - el.clientWidth,
+          scrollerOverflows: scrollers.map((node) => node.scrollWidth - node.clientWidth).filter((value) => value > 1),
+          right: root.right,
+          vw: window.innerWidth,
+        };
+      });
+      expect(result.overflow, `${label} overflow`).toBeLessThanOrEqual(1);
+      expect(result.scrollerOverflows, `${label} scroller overflow`).toEqual([]);
+      expect(result.right, `${label} right edge`).toBeLessThanOrEqual(result.vw + 2);
+    };
+    const expectControls = async (label: string) => {
+      const controls: Array<[Locator, number, string]> = [
+        [inspector.getByLabel('Card name', { exact: true }), coarse ? 44 : 32, 'card name'],
+        [inspector.getByLabel('Width', { exact: true }), coarse ? 44 : 32, 'width'],
+        [inspector.getByRole('button', { name: /^Background:/ }), coarse ? 44 : 32, 'background select'],
+        [inspector.getByRole('button', { name: /Pick color for Background/ }), coarse ? 44 : 32, 'background swatch'],
+        [inspector.getByRole('button', { name: 'Embedded', exact: true }), coarse ? 44 : 32, 'font embedded'],
+        [inspector.getByRole('button', { name: /^Canvas/ }), coarse ? 44 : 36, 'canvas section'],
+      ];
+      if (coarse) controls.push([inspector.getByRole('switch', { name: 'Loop', exact: true }), 44, 'loop switch']);
+      for (const [locator, min, name] of controls) {
+        const size = await locator.evaluate((element) => ({ height: element.getBoundingClientRect().height }));
+        expect(size.height, `${label} ${name} height`).toBeGreaterThanOrEqual(min - 0.5);
+      }
+    };
+
+    await expectInspectorFit(`${mode} inspector`);
+    await expectControls(`${mode} inspector`);
+
+    if (mode === 'phone') {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await page.waitForTimeout(450);
+      if (!(await page.getByTestId('bottom-sheet').isVisible().catch(() => false))) {
+        await page.getByRole('button', { name: 'Inspector', exact: true }).click();
+      }
+      inspector = page.getByTestId('bottom-sheet').getByTestId('inspector');
+      await expect(inspector).toBeVisible();
+      await expectInspectorFit('320px inspector');
+      await expectControls('320px inspector');
+      await expectNoOverflow(page, '320px inspector sheet');
+    }
+  });
+
   test('left panel fits a 320px phone width', async ({ page }, testInfo) => {
     test.skip(projectName(testInfo) !== 'phone', 'Phone width check');
     await gotoEditor(page);

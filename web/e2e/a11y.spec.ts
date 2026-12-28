@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { clickTopbarExport, editorRoot, gotoEditor, projectName } from './helpers';
+import { addBlock, clickTopbarExport, editorRoot, gotoEditor, newBlankProject, projectName } from './helpers';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -133,6 +133,91 @@ test.describe('accessibility audits', () => {
 
     if (mode === 'tablet') await page.getByTestId('tablet-drawer-left').getByRole('button', { name: 'Close' }).click();
     if (mode === 'phone') await page.getByTestId('bottom-sheet').getByRole('button', { name: 'Close', exact: true }).click();
+  });
+
+  test('inspector surfaces have no WCAG 2.2 AA violations', async ({ page }, testInfo) => {
+    const mode = projectName(testInfo);
+    const include = ['[data-testid="inspector"]'];
+    const openInspector = async (): Promise<void> => {
+      if (mode === 'desktop') {
+        await expect(page.getByTestId('inspector')).toBeVisible();
+        return;
+      }
+      if (mode === 'tablet') {
+        const drawer = page.getByTestId('tablet-drawer-right');
+        if (!(await drawer.isVisible().catch(() => false))) {
+          await page.getByTestId('topbar').getByRole('button', { name: 'View', exact: true }).click();
+          await page.getByRole('menuitemcheckbox', { name: /Right panel/ }).click();
+        }
+        await expect(drawer).toBeVisible();
+        await page.waitForTimeout(420);
+        return;
+      }
+      const sheet = page.getByTestId('bottom-sheet');
+      if (await sheet.isVisible().catch(() => false)) {
+        if ((await sheet.getByTestId('inspector').count()) === 0) {
+          await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+          await expect(sheet).toBeHidden();
+        }
+      }
+      if (!(await page.getByTestId('bottom-sheet').isVisible().catch(() => false))) {
+        await page.getByRole('button', { name: 'Inspector', exact: true }).click();
+      }
+      await expect(page.getByTestId('bottom-sheet').getByTestId('inspector')).toBeVisible();
+      await page.waitForTimeout(450);
+    };
+    const closeInspector = async (): Promise<void> => {
+      if (mode === 'tablet') {
+        const drawer = page.getByTestId('tablet-drawer-right');
+        if (await drawer.isVisible().catch(() => false)) {
+          await drawer.getByRole('button', { name: 'Close' }).click();
+          await expect(drawer).toBeHidden();
+        }
+      } else if (mode === 'phone') {
+        const sheet = page.getByTestId('bottom-sheet');
+        if (await sheet.isVisible().catch(() => false)) {
+          await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+          await expect(sheet).toBeHidden();
+        }
+      }
+    };
+
+    await gotoEditor(page);
+    await newBlankProject(page);
+    await openInspector();
+    await page.waitForTimeout(300);
+    await audit(page, `${mode} inspector card mode`, { include });
+
+    let inspector = page.getByTestId('inspector');
+    await inspector.getByRole('button', { name: /^Data snapshot/ }).click();
+    await page.waitForTimeout(250);
+    await audit(page, `${mode} inspector data snapshot`, { include });
+
+    await closeInspector();
+    await addBlock(page, testInfo, 'text');
+    await openInspector();
+    inspector = page.getByTestId('inspector');
+    await page.waitForTimeout(300);
+    await audit(page, `${mode} inspector single text layer`, { include });
+
+    await inspector.getByRole('button', { name: /^Data binding/ }).click();
+    await page.waitForTimeout(250);
+    await audit(page, `${mode} inspector data binding`, { include });
+
+    await inspector.getByRole('button', { name: /^Motion/ }).click();
+    await page.waitForTimeout(250);
+    await inspector.getByRole('button', { name: 'Add motion path' }).click();
+    await page.waitForTimeout(400);
+    await audit(page, `${mode} inspector motion path`, { include });
+
+    await closeInspector();
+    await addBlock(page, testInfo, 'badge');
+    await page.keyboard.press('Control+a');
+    await openInspector();
+    inspector = page.getByTestId('inspector');
+    await expect(inspector.getByText('2 layers selected', { exact: true })).toBeVisible();
+    await page.waitForTimeout(350);
+    await audit(page, `${mode} inspector multi selection`, { include });
   });
 
   test('toolbar View and More menus have no WCAG 2.2 AA violations', async ({ page }, testInfo) => {

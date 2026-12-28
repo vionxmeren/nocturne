@@ -96,7 +96,10 @@ export type LayerLayoutPatch = Partial<Pick<Layer, 'x' | 'y' | 'w' | 'h' | 'z' |
 
 export interface CardSettingsPatch {
   name?: string;
-  canvas?: Partial<CardDoc['canvas']>;
+  canvas?: Partial<Omit<CardDoc['canvas'], 'background' | 'radius'>> & {
+    background?: string | null;
+    radius?: number | null;
+  };
   timeline?: Partial<NonNullable<CardDoc['timeline']>>;
   export?: Partial<NonNullable<CardDoc['export']>>;
 }
@@ -153,7 +156,7 @@ export interface EditorState {
   deleteKeyframes: (refs?: KeyframeRef[]) => number;
   setKeyframeEase: (refs: KeyframeRef[], ease: Easing | null) => void;
   removeMotionTrack: (layerId: string, property: MotionProperty) => void;
-  setLayerPath: (layerId: string, path: MotionPath | null) => void;
+  setLayerPath: (layerId: string, path: MotionPath | null, coalesceKey?: string) => void;
 
   updateThemeToken: (theme: ThemeName, token: string, value: string | null, coalesceKey?: string) => boolean;
   applyThemePalette: (palette: { dusk: Record<string, string>; paper: Record<string, string> }) => number;
@@ -206,6 +209,9 @@ export interface EditorState {
   nudgeSelection: (dx: number, dy: number) => void;
   setSelectionPosition: (x: number, y: number) => void;
   setSelectionOpacity: (opacity: number) => void;
+  setSelectionSize: (width?: number, height?: number, coalesceKey?: string) => void;
+  setSelectionRotation: (rotate: number, coalesceKey?: string) => void;
+  setLayersHidden: (ids: string[] | undefined, hidden: boolean) => void;
   alignSelection: (edge: 'left' | 'centerX' | 'right' | 'top' | 'centerY' | 'bottom') => void;
   distributeSelection: (axis: 'x' | 'y') => void;
   groupLayers: (ids?: string[]) => string | null;
@@ -729,7 +735,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       set({ keySelection: remaining });
     },
 
-    setLayerPath(layerId, path) {
+    setLayerPath(layerId, path, coalesceKey) {
       commit(
         'Edit motion path',
         ({ card }) => {
@@ -753,6 +759,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
             .sort((a, b) => a.t - b.t);
           layer.motion = { tracks: cloneValue(tracks), path: { points } };
         },
+        coalesceKey ? { coalesceKey } : undefined,
       );
       const updatedDuration = timelineDurationOf(activeCardOf(get()));
       if (get().playhead > updatedDuration) set({ playhead: updatedDuration, playing: false });
@@ -1412,10 +1419,14 @@ export const useEditorStore = create<EditorState>()((set, get) => {
             if (typeof patch.canvas.height === 'number' && Number.isFinite(patch.canvas.height)) {
               draftCard.canvas.height = clamp(patch.canvas.height, 64, 4096);
             }
-            if (typeof patch.canvas.background === 'string' && patch.canvas.background.trim()) {
+            if (patch.canvas.background === null) {
+              delete draftCard.canvas.background;
+            } else if (typeof patch.canvas.background === 'string' && patch.canvas.background.trim()) {
               draftCard.canvas.background = patch.canvas.background.trim();
             }
-            if (typeof patch.canvas.radius === 'number' && Number.isFinite(patch.canvas.radius)) {
+            if (patch.canvas.radius === null) {
+              delete draftCard.canvas.radius;
+            } else if (typeof patch.canvas.radius === 'number' && Number.isFinite(patch.canvas.radius)) {
               draftCard.canvas.radius = clamp(patch.canvas.radius, 0, 200);
             }
           }
@@ -1823,6 +1834,87 @@ export const useEditorStore = create<EditorState>()((set, get) => {
           }
         },
         { coalesceKey: `opacity:${ids}` },
+      );
+    },
+
+    setSelectionSize(width, height, coalesceKey) {
+      const state = get();
+      const card = activeCardOf(state);
+      const selected = selectedLayersOf(state);
+      if (selected.length === 0) return;
+      const nextW = typeof width === 'number' && Number.isFinite(width) ? Math.max(4, Math.round(width * 100) / 100) : undefined;
+      const nextH = typeof height === 'number' && Number.isFinite(height) ? Math.max(4, Math.round(height * 100) / 100) : undefined;
+      if (nextW === undefined && nextH === undefined) return;
+      const roots = selected.filter(
+        (layer) => !selected.some((other) => other.id !== layer.id && isDescendant(card, layer.id, other.id)),
+      );
+      const ids = selected.map((layer) => layer.id).join(',');
+      commit(
+        'Resize selection',
+        ({ card: draftCard }) => {
+          for (const item of roots) {
+            const layer = draftCard.layers.find((candidate) => candidate.id === item.id);
+            if (!layer) continue;
+            const to = { x: layer.x, y: layer.y, w: nextW ?? layer.w, h: nextH ?? layer.h };
+            if (layer.type === 'group') {
+              scaleTreeToBounds(draftCard, layer.id, { x: layer.x, y: layer.y, w: layer.w, h: layer.h }, to);
+            } else {
+              layer.w = to.w;
+              layer.h = to.h;
+            }
+          }
+        },
+        { coalesceKey: coalesceKey ?? `size:${ids}` },
+      );
+    },
+
+    setSelectionRotation(rotate, coalesceKey) {
+      const state = get();
+      if (!Number.isFinite(rotate)) return;
+      const selected = selectedLayersOf(state);
+      if (selected.length === 0) return;
+      const next = normalizeRotation(rotate);
+      const ids = selected.map((layer) => layer.id).join(',');
+      commit(
+        'Rotate selection',
+        ({ card }) => {
+          for (const item of selected) {
+            const layer = card.layers.find((candidate) => candidate.id === item.id);
+            if (!layer) continue;
+            if (next === 0) delete layer.rotate;
+            else layer.rotate = next;
+          }
+        },
+        { coalesceKey: coalesceKey ?? `rotate:${ids}` },
+      );
+    },
+
+    setLayersHidden(ids, hidden) {
+      const state = get();
+      const card = activeCardOf(state);
+      const targets = (ids ?? state.selectedLayerIds).filter((id) => card.layers.some((layer) => layer.id === id));
+      if (targets.length === 0) return;
+      commit(
+        'Set visibility',
+        ({ project: draftProject }) => {
+          const cardState = (draftProject.layerState[card.name] ??= {});
+          for (const id of targets) {
+            const ui = { ...(cardState[id] ?? {}) };
+            if (hidden) ui.hidden = true;
+            else delete ui.hidden;
+            if (Object.keys(ui).length === 0) delete cardState[id];
+            else cardState[id] = ui;
+          }
+          if (Object.keys(cardState).length === 0) delete draftProject.layerState[card.name];
+        },
+        hidden
+          ? {
+              extra: {
+                selectedLayerIds: state.selectedLayerIds.filter((id) => !targets.includes(id)),
+                editingLayerId: state.editingLayerId && targets.includes(state.editingLayerId) ? null : state.editingLayerId,
+              },
+            }
+          : undefined,
       );
     },
 

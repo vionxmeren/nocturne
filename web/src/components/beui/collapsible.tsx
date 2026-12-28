@@ -265,7 +265,12 @@ export function CollapsibleContent({
       transition={{ layout: SPRING_LAYOUT }}
       // A one-pixel closed box keeps transform projection continuous at zero.
       // Geometry changes once; the inner layout projection keeps text sharp.
-      style={{ ...style, height: context.open ? height || "auto" : 1, originY: 0 }}
+      style={{
+        ...style,
+        height: context.open ? height || "auto" : 1,
+        originY: 0,
+        overflow: context.open ? "visible" : "hidden",
+      }}
       className={cn("overflow-hidden", className)}
     >
       <motion.div

@@ -36,24 +36,24 @@ Every card is a stack of layers. Each layer has one block type, a rectangle on t
 - `shape`: rectangle, ellipse, line or arrow with fill, stroke, stroke width and corner radius. Turn off `filled` for an outline shape.
 - `icon`: one allowlisted Keyline icon (`star`, `heart`, `code`, `globe`, `mail`, `link`, `terminal`, `sparkles`, `briefcase` or `layers`) with color, stroke width and an accessible label. The icon list stays small to protect card size.
 - `quote`: wrapped italic quotation with a decorative mark, author and source. The quote scales its line count to the layer height.
-- `sparkline`: numeric series drawn as a line and soft area fill with an end dot. List values as comma separated numbers in the inspector or bind `values` to a numeric array.
+- `sparkline`: numeric series drawn as a line and soft area fill with an end dot. Edit Values as comma or space separated numbers in the inspector; the draft commits on blur or Enter. Bind `values` to a numeric array for live data.
 - `progress`: label, value, maximum and suffix with a rounded track and animated fill. Values clamp between 0 and the maximum; bind `value` to `github.contributions.activeDays` for live data.
 
 ## Layers and geometry
 
-Select a layer to edit X, Y, width, height, rotation, opacity and Z order in the inspector. Use the eye and lock buttons on each row in the Layers tab, or the selection action bar and its More menu, to hide or lock layers. Hidden layers stay in the document but are skipped when the card renders. Locked layers cannot be moved on the stage.
+Select a layer to edit X, Y, width, height, rotation with degrees, Z order and opacity in the Inspector Layout section. Number fields show unit suffixes, accept Arrow keys and drag scrubbing on the label, and optional properties have a reset button that returns them to the renderer default. The layer context header carries the block type, Layer name, Visible and Locked toggles. Locking a layer disables the property controls until it is unlocked from the header. Use the eye and lock buttons on each row in the Layers tab, or the selection action bar and its More menu, to hide or lock layers. Hidden layers stay in the document but are skipped when the card renders. Locked layers cannot be moved on the stage. When several layers are selected, Width, Height and Rotation show Mixed until edited and then apply to every selected layer, while Visible and Locked switches show an indeterminate state for mixed values. The Inspector footer reports the real layer index and layer size.
 
 Canvas templates use an 880 px width so cards align with a GitHub README body. Tiles and cards use 12 px gutters, so three 293.33 px tiles or two wider tiles line up cleanly.
 
 ## Data bindings
 
-Each block can bind a prop to a path inside the GitHub snapshot, for example `github.repos.0.stars` or `github.user.location`. Literal values remain as fallbacks and are replaced when the snapshot is present. Unbind a field from the inspector to keep its literal value forever.
+Each block can bind a prop to a path inside the GitHub snapshot, for example `github.repos.0.stars` or `github.user.location`. Literal values remain as fallbacks and are replaced when the snapshot is present. The Inspector Data binding section lists every bindable property, including bind-only data such as chart data, heatmap days, languages and the stats panel values. Each row shows a Bound or Not bound badge, a path input with shared suggestions and an Unbind button when bound. Bound fields in Content and Style show the bound path and cannot be edited until unbound. Unbind a field from the inspector to keep its literal value forever.
 
 ## Motion tracks
 
 Any layer can carry tracks for opacity, x, y, scale, rotate, fill and countUp. New layers start static. Add keyframes by clicking a track lane, use the preset menu for editable starting points, or type exact values in the keyframe bar. Each keyframe has an easing value; select a preset or edit the four cubic-bezier fields in the curve editor.
 
-A layer can also have a spatial motion path from the Motion section of the inspector. A path has two to sixty time-stamped points with x and y offsets plus per-point easing. Exports compile the path to sampled translate keyframes so playback matches the editor in Chromium, Firefox and WebKit, and static twins sit at the final path point.
+A layer can also have a spatial motion path from the Motion section of the inspector. A path has two to sixty time-stamped points with x and y offsets plus per-point easing. The Motion section shows an SVG path preview and compact point rows for time in seconds, X, Y and easing, with Add point and Remove point actions. Point text edits commit on blur or Enter and coalesce in history so changing a time does not swap rows while typing. Exports compile the path to sampled translate keyframes so playback matches the editor in Chromium, Firefox and WebKit, and static twins sit at the final path point.
 
 Ambient effects loop on their own even when the card timeline loop is off: the solid tile sheen, the identity live dot and display-name sheen, and drifting staff lines. The `ring` and `marquee` presets mark their tracks with `loop: true`, an optional boolean on any motion track, so those tracks keep repeating while one-shot presets such as `rise`, `fade`, `grow`, `pop`, `tilein`, `slidein`, `arrowin`, `roll` and `sheen` stay single unless the card timeline loop is on.
 
