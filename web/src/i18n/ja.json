@@ -164,8 +164,6 @@
   },
   "inspector": {
     "title": "インスペクター",
-    "noSelection": "編集するレイヤーをキャンバスまたはレイヤータブで選択してください。",
-    "multiSelection": "{count} 個のレイヤーを選択中。レイアウトの変更は選択したすべてのレイヤーに適用されます。",
     "layout": "レイアウト",
     "content": "内容",
     "style": "スタイル",
@@ -227,24 +225,17 @@
     "seed": "シード",
     "fillOpacity": "テクスチャの不透明度",
     "source": "ソース",
-    "bindingPath": "データパス",
     "bindingPlaceholder": "github.user.name",
     "bind": "データに連動",
     "unbind": "連動を解除",
-    "noEditableProps": "このブロックにはまだ編集できる項目がありません。",
-    "motionHint": "タイムラインをスクラブまたは再生し、キーフレームをドラッグするか、レイヤーを選んでタイムラインドックでモーションを編集します。",
-    "true": "オン",
-    "false": "オフ",
     "notBound": "未連動",
     "bindingNotAvailable": "この項目はデータ連動で制御され、スナップショットから更新されます。",
-    "geometryForMulti": "X と Y は選択範囲全体を移動します。幅と高さは 1 レイヤーずつ編集します。",
     "meta": "メタ情報",
     "updated": "更新日",
     "highlightColor": "強調色",
     "background": "背景",
     "invalidName": "英数字、ハイフン、アンダースコアのみ使用できます。名前はカード内で一意にしてください。",
     "fontMode": "フォントモード",
-    "fontModeHint": "埋め込みフォントは書き出す SVG を自己完結にします。システムフォントはファイルを小さく保ちます。",
     "kind": "種類",
     "fill": "塗り",
     "stroke": "線",
@@ -256,7 +247,133 @@
     "showDot": "終点のドット",
     "track": "トラックの色",
     "showValue": "値を表示",
-    "max": "最大"
+    "max": "最大",
+    "canvas": "キャンバス",
+    "playback": "再生",
+    "export": "書き出し",
+    "photo": "写真",
+    "frame": "フレーム",
+    "typography": "タイポグラフィ",
+    "appearance": "外観",
+    "dataSnapshot": "データスナップショット",
+    "repoName": "リポジトリ名",
+    "accentPhrase": "アクセントフレーズ",
+    "imageAsset": "画像アセット",
+    "asciiSize": "ASCII サイズ",
+    "iconLabel": "アクセシブルラベル",
+    "chartData": "チャートデータ",
+    "heatmapDays": "コントリビューション日数",
+    "languagesField": "言語",
+    "fieldStreak": "現在の連続記録",
+    "fieldTotal": "コントリビューション",
+    "fieldActiveDays": "アクティブ日数",
+    "fieldBestDay": "ベストデイ",
+    "fieldMonthly": "月別合計",
+    "noLimit": "制限なし",
+    "autoFit": "自動フィット",
+    "asciiAutoNote": "サイズを空にすると ASCII アートがレイヤーに合わせて自動調整されます。",
+    "groupPlainNote": "プレーングループは境界だけを設定します。サーフェスを描くにはフレームまたはパネルを選びます。",
+    "colorAuto": "自動",
+    "colorCustom": "カスタムカラー",
+    "pickColor": "{field} の色を選ぶ",
+    "resetField": "{field} を既定値に戻す",
+    "mixed": "混在",
+    "boundTag": "バインド済み",
+    "unbindField": "{field} のバインドを解除",
+    "lockedNotice": "このレイヤーはロックされています。編集するにはヘッダーでロックを解除してください。",
+    "multiHeader": "{count} 個のレイヤーを選択中",
+    "footerCard": "{count} レイヤー · {width} × {height}",
+    "footerLayer": "{type} · {index} / {count} · {width} × {height}",
+    "footerMulti": "{count} 個のレイヤーを選択中 · {width} × {height}",
+    "tracksCount": "{count} トラック",
+    "boundCount": "{count} 件バインド",
+    "motionShort": "キーフレームはタイムラインドックで編集します。",
+    "easingForPoint": "ポイント {index} のイージング",
+    "pathPreview": "モーションパスのプレビュー",
+    "imageChoose": "画像を選択",
+    "imageReplace": "画像を置き換え",
+    "imageInvalid": "画像が大きすぎるか未対応です。200 KB 未満の画像を使ってください。",
+    "assetPlaceholder": "data:image/png;base64,… またはアセット名",
+    "assetEmpty": "画像が選択されていません",
+    "valuesInvalid": "使用できるのは数値だけです。",
+    "fontModeShort": "書き出す SVG にフォントを埋め込むか、システムフォントでファイルを軽くします。",
+    "snapshot": {
+      "account": "アカウント",
+      "source": "ソース",
+      "fetched": "取得日",
+      "repositories": "リポジトリ",
+      "contributionDays": "コントリビューション日数"
+    },
+    "options": {
+      "textVariant": {
+        "heading": "見出し",
+        "body": "本文",
+        "mono": "等幅"
+      },
+      "align": {
+        "start": "左揃え",
+        "center": "中央揃え",
+        "end": "右揃え"
+      },
+      "linesVariant": {
+        "staff": "スタッフ",
+        "dot-grid": "ドットグリッド",
+        "grain": "グレイン"
+      },
+      "panelVariant": {
+        "outline": "アウトライン",
+        "soft": "ソフト",
+        "solid": "ソリッド"
+      },
+      "tileVariant": {
+        "solid": "ソリッド",
+        "outline": "アウトライン",
+        "soft": "ソフト"
+      },
+      "repoVariant": {
+        "soft": "ソフト",
+        "outline": "アウトライン"
+      },
+      "avatarMode": {
+        "image": "画像",
+        "ascii": "ASCII"
+      },
+      "avatarShape": {
+        "circle": "円",
+        "squircle": "スクワークル",
+        "square": "正方形"
+      },
+      "groupVariant": {
+        "plain": "プレーン",
+        "frame": "フレーム",
+        "panel": "パネル"
+      },
+      "shapeKind": {
+        "rect": "長方形",
+        "ellipse": "楕円",
+        "line": "線",
+        "arrow": "矢印"
+      },
+      "iconName": {
+        "star": "スター",
+        "heart": "ハート",
+        "code": "コード",
+        "globe": "地球",
+        "mail": "メール",
+        "link": "リンク",
+        "terminal": "ターミナル",
+        "sparkles": "スパークル",
+        "briefcase": "ブリーフケース",
+        "layers": "レイヤー"
+      },
+      "fontMode": {
+        "embedded": "埋め込み",
+        "system": "システム"
+      }
+    },
+    "bindingFor": "{label} のバインドパス",
+    "multiLockedNotice": "選択したレイヤーはすべてロックされています。編集するにはヘッダーでロックを解除してください。",
+    "cardContext": "カード"
   },
   "timeline": {
     "title": "タイムライン",

@@ -164,8 +164,6 @@
   },
   "inspector": {
     "title": "Inspector",
-    "noSelection": "Select a layer on the canvas or in the Layers tab to edit it.",
-    "multiSelection": "{count} layers selected. Layout changes apply to every selected layer.",
     "layout": "Layout",
     "content": "Content",
     "style": "Style",
@@ -227,24 +225,17 @@
     "seed": "Seed",
     "fillOpacity": "Texture opacity",
     "source": "Source",
-    "bindingPath": "Data path",
     "bindingPlaceholder": "github.user.name",
     "bind": "Bind to data",
     "unbind": "Unbind",
-    "noEditableProps": "This block has no editable fields yet.",
-    "motionHint": "Scrub or play the timeline, then drag keyframes or select a layer and use the timeline dock to edit motion.",
-    "true": "On",
-    "false": "Off",
     "notBound": "Not bound",
     "bindingNotAvailable": "This prop is driven by data binding and updates from the snapshot.",
-    "geometryForMulti": "X and Y move the whole selection. Width and height are edited one layer at a time.",
     "meta": "Meta",
     "updated": "Updated",
     "highlightColor": "Highlight color",
     "background": "Background",
     "invalidName": "Use letters, digits, dash or underscore. Names must be unique on the card.",
     "fontMode": "Font mode",
-    "fontModeHint": "Embedded fonts make each exported SVG self-contained. System fonts keep files smaller.",
     "kind": "Kind",
     "fill": "Fill",
     "stroke": "Stroke",
@@ -256,7 +247,133 @@
     "showDot": "End dot",
     "track": "Track color",
     "showValue": "Show value",
-    "max": "Max"
+    "max": "Max",
+    "canvas": "Canvas",
+    "playback": "Playback",
+    "export": "Export",
+    "photo": "Photo",
+    "frame": "Frame",
+    "typography": "Typography",
+    "appearance": "Appearance",
+    "dataSnapshot": "Data snapshot",
+    "repoName": "Repository name",
+    "accentPhrase": "Accent phrase",
+    "imageAsset": "Image asset",
+    "asciiSize": "ASCII size",
+    "iconLabel": "Accessible label",
+    "chartData": "Chart data",
+    "heatmapDays": "Contribution days",
+    "languagesField": "Languages",
+    "fieldStreak": "Current streak",
+    "fieldTotal": "Contributions",
+    "fieldActiveDays": "Active days",
+    "fieldBestDay": "Best day",
+    "fieldMonthly": "Monthly totals",
+    "noLimit": "No limit",
+    "autoFit": "Auto-fit",
+    "asciiAutoNote": "Leave size empty to fit the ASCII art to the layer.",
+    "groupPlainNote": "Plain groups only set bounds. Choose Frame or Panel to draw a surface.",
+    "colorAuto": "Automatic",
+    "colorCustom": "Custom color",
+    "pickColor": "Pick color for {field}",
+    "resetField": "Reset {field} to default",
+    "mixed": "Mixed",
+    "boundTag": "Bound",
+    "unbindField": "Unbind {field}",
+    "lockedNotice": "This layer is locked. Unlock it in the header to edit properties.",
+    "multiHeader": "{count} layers selected",
+    "footerCard": "{count} layers · {width} × {height}",
+    "footerLayer": "{type} · {index} / {count} · {width} × {height}",
+    "footerMulti": "{count} layers selected · {width} × {height}",
+    "tracksCount": "{count} tracks",
+    "boundCount": "{count} bound",
+    "motionShort": "Edit keyframes in the timeline dock.",
+    "easingForPoint": "Easing for point {index}",
+    "pathPreview": "Motion path preview",
+    "imageChoose": "Choose image",
+    "imageReplace": "Replace image",
+    "imageInvalid": "Image is too large or not supported. Use an image under 200 KB.",
+    "assetPlaceholder": "data:image/png;base64,… or an asset name",
+    "assetEmpty": "No image selected",
+    "valuesInvalid": "Only numbers are allowed.",
+    "fontModeShort": "Embed fonts in exported SVGs, or use system fonts for smaller files.",
+    "snapshot": {
+      "account": "Account",
+      "source": "Source",
+      "fetched": "Fetched",
+      "repositories": "Repositories",
+      "contributionDays": "Contribution days"
+    },
+    "options": {
+      "textVariant": {
+        "heading": "Heading",
+        "body": "Body",
+        "mono": "Mono"
+      },
+      "align": {
+        "start": "Start",
+        "center": "Center",
+        "end": "End"
+      },
+      "linesVariant": {
+        "staff": "Staff",
+        "dot-grid": "Dot grid",
+        "grain": "Grain"
+      },
+      "panelVariant": {
+        "outline": "Outline",
+        "soft": "Soft",
+        "solid": "Solid"
+      },
+      "tileVariant": {
+        "solid": "Solid",
+        "outline": "Outline",
+        "soft": "Soft"
+      },
+      "repoVariant": {
+        "soft": "Soft",
+        "outline": "Outline"
+      },
+      "avatarMode": {
+        "image": "Image",
+        "ascii": "ASCII"
+      },
+      "avatarShape": {
+        "circle": "Circle",
+        "squircle": "Squircle",
+        "square": "Square"
+      },
+      "groupVariant": {
+        "plain": "Plain",
+        "frame": "Frame",
+        "panel": "Panel"
+      },
+      "shapeKind": {
+        "rect": "Rectangle",
+        "ellipse": "Ellipse",
+        "line": "Line",
+        "arrow": "Arrow"
+      },
+      "iconName": {
+        "star": "Star",
+        "heart": "Heart",
+        "code": "Code",
+        "globe": "Globe",
+        "mail": "Mail",
+        "link": "Link",
+        "terminal": "Terminal",
+        "sparkles": "Sparkles",
+        "briefcase": "Briefcase",
+        "layers": "Layers"
+      },
+      "fontMode": {
+        "embedded": "Embedded",
+        "system": "System"
+      }
+    },
+    "bindingFor": "{label} binding path",
+    "multiLockedNotice": "All selected layers are locked. Unlock them in the header to edit.",
+    "cardContext": "Card"
   },
   "timeline": {
     "title": "Timeline",

@@ -153,7 +153,7 @@ function TabletWorkspace() {
         <LeftPanel />
       </TabletDrawer>
       <TabletDrawer side="right" open={rightOpen} title={t('inspector.title')} onClose={() => setRightOpen(false)}>
-        <Inspector />
+        <Inspector embedded />
       </TabletDrawer>
     </div>
   );
@@ -272,7 +272,7 @@ function PhoneWorkspace() {
         onClose={() => setActivePanel(null)}
       >
         {leftSheetOpen ? <LeftPanelBody /> : null}
-        {activePanel === 'inspector' ? <Inspector /> : null}
+        {activePanel === 'inspector' ? <Inspector embedded /> : null}
         {activePanel === 'timeline' ? <TimelineDock embedded /> : null}
       </BottomSheet>
     </div>
@@ -402,7 +402,12 @@ function EditorShell() {
       {focusMode ? <FocusExit /> : null}
       <CommandPaletteLayer />
       <Dialogs />
-      <Toaster position="bottom-right" offset={24} mobileOffset={{ bottom: 84, right: 12 }} closeButton />
+      <Toaster
+        position="bottom-right"
+        offset={{ bottom: 24, right: 336 }}
+        mobileOffset={{ bottom: 84, right: 12 }}
+        closeButton
+      />
     </div>
   );
 }
