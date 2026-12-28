@@ -53,10 +53,11 @@ export function RangeSlider({ showTicks = true, className, ...options }: RangeSl
   const thumbX = useTransform(pos, (p) => 8 + Math.max(0, trackWidth - 20) * p / 100);
   // Match InlineSlider: the 4px handle starts 8px inside the track, and
   // the rounded fill extends 8px past its left edge. Translate a full-size
-  // fill inside the 2px inset clip so its corner never stretches.
+  // fill inside a track-shaped clip so its corner never stretches and its
+  // left cap stays flush with the track radius.
   const fillX = useTransform(pos, (p) => p >= 100
     ? "0%"
-    : `calc(${p - 100}% + ${14 - 0.16 * p}px)`);
+    : `calc(${p - 100}% + ${16 - 0.2 * p}px)`);
 
   // Floor rather than round, so a range the step does not divide (0 to 10 by 4)
   // stops its dots at the last whole step instead of drawing one past max.
@@ -90,7 +91,7 @@ export function RangeSlider({ showTicks = true, className, ...options }: RangeSl
         className,
       )}
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-[2px] inset-y-0 overflow-hidden rounded-lg">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg">
         <motion.div className="absolute inset-0 rounded-lg bg-primary/15" style={{ x: fillX }} />
       </div>
 
