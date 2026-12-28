@@ -36,10 +36,10 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 | `collapsible` | `ui/collapsible.tsx` | Inspector sections |
 | `color-picker` | `ui/color-picker.tsx` | Theme studio token color pickers |
 | `command-palette` | `ui/command.tsx` | Ctrl/Cmd+K command palette |
-| `context-menu` | `ui/context-menu.tsx` | Canvas right-click and long-press menu |
-| `dock` | `ui/dock.tsx` | Stage tool rail and phone bottom tab bar |
+| `context-menu` | `ui/context-menu.tsx` | Canvas right-click and long-press menu; extended with an optional viewport boundary, height cap and upward flip for the stage |
+| `dock` | `ui/dock.tsx` | Phone bottom tab bar and UI kit tests |
 | `dropdown-menu` | `ui/dropdown.tsx` | Project, zoom and language menus |
-| `expandable-control` | `ui/expandable.tsx` | Zoom HUD percentage chip |
+| `expandable-control` | `ui/expandable.tsx` | Wrapper kept for the UI kit; the stage zoom HUD uses first-class buttons instead |
 | `input` | `ui/input.tsx` | Inspector and dialog fields |
 | `morphing-modal` | `ui/modal.tsx` | Projects, templates, settings and shortcuts dialogs |
 | `pagination` | `ui/pagination.tsx` | Template picker pages |

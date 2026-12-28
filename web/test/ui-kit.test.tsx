@@ -171,7 +171,7 @@ describe('Dusk UI kit', () => {
     expect(screen.getByRole('button', { name: '上一页' })).toBeInTheDocument();
   });
 
-  it('uses Dusk semantic tokens in generated CSS and scopes Paper to the preview root', () => {
+  it('uses Dusk semantic tokens in generated CSS and keeps Paper tokens in the card preview palette', () => {
     const css = readFileSync(join(process.cwd(), 'src/styles/tokens.css'), 'utf8');
     const rootBlock = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')));
     expect(rootBlock).toContain('--background: #13131E;');
@@ -180,7 +180,8 @@ describe('Dusk UI kit', () => {
     expect(rootBlock).toContain('--border: #262644;');
     expect(rootBlock).toContain('--ring: #A9ADE0;');
     expect(rootBlock).not.toMatch(/--background:\s*#ECECF8/);
-    expect(css).toContain('[data-card-theme="paper"]');
+    // Paper stays a card preview palette; it never restyles the Dusk app chrome.
+    expect(css).not.toContain('[data-card-theme="paper"]');
     expect(css).toContain('--nocturne-paper: #ECECF8;');
   });
 

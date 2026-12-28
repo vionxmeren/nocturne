@@ -1,3 +1,4 @@
+import './editorChunks';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { renderCard, validateCardDoc, type Layer } from '@nocturne/core';

@@ -1,6 +1,17 @@
 import '@testing-library/jest-dom/vitest';
-import { afterEach } from 'vitest';
-import { cleanup } from '@testing-library/react';
+import { afterAll, afterEach } from 'vitest';
+import { cleanup, configure } from '@testing-library/react';
+import { editorLazyChunksReady } from '../src/editor/lazyChunks';
+
+// Dialogs and the command palette are lazy chunks. Under a full parallel run
+// on many cores the first lazy dialog mount can take longer than the default
+// one second wait, so queries wait longer before failing.
+configure({ asyncUtilTimeout: 15_000 });
+
+// Let a module-scope warm-up import finish before Vitest tears the environment down.
+afterAll(async () => {
+  await editorLazyChunksReady();
+});
 
 class ResizeObserverMock {
   observe(): void {}

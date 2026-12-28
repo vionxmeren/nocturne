@@ -131,6 +131,8 @@ export interface EditorState {
   modal: EditorModal;
   commandOpen: boolean;
   handTool: boolean;
+  /** One-time Space-to-pan hint; remembered for the browser session once dismissed. */
+  stageHintDismissed: boolean;
   replayNonce: number;
   staticPreview: boolean;
   playhead: number;
@@ -240,6 +242,8 @@ export interface EditorState {
   fitStage: () => void;
   zoomToSelection: () => void;
   zoomBy: (factor: number) => void;
+  resetZoom: () => void;
+  dismissStageHint: () => void;
 
   persistNow: () => boolean;
 }
@@ -253,6 +257,16 @@ let activeGesture: GestureState | null = null;
 let clipboard: Layer[] = [];
 let clipboardPastes = 0;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
+
+export const STAGE_HINT_KEY = 'nocturne.stage.panHint.v1';
+
+function readStageHintDismissed(): boolean {
+  try {
+    return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(STAGE_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function initialWorkspace(): Pick<EditorState, 'projects' | 'activeProjectId' | 'previewTheme'> {
   const stored = readStoredProjects();
@@ -469,6 +483,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     modal: null,
     commandOpen: false,
     handTool: false,
+    stageHintDismissed: readStageHintDismissed(),
     replayNonce: 0,
     staticPreview: false,
     playhead: 0,
@@ -2260,6 +2275,28 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       set({ zoom, pan: { x: cx - worldX * zoom, y: cy - worldY * zoom } });
     },
 
+    resetZoom() {
+      const state = get();
+      const card = activeCardOf(state);
+      set({
+        zoom: 1,
+        pan: {
+          x: (state.viewport.width - card.canvas.width) / 2,
+          y: (state.viewport.height - card.canvas.height) / 2,
+        },
+      });
+    },
+
+    dismissStageHint() {
+      if (get().stageHintDismissed) return;
+      set({ stageHintDismissed: true });
+      try {
+        if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(STAGE_HINT_KEY, '1');
+      } catch {
+        // Storage can be blocked; the hint stays dismissed for this session.
+      }
+    },
+
     persistNow,
   };
 
@@ -2336,6 +2373,7 @@ export function resetEditorForTests(): void {
     modal: null,
     commandOpen: false,
     handTool: false,
+    stageHintDismissed: false,
     replayNonce: 0,
     staticPreview: false,
     playhead: 0,

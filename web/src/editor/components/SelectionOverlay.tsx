@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { RotateCw } from '@keyline-icons/react';
 import type { CardDoc, Layer } from '@nocturne/core';
 import { useI18n } from '@/i18n/provider';
@@ -77,6 +77,18 @@ const HANDLE_CURSOR: Record<ResizeHandle, string> = {
   w: 'ew-resize',
 };
 
+/** Localized accessible names for the resize handles. */
+const HANDLE_LABEL_KEYS: Record<ResizeHandle, string> = {
+  nw: 'stage.handleNw',
+  n: 'stage.handleN',
+  ne: 'stage.handleNe',
+  e: 'stage.handleE',
+  se: 'stage.handleSe',
+  s: 'stage.handleS',
+  sw: 'stage.handleSw',
+  w: 'stage.handleW',
+};
+
 const HANDLE_POSITION: Record<ResizeHandle, { left: string; top: string }> = {
   nw: { left: '0%', top: '0%' },
   n: { left: '50%', top: '0%' },
@@ -104,6 +116,7 @@ export function SelectionOverlay({
 }: SelectionOverlayProps) {
   const { t } = useI18n();
   const sessionRef = useRef<Session | null>(null);
+  const [announcement, setAnnouncement] = useState('');
   const single = layers.length === 1 ? layers[0]! : null;
   const bounds = selectionBounds(layers);
   const rotation = single ? single.rotate ?? 0 : 0;
@@ -297,6 +310,8 @@ export function SelectionOverlay({
       return;
     }
     endGesture(session.kind === 'resize' ? 'Resize' : 'Rotate');
+    // Announce bounds once the gesture settles instead of on every pointer move.
+    setAnnouncement(`${Math.round(bounds.w)} × ${Math.round(bounds.h)}`);
     playSound('drop');
   };
 
@@ -336,7 +351,8 @@ export function SelectionOverlay({
       {single ? (
         <button
           type="button"
-          aria-label={t('inspector.rotation')}
+          tabIndex={-1}
+          aria-label={t('stage.handleRotate')}
           data-handle="rotate"
           onPointerDown={startRotate}
           {...handlers}
@@ -365,7 +381,8 @@ export function SelectionOverlay({
           <button
             key={handle}
             type="button"
-            aria-label={`${t('inspector.layout')} ${handle}`}
+            tabIndex={-1}
+            aria-label={t(HANDLE_LABEL_KEYS[handle])}
             data-handle={handle}
             onPointerDown={(event) => startResize(handle, event)}
             {...handlers}
@@ -392,9 +409,9 @@ export function SelectionOverlay({
           </button>
         );
       })}
-      {/* Invisible live size readout while a handle is held is intentionally omitted; the inspector mirrors values live. */}
-      <span className="sr-only" aria-live="polite">
-        {Math.round(bounds.w)} × {Math.round(bounds.h)}
+      {/* Bounds are announced once a resize or rotate gesture ends; the inspector mirrors values live. */}
+      <span className="sr-only" aria-live="polite" aria-atomic="true">
+        {announcement}
       </span>
     </div>
   );
