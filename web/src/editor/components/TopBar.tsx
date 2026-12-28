@@ -2,31 +2,26 @@ import {
   ChevronDown,
   Download,
   FolderOpen,
-  Keyboard,
   Language,
-  Moon,
-  PanelsTopLeft as Layout,
+  LayoutDashboard,
+  MoreHorizontal,
   Paintbrush,
-  PanelLeft,
-  PanelRight,
-  Play,
+  PanelsTopLeft as Layout,
   Plus,
   Redo,
+  Replay,
+  Repeat,
   Search,
   Settings,
   Shuffle,
-  Sun,
   Undo,
   Upload,
-  Volume,
-  VolumeX,
 } from '@keyline-icons/react';
-import { useRef } from 'react';
+import { forwardRef, useRef, type ButtonHTMLAttributes } from 'react';
 import { useI18n } from '@/i18n/provider';
-import { playSound, setSoundEnabled } from '@/lib/sound';
-import { useSoundSettings } from '@/lib/useSoundSettings';
-import { ActionSwapBlurButton, StatefulButton, type ActionSwapItem } from '@/components/ui/button';
-import { AnimatedBadge } from '@/components/ui/badge';
+import { playSound } from '@/lib/sound';
+import { cn } from '@/lib/utils';
+import { Tooltip } from '@/components/ui/tooltip';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,12 +35,56 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown';
-import { IconButton } from '@/components/ui/icon-button';
 import { NocturneMark } from '@/components/ui/mark';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { downloadTextFile, showToast, slugifyFilePart } from '../feedback';
-import { CardChips } from './Filmstrip';
+import { useIsCoarsePointer, useToolbarTier } from '../hooks/useMediaQuery';
+import { resolveToolbarLayout } from '../toolbarLayout';
 import { activeCardOf, activeProjectOf, useEditorStore } from '../store';
+import {
+  SaveStatusIndicator,
+  SHORTCUTS,
+  ToolbarButton,
+  ToolbarDivider,
+  TooltipHint,
+} from './toolbar/ToolbarKit';
+import { MoreMenuContent } from './toolbar/MoreMenuContent';
+import { ThemePill } from './toolbar/ThemePill';
+import { ViewMenuItems } from './toolbar/ViewMenuItems';
+import { ZoomControl } from './toolbar/ZoomControl';
+
+interface ProjectTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
+  projectName: string;
+  label: string;
+  compact: boolean;
+  maxWidthClass: string;
+  flex: boolean;
+}
+
+const ProjectTrigger = forwardRef<HTMLButtonElement, ProjectTriggerProps>(function ProjectTrigger(
+  { projectName, label, compact, maxWidthClass, flex, ...rest },
+  ref,
+) {
+  return (
+    <Tooltip content={projectName} side="bottom">
+      <button
+        {...rest}
+        ref={ref}
+        type="button"
+        data-testid="project-menu-trigger"
+        aria-label={label}
+        className={cn(
+          'inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card/70 px-3 text-xs font-medium text-foreground outline-none transition-colors hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring',
+          compact ? 'h-8' : 'h-11',
+          maxWidthClass,
+          flex ? 'shrink' : 'shrink-0',
+        )}
+      >
+        <span className="truncate">{projectName}</span>
+        <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      </button>
+    </Tooltip>
+  );
+});
 
 export function TopBar() {
   const { t, locale, setLocale } = useI18n();
@@ -54,12 +93,6 @@ export function TopBar() {
   const saveStatus = useEditorStore((state) => state.saveStatus);
   const pastCount = useEditorStore((state) => state.past.length);
   const futureCount = useEditorStore((state) => state.future.length);
-  const previewTheme = useEditorStore((state) => state.previewTheme);
-  const setPreviewTheme = useEditorStore((state) => state.setPreviewTheme);
-  const leftOpen = useEditorStore((state) => state.leftOpen);
-  const rightOpen = useEditorStore((state) => state.rightOpen);
-  const setLeftOpen = useEditorStore((state) => state.setLeftOpen);
-  const setRightOpen = useEditorStore((state) => state.setRightOpen);
   const setModal = useEditorStore((state) => state.setModal);
   const setCommandOpen = useEditorStore((state) => state.setCommandOpen);
   const undo = useEditorStore((state) => state.undo);
@@ -69,18 +102,15 @@ export function TopBar() {
   const remixProject = useEditorStore((state) => state.remixProject);
   const exportProjectJson = useEditorStore((state) => state.exportProjectJson);
   const importProjectFromJson = useEditorStore((state) => state.importProjectFromJson);
-  const zoom = useEditorStore((state) => state.zoom);
-  const viewport = useEditorStore((state) => state.viewport);
-  const setViewport = useEditorStore((state) => state.setViewport);
-  const fitStage = useEditorStore((state) => state.fitStage);
-  const zoomToSelection = useEditorStore((state) => state.zoomToSelection);
+  const updateCardSettings = useEditorStore((state) => state.updateCardSettings);
 
-  const sound = useSoundSettings();
+  const tier = useToolbarTier();
+  const coarsePointer = useIsCoarsePointer();
+  const layout = resolveToolbarLayout(tier, coarsePointer);
+  const compact = layout.compact;
+  const showDividers = tier !== 'phone';
+  const loop = card.timeline?.loop ?? false;
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const exportItems: ActionSwapItem[] = [
-    { id: 'export', label: t('topbar.export'), icon: <Download className="size-4" aria-hidden="true" />, ariaLabel: t('topbar.export') },
-  ];
 
   const openExport = () => {
     setModal('export');
@@ -89,6 +119,21 @@ export function TopBar() {
 
   const openPublish = () => {
     setModal('publish');
+    playSound('open');
+  };
+
+  const handleReplay = () => {
+    replayCard();
+    playSound('play');
+  };
+
+  const handleLoop = (checked: boolean) => {
+    updateCardSettings({ timeline: { loop: checked } });
+    playSound(checked ? 'toggleOn' : 'toggleOff');
+  };
+
+  const openPalette = () => {
+    setCommandOpen(true);
     playSound('open');
   };
 
@@ -119,34 +164,23 @@ export function TopBar() {
     }
   };
 
-  const toggleSound = () => {
-    if (sound.enabled) {
-      playSound('toggleOff');
-      setSoundEnabled(false);
-    } else {
-      setSoundEnabled(true);
-      playSound('toggleOn');
-    }
-  };
-
-  const setZoomPercent = (percent: number) => {
-    const nextZoom = percent / 100;
-    const state = useEditorStore.getState();
-    const cardNow = activeCardOf(state);
-    setViewport(nextZoom, {
-      x: (viewport.width - cardNow.canvas.width * nextZoom) / 2,
-      y: (viewport.height - cardNow.canvas.height * nextZoom) / 2,
-    });
-  };
-
-  const statusKind = saveStatus === 'saved' ? 'success' : saveStatus === 'saving' ? 'loading' : 'danger';
   const statusLabel = saveStatus === 'saved' ? t('status.saved') : saveStatus === 'saving' ? t('status.saving') : t('status.error');
   const snapshotTitle = `${t('status.snapshot')} · @${project.github.username} · ${project.github.snapshot.fetchedAt.slice(0, 10)}`;
 
+  const showViewGroup = layout.view || layout.zoom || layout.theme;
+  const showUtilityGroup = layout.undo || layout.redo || layout.replay || layout.loop || layout.search;
+
   return (
     <header
-      className="flex h-14 shrink-0 items-center gap-1 border-b border-border bg-card/80 px-2 backdrop-blur sm:gap-1.5 sm:px-3"
       data-testid="topbar"
+      data-tier={tier}
+      data-density={compact ? 'compact' : 'touch'}
+      aria-label={t('topbar.region')}
+      className={cn(
+        'flex shrink-0 items-center border-b border-border bg-card/80 backdrop-blur',
+        layout.barClass,
+        tier === 'phone' ? 'gap-1 px-2' : 'gap-1 px-2.5 sm:px-3',
+      )}
     >
       <input
         ref={fileInputRef}
@@ -161,324 +195,281 @@ export function TopBar() {
         }}
       />
 
-      <IconButton
-        label={t('left.tabsLabel')}
-        size="sm"
-        active={leftOpen}
-        className="hidden md:inline-flex"
-        onClick={() => {
-          setLeftOpen(!leftOpen);
-          playSound(leftOpen ? 'collapse' : 'expand');
-        }}
-      >
-        <PanelLeft className="size-4" aria-hidden="true" />
-      </IconButton>
-
-      <a
-        href="../"
-        aria-label={t('app.name')}
-        className="hidden items-center gap-2 rounded-lg px-1 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
-      >
-        <NocturneMark />
-        <span className="n-display hidden text-sm font-semibold tracking-tight text-foreground xl:inline">nocturne</span>
-      </a>
-
-      <DropdownMenu>
-        <DropdownMenuTrigger>
-          <button
-            type="button"
-            className="inline-flex h-9 max-w-28 items-center gap-1.5 rounded-full border border-border bg-card/70 px-3 text-xs font-medium text-foreground outline-none transition-colors hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 sm:max-w-56"
-            aria-label={`${t('topbar.project')}: ${project.name}`}
-            title={project.name}
-            data-testid="project-menu-trigger"
+      {/* Group 1: identity */}
+      <div className={cn('flex min-w-0 items-center gap-1.5', layout.projectFlex && 'flex-1')}>
+        {layout.mark ? (
+          <a
+            href="../"
+            aria-label={t('app.name')}
+            className={cn(
+              'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              compact ? 'h-8 min-w-8 px-1' : 'h-11 min-w-11 px-1.5',
+            )}
           >
-            <span className="truncate">{project.name}</span>
-            <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-64">
-          <DropdownMenuLabel>{t('topbar.project')} · {project.name}</DropdownMenuLabel>
-          <DropdownMenuItem
-            onSelect={() => {
-              setModal('projects');
-              playSound('open');
-            }}
-          >
-            <FolderOpen className="size-4" aria-hidden="true" />
-            {t('topbar.projects')}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => {
-              setModal('starter');
-              playSound('open');
-            }}
-          >
-            <Plus className="size-4" aria-hidden="true" />
-            {t('topbar.newStarter')}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => {
-              createBlankProjectAction();
-              playSound('open');
-            }}
-          >
-            <Plus className="size-4" aria-hidden="true" />
-            {t('topbar.newBlank')}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => {
-              setModal('templates');
-              playSound('open');
-            }}
-          >
-            <Layout className="size-4" aria-hidden="true" />
-            {t('topbar.newFromTemplate')}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onSelect={() => {
-              setModal('theme');
-              playSound('open');
-            }}
-          >
-            <Paintbrush className="size-4" aria-hidden="true" />
-            {t('topbar.themeStudio')}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => {
-              const seed = remixProject();
-              showToast(t('toast.remixed', { seed }), 'success');
-              playSound('drop');
-            }}
-          >
-            <Shuffle className="size-4" aria-hidden="true" />
-            {t('topbar.remix')}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={openExport}>
-            <Download className="size-4" aria-hidden="true" />
-            {t('topbar.export')}...
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={openPublish}>
-            <Upload className="size-4" aria-hidden="true" />
-            {t('topbar.publish')}...
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={handleExport}>
-            <Download className="size-4" aria-hidden="true" />
-            {t('topbar.exportProject')}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => {
-              fileInputRef.current?.click();
-              playSound('open');
-            }}
-          >
-            <Upload className="size-4" aria-hidden="true" />
-            {t('topbar.importProject')}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              <Language className="size-4" aria-hidden="true" />
-              {t('topbar.language')}
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              <DropdownMenuRadioGroup
-                value={locale}
-                onValueChange={(value) => {
-                  if (value === 'en' || value === 'ja' || value === 'zh-CN') {
-                    setLocale(value);
-                    playSound('select');
-                  }
-                }}
-              >
-                <DropdownMenuRadioItem value="en" closeOnSelect>
-                  English
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="ja" closeOnSelect>
-                  日本語
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="zh-CN" closeOnSelect>
-                  简体中文
-                </DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-          <DropdownMenuItem
-            onSelect={() => {
-              setModal('shortcuts');
-              playSound('open');
-            }}
-          >
-            <Keyboard className="size-4" aria-hidden="true" />
-            {t('topbar.shortcuts')}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => {
-              setModal('settings');
-              playSound('open');
-            }}
-          >
-            <Settings className="size-4" aria-hidden="true" />
-            {t('topbar.settings')}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-
-      <div className="hidden min-w-0 flex-1 md:flex">
-        <CardChips />
-      </div>
-      <div className="min-w-0 flex-1 md:hidden" />
-
-      <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
-        <IconButton
-          label={t('topbar.undo')}
-          size="sm"
-          disabled={pastCount === 0}
-          onClick={() => {
-            undo();
-          }}
-        >
-          <Undo className="size-4" aria-hidden="true" />
-        </IconButton>
-        <IconButton
-          label={t('topbar.redo')}
-          size="sm"
-          disabled={futureCount === 0}
-          onClick={() => {
-            redo();
-          }}
-        >
-          <Redo className="size-4" aria-hidden="true" />
-        </IconButton>
-        <IconButton
-          label={t('topbar.replay')}
-          size="sm"
-          onClick={() => {
-            replayCard();
-            playSound('play');
-          }}
-        >
-          <Play className="size-4" aria-hidden="true" />
-        </IconButton>
-
-        <div className="hidden lg:block">
-          <Tabs
-            value={previewTheme}
-            onValueChange={(value) => {
-              if (value === 'dusk' || value === 'paper') {
-                setPreviewTheme(value);
-                playSound('toggleOn');
-              }
-            }}
-            variant="segment"
-            className="shrink-0"
-          >
-            <TabsList className="h-9">
-              <TabsTrigger value="dusk" icon={<Moon className="size-3.5" aria-hidden="true" />}>
-                {t('topbar.themeDusk')}
-              </TabsTrigger>
-              <TabsTrigger value="paper" icon={<Sun className="size-3.5" aria-hidden="true" />}>
-                {t('topbar.themePaper')}
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>
+            <NocturneMark className={compact ? 'size-5' : 'size-6'} />
+            {layout.wordmark ? (
+              <span className="n-display text-sm font-semibold tracking-tight text-foreground">nocturne</span>
+            ) : null}
+          </a>
+        ) : null}
 
         <DropdownMenu>
           <DropdownMenuTrigger>
-            <button
-              type="button"
-              className="hidden h-9 items-center gap-1 rounded-full border border-border bg-card/60 px-2.5 text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 lg:inline-flex"
-              aria-label={`${t('topbar.zoom')} ${Math.round(zoom * 100)}%`}
-              title={t('topbar.zoom')}
-            >
-              <span className="n-mono">{Math.round(zoom * 100)}%</span>
-              <ChevronDown className="size-3" aria-hidden="true" />
-            </button>
+            <ProjectTrigger
+              projectName={project.name}
+              label={`${t('topbar.project')}: ${project.name}`}
+              compact={compact}
+              maxWidthClass={layout.projectMaxWidthClass}
+              flex={layout.projectFlex}
+            />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuLabel>{t('topbar.zoom')}</DropdownMenuLabel>
-            <DropdownMenuItem onSelect={fitStage}>{t('stage.zoomFit')}</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setZoomPercent(50)}>50%</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setZoomPercent(100)}>100%</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setZoomPercent(200)}>200%</DropdownMenuItem>
-            <DropdownMenuItem onSelect={zoomToSelection}>{t('stage.zoomSelection')}</DropdownMenuItem>
+          <DropdownMenuContent align="start" className="w-64">
+            <DropdownMenuLabel>
+              {t('topbar.project')} · {project.name}
+            </DropdownMenuLabel>
+            <DropdownMenuItem
+              onSelect={() => {
+                setModal('projects');
+                playSound('open');
+              }}
+            >
+              <FolderOpen className="size-4" aria-hidden="true" />
+              {t('topbar.projects')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => {
+                setModal('starter');
+                playSound('open');
+              }}
+            >
+              <Plus className="size-4" aria-hidden="true" />
+              {t('topbar.newStarter')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => {
+                createBlankProjectAction();
+                playSound('open');
+              }}
+            >
+              <Plus className="size-4" aria-hidden="true" />
+              {t('topbar.newBlank')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => {
+                setModal('templates');
+                playSound('open');
+              }}
+            >
+              <Layout className="size-4" aria-hidden="true" />
+              {t('topbar.newFromTemplate')}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onSelect={() => {
+                setModal('theme');
+                playSound('open');
+              }}
+            >
+              <Paintbrush className="size-4" aria-hidden="true" />
+              {t('topbar.themeStudio')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => {
+                const seed = remixProject();
+                showToast(t('toast.remixed', { seed }), 'success');
+                playSound('drop');
+              }}
+            >
+              <Shuffle className="size-4" aria-hidden="true" />
+              {t('topbar.remix')}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={openExport}>
+              <Download className="size-4" aria-hidden="true" />
+              {t('topbar.export')}...
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={openPublish}>
+              <Upload className="size-4" aria-hidden="true" />
+              {t('topbar.publish')}...
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={handleExport}>
+              <Download className="size-4" aria-hidden="true" />
+              {t('topbar.exportProject')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => {
+                fileInputRef.current?.click();
+                playSound('open');
+              }}
+            >
+              <Upload className="size-4" aria-hidden="true" />
+              {t('topbar.importProject')}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <Language className="size-4" aria-hidden="true" />
+                {t('topbar.language')}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuRadioGroup
+                  value={locale}
+                  onValueChange={(value) => {
+                    if (value === 'en' || value === 'ja' || value === 'zh-CN') {
+                      setLocale(value);
+                      playSound('select');
+                    }
+                  }}
+                >
+                  <DropdownMenuRadioItem value="en" closeOnSelect>
+                    English
+                  </DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="ja" closeOnSelect>
+                    日本語
+                  </DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="zh-CN" closeOnSelect>
+                    简体中文
+                  </DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuItem
+              onSelect={() => {
+                setModal('settings');
+                playSound('open');
+              }}
+            >
+              <Settings className="size-4" aria-hidden="true" />
+              {t('topbar.settings')}
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+      </div>
 
-        <span className="hidden xl:inline-flex" title={snapshotTitle}>
-          <AnimatedBadge status={statusKind} size="sm" contentKey={statusLabel}>
-            {statusLabel}
-          </AnimatedBadge>
-        </span>
+      {/* Group 2: view controls */}
+      {showViewGroup ? (
+        <>
+          {showDividers ? <ToolbarDivider compact={compact} /> : null}
+          <div className={cn('flex shrink-0 items-center', compact ? 'gap-0.5' : 'gap-1')}>
+            {layout.view ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger>
+                  <ToolbarButton
+                    data-testid="view-menu-trigger"
+                    label={t('topbar.view')}
+                    compact={compact}
+                    showLabel={layout.viewLabel}
+                    icon={<LayoutDashboard className="size-4" aria-hidden="true" />}
+                  />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-72">
+                  <ViewMenuItems />
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
+            {layout.zoom ? <ZoomControl compact={compact} /> : null}
+            {layout.theme ? <ThemePill compact={compact} labels={layout.themeLabels} /> : null}
+          </div>
+        </>
+      ) : null}
 
-        <IconButton
-          label={t('topbar.sound')}
-          tooltip={sound.enabled ? t('topbar.soundOff') : t('topbar.soundOn')}
-          size="sm"
-          active={sound.enabled}
-          className="hidden md:inline-flex"
-          onClick={toggleSound}
-        >
-          {sound.enabled ? <Volume className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
-        </IconButton>
+      {/* Group 3: history, preview and search utilities */}
+      {showUtilityGroup ? (
+        <>
+          {showDividers ? <ToolbarDivider compact={compact} /> : null}
+          <div className={cn('flex shrink-0 items-center', compact ? 'gap-0.5' : 'gap-1')}>
+            {layout.undo ? (
+              <ToolbarButton
+                label={t('topbar.undo')}
+                compact={compact}
+                softDisabled={pastCount === 0}
+                tooltip={<TooltipHint label={pastCount === 0 ? t('topbar.undoNothing') : t('topbar.undo')} keys={SHORTCUTS.undo} />}
+                onClick={() => undo()}
+                icon={<Undo className="size-4" aria-hidden="true" />}
+              />
+            ) : null}
+            {layout.redo ? (
+              <ToolbarButton
+                label={t('topbar.redo')}
+                compact={compact}
+                softDisabled={futureCount === 0}
+                tooltip={<TooltipHint label={futureCount === 0 ? t('topbar.redoNothing') : t('topbar.redo')} keys={SHORTCUTS.redo} />}
+                onClick={() => redo()}
+                icon={<Redo className="size-4" aria-hidden="true" />}
+              />
+            ) : null}
+            {layout.replay ? (
+              <ToolbarButton
+                label={t('topbar.replay')}
+                compact={compact}
+                shortcut={SHORTCUTS.replay}
+                onClick={handleReplay}
+                icon={<Replay className="size-4" aria-hidden="true" />}
+              />
+            ) : null}
+            {layout.loop ? (
+              <ToolbarButton
+                label={t('topbar.loop')}
+                compact={compact}
+                pressed={loop}
+                shortcut={SHORTCUTS.loop}
+                onClick={() => handleLoop(!loop)}
+                icon={<Repeat className="size-4" aria-hidden="true" />}
+              />
+            ) : null}
+            {layout.search ? (
+              <ToolbarButton
+                label={t('topbar.command')}
+                compact={compact}
+                shortcut={SHORTCUTS.palette}
+                onClick={openPalette}
+                icon={<Search className="size-4" aria-hidden="true" />}
+              />
+            ) : null}
+          </div>
+        </>
+      ) : null}
 
-        <IconButton
-          label={t('topbar.command')}
-          size="sm"
-          className="hidden md:inline-flex"
-          onClick={() => {
-            setCommandOpen(true);
-            playSound('open');
-          }}
-        >
-          <Search className="size-4" aria-hidden="true" />
-        </IconButton>
+      {layout.projectFlex ? null : <div className="min-w-0 flex-1" aria-hidden="true" />}
 
-        <div className="hidden sm:block">
-          <ActionSwapBlurButton
-            items={exportItems}
-            value="export"
+      {/* Group 4: save status */}
+      {showDividers ? <ToolbarDivider compact={compact} /> : null}
+      <SaveStatusIndicator mode={layout.save} status={saveStatus} label={statusLabel} title={snapshotTitle} />
+
+      {/* Group 5: actions */}
+      {showDividers ? <ToolbarDivider compact={compact} /> : null}
+      <div className={cn('flex shrink-0 items-center', compact ? 'gap-1' : 'gap-1.5')}>
+        {layout.export ? (
+          <ToolbarButton
+            label={t('topbar.export')}
+            compact={compact}
             variant="secondary"
-            size="sm"
-            cycle={false}
+            showLabel
+            shortcut={SHORTCUTS.export}
             onClick={openExport}
-            className="h-9 pointer-coarse:h-11"
+            icon={<Download className="size-4" aria-hidden="true" />}
           />
-        </div>
-        <IconButton label={t('topbar.export')} size="sm" className="sm:hidden" onClick={openExport}>
-          <Download className="size-4" aria-hidden="true" />
-        </IconButton>
-
-        <div className="hidden sm:block">
-          <StatefulButton
-            state="idle"
-            variant="primary"
-            size="sm"
-            className="h-9 pointer-coarse:h-11"
-            aria-label={t('topbar.publish')}
-            onClick={openPublish}
-          >
-            {t('topbar.publish')}
-          </StatefulButton>
-        </div>
-        <IconButton label={t('topbar.publish')} size="sm" className="sm:hidden" onClick={openPublish}>
-          <Upload className="size-4" aria-hidden="true" />
-        </IconButton>
-
-        <IconButton
-          label={t('inspector.title')}
-          size="sm"
-          active={rightOpen}
-          className="hidden md:inline-flex"
-          onClick={() => {
-            setRightOpen(!rightOpen);
-            playSound(rightOpen ? 'collapse' : 'expand');
-          }}
-        >
-          <PanelRight className="size-4" aria-hidden="true" />
-        </IconButton>
+        ) : null}
+        <ToolbarButton
+          label={t('topbar.publish')}
+          compact={compact}
+          variant="primary"
+          showLabel={layout.publish === 'labeled'}
+          shortcut={SHORTCUTS.publish}
+          onClick={openPublish}
+          icon={<Upload className="size-[18px]" aria-hidden="true" />}
+        />
+        <DropdownMenu>
+          <DropdownMenuTrigger>
+            <ToolbarButton
+              data-testid="more-menu-trigger"
+              label={t('topbar.more')}
+              compact={compact}
+              icon={<MoreHorizontal className="size-4" aria-hidden="true" />}
+            />
+          </DropdownMenuTrigger>
+          <MoreMenuContent layout={layout} onExport={openExport} />
+        </DropdownMenu>
       </div>
     </header>
   );

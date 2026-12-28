@@ -85,6 +85,12 @@ export interface AnimatedSidebarProviderProps
   style?: SidebarProviderStyle;
   /** Override any built-in string. */
   labels?: Partial<AnimatedSidebarMessages>;
+  /**
+   * Listen for Ctrl/Cmd+B to toggle the sidebar. Default: true. Nocturne turns
+   * this off and owns the shortcut in the editor shortcut hook so it also works
+   * on tablet and phone and respects menus, modals and text fields.
+   */
+  keyboardShortcut?: boolean;
 }
 
 export function AnimatedSidebarProvider({
@@ -98,6 +104,7 @@ export function AnimatedSidebarProvider({
   className,
   style,
   labels,
+  keyboardShortcut = true,
   ...props
 }: AnimatedSidebarProviderProps) {
   const t = useMessages("animatedSidebar", animatedSidebarMessages, labels);
@@ -133,7 +140,19 @@ export function AnimatedSidebarProvider({
   }, [desktopOpen, isMobile, mobileOpen, setOpen, setOpenMobile]);
 
   useEffect(() => {
+    if (!keyboardShortcut) return;
     const handleShortcut = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.shiftKey) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
       if (
         event.key.toLowerCase() === SIDEBAR_KEYBOARD_SHORTCUT &&
         (event.metaKey || event.ctrlKey)
@@ -145,7 +164,7 @@ export function AnimatedSidebarProvider({
 
     window.addEventListener("keydown", handleShortcut);
     return () => window.removeEventListener("keydown", handleShortcut);
-  }, [toggleSidebar]);
+  }, [toggleSidebar, keyboardShortcut]);
 
   return (
     <AnimatedSidebarContext.Provider

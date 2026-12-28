@@ -52,7 +52,7 @@
     "command": "命令面板",
     "export": "导出",
     "publish": "发布",
-    "more": "项目菜单",
+    "more": "更多",
     "projects": "项目",
     "newProject": "新建项目",
     "newStarter": "从入门档案开始",
@@ -67,7 +67,14 @@
     "shortcuts": "键盘快捷键",
     "settings": "设置",
     "themeStudio": "主题工作室",
-    "remix": "混搭风格"
+    "remix": "混搭风格",
+    "view": "视图",
+    "loop": "循环",
+    "undoNothing": "没有可撤销的操作",
+    "redoNothing": "没有可重做的操作",
+    "zoomLevel": "缩放级别",
+    "zoomPresets": "缩放预设",
+    "region": "编辑器工具栏"
   },
   "status": {
     "saving": "保存中…",
@@ -109,7 +116,11 @@
     "templateStatsPanel": "统计面板",
     "templateAscii": "ASCII 肖像",
     "templateLanguages": "语言分布",
-    "templateBlank": "空白卡片"
+    "templateBlank": "空白卡片",
+    "cardsCollapse": "收起卡片",
+    "cardsExpand": "展开卡片",
+    "cardsHint": "拖动控制柄可重新排序。聚焦卡片后，按 Alt 加方向键可移动卡片。",
+    "cardMoved": "已将 {name} 移动到第 {position} 位"
   },
   "blocks": {
     "text": "文本",
@@ -392,7 +403,16 @@
     "save": "项目会自动保存",
     "help": "显示此面板",
     "pan": "按住空格并拖动来平移",
-    "paste": "粘贴"
+    "paste": "粘贴",
+    "groupView": "视图与预览",
+    "replay": "重放卡片",
+    "loop": "切换卡片循环",
+    "themeToggle": "切换 Dusk 与 Paper 预览",
+    "focus": "切换专注模式",
+    "leftPanel": "切换左侧面板",
+    "rightPanel": "切换右侧面板",
+    "export": "打开导出对话框",
+    "publish": "打开发布对话框"
   },
   "context": {
     "menuLabel": "图层操作",
@@ -480,7 +500,16 @@
     "distributeY": "垂直分布",
     "startGithub": "从 GitHub 开始项目",
     "openTheme": "打开主题工作室",
-    "remixProject": "混搭项目风格"
+    "remixProject": "混搭项目风格",
+    "toggleFocus": "切换专注模式",
+    "toggleLoop": "切换卡片循环",
+    "toggleLeftPanel": "切换左侧面板",
+    "toggleRightPanel": "切换右侧面板",
+    "resetPanels": "重置面板",
+    "openExport": "打开导出对话框",
+    "openPublish": "打开发布对话框",
+    "toggleTheme": "切换预览主题",
+    "groupShare": "分享与发布"
   },
   "beui": {
     "tabs": {
@@ -946,5 +975,14 @@
     "oauthConnected": "GitHub ????",
     "oauthFailed": "GitHub ?????{message}",
     "oauthHint": "????? OAuth ???????????????????????????"
+  },
+  "view": {
+    "leftPanel": "左侧面板",
+    "rightPanel": "右侧面板",
+    "focusMode": "专注模式",
+    "resetPanels": "重置面板"
+  },
+  "focus": {
+    "exit": "退出专注模式"
   }
 }

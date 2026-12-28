@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { editorRoot, gotoEditor } from './helpers';
+import { clickTopbarExport, editorRoot, gotoEditor, projectName } from './helpers';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -66,11 +66,11 @@ test.describe('accessibility audits', () => {
     await audit(page, 'editor');
   });
 
-  test('export, publish and theme dialogs have no WCAG 2.2 AA violations', async ({ page }) => {
+  test('export, publish and theme dialogs have no WCAG 2.2 AA violations', async ({ page }, testInfo) => {
     await gotoEditor(page);
     const topbar = page.getByTestId('topbar');
 
-    await topbar.getByRole('button', { name: 'Export', exact: true }).click();
+    await clickTopbarExport(page, testInfo);
     let dialog = page.getByRole('dialog', { name: 'Export' });
     await expect(dialog).toBeVisible();
     // Wait for the dialog opacity and layout transition to settle before sampling contrast.
@@ -93,5 +93,32 @@ test.describe('accessibility audits', () => {
     await expect(dialog).toBeVisible();
     await page.waitForTimeout(700);
     await audit(page, 'theme dialog', { include: ['[role="dialog"]'] });
+  });
+
+  test('toolbar View and More menus have no WCAG 2.2 AA violations', async ({ page }, testInfo) => {
+    await gotoEditor(page);
+    const topbar = page.getByTestId('topbar');
+
+    if (projectName(testInfo) === 'phone') {
+      await topbar.getByRole('button', { name: 'More', exact: true }).click();
+    } else {
+      await topbar.getByRole('button', { name: 'View', exact: true }).click();
+    }
+    let menu = page.getByRole('menu');
+    await expect(menu).toBeVisible();
+    await page.waitForTimeout(450);
+    await audit(page, 'view menu', { include: ['[role="menu"]'] });
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+
+    if (projectName(testInfo) !== 'phone') {
+      await topbar.getByRole('button', { name: 'More', exact: true }).click();
+      menu = page.getByRole('menu');
+      await expect(menu).toBeVisible();
+      await page.waitForTimeout(450);
+      await audit(page, 'more menu', { include: ['[role="menu"]'] });
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeHidden();
+    }
   });
 });

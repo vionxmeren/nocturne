@@ -2,6 +2,7 @@ import {
   Check,
   Copy,
   Download,
+  Focus,
   FolderOpen,
   Frame,
   Keyboard,
@@ -10,9 +11,13 @@ import {
   PanelsTopLeft as Layout,
   Moon,
   Paintbrush,
+  PanelLeft,
+  PanelRight,
   Play,
   Plus,
   Redo,
+  Repeat,
+  RotateCcw,
   Settings,
   Shuffle,
   Sun,
@@ -26,6 +31,7 @@ import { getSoundSettings, playSound, setSoundEnabled } from '@/lib/sound';
 import { useSoundSettings } from '@/lib/useSoundSettings';
 import { CommandPalette, type CommandItem } from '@/components/ui/command';
 import { downloadTextFile, showToast, showUndoToast, slugifyFilePart } from '../feedback';
+import { toggleLeftPanel, toggleRightPanel } from './toolbar/panelToggles';
 import { LAYER_TYPES } from '../layerDefaults';
 import { TEMPLATE_META, templateById, projectData } from '../project';
 import { activeCardOf, activeProjectOf, useEditorStore } from '../store';
@@ -279,6 +285,101 @@ export function CommandPaletteLayer() {
         },
       });
     }
+
+    // View and preview ------------------------------------------------
+    list.push(
+      {
+        id: 'action-focus-mode',
+        label: t('commands.toggleFocus'),
+        group: t('commands.groupView'),
+        hint: 'F',
+        keywords: ['focus', 'zen', 'panels', 'timeline', 'hide'],
+        icon: Focus,
+        onSelect: () => {
+          const wasFocused = state().focusMode;
+          state().toggleFocusMode();
+          playSound(wasFocused ? 'expand' : 'collapse');
+        },
+      },
+      {
+        id: 'action-left-panel',
+        label: t('commands.toggleLeftPanel'),
+        group: t('commands.groupView'),
+        hint: 'Ctrl/⌘ B',
+        keywords: ['left', 'panel', 'sidebar', 'layers', 'blocks'],
+        icon: PanelLeft,
+        onSelect: () => toggleLeftPanel(),
+      },
+      {
+        id: 'action-right-panel',
+        label: t('commands.toggleRightPanel'),
+        group: t('commands.groupView'),
+        hint: 'Ctrl/⌘ Alt B',
+        keywords: ['right', 'panel', 'inspector', 'sidebar'],
+        icon: PanelRight,
+        onSelect: () => toggleRightPanel(),
+      },
+      {
+        id: 'action-reset-panels',
+        label: t('commands.resetPanels'),
+        group: t('commands.groupView'),
+        keywords: ['reset', 'panels', 'layout', 'workspace'],
+        icon: RotateCcw,
+        onSelect: () => {
+          state().resetPanels();
+          playSound('expand');
+        },
+      },
+      {
+        id: 'action-toggle-loop',
+        label: t('commands.toggleLoop'),
+        group: t('commands.groupView'),
+        hint: 'L',
+        keywords: ['loop', 'repeat', 'timeline', 'playback'],
+        icon: Repeat,
+        onSelect: () => {
+          const next = !(activeCardOf(state()).timeline?.loop ?? false);
+          state().updateCardSettings({ timeline: { loop: next } });
+          playSound(next ? 'toggleOn' : 'toggleOff');
+        },
+      },
+      {
+        id: 'action-toggle-theme',
+        label: t('commands.toggleTheme'),
+        group: t('commands.groupView'),
+        hint: 'T',
+        keywords: ['theme', 'dusk', 'paper', 'toggle', 'preview'],
+        icon: Moon,
+        onSelect: () => {
+          state().setPreviewTheme(state().previewTheme === 'dusk' ? 'paper' : 'dusk');
+          playSound('toggleOn');
+        },
+      },
+      {
+        id: 'action-open-export',
+        label: t('commands.openExport'),
+        group: t('commands.groupShare'),
+        hint: 'Ctrl/⌘ ⇧ E',
+        keywords: ['export', 'svg', 'png', 'download', 'share'],
+        icon: Download,
+        onSelect: () => {
+          state().setModal('export');
+          playSound('open');
+        },
+      },
+      {
+        id: 'action-open-publish',
+        label: t('commands.openPublish'),
+        group: t('commands.groupShare'),
+        hint: 'Ctrl/⌘ ⇧ P',
+        keywords: ['publish', 'github', 'deploy', 'release'],
+        icon: Upload,
+        onSelect: () => {
+          state().setModal('publish');
+          playSound('open');
+        },
+      },
+    );
 
     // Cards -----------------------------------------------------------
     list.push(
