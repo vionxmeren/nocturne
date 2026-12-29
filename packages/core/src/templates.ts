@@ -39,49 +39,45 @@ function card(name: string, width: number, height: number, layers: Layer[], opti
   return doc;
 }
 
+/** Thin 2 px rule drawn as a filled rect with a matching stroke so it stays crisp. */
+function rule(id: string, x: number, y: number, width: number, height: number, motion: LayerMotion): Layer {
+  return {
+    id,
+    type: 'shape',
+    x,
+    y,
+    w: width,
+    h: height,
+    z: 1,
+    props: { kind: 'rect', fill: 'rule', stroke: 'rule', strokeWidth: 1, radius: 1, filled: true },
+    motion,
+  };
+}
+
 export function createHeroDoc(): CardDoc {
   return card('hero', 880, 432, [
-    { id: 'staff', type: 'lines', x: 44, y: 36, w: 792, h: 360, z: 0, props: { variant: 'staff', count: 5, opacity: 0.22 } },
-    {
-      id: 'accent-bar',
-      type: 'shape',
-      x: 28,
-      y: 96,
-      w: 4,
-      h: 168,
-      z: 2,
-      props: { kind: 'rect', fill: 'accent', radius: 2, filled: true },
-      motion: fade(0.2, 0.6),
-    },
-    {
-      id: 'portrait-group',
-      type: 'group',
-      x: 556,
-      y: 28,
-      w: 266,
-      h: 308,
-      z: 1,
-      props: { variant: 'plain', label: 'Portrait' },
-    },
+    { id: 'backdrop', type: 'lines', x: 552, y: 36, w: 288, h: 360, z: 0, props: { variant: 'dot-grid', count: 110, opacity: 0.22 } },
+    { id: 'accent-bar', type: 'shape', x: 28, y: 112, w: 4, h: 168, z: 2, props: { kind: 'rect', fill: 'accent', radius: 2, filled: true }, motion: fade(0, 0.5) },
+    { id: 'portrait-group', type: 'group', x: 548, y: 32, w: 292, h: 304, z: 1, props: { variant: 'frame', radius: 26, color: 'rule' } },
     {
       id: 'spark',
       type: 'icon',
-      x: 792,
-      y: 28,
-      w: 30,
-      h: 30,
+      x: 798,
+      y: 42,
+      w: 22,
+      h: 22,
       z: 4,
       parentId: 'portrait-group',
       props: { name: 'sparkles', color: 'accentBright', label: 'Sparkles' },
-      motion: fade(0.6, 0.5),
+      motion: fade(0.55, 0.35),
     },
     {
       id: 'identity',
       type: 'identity',
       x: 48,
       y: 92,
-      w: 480,
-      h: 248,
+      w: 484,
+      h: 220,
       z: 2,
       props: {
         first: 'Ada',
@@ -92,46 +88,50 @@ export function createHeroDoc(): CardDoc {
         website: 'ada.example',
       },
       bind: { first: 'github.user.name', bio: 'github.user.bio', handle: 'github.user.login' },
-      motion: rise(0, 0.75, 18),
+      motion: rise(0, 0.7, 16),
     },
     {
       id: 'portrait',
       type: 'avatar',
-      x: 556,
-      y: 64,
-      w: 268,
-      h: 272,
+      x: 560,
+      y: 40,
+      w: 280,
+      h: 288,
       z: 1,
       parentId: 'portrait-group',
       props: { mode: 'ascii', ascii: DEMO_ASCII, color: 'accentBright' },
-      motion: fade(0.3, 0.8),
+      motion: {
+        tracks: [
+          { property: 'opacity', keys: [{ t: 0.15, v: 0, ease: EASE_OUT }, { t: 0.85, v: 1 }] },
+          { property: 'scale', keys: [{ t: 0.15, v: 0.97, ease: EASE_OUT }, { t: 0.85, v: 1 }] },
+        ],
+      },
     },
     {
       id: 'tagline',
       type: 'text',
       x: 48,
-      y: 354,
-      w: 620,
-      h: 40,
+      y: 344,
+      w: 470,
+      h: 38,
       z: 3,
-      props: { text: 'Cards that compose themselves.', variant: 'heading', size: 28, italic: true, color: 'accent' },
-      motion: rise(0.45, 0.6, 10),
+      props: { text: 'Cards that compose themselves.', variant: 'heading', size: 26, italic: true, color: 'accent', maxLines: 1 },
+      motion: rise(0.35, 0.55, 8),
     },
     {
       id: 'badge',
       type: 'badge',
-      x: 720,
-      y: 360,
-      w: 112,
+      x: 584,
+      y: 372,
+      w: 240,
       h: 28,
       z: 4,
       props: { label: 'Open source', dot: true },
       bind: { label: 'github.user.company' },
-      motion: fade(0.75, 0.5),
+      motion: fade(0.55, 0.4),
     },
-  ]);
+  ], { timeline: { duration: 3.6, loop: false } });
 }
-
 export function createTileDocs(): CardDoc[] {
   const make = (name: string, label: string, valuePath: string, suffix: string, blurb: string, color: string, delay: number): CardDoc =>
     card(name, 293.333, 222, [
@@ -155,7 +155,6 @@ export function createTileDocs(): CardDoc[] {
     make('learn', 'Followers', 'github.totals.followers', '', 'People following the work.', 'quiet', 0.24),
   ];
 }
-
 export function createActivityDoc(): CardDoc {
   return card('activity', 880, 352, [
     {
@@ -230,7 +229,6 @@ export function createActivityDoc(): CardDoc {
     },
   ], { timeline: { duration: 4.2, loop: false } });
 }
-
 export function createHeatmapDoc(): CardDoc {
   return card('heatmap', 880, 257, [
     {
@@ -247,7 +245,6 @@ export function createHeatmapDoc(): CardDoc {
     },
   ], { timeline: { duration: 3.8, loop: false } });
 }
-
 export function createRepoDocs(): CardDoc[] {
   return Array.from({ length: 6 }, (_, index) => {
     const slot = index + 1;
@@ -273,7 +270,6 @@ export function createRepoDocs(): CardDoc[] {
     ], { timeline: { duration: 4.0, loop: false } });
   });
 }
-
 export function createSectionTitleDocs(): CardDoc[] {
   const make = (theme: ThemeName, name: string): CardDoc =>
     card(name, 880, 64, [
@@ -291,7 +287,6 @@ export function createSectionTitleDocs(): CardDoc[] {
     ], { theme: { preset: theme }, timeline: { duration: 2.4, loop: false } });
   return [make('dusk', 'title-dark'), make('paper', 'title-light')];
 }
-
 export function createEditorialDoc(): CardDoc {
   return card('editorial', 880, 420, [
     { id: 'grain', type: 'lines', x: 40, y: 28, w: 800, h: 364, z: 0, props: { variant: 'grain', count: 120, opacity: 0.35, seed: 'editorial' } },
@@ -388,7 +383,6 @@ export function createEditorialDoc(): CardDoc {
     },
   ], { timeline: { duration: 4.4, loop: false } });
 }
-
 export function createStatsPanelDoc(): CardDoc {
   return card('stats-panel', 880, 360, [
     {
@@ -439,7 +433,6 @@ export function createStatsPanelDoc(): CardDoc {
     },
   ], { timeline: { duration: 4.0, loop: false } });
 }
-
 export function createAsciiPortraitDoc(): CardDoc {
   return card('ascii-portrait', 880, 440, [
     {
@@ -478,7 +471,6 @@ export function createAsciiPortraitDoc(): CardDoc {
     },
   ], { timeline: { duration: 4.4, loop: false } });
 }
-
 export function createLanguagesDoc(): CardDoc {
   return card('languages', 880, 212, [
     {
@@ -506,11 +498,9 @@ export function createLanguagesDoc(): CardDoc {
     },
   ], { timeline: { duration: 3.4, loop: false } });
 }
-
 export function createBlankDoc(): CardDoc {
   return card('blank', 880, 300, [], { timeline: { duration: 2.0, loop: false } });
 }
-
 export function createStarterProfileCards(): CardDoc[] {
   const [title] = createSectionTitleDocs();
   const repos = createRepoDocs().slice(0, 3);
@@ -524,10 +514,21 @@ export function createStarterProfileCards(): CardDoc[] {
     createStatsPanelDoc(),
   ];
 }
-
 export function createStarterProfileProject(): StarterProject {
   return { version: 1, name: 'starter-profile', theme: 'dusk', cards: createStarterProfileCards() };
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 export interface TemplateEntry {
   id: string;
