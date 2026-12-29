@@ -285,6 +285,35 @@ describe('v1 blocks', () => {
     expect(fitsSvg).not.toContain('…');
   });
 
+  it('places the heatmap legend clear of month labels when both are shown', () => {
+    const make = (showMonths: boolean): CardDoc => ({
+      version: 1,
+      name: 'heat-legend',
+      canvas: { width: 880, height: 257 },
+      layers: [
+        {
+          id: 'heat',
+          type: 'heatmap',
+          x: 0,
+          y: 0,
+          w: 880,
+          h: 257,
+          props: { weeks: 52, eyebrow: 'Contributions', meta: 'Daily', showLegend: true, showMonths },
+          bind: { days: 'github.contributions.days' },
+        },
+      ],
+    });
+    const yOf = (svg: string, label: string) => Number(new RegExp(`<text x="[^"]+" y="([^"]+)"[^>]*>${label}<\\/text>`).exec(svg)?.[1]);
+    const both = renderCard(make(true), { dataOverride: FIXTURE_DATA });
+    const monthY = yOf(both, 'Jan');
+    const legendY = yOf(both, 'Less');
+    expect(Number.isFinite(monthY)).toBe(true);
+    expect(Number.isFinite(legendY)).toBe(true);
+    expect(legendY - monthY).toBeGreaterThanOrEqual(12);
+    const legendOnly = renderCard(make(false), { dataOverride: FIXTURE_DATA });
+    expect(yOf(legendOnly, 'Less')).toBe(legendY - 17);
+  });
+
   it('renders a fixed number of heatmap cells', () => {
     const doc: CardDoc = {
       version: 1,
