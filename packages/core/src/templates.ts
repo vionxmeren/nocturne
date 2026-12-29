@@ -147,12 +147,12 @@ export function createTileDocs(): CardDoc[] {
         bind: { value: valuePath },
         motion: tileIn(delay, 1.0),
       },
-    ], { background: color, timeline: { duration: 3.4, loop: false } });
+    ], { background: color, timeline: { duration: 3.0, loop: false } });
 
   return [
-    make('build', 'Repositories', 'github.totals.publicRepos', '', 'Public projects maintained.', 'accent', 0),
-    make('brand', 'Stars', 'github.totals.stars', '+', 'Across public repositories.', 'accentBright', 0.12),
-    make('learn', 'Followers', 'github.totals.followers', '', 'People following the work.', 'quiet', 0.24),
+    make('build', 'Repositories', 'github.totals.publicRepos', '', 'Public repositories maintained.', 'accent', 0),
+    make('brand', 'Stars', 'github.totals.stars', '+', 'Across public repositories.', 'surfaceRaised', 0.1),
+    make('learn', 'Followers', 'github.totals.followers', '', 'People following the work.', 'quiet', 0.2),
   ];
 }
 export function createActivityDoc(): CardDoc {
@@ -540,9 +540,9 @@ export interface TemplateEntry {
 export const TEMPLATES: TemplateEntry[] = [
   { id: 'starter-profile', name: 'Starter profile', category: 'profile', build: createStarterProfileCards },
   { id: 'hero', name: 'Hero', category: 'profile', build: () => [createHeroDoc()] },
-  { id: 'build', name: 'Build tile', category: 'tiles', build: () => [createTileDocs()[0]!] },
-  { id: 'brand', name: 'Brand tile', category: 'tiles', build: () => [createTileDocs()[1]!] },
-  { id: 'learn', name: 'Learn tile', category: 'tiles', build: () => [createTileDocs()[2]!] },
+  { id: 'build', name: 'Repositories tile', category: 'tiles', build: () => [createTileDocs()[0]!] },
+  { id: 'brand', name: 'Stars tile', category: 'tiles', build: () => [createTileDocs()[1]!] },
+  { id: 'learn', name: 'Followers tile', category: 'tiles', build: () => [createTileDocs()[2]!] },
   { id: 'activity', name: 'Activity chart', category: 'stats', build: () => [createActivityDoc()] },
   { id: 'heatmap', name: 'Contribution heatmap', category: 'stats', build: () => [createHeatmapDoc()] },
   { id: 'repo-data-analytics-core', name: 'Repo card', category: 'repos', build: () => [createRepoDocs()[0]!] },

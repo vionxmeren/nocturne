@@ -4,11 +4,11 @@
   "canvas": {
     "width": 293.333,
     "height": 222,
-    "background": "accentBright",
+    "background": "surfaceRaised",
     "radius": 14
   },
   "timeline": {
-    "duration": 3.4,
+    "duration": 3,
     "loop": false
   },
   "layers": [
@@ -26,7 +26,7 @@
         "value": 0,
         "suffix": "+",
         "blurb": "Across public repositories.",
-        "color": "accentBright",
+        "color": "surfaceRaised",
         "arrow": true,
         "radius": 14
       },
@@ -39,12 +39,12 @@
             "property": "opacity",
             "keys": [
               {
-                "t": 0.12,
+                "t": 0.1,
                 "v": 0,
                 "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
               },
               {
-                "t": 0.82,
+                "t": 0.7999999999999999,
                 "v": 1
               }
             ]
@@ -53,12 +53,12 @@
             "property": "y",
             "keys": [
               {
-                "t": 0.12,
+                "t": 0.1,
                 "v": 22,
                 "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
               },
               {
-                "t": 1.12,
+                "t": 1.1,
                 "v": 0
               }
             ]
@@ -67,12 +67,12 @@
             "property": "scale",
             "keys": [
               {
-                "t": 0.12,
+                "t": 0.1,
                 "v": 0.92,
                 "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
               },
               {
-                "t": 1.12,
+                "t": 1.1,
                 "v": 1
               }
             ]
