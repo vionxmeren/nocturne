@@ -32,39 +32,6 @@
           }
         },
         {
-          "id": "accent-bar",
-          "type": "shape",
-          "x": 28,
-          "y": 112,
-          "w": 4,
-          "h": 168,
-          "z": 2,
-          "props": {
-            "kind": "rect",
-            "fill": "accent",
-            "radius": 2,
-            "filled": true
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.5,
-                    "v": 1
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
           "id": "portrait-group",
           "type": "group",
           "x": 548,

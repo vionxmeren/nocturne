@@ -57,7 +57,6 @@ function rule(id: string, x: number, y: number, width: number, height: number, m
 export function createHeroDoc(): CardDoc {
   return card('hero', 880, 432, [
     { id: 'backdrop', type: 'lines', x: 552, y: 36, w: 288, h: 360, z: 0, props: { variant: 'dot-grid', count: 110, opacity: 0.22 } },
-    { id: 'accent-bar', type: 'shape', x: 28, y: 112, w: 4, h: 168, z: 2, props: { kind: 'rect', fill: 'accent', radius: 2, filled: true }, motion: fade(0, 0.5) },
     { id: 'portrait-group', type: 'group', x: 548, y: 32, w: 292, h: 304, z: 1, props: { variant: 'frame', radius: 26, color: 'rule' } },
     {
       id: 'spark',
@@ -132,6 +131,7 @@ export function createHeroDoc(): CardDoc {
     },
   ], { timeline: { duration: 3.6, loop: false } });
 }
+
 export function createTileDocs(): CardDoc[] {
   const make = (name: string, label: string, valuePath: string, suffix: string, blurb: string, color: string, delay: number): CardDoc =>
     card(name, 293.333, 222, [
@@ -155,6 +155,7 @@ export function createTileDocs(): CardDoc[] {
     make('learn', 'Followers', 'github.totals.followers', '', 'People following the work.', 'quiet', 0.2),
   ];
 }
+
 export function createActivityDoc(): CardDoc {
   return card('activity', 880, 352, [
     {
@@ -230,6 +231,7 @@ export function createActivityDoc(): CardDoc {
     },
   ], { timeline: { duration: 3.2, loop: false } });
 }
+
 export function createHeatmapDoc(): CardDoc {
   return card('heatmap', 880, 232, [
     {
@@ -301,6 +303,7 @@ export function createHeatmapDoc(): CardDoc {
     },
   ], { timeline: { duration: 3.2, loop: false } });
 }
+
 export function createRepoDocs(): CardDoc[] {
   return Array.from({ length: 6 }, (_, index) => {
     const slot = index + 1;
@@ -326,6 +329,7 @@ export function createRepoDocs(): CardDoc[] {
     ], { timeline: { duration: 3.0, loop: false } });
   });
 }
+
 export function createSectionTitleDocs(): CardDoc[] {
   const make = (theme: ThemeName, name: string): CardDoc =>
     card(name, 880, 64, [
@@ -343,6 +347,7 @@ export function createSectionTitleDocs(): CardDoc[] {
     ], { theme: { preset: theme }, timeline: { duration: 2.2, loop: false } });
   return [make('dusk', 'title-dark'), make('paper', 'title-light')];
 }
+
 export function createEditorialDoc(): CardDoc {
   return card('editorial', 880, 432, [
     { id: 'grain', type: 'lines', x: 604, y: 36, w: 236, h: 360, z: 0, props: { variant: 'grain', count: 90, opacity: 0.25, seed: 'editorial' } },
@@ -440,6 +445,7 @@ export function createEditorialDoc(): CardDoc {
     },
   ], { timeline: { duration: 3.6, loop: false } });
 }
+
 export function createStatsPanelDoc(): CardDoc {
   return card('stats-panel', 880, 340, [
     {
@@ -490,6 +496,7 @@ export function createStatsPanelDoc(): CardDoc {
     },
   ], { timeline: { duration: 3.2, loop: false } });
 }
+
 export function createAsciiPortraitDoc(): CardDoc {
   return card('ascii-portrait', 880, 432, [
     {
@@ -541,6 +548,7 @@ export function createAsciiPortraitDoc(): CardDoc {
     },
   ], { timeline: { duration: 3.2, loop: false } });
 }
+
 export function createLanguagesDoc(): CardDoc {
   return card('languages', 880, 168, [
     {
@@ -557,9 +565,11 @@ export function createLanguagesDoc(): CardDoc {
     },
   ], { timeline: { duration: 2.8, loop: false } });
 }
+
 export function createBlankDoc(): CardDoc {
   return card('blank', 880, 300, [], { timeline: { duration: 2.0, loop: false } });
 }
+
 export function createStarterProfileCards(): CardDoc[] {
   const [title] = createSectionTitleDocs();
   const repos = createRepoDocs().slice(0, 3);
@@ -573,21 +583,10 @@ export function createStarterProfileCards(): CardDoc[] {
     createStatsPanelDoc(),
   ];
 }
+
 export function createStarterProfileProject(): StarterProject {
   return { version: 1, name: 'starter-profile', theme: 'dusk', cards: createStarterProfileCards() };
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 export interface TemplateEntry {
   id: string;
