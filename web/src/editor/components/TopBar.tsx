@@ -44,6 +44,7 @@ import {
   SaveStatusIndicator,
   SHORTCUTS,
   ToolbarButton,
+  TOPBAR_TOOLTIP_OFFSET,
   ToolbarDivider,
   TooltipHint,
 } from './toolbar/ToolbarKit';
@@ -64,7 +65,7 @@ const ProjectTrigger = forwardRef<HTMLButtonElement, ProjectTriggerProps>(functi
   ref,
 ) {
   return (
-    <Tooltip content={projectName} side="bottom">
+    <Tooltip content={projectName} side="bottom" sideOffset={TOPBAR_TOOLTIP_OFFSET}>
       <button
         {...rest}
         ref={ref}
