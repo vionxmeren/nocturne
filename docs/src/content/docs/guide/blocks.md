@@ -45,6 +45,8 @@ Select a layer to edit X, Y, width, height, rotation with degrees, Z order and o
 
 Canvas templates use an 880 px width so cards align with a GitHub README body. Tiles and cards use 12 px gutters, so three 293.33 px tiles or two wider tiles line up cleanly.
 
+Editor card previews use the same core renderer as the stage. The Cards rows, the Templates panel and the template picker share one framed preview treatment with a hairline ring, soft shadow and fixed 880 by 432 preview frame, and every preview follows the current Dusk or Paper preview theme. The stage frame radius follows each card radius. Two-finger drag, wheel or trackpad scroll, or hold Space and drag to pan the stage without selecting layers.
+
 ## Data bindings
 
 Each block can bind a prop to a path inside the GitHub snapshot, for example `github.repos.0.stars` or `github.user.location`. Literal values remain as fallbacks and are replaced when the snapshot is present. The Inspector Data binding section lists every bindable property, including bind-only data such as chart data, heatmap days, languages and the stats panel values. Each row shows a Bound or Not bound badge, a path input with shared suggestions and an Unbind button when bound. Bound fields in Content and Style show the bound path and cannot be edited until unbound. Unbind a field from the inspector to keep its literal value forever.

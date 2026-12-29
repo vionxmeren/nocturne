@@ -355,7 +355,6 @@ export function ThemeDialogContent() {
                   doc={card}
                   data={data}
                   theme={theme === 'dusk' ? duskConfig : paperConfig}
-                  className="border-border/60"
                 />
               </div>
             ))}

@@ -1,17 +1,14 @@
 import { Bin as Trash, ChevronRight, Copy, GripVertical, Plus } from '@keyline-icons/react';
-import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
-} from 'react';
+import { memo, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import type { CardDoc, ThemeName } from '@nocturne/core';
 import { useI18n } from '@/i18n/provider';
 import { playSound } from '@/lib/sound';
 import { cn } from '@/lib/utils';
 import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
+import { projectData, projectThemeConfig, type NocturneProject } from '../project';
 import { activeCardOf, activeProjectOf, useEditorStore } from '../store';
+import { TemplateThumb, type CardPreviewTheme } from './TemplateThumb';
 
 interface CardDragState {
   index: number;
@@ -23,8 +20,54 @@ interface CardDragState {
 
 const LIST_ID = 'cards-section-list';
 
+/** Keeps the preview data reference stable while edits deep-clone the project every frame. */
+function useStablePreviewData(project: NocturneProject): Record<string, unknown> {
+  const snapshotKey = JSON.stringify(project.github.snapshot);
+  const cacheRef = useRef<{ key: string; value: Record<string, unknown> } | null>(null);
+  if (!cacheRef.current || cacheRef.current.key !== snapshotKey) {
+    cacheRef.current = { key: snapshotKey, value: projectData(project) };
+  }
+  return cacheRef.current.value;
+}
+
+/** Keeps the preview theme config stable unless the active theme overrides change. */
+function useStablePreviewTheme(project: NocturneProject, previewTheme: ThemeName): CardPreviewTheme {
+  const overrides = project.themeOverrides?.[previewTheme] ?? {};
+  const key = `${previewTheme}:${JSON.stringify(overrides)}`;
+  const cacheRef = useRef<{ key: string; value: CardPreviewTheme } | null>(null);
+  if (!cacheRef.current || cacheRef.current.key !== key) {
+    cacheRef.current = { key, value: projectThemeConfig(project, previewTheme) };
+  }
+  return cacheRef.current.value;
+}
+
+interface CardRowPreviewProps {
+  doc: CardDoc;
+  docKey: string;
+  data: Record<string, unknown>;
+  theme: CardPreviewTheme;
+}
+
 /**
- * Collapsible Cards section above the layer tree. Each row selects a card,
+ * Compact static preview at the end of a card row. Memoized by document
+ * content so a stage drag (which deep-clones the project every frame) only
+ * re-renders the preview of the card being edited.
+ */
+const CardRowPreview = memo(function CardRowPreview({ doc, data, theme }: CardRowPreviewProps) {
+  return (
+    <TemplateThumb
+      doc={doc}
+      data={data}
+      theme={theme}
+      fit="contain"
+      className="n-card-preview-compact w-12 shrink-0"
+    />
+  );
+}, (previous, next) => previous.docKey === next.docKey && previous.data === next.data && previous.theme === next.theme);
+
+/**
+ * Collapsible Cards section above the layer tree. Each row shows a compact
+ * live preview of the card in the current preview theme, selects the card,
  * drags from its handle to reorder, and moves with Alt plus the arrow keys.
  * The footer edits the active card: rename, duplicate and delete.
  */
@@ -33,6 +76,7 @@ export function CardsSection() {
   const project = useEditorStore(activeProjectOf);
   const card = useEditorStore(activeCardOf);
   const activeIndex = useEditorStore((state) => state.activeCardIndex);
+  const previewTheme = useEditorStore((state) => state.previewTheme);
   const setActiveCard = useEditorStore((state) => state.setActiveCard);
   const reorderCards = useEditorStore((state) => state.reorderCards);
   const addBlankCard = useEditorStore((state) => state.addBlankCard);
@@ -48,6 +92,8 @@ export function CardsSection() {
   const dragRef = useRef<CardDragState | null>(null);
   const activeName = project.cards[activeIndex]?.name ?? '';
   const onlyOne = project.cards.length <= 1;
+  const previewData = useStablePreviewData(project);
+  const previewThemeConfig = useStablePreviewTheme(project, previewTheme);
 
   // Keep the active row visible when the card changes from the palette, shortcuts, template or add card.
   // Scroll only the capped list, never the outer Layers panel.
@@ -158,7 +204,7 @@ export function CardsSection() {
             id={LIST_ID}
             data-testid="cards-list"
             aria-describedby="cards-hint"
-            className="n-scroll relative flex max-h-[min(14rem,28dvh)] flex-col gap-0.5 overflow-y-auto overscroll-contain px-2 pb-1.5"
+            className="n-scroll relative flex max-h-[min(14rem,28dvh)] flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-1.5"
           >
             {project.cards.map((item, index) => {
               const active = index === activeIndex;
@@ -169,7 +215,8 @@ export function CardsSection() {
                   data-card-index={index}
                   data-testid={`card-item-${index}`}
                   className={cn(
-                    'group flex items-center gap-0.5 rounded-lg',
+                    'group flex items-center gap-0.5 rounded-xl border p-0.5 transition-colors',
+                    active ? 'border-primary/45 bg-primary/10' : 'border-border/70 bg-card/40 hover:border-border',
                     draggingIndex === index && 'bg-primary/10 opacity-70 ring-1 ring-primary/40',
                   )}
                 >
@@ -198,16 +245,15 @@ export function CardsSection() {
                     onKeyDown={(event) => onRowKeyDown(event, index)}
                     className={cn(
                       'inline-flex h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg px-1.5 text-left text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11',
-                      active
-                        ? 'bg-primary/15 font-medium text-foreground ring-1 ring-inset ring-primary/45'
-                        : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                      active ? 'font-medium text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                     )}
                   >
                     <span className="n-mono w-5 shrink-0 text-[10px] font-normal text-muted-foreground">
                       {String(index + 1).padStart(2, '0')}
-                    </span>
-                    <span className="truncate">{item.name}</span>
+                    </span>{' '}
+                    <span className="min-w-0 flex-1 truncate">{item.name}</span>
                   </button>
+                  <CardRowPreview doc={item} docKey={JSON.stringify(item)} data={previewData} theme={previewThemeConfig} />
                 </li>
               );
             })}

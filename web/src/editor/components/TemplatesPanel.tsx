@@ -152,11 +152,9 @@ export function TemplatesPanel() {
                 <article
                   key={meta.id}
                   data-testid={`template-item-${meta.id}`}
-                  className="rounded-xl border border-border bg-card/50 p-2"
+                  className="rounded-xl border border-border bg-card/60 p-2.5"
                 >
-                  <div className="flex h-24 items-center justify-center overflow-hidden rounded-lg border border-border/60 bg-background/80">
-                    <TemplateThumb doc={first} data={data} theme={theme} fit="contain" className="border-0 bg-transparent" />
-                  </div>
+                  <TemplateThumb doc={first} data={data} theme={theme} fit="contain" />
                   <div className="mt-2 min-w-0">
                     <h3 className="truncate text-xs font-semibold text-foreground" title={label}>
                       {label}

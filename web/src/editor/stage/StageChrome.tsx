@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { Tooltip } from '@/components/ui/tooltip';
 import { SHORTCUTS, ShortcutKeycaps, TooltipHint } from '../components/toolbar/ToolbarKit';
 
-/** How long the one-time Space-to-pan hint stays on fine-pointer stages. */
+/** How long the one-time pan hint stays on fine-pointer stages. */
 export const PAN_HINT_DURATION_MS = 4000;
 
 const RAIL_BUTTON_CLASS =
@@ -20,7 +20,7 @@ export interface StageToolRailProps {
   onHandTool: () => void;
 }
 
-/** Top-left tool rail: Select (V) and Hand (H, or hold Space). */
+/** Top-left tool rail: Select (V) and Hand (H, hold Space or drag with two fingers). */
 export function StageToolRail({ handTool, onSelectTool, onHandTool }: StageToolRailProps) {
   const { t } = useI18n();
   return (
@@ -159,8 +159,9 @@ export function StageZoomHud({ zoom, onZoomOut, onZoomIn, onResetZoom, onFit, on
 }
 
 /**
- * One-time hint for fine pointers. It never renders on coarse pointers, never
- * takes pointer events, and carries no zoom percentage.
+ * One-time pan hint for fine pointers that names both two-finger drag and
+ * Space. It never renders on coarse pointers, never takes pointer events,
+ * and carries no zoom percentage.
  */
 export function StagePanHint({ visible }: { visible: boolean }) {
   const { t } = useI18n();

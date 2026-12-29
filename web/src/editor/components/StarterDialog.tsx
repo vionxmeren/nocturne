@@ -401,7 +401,7 @@ export function StarterDialogContent() {
                       selected ? 'border-primary bg-primary/10' : 'border-border bg-card/50 hover:border-primary/40',
                     )}
                   >
-                    <TemplateThumb doc={doc} data={{ github: snapshot }} theme={theme} className="border-border/60" />
+                    <TemplateThumb doc={doc} data={{ github: snapshot }} theme={theme} fit="contain" />
                     <span className="text-xs font-semibold text-foreground">{t(meta.labelKey)}</span>
                     <span className="text-[10px] leading-snug text-muted-foreground">{t(meta.hintKey)}</span>
                   </button>
@@ -605,7 +605,6 @@ export function StarterDialogContent() {
                 doc={previewProject.cards[0]!}
                 data={{ github: snapshot }}
                 theme={theme}
-                className="border-border/60"
               />
               <p className="mt-1.5 truncate text-center text-[10px] text-muted-foreground">
                 {previewProject.name} · {t('starter.cardCount', { count: previewProject.cards.length })}
