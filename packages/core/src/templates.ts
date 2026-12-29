@@ -491,42 +491,55 @@ export function createStatsPanelDoc(): CardDoc {
   ], { timeline: { duration: 3.2, loop: false } });
 }
 export function createAsciiPortraitDoc(): CardDoc {
-  return card('ascii-portrait', 880, 440, [
+  return card('ascii-portrait', 880, 432, [
     {
       id: 'portrait',
       type: 'avatar',
       x: 56,
-      y: 44,
-      w: 330,
-      h: 350,
+      y: 40,
+      w: 336,
+      h: 352,
       z: 1,
       props: { mode: 'ascii', ascii: DEMO_ASCII, color: 'accentBright' },
-      motion: fade(0, 0.8),
+      motion: {
+        tracks: [
+          { property: 'opacity', keys: [{ t: 0.05, v: 0, ease: EASE_OUT }, { t: 0.8, v: 1 }] },
+          { property: 'scale', keys: [{ t: 0.05, v: 0.98, ease: EASE_OUT }, { t: 0.8, v: 1 }] },
+        ],
+      },
     },
+    rule('rule', 411, 116, 2, 224, fade(0, 0.5)),
     {
       id: 'identity',
       type: 'identity',
-      x: 432,
-      y: 118,
-      w: 390,
-      h: 230,
+      x: 440,
+      y: 104,
+      w: 384,
+      h: 236,
       z: 2,
-      props: { first: 'Ada', last: 'Lovelace', eyebrow: 'ASCII portrait', bio: 'Rendered entirely from text rows. No image tags, no scripts.', handle: 'ada', website: 'ada.example' },
+      props: {
+        first: 'Ada',
+        last: 'Lovelace',
+        eyebrow: 'Profile in type',
+        bio: 'Builds small systems with clear edges. Drawn from a block of monospace text.',
+        handle: 'ada',
+        website: 'ada.example',
+      },
       bind: { first: 'github.user.name', handle: 'github.user.login', bio: 'github.user.bio' },
-      motion: rise(0.2, 0.7, 14),
+      motion: rise(0.15, 0.65, 12),
     },
     {
       id: 'badge',
       type: 'badge',
-      x: 432,
-      y: 362,
-      w: 176,
+      x: 440,
+      y: 360,
+      w: 196,
       h: 28,
       z: 2,
-      props: { label: 'Rendered from text', dot: false },
-      motion: fade(0.6, 0.5),
+      props: { label: 'Drawn in monospace', dot: false },
+      motion: fade(0.5, 0.4),
     },
-  ], { timeline: { duration: 4.4, loop: false } });
+  ], { timeline: { duration: 3.2, loop: false } });
 }
 export function createLanguagesDoc(): CardDoc {
   return card('languages', 880, 212, [
