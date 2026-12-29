@@ -8,7 +8,7 @@
     "radius": 14
   },
   "timeline": {
-    "duration": 4.2,
+    "duration": 3.2,
     "loop": false
   },
   "layers": [
@@ -36,7 +36,7 @@
                 "ease": "ease-out"
               },
               {
-                "t": 0.5,
+                "t": 0.4,
                 "v": 1
               }
             ]
@@ -49,7 +49,7 @@
       "type": "text",
       "x": 560,
       "y": 34,
-      "w": 276,
+      "w": 280,
       "h": 22,
       "z": 3,
       "props": {
@@ -69,7 +69,7 @@
                 "ease": "ease-out"
               },
               {
-                "t": 0.5,
+                "t": 0.4,
                 "v": 1
               }
             ]
@@ -81,12 +81,14 @@
       "id": "bars",
       "type": "bar-chart",
       "x": 44,
-      "y": 76,
-      "w": 492,
-      "h": 232,
+      "y": 56,
+      "w": 520,
+      "h": 268,
       "z": 2,
       "props": {
-        "showValues": true
+        "showValues": true,
+        "color": "accent",
+        "highlightColor": "text"
       },
       "bind": {
         "data": "github.contributions.monthly"
@@ -102,7 +104,42 @@
                 "ease": "ease-out"
               },
               {
-                "t": 0.7,
+                "t": 0.6,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rule",
+      "type": "shape",
+      "x": 587,
+      "y": 64,
+      "w": 2,
+      "h": 240,
+      "z": 1,
+      "props": {
+        "kind": "rect",
+        "fill": "rule",
+        "stroke": "rule",
+        "strokeWidth": 1,
+        "radius": 1,
+        "filled": true
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.1,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.6,
                 "v": 1
               }
             ]
@@ -113,16 +150,16 @@
     {
       "id": "streak",
       "type": "stat",
-      "x": 576,
-      "y": 84,
-      "w": 260,
-      "h": 84,
+      "x": 616,
+      "y": 64,
+      "w": 224,
+      "h": 78,
       "z": 2,
       "props": {
         "eyebrow": "Current streak",
         "value": 0,
         "suffix": "d",
-        "size": 42
+        "size": 40
       },
       "bind": {
         "value": "github.contributions.currentStreak"
@@ -133,12 +170,12 @@
             "property": "opacity",
             "keys": [
               {
-                "t": 0.2,
+                "t": 0.15,
                 "v": 0,
                 "ease": "ease-out"
               },
               {
-                "t": 0.75,
+                "t": 0.65,
                 "v": 1
               }
             ]
@@ -147,12 +184,12 @@
             "property": "y",
             "keys": [
               {
-                "t": 0.2,
+                "t": 0.15,
                 "v": 10,
                 "ease": "ease-out"
               },
               {
-                "t": 0.75,
+                "t": 0.65,
                 "v": 0
               }
             ]
@@ -163,16 +200,15 @@
     {
       "id": "active",
       "type": "stat",
-      "x": 576,
-      "y": 172,
-      "w": 260,
-      "h": 84,
+      "x": 616,
+      "y": 152,
+      "w": 224,
+      "h": 78,
       "z": 2,
       "props": {
         "eyebrow": "Active days",
         "value": 0,
-        "suffix": "d",
-        "size": 42
+        "size": 40
       },
       "bind": {
         "value": "github.contributions.activeDays"
@@ -183,12 +219,12 @@
             "property": "opacity",
             "keys": [
               {
-                "t": 0.3,
+                "t": 0.25,
                 "v": 0,
                 "ease": "ease-out"
               },
               {
-                "t": 0.8500000000000001,
+                "t": 0.75,
                 "v": 1
               }
             ]
@@ -197,12 +233,12 @@
             "property": "y",
             "keys": [
               {
-                "t": 0.3,
+                "t": 0.25,
                 "v": 10,
                 "ease": "ease-out"
               },
               {
-                "t": 0.8500000000000001,
+                "t": 0.75,
                 "v": 0
               }
             ]
@@ -213,10 +249,10 @@
     {
       "id": "best",
       "type": "stat",
-      "x": 576,
-      "y": 258,
-      "w": 260,
-      "h": 78,
+      "x": 616,
+      "y": 240,
+      "w": 224,
+      "h": 72,
       "z": 2,
       "props": {
         "eyebrow": "Best day",
@@ -234,12 +270,12 @@
             "property": "opacity",
             "keys": [
               {
-                "t": 0.4,
+                "t": 0.35,
                 "v": 0,
                 "ease": "ease-out"
               },
               {
-                "t": 0.9500000000000001,
+                "t": 0.85,
                 "v": 1
               }
             ]
@@ -248,12 +284,12 @@
             "property": "y",
             "keys": [
               {
-                "t": 0.4,
+                "t": 0.35,
                 "v": 10,
                 "ease": "ease-out"
               },
               {
-                "t": 0.9500000000000001,
+                "t": 0.85,
                 "v": 0
               }
             ]
