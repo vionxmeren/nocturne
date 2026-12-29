@@ -236,7 +236,15 @@ describe('stage chrome', () => {
     fireEvent.pointerEnter(hand);
     await waitFor(() => {
       const texts = screen.queryAllByRole('tooltip').map((node) => node.textContent ?? '');
-      expect(texts.some((text) => text.includes('Hand tool') && text.includes('H') && text.includes('or hold Space'))).toBe(true);
+      expect(
+        texts.some(
+          (text) =>
+            text.includes('Hand tool') &&
+            text.includes('H') &&
+            text.includes('or hold Space') &&
+            text.includes('two-finger drag'),
+        ),
+      ).toBe(true);
     });
     fireEvent.pointerEnter(select);
     await waitFor(() => {
@@ -319,10 +327,10 @@ describe('stage chrome', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     render(<EditorApp />);
     const hint = screen.getByTestId('stage-pan-hint');
-    expect(hint).toHaveTextContent('Hold Space to pan');
+    expect(hint).toHaveTextContent('Two-finger drag or hold Space to pan');
     expect(hint.textContent).not.toContain('%');
     expect(hint).toHaveClass('pointer-events-none');
-    expect(screen.queryByText(/Hold Space to pan/)).toBe(hint);
+    expect(screen.queryByText(/Two-finger drag or hold Space to pan/)).toBe(hint);
 
     act(() => {
       vi.advanceTimersByTime(PAN_HINT_DURATION_MS);
@@ -364,29 +372,108 @@ describe('stage chrome', () => {
     expect(state().stageHintDismissed).toBe(true);
   });
 
-  it('pans with plain wheel and Shift+wheel, zooms with Ctrl+wheel and ignores overlays', () => {
+  it('pans with plain, diagonal and Shift wheel input, normalizes line and page deltas, and zooms with Ctrl+wheel', () => {
     render(<EditorApp />);
     const stage = screen.getByTestId('stage-viewport');
     act(() => state().setViewport(1, { x: 100, y: 50 }));
 
     fireEvent.wheel(stage, { deltaY: 30 });
     expect(state().pan).toEqual({ x: 100, y: 20 });
+    expect(state().zoom).toBe(1);
 
+    // Two-finger trackpad drags deliver diagonal deltas and pan both axes.
     fireEvent.wheel(stage, { deltaX: 12, deltaY: 5 });
     expect(state().pan).toEqual({ x: 88, y: 15 });
+    expect(state().zoom).toBe(1);
 
+    // Line and page delta modes normalize to pixels per axis.
+    fireEvent.wheel(stage, { deltaX: 1, deltaY: 1, deltaMode: 1 });
+    expect(state().pan).toEqual({ x: 72, y: -1 });
+    act(() => state().setViewport(1, { x: 100, y: 50 }));
+    Object.defineProperty(stage, 'clientWidth', { configurable: true, value: 800 });
+    Object.defineProperty(stage, 'clientHeight', { configurable: true, value: 600 });
+    fireEvent.wheel(stage, { deltaX: 1, deltaY: 1, deltaMode: 2 });
+    expect(state().pan).toEqual({ x: -700, y: -550 });
+
+    act(() => state().setViewport(1, { x: 100, y: 50 }));
     fireEvent.wheel(stage, { deltaY: 40, shiftKey: true });
-    expect(state().pan).toEqual({ x: 48, y: 15 });
+    expect(state().pan).toEqual({ x: 60, y: 50 });
+    // Shift keeps diagonal wheel input horizontal.
+    fireEvent.wheel(stage, { deltaX: 10, deltaY: 40, shiftKey: true });
+    expect(state().pan).toEqual({ x: 50, y: 50 });
 
     fireEvent.wheel(stage, { deltaY: -100, ctrlKey: true });
     expect(state().zoom).toBeGreaterThan(1);
-    expect(state().pan.x).not.toBe(48);
+    expect(state().pan.x).not.toBe(50);
+    // Ctrl+wheel zooms only and never adds a pan delta from deltaX.
+    const afterZoom = { ...state().pan };
+    const zoomed = state().zoom;
+    fireEvent.wheel(stage, { deltaX: 60, deltaY: 0, ctrlKey: true });
+    expect(state().pan).toEqual(afterZoom);
+    expect(state().zoom).toBe(zoomed);
 
+    // Overlays and form controls keep their native scrolling.
     const before = { ...state().pan };
     const zoom = state().zoom;
-    fireEvent.wheel(screen.getByTestId('zoom-hud'), { deltaY: 40 });
+    fireEvent.wheel(screen.getByTestId('zoom-hud'), { deltaX: 20, deltaY: 40 });
     expect(state().pan).toEqual(before);
     expect(state().zoom).toBe(zoom);
+  });
+
+  it('pans with two-finger touch translation without selecting, nudging or marquee selection, and keeps pinch zoom', async () => {
+    render(<EditorApp />);
+    await resetStageView();
+    const stage = screen.getByTestId('stage-viewport');
+    const first = state().addLayer('text', { x: 120, y: 120 });
+    const second = state().addLayer('badge', { x: 420, y: 120 });
+    const secondX = second.x;
+    const secondY = second.y;
+    act(() => {
+      state().setSnapEnabled(false);
+      state().setSelection([first.id]);
+      state().setViewport(1, { x: 0, y: 0 });
+    });
+    const firstBefore = { ...card().layers.find((layer) => layer.id === first.id)! };
+    const touch = (pointerId: number, clientX: number, clientY: number) => ({
+      pointerId,
+      pointerType: 'touch',
+      button: 0,
+      clientX,
+      clientY,
+    });
+
+    // The first finger lands on the unselected layer and provisionally selects it.
+    fireEvent.pointerDown(stage, touch(11, secondX + 10, secondY + 10));
+    expect(state().selectedLayerIds).toEqual([second.id]);
+    // The second finger restores the selection and turns the gesture into a pan.
+    fireEvent.pointerDown(stage, touch(12, secondX + 90, secondY + 10));
+    expect(state().selectedLayerIds).toEqual([first.id]);
+    expect(screen.queryByTestId('marquee')).toBeNull();
+
+    // Both fingers move together by 30, 30 with constant distance.
+    fireEvent.pointerMove(stage, touch(11, secondX + 40, secondY + 40));
+    fireEvent.pointerMove(stage, touch(12, secondX + 120, secondY + 40));
+    expect(state().zoom).toBe(1);
+    expect(state().pan).toEqual({ x: 30, y: 30 });
+    expect(screen.queryByTestId('marquee')).toBeNull();
+    expect(state().selectedLayerIds).toEqual([first.id]);
+    expect(card().layers.find((layer) => layer.id === second.id)!.x).toBe(secondX);
+    expect(card().layers.find((layer) => layer.id === first.id)!.x).toBe(firstBefore.x);
+
+    fireEvent.pointerUp(stage, touch(11, secondX + 40, secondY + 40));
+    fireEvent.pointerUp(stage, touch(12, secondX + 120, secondY + 40));
+    expect(state().selectedLayerIds).toEqual([first.id]);
+    expect(screen.queryByTestId('marquee')).toBeNull();
+
+    // Pinch zoom with two fingers still zooms around their midpoint.
+    act(() => state().setViewport(1, { x: 0, y: 0 }));
+    fireEvent.pointerDown(stage, touch(21, 200, 200));
+    fireEvent.pointerDown(stage, touch(22, 300, 200));
+    fireEvent.pointerMove(stage, touch(21, 180, 200));
+    fireEvent.pointerMove(stage, touch(22, 320, 200));
+    expect(state().zoom).toBeCloseTo(1.4, 5);
+    fireEvent.pointerUp(stage, touch(21, 180, 200));
+    fireEvent.pointerUp(stage, touch(22, 320, 200));
   });
 });
 

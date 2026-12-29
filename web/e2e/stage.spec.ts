@@ -77,7 +77,7 @@ test.describe('canvas stage', () => {
       // Client-only hydration can take a moment under parallel load; the hint
       // stays for four seconds after mount, so a longer wait is safe.
       await expect(hint).toBeVisible({ timeout: 15_000 });
-      await expect(hint).toContainText('Hold Space to pan');
+      await expect(hint).toContainText('Two-finger drag or hold Space to pan');
       await expect(hint).not.toContainText('%');
       await expect(editorRoot(page)).toBeVisible();
       await expect(page.getByTestId('card-svg').locator('svg')).toBeVisible();
@@ -147,6 +147,10 @@ test.describe('canvas stage', () => {
     }
 
     if (mode === 'desktop') {
+      // Move off the pressed tool first so hovering it fires a fresh pointerenter.
+      await page.mouse.move(stageBox.x + stageBox.width / 2, stageBox.y + stageBox.height - 24);
+      await hand.hover();
+      await expect(page.getByRole('tooltip')).toContainText('two-finger drag');
       await fit.hover();
       const tooltip = page.getByRole('tooltip');
       await expect(tooltip).toBeVisible();
@@ -361,7 +365,8 @@ test.describe('canvas stage', () => {
     await expect(stage).toHaveCSS('cursor', 'default');
   });
 
-  test('wheel pans, Shift+wheel pans horizontally, Ctrl+wheel zooms and Ctrl+0 resets', async ({ page }) => {
+  test('wheel and diagonal trackpad drag pan, Shift+wheel pans horizontally, Ctrl+wheel zooms and Ctrl+0 resets', async ({ page }, testInfo) => {
+    const mode = projectName(testInfo);
     await gotoEditor(page);
     await page.waitForTimeout(650);
     const frame = page.getByTestId('card-frame');
@@ -375,10 +380,38 @@ test.describe('canvas stage', () => {
     await expect.poll(async () => (await boxOf(frame)).y).toBeLessThan(start.y - 12);
     const afterPan = await boxOf(frame);
 
+    // Diagonal two-finger trackpad drag moves both axes without changing zoom.
+    // Mobile emulation drops deltaX from mouse.wheel, so dispatch the same wheel event there.
+    if (mode === 'phone') {
+      await stage.evaluate(
+        (el, detail) => {
+          el.dispatchEvent(
+            new WheelEvent('wheel', {
+              bubbles: true,
+              cancelable: true,
+              deltaX: detail.dx,
+              deltaY: detail.dy,
+              clientX: detail.x,
+              clientY: detail.y,
+            }),
+          );
+        },
+        { dx: 40, dy: 36, x: cursor.x, y: cursor.y },
+      );
+    } else {
+      await page.mouse.wheel(40, 36);
+    }
+    await expect.poll(async () => (await boxOf(frame)).x).toBeLessThan(afterPan.x - 20);
+    await expect.poll(async () => (await boxOf(frame)).y).toBeLessThan(afterPan.y - 20);
+    const afterDiagonal = await boxOf(frame);
+    expect(Math.abs(afterDiagonal.width - afterPan.width), 'diagonal pan keeps zoom').toBeLessThan(1);
+    const beforeShift = await boxOf(frame);
+
     await page.keyboard.down('Shift');
     await page.mouse.wheel(0, 60);
     await page.keyboard.up('Shift');
-    await expect.poll(async () => (await boxOf(frame)).x).toBeLessThan(afterPan.x - 10);
+    await expect.poll(async () => (await boxOf(frame)).x).toBeLessThan(beforeShift.x - 10);
+    await expect.poll(async () => Math.abs((await boxOf(frame)).y - beforeShift.y)).toBeLessThan(1);
     const beforeZoom = await boxOf(frame);
     const resetBefore = await page.getByTestId('zoom-reset').getAttribute('aria-label');
 
@@ -402,6 +435,84 @@ test.describe('canvas stage', () => {
     await expect(page.getByTestId('zoom-reset')).toHaveText('100%');
     await expect(page.getByTestId('zoom-reset')).toHaveAccessibleName(/Reset zoom to 100%/);
     expect(Math.round((await boxOf(frame)).width)).toBe(880);
+  });
+
+  test('two-finger touch drag pans without selecting or marquee selection, and pinch still zooms', async ({ page }) => {
+    await gotoEditor(page);
+    await page.waitForTimeout(650);
+    const stage = page.getByTestId('stage-viewport');
+    const frame = page.getByTestId('card-frame');
+    const stageBox = await boxOf(stage);
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('selection-overlay')).toHaveCount(0);
+    const before = await boxOf(frame);
+    const center = { x: stageBox.x + stageBox.width / 2, y: stageBox.y + stageBox.height / 2 };
+    // Dispatch each gesture as one synchronous batch so both fingers land together,
+    // matching real multi-touch and never racing the long-press timer under load.
+    const dispatchPointers = async (
+      events: Array<{ type: 'pointerdown' | 'pointermove' | 'pointerup'; pointerId: number; clientX: number; clientY: number }>,
+    ) => {
+      await stage.evaluate((el, list) => {
+        for (const detail of list) {
+          el.dispatchEvent(
+            new PointerEvent(detail.type, {
+              bubbles: true,
+              cancelable: true,
+              pointerId: detail.pointerId,
+              pointerType: 'touch',
+              isPrimary: detail.pointerId === 11 || detail.pointerId === 21,
+              button: 0,
+              buttons: detail.type === 'pointerup' ? 0 : 1,
+              clientX: detail.clientX,
+              clientY: detail.clientY,
+            }),
+          );
+        }
+      }, events);
+    };
+
+    // Two fingers start on the card, then translate together by 30 x 24 without changing distance.
+    await dispatchPointers([
+      { type: 'pointerdown', pointerId: 11, clientX: center.x, clientY: center.y },
+      { type: 'pointerdown', pointerId: 12, clientX: center.x + 80, clientY: center.y },
+      { type: 'pointermove', pointerId: 11, clientX: center.x + 30, clientY: center.y + 24 },
+      { type: 'pointermove', pointerId: 12, clientX: center.x + 110, clientY: center.y + 24 },
+    ]);
+    await expect.poll(async () => (await boxOf(frame)).x).toBeGreaterThan(before.x + 20);
+    await expect.poll(async () => (await boxOf(frame)).y).toBeGreaterThan(before.y + 15);
+    const afterPan = await boxOf(frame);
+    expect(afterPan.x).toBeCloseTo(before.x + 30, 0);
+    expect(afterPan.y).toBeCloseTo(before.y + 24, 0);
+    expect(Math.abs(afterPan.width - before.width), 'two-finger pan keeps zoom').toBeLessThan(1);
+    await expect(page.getByTestId('marquee')).toHaveCount(0);
+    await expect(page.getByTestId('selection-overlay')).toHaveCount(0);
+    // Holding two fingers must not open the long-press context menu or select a layer.
+    await page.waitForTimeout(650);
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(page.getByTestId('selection-overlay')).toHaveCount(0);
+
+    await dispatchPointers([
+      { type: 'pointerup', pointerId: 11, clientX: center.x + 30, clientY: center.y + 24 },
+      { type: 'pointerup', pointerId: 12, clientX: center.x + 110, clientY: center.y + 24 },
+    ]);
+    await expect(page.getByTestId('marquee')).toHaveCount(0);
+    await expect(page.getByTestId('selection-overlay')).toHaveCount(0);
+
+    // Spreading two fingers still zooms around their midpoint.
+    await page.keyboard.press('Control+0');
+    await expect(page.getByTestId('zoom-reset')).toHaveText('100%');
+    const beforePinch = await boxOf(frame);
+    await dispatchPointers([
+      { type: 'pointerdown', pointerId: 21, clientX: center.x - 50, clientY: center.y },
+      { type: 'pointerdown', pointerId: 22, clientX: center.x + 50, clientY: center.y },
+      { type: 'pointermove', pointerId: 21, clientX: center.x - 70, clientY: center.y },
+      { type: 'pointermove', pointerId: 22, clientX: center.x + 70, clientY: center.y },
+    ]);
+    await expect.poll(async () => (await boxOf(frame)).width).toBeGreaterThan(beforePinch.width + 100);
+    await dispatchPointers([
+      { type: 'pointerup', pointerId: 21, clientX: center.x - 70, clientY: center.y },
+      { type: 'pointerup', pointerId: 22, clientX: center.x + 70, clientY: center.y },
+    ]);
   });
 
   test('inline editor stays readable at low zoom and commits edits', async ({ page }, testInfo) => {

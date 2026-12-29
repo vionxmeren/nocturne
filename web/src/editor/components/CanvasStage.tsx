@@ -79,13 +79,36 @@ function applyCountUpFrames(svg: SVGSVGElement, time: number): void {
   }
 }
 
-type PinchSession = {
+/** Two-pointer touch session: moving together pans, changing distance zooms around the midpoint. */
+type TwoPointerSession = {
   pointerIds: [number, number];
   startDist: number;
   startZoom: number;
   startPan: { x: number; y: number };
   world: Point;
 };
+
+type TouchLead = {
+  selection: string[];
+  editingLayerId: string | null;
+};
+
+function capturePointer(target: EventTarget | null, pointerId: number): void {
+  try {
+    (target as Element | null)?.setPointerCapture?.(pointerId);
+  } catch {
+    // Synthetic pointers and some browsers reject capture; dragging still works without it.
+  }
+}
+
+function releaseCapturedPointer(target: EventTarget | null, pointerId: number): void {
+  try {
+    const element = target as Element | null;
+    if (element?.hasPointerCapture?.(pointerId)) element.releasePointerCapture(pointerId);
+  } catch {
+    // Ignore capture release failures.
+  }
+}
 
 type MoveInteraction = {
   kind: 'move';
@@ -163,7 +186,8 @@ export function CanvasStage() {
   const [hover, setHover] = useState<HoverOutline | null>(null);
 
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
-  const pinchRef = useRef<PinchSession | null>(null);
+  const twoPointerRef = useRef<TwoPointerSession | null>(null);
+  const touchLeadRef = useRef<TouchLead | null>(null);
   const interactionRef = useRef<Interaction | null>(null);
   const spaceRef = useRef(false);
   const contextPointRef = useRef<Point | null>(null);
@@ -424,14 +448,23 @@ export function CanvasStage() {
     if (handTool || spaceHeld) clearHover();
   }, [handTool, spaceHeld, clearHover]);
 
-  // Plain wheel pans (Shift + wheel pans horizontally); Ctrl/Cmd + wheel zooms
-  // around the pointer. Overlays and form fields keep their native scrolling.
+  // Plain wheel and two-finger trackpad scroll pan directly in both axes.
+  // Shift + wheel pans horizontally; Ctrl/Cmd + wheel zooms around the
+  // pointer. Overlays and form fields keep their native scrolling, and
+  // preventDefault stops horizontal trackpad swipes from triggering browser
+  // back or forward navigation.
   useEffect(() => {
     const element = viewportRef.current;
     if (!element) return;
     const onWheel = (event: WheelEvent) => {
       const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest('[data-overlay], textarea, input, select, [role="menu"], [role="dialog"]')) return;
+      if (
+        target?.closest(
+          '[data-overlay], textarea, input, select, [contenteditable="true"], [role="menu"], [role="dialog"]',
+        )
+      ) {
+        return;
+      }
       const state = useEditorStore.getState();
       if (event.ctrlKey || event.metaKey) {
         event.preventDefault();
@@ -440,14 +473,31 @@ export function CanvasStage() {
         const sy = event.clientY - rect.top;
         const worldX = (sx - state.pan.x) / state.zoom;
         const worldY = (sy - state.pan.y) / state.zoom;
-        const nextZoom = clamp(state.zoom * Math.exp(-event.deltaY * 0.0015), 0.25, 4);
+        const unitY =
+          event.deltaMode === 1
+            ? 16
+            : event.deltaMode === 2
+              ? element.clientHeight || rect.height || state.viewport.height
+              : 1;
+        const nextZoom = clamp(state.zoom * Math.exp(-event.deltaY * unitY * 0.0015), 0.25, 4);
         state.setViewport(nextZoom, { x: sx - worldX * nextZoom, y: sy - worldY * nextZoom });
         setHover(null);
         return;
       }
-      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? state.viewport.height : 1;
-      const deltaX = event.deltaX * unit;
-      const deltaY = event.deltaY * unit;
+      const unitX =
+        event.deltaMode === 1
+          ? 16
+          : event.deltaMode === 2
+            ? element.clientWidth || state.viewport.width
+            : 1;
+      const unitY =
+        event.deltaMode === 1
+          ? 16
+          : event.deltaMode === 2
+            ? element.clientHeight || state.viewport.height
+            : 1;
+      const deltaX = event.deltaX * unitX;
+      const deltaY = event.deltaY * unitY;
       const panX = event.shiftKey && deltaX === 0 ? deltaY : deltaX;
       const panY = event.shiftKey ? 0 : deltaY;
       if (panX === 0 && panY === 0) return;
@@ -460,7 +510,8 @@ export function CanvasStage() {
     return () => element.removeEventListener('wheel', onWheel);
   }, []);
 
-  // Hold Space to pan; the hand tool tooltip and the transient hint teach it.
+  // Hold Space or drag with two fingers to pan; the hand tool tooltip and the
+  // transient hint teach both.
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const down = (event: KeyboardEvent) => {
@@ -492,7 +543,7 @@ export function CanvasStage() {
     };
   }, []);
 
-  const beginPinch = () => {
+  const beginTwoPointer = () => {
     const ids = [...pointersRef.current.keys()];
     const first = ids[0];
     const second = ids[1];
@@ -506,7 +557,7 @@ export function CanvasStage() {
     const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
     const sx = mid.x - rect.left;
     const sy = mid.y - rect.top;
-    pinchRef.current = {
+    twoPointerRef.current = {
       pointerIds: [first, second],
       startDist: Math.max(1, Math.hypot(p2.x - p1.x, p2.y - p1.y)),
       startZoom: state.zoom,
@@ -526,14 +577,38 @@ export function CanvasStage() {
     const point = getCanvasPoint(event.clientX, event.clientY);
     contextPointRef.current = point;
 
+    if (pointersRef.current.size === 1 && event.pointerType !== 'mouse') {
+      touchLeadRef.current = {
+        selection: [...state.selectedLayerIds],
+        editingLayerId: state.editingLayerId,
+      };
+    }
+
     if (pointersRef.current.size === 2) {
-      if (interactionRef.current?.kind === 'move' && interactionRef.current.moved) endGesture('Move');
+      // A second finger turns the gesture into a two-finger pan or pinch.
+      // Cancel any provisional single-finger move, marquee or selection made
+      // when the first finger landed, so two-finger drags never select or
+      // nudge a layer.
+      const interaction = interactionRef.current;
+      if (interaction?.kind === 'move' && interaction.moved) {
+        cancelGesture();
+        snapAudioRef.current = false;
+      }
       interactionRef.current = null;
       setMarquee(null);
       state.setGuides([]);
-      event.currentTarget.setPointerCapture?.(event.pointerId);
+      const lead = touchLeadRef.current;
+      if (lead) {
+        const live = useEditorStore.getState();
+        const sameSelection =
+          live.selectedLayerIds.length === lead.selection.length &&
+          live.selectedLayerIds.every((id, index) => id === lead.selection[index]);
+        if (!sameSelection) live.setSelection(lead.selection);
+        if (live.editingLayerId !== lead.editingLayerId) live.setEditingLayerId(lead.editingLayerId);
+      }
+      capturePointer(event.currentTarget, event.pointerId);
       state.dismissStageHint();
-      beginPinch();
+      beginTwoPointer();
       return;
     }
     if (pointersRef.current.size > 2) return;
@@ -546,7 +621,7 @@ export function CanvasStage() {
         startPan: state.pan,
       };
       state.dismissStageHint();
-      event.currentTarget.setPointerCapture?.(event.pointerId);
+      capturePointer(event.currentTarget, event.pointerId);
       return;
     }
     if (event.pointerType === 'mouse' && event.button !== 0) return;
@@ -603,7 +678,7 @@ export function CanvasStage() {
           startBounds: selectionBounds(movable),
           moved: false,
         };
-        event.currentTarget.setPointerCapture?.(event.pointerId);
+        capturePointer(event.currentTarget, event.pointerId);
       }
       return;
     }
@@ -617,7 +692,7 @@ export function CanvasStage() {
       moved: false,
       startClient: { x: event.clientX, y: event.clientY },
     };
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    capturePointer(event.currentTarget, event.pointerId);
   };
 
   const updateHover = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -662,19 +737,21 @@ export function CanvasStage() {
       pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     }
 
-    const pinch = pinchRef.current;
-    if (pinch) {
-      const p1 = pointersRef.current.get(pinch.pointerIds[0]);
-      const p2 = pointersRef.current.get(pinch.pointerIds[1]);
+    const twoPointer = twoPointerRef.current;
+    if (twoPointer) {
+      const p1 = pointersRef.current.get(twoPointer.pointerIds[0]);
+      const p2 = pointersRef.current.get(twoPointer.pointerIds[1]);
       const element = viewportRef.current;
       if (!p1 || !p2 || !element) return;
       const distance = Math.max(1, Math.hypot(p2.x - p1.x, p2.y - p1.y));
       const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
       const rect = element.getBoundingClientRect();
-      const nextZoom = clamp(pinch.startZoom * (distance / pinch.startDist), 0.25, 4);
+      // Constant distance keeps the zoom and translates the pan by the
+      // midpoint delta; a changing distance zooms around the same midpoint.
+      const nextZoom = clamp(twoPointer.startZoom * (distance / twoPointer.startDist), 0.25, 4);
       useEditorStore.getState().setViewport(nextZoom, {
-        x: mid.x - rect.left - pinch.world.x * nextZoom,
-        y: mid.y - rect.top - pinch.world.y * nextZoom,
+        x: mid.x - rect.left - twoPointer.world.x * nextZoom,
+        y: mid.y - rect.top - twoPointer.world.y * nextZoom,
       });
       return;
     }
@@ -761,19 +838,19 @@ export function CanvasStage() {
 
   const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
     pointersRef.current.delete(event.pointerId);
-    if (pinchRef.current) {
+    if (twoPointerRef.current) {
       if (pointersRef.current.size < 2) {
-        pinchRef.current = null;
+        twoPointerRef.current = null;
         interactionRef.current = null;
+        touchLeadRef.current = null;
       }
       return;
     }
+    if (pointersRef.current.size === 0) touchLeadRef.current = null;
     const interaction = interactionRef.current;
     if (!interaction || interaction.pointerId !== event.pointerId) return;
     interactionRef.current = null;
-    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
+    releaseCapturedPointer(event.currentTarget, event.pointerId);
     const state = useEditorStore.getState();
 
     if (interaction.kind === 'move') {
@@ -807,11 +884,13 @@ export function CanvasStage() {
 
   const onPointerCancel = (event: ReactPointerEvent<HTMLDivElement>) => {
     pointersRef.current.delete(event.pointerId);
-    if (pinchRef.current) {
-      pinchRef.current = null;
+    if (twoPointerRef.current) {
+      twoPointerRef.current = null;
       interactionRef.current = null;
+      touchLeadRef.current = null;
       return;
     }
+    if (pointersRef.current.size === 0) touchLeadRef.current = null;
     const interaction = interactionRef.current;
     if (!interaction || interaction.pointerId !== event.pointerId) return;
     interactionRef.current = null;
@@ -864,7 +943,8 @@ export function CanvasStage() {
   const onContextOpenChange = (open: boolean) => {
     if (!open) return;
     interactionRef.current = null;
-    pinchRef.current = null;
+    twoPointerRef.current = null;
+    touchLeadRef.current = null;
     pointersRef.current.clear();
     setMarquee(null);
     clearHover();
@@ -964,7 +1044,7 @@ export function CanvasStage() {
           data-testid="stage-viewport"
           data-snap={snapEnabled}
           className={cn(
-            'n-stage-grid relative min-h-0 min-w-0 flex-1 overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+            'n-stage-grid relative min-h-0 min-w-0 flex-1 overflow-hidden overscroll-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
             cursorClass,
           )}
           style={{ touchAction: 'none' }}

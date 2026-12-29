@@ -26,7 +26,6 @@ export interface ToolbarLayout {
   projectMaxWidthClass: string;
   view: boolean;
   viewLabel: boolean;
-  zoom: boolean;
   theme: boolean;
   themeLabels: boolean;
   undo: boolean;
@@ -68,7 +67,6 @@ export function resolveToolbarLayout(tier: ToolbarTier, coarsePointer: boolean):
       projectMaxWidthClass: 'max-w-40',
       view: false,
       viewLabel: false,
-      zoom: false,
       theme: false,
       themeLabels: false,
       undo: true,
@@ -96,8 +94,7 @@ export function resolveToolbarLayout(tier: ToolbarTier, coarsePointer: boolean):
         projectMaxWidthClass: 'max-w-36',
         view: true,
         viewLabel: false,
-        zoom: true,
-        theme: false,
+          theme: false,
         themeLabels: false,
         undo: true,
         redo: true,
@@ -122,8 +119,7 @@ export function resolveToolbarLayout(tier: ToolbarTier, coarsePointer: boolean):
         projectMaxWidthClass: 'max-w-40',
         view: true,
         viewLabel: false,
-        zoom: true,
-        theme: true,
+          theme: true,
         themeLabels: false,
         undo: true,
         redo: true,
@@ -148,7 +144,6 @@ export function resolveToolbarLayout(tier: ToolbarTier, coarsePointer: boolean):
       projectMaxWidthClass: 'max-w-36',
       view: true,
       viewLabel: true,
-      zoom: true,
       theme: true,
       themeLabels: false,
       undo: true,
@@ -175,7 +170,6 @@ export function resolveToolbarLayout(tier: ToolbarTier, coarsePointer: boolean):
       projectMaxWidthClass: 'max-w-36',
       view: true,
       viewLabel: true,
-      zoom: true,
       theme: true,
       themeLabels: false,
       undo: true,
@@ -201,7 +195,6 @@ export function resolveToolbarLayout(tier: ToolbarTier, coarsePointer: boolean):
     projectMaxWidthClass: 'max-w-36',
     view: true,
     viewLabel: true,
-    zoom: true,
     theme: true,
     themeLabels: true,
     undo: true,

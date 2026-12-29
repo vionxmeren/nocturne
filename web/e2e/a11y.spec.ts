@@ -66,7 +66,7 @@ test.describe('accessibility audits', () => {
     await audit(page, 'editor');
   });
 
-  test('export, publish and theme dialogs have no WCAG 2.2 AA violations', async ({ page }, testInfo) => {
+  test('export, publish, theme and template picker dialogs have no WCAG 2.2 AA violations', async ({ page }, testInfo) => {
     await gotoEditor(page);
     const topbar = page.getByTestId('topbar');
 
@@ -93,6 +93,15 @@ test.describe('accessibility audits', () => {
     await expect(dialog).toBeVisible();
     await page.waitForTimeout(700);
     await audit(page, 'theme dialog', { include: ['[role="dialog"]'] });
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+
+    await page.getByTestId('project-menu-trigger').click();
+    await page.getByRole('menuitem', { name: /^From template/ }).click();
+    dialog = page.getByRole('dialog', { name: 'Template picker' });
+    await expect(dialog).toBeVisible();
+    await page.waitForTimeout(700);
+    await audit(page, 'template picker dialog', { include: ['[role="dialog"]'] });
   });
 
   test('left panel tabs have no WCAG 2.2 AA violations', async ({ page }, testInfo) => {

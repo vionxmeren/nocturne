@@ -40,6 +40,18 @@ async function openLeft(page: Page, mode: Mode, initial: TabId = 'blocks'): Prom
   return sheet;
 }
 
+async function setPreviewTheme(page: Page, theme: 'Dusk' | 'Paper'): Promise<void> {
+  const topbar = page.getByTestId('topbar');
+  const tab = topbar.getByRole('tab', { name: theme, exact: true });
+  if ((await tab.count()) > 0) {
+    await tab.click();
+    return;
+  }
+  await topbar.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('menuitemradio', { name: theme, exact: true }).click();
+  await expect(page.getByRole('menu')).toBeHidden();
+}
+
 async function expectMinHeight(locator: Locator, min: number, label: string): Promise<void> {
   const count = await locator.count();
   expect(count, `${label} count`).toBeGreaterThan(0);
@@ -415,19 +427,38 @@ test.describe('left panel refactor', () => {
 
     const frames = await items.evaluateAll((nodes) =>
       nodes.map((node) => {
-        const frame = node.firstElementChild as HTMLElement;
-        const svg = frame.querySelector('svg');
-        const frameBox = frame.getBoundingClientRect();
+        const frame = node.querySelector<HTMLElement>('[data-card-preview]');
+        const svg = frame?.querySelector('svg');
+        const frameBox = frame?.getBoundingClientRect();
         const svgBox = svg?.getBoundingClientRect();
+        const style = frame ? getComputedStyle(frame) : null;
         return {
-          height: Math.round(frameBox.height),
-          fits: Boolean(svgBox && svgBox.height <= frameBox.height + 1 && svgBox.width <= frameBox.width + 1),
+          isFirst: node.firstElementChild === frame,
+          className: frame?.className ?? '',
+          fit: frame?.getAttribute('data-fit'),
+          theme: frame?.getAttribute('data-preview-theme'),
+          aspect: frame?.style.aspectRatio ?? '',
+          width: Math.round(frameBox?.width ?? 0),
+          height: Math.round(frameBox?.height ?? 0),
+          radius: style ? parseFloat(style.borderTopLeftRadius) : 0,
+          shadow: style?.boxShadow ?? '',
+          fits: Boolean(svgBox && frameBox && svgBox.height <= frameBox.height + 1 && svgBox.width <= frameBox.width + 1),
         };
       }),
     );
+    expect(frames.every((frame) => frame.isFirst)).toBe(true);
     expect(new Set(frames.map((frame) => frame.height)).size).toBe(1);
-    expect(frames[0]!.height).toBe(96);
-    expect(frames.every((frame) => frame.fits)).toBe(true);
+    expect(new Set(frames.map((frame) => frame.width)).size).toBe(1);
+    expect(frames[0]!.width / frames[0]!.height).toBeCloseTo(880 / 432, 1);
+    for (const frame of frames) {
+      expect(frame.className).toContain('n-card-preview');
+      expect(frame.fit).toBe('contain');
+      expect(frame.theme).toBe('dusk');
+      expect(frame.aspect).toBe('880 / 432');
+      expect(frame.radius).toBeGreaterThan(0);
+      expect(frame.shadow).toContain('rgba(221, 221, 245, 0.1)');
+      expect(frame.fits).toBe(true);
+    }
 
     const firstCard = items.first();
     expect(await firstCard.getByRole('button', { name: 'Open', exact: true }).evaluate((el) => Math.round(el.getBoundingClientRect().height))).toBe(mode === 'desktop' ? 32 : 44);
@@ -471,6 +502,101 @@ test.describe('left panel refactor', () => {
     await panel.getByTestId('template-item-starter-profile').getByRole('button', { name: 'Open', exact: true }).click();
     await expect(page.getByText('Opened Starter profile').first()).toBeVisible();
     await expectNoOverflow(page, `${mode} templates`);
+  });
+
+  test('Templates panel and template picker share the same framed preview treatment', async ({ page }, testInfo) => {
+    const mode = projectName(testInfo) as Mode;
+    await gotoEditor(page);
+    await setPreviewTheme(page, 'Paper');
+    const panel = await openLeft(page, mode, 'templates');
+    const panelHero = panel.getByTestId('template-item-starter-profile').locator('[data-card-preview]');
+    await expect(panelHero).toHaveAttribute('data-fit', 'contain');
+    await expect(panelHero).toHaveAttribute('data-preview-theme', 'paper');
+    await expect(panelHero.locator('svg')).toHaveCount(1);
+    const panelStyle = await panelHero.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return {
+        class: el.className,
+        aspect: (el as HTMLElement).style.aspectRatio,
+        ratio: rect.width / rect.height,
+        radius: parseFloat(style.borderTopLeftRadius),
+        shadow: style.boxShadow,
+        background: style.backgroundColor,
+      };
+    });
+    expect(panelStyle.class).toContain('n-card-preview');
+    expect(panelStyle.aspect).toBe('880 / 432');
+    expect(panelStyle.ratio).toBeCloseTo(880 / 432, 1);
+    expect(panelStyle.shadow).toContain('rgba(221, 221, 245, 0.1)');
+
+    if (mode === 'tablet') {
+      await page.getByTestId('tablet-drawer-left').getByRole('button', { name: 'Close' }).click();
+      await expect(page.getByTestId('tablet-drawer-left')).toBeHidden();
+    }
+    if (mode === 'phone') {
+      await page.getByTestId('bottom-sheet').getByRole('button', { name: 'Close', exact: true }).click();
+      await expect(page.getByTestId('bottom-sheet')).toBeHidden();
+    }
+
+    await page.getByTestId('project-menu-trigger').click();
+    await page.getByRole('menuitem', { name: /^From template/ }).click();
+    const dialog = page.getByRole('dialog', { name: 'Template picker' });
+    await expect(dialog).toBeVisible();
+    const cards = dialog.locator('[data-testid^="template-card-"]');
+    await expect(cards).toHaveCount(6);
+    const dialogHero = dialog.getByTestId('template-card-starter-profile').locator('[data-card-preview]');
+    await expect(dialogHero).toHaveAttribute('data-fit', 'contain');
+    await expect(dialogHero).toHaveAttribute('data-preview-theme', 'paper');
+    await expect(dialogHero.locator('svg')).toHaveCount(1);
+    const dialogStyle = await dialogHero.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return {
+        class: el.className,
+        aspect: (el as HTMLElement).style.aspectRatio,
+        ratio: rect.width / rect.height,
+        radius: parseFloat(style.borderTopLeftRadius),
+        shadow: style.boxShadow,
+        background: style.backgroundColor,
+      };
+    });
+    expect(dialogStyle.class).toBe(panelStyle.class);
+    expect(dialogStyle.aspect).toBe(panelStyle.aspect);
+    expect(dialogStyle.ratio).toBeCloseTo(panelStyle.ratio, 2);
+    expect(dialogStyle.radius).toBe(panelStyle.radius);
+    expect(dialogStyle.shadow).toBe(panelStyle.shadow);
+    expect(dialogStyle.background).toBe(panelStyle.background);
+
+    const dialogFrames = await cards.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const frame = node.querySelector<HTMLElement>('[data-card-preview]');
+        const rect = frame?.getBoundingClientRect();
+        return {
+          aspect: frame?.style.aspectRatio ?? '',
+          fit: frame?.getAttribute('data-fit'),
+          theme: frame?.getAttribute('data-preview-theme'),
+          className: frame?.className ?? '',
+          height: Math.round(rect?.height ?? 0),
+          svg: Boolean(frame?.querySelector('svg')),
+        };
+      }),
+    );
+    for (const frame of dialogFrames) {
+      expect(frame.className).toContain('n-card-preview');
+      expect(frame.aspect).toBe('880 / 432');
+      expect(frame.fit).toBe('contain');
+      expect(frame.theme).toBe('paper');
+      expect(frame.svg).toBe(true);
+      expect(frame.height).toBeGreaterThan(80);
+    }
+    // Cards are the first child of each picker article; no extra ad hoc preview wrapper remains.
+    const firstChildren = await cards.evaluateAll((nodes) =>
+      nodes.map((node) => node.firstElementChild?.hasAttribute('data-card-preview') ?? false),
+    );
+    expect(firstChildren.every(Boolean)).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
   });
 
   test('phone dock sheets expose Templates from both Blocks and Layers', async ({ page }, testInfo) => {

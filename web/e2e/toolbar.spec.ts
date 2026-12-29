@@ -8,6 +8,29 @@ import {
   projectName,
 } from './helpers';
 
+async function setPreviewTheme(page: Page, theme: 'Dusk' | 'Paper'): Promise<void> {
+  const topbar = page.getByTestId('topbar');
+  const tab = topbar.getByRole('tab', { name: theme, exact: true });
+  if ((await tab.count()) > 0) {
+    await tab.click();
+    return;
+  }
+  await topbar.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('menuitemradio', { name: theme, exact: true }).click();
+  await expect(page.getByRole('menu')).toBeHidden();
+}
+
+async function closeLeftPanel(page: Page, mode: string): Promise<void> {
+  if (mode === 'tablet') {
+    await page.getByTestId('tablet-drawer-left').getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByTestId('tablet-drawer-left')).toBeHidden();
+  }
+  if (mode === 'phone') {
+    await page.getByTestId('bottom-sheet').getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(page.getByTestId('bottom-sheet')).toBeHidden();
+  }
+}
+
 async function topbarBoxes(topbar: Locator) {
   return topbar.evaluate((el) => {
     const bar = el.getBoundingClientRect();
@@ -54,6 +77,10 @@ test.describe('editor command bar', () => {
     const mode = projectName(testInfo);
     const topbar = page.getByTestId('topbar');
     await expectBarFits(page);
+    // Zoom lives in the stage HUD only; the command bar has no zoom trigger on any tier.
+    await expect(topbar.getByTestId('zoom-trigger')).toHaveCount(0);
+    await expect(topbar.getByRole('button', { name: /^Zoom / })).toHaveCount(0);
+    await expect(page.getByTestId('zoom-hud')).toBeVisible();
 
     if (mode === 'desktop') {
       await expect(topbar).toHaveAttribute('data-tier', 'wide');
@@ -66,7 +93,6 @@ test.describe('editor command bar', () => {
       for (const name of ['Dusk', 'Paper']) {
         await expect(topbar.getByRole('tab', { name, exact: true })).toBeVisible();
       }
-      await expect(topbar.getByRole('button', { name: /^Zoom / })).toBeVisible();
       await expect(topbar.getByTestId('save-status')).toContainText('Saved');
       // Wide tier shows the wordmark and the visible View and theme labels.
       await expect(topbar.getByRole('link', { name: 'Nocturne' })).toContainText('nocturne');
@@ -96,7 +122,6 @@ test.describe('editor command bar', () => {
       await expect(topbar.getByRole('button', { name: 'Publish', exact: true })).toBeVisible();
       await expect(topbar.getByRole('button', { name: 'View', exact: true })).toBeVisible();
       await expect(topbar.getByRole('button', { name: 'View', exact: true })).not.toContainText('View');
-      await expect(topbar.getByRole('button', { name: /^Zoom / })).toBeVisible();
       await expect(topbar.getByTestId('theme-pill')).toHaveCount(0);
       await expect(topbar.getByRole('button', { name: 'Replay', exact: true })).toHaveCount(0);
       await expect(topbar.getByRole('button', { name: 'Loop', exact: true })).toHaveCount(0);
@@ -263,58 +288,59 @@ test.describe('editor command bar', () => {
     menu = await openViewMenu(page, testInfo);
     await menu.getByRole('menuitem', { name: /^Zoom to selection/ }).click();
     await expect(menu).toBeHidden();
-    const zoomTrigger = topbar.getByRole('button', { name: /^Zoom / });
-    await expect(zoomTrigger).toHaveCount(0);
+    await expect(page.getByTestId('zoom-hud')).toHaveAttribute('aria-label', 'Zoom controls');
+    await expect(topbar.getByRole('button', { name: /^Zoom / })).toHaveCount(0);
   });
 
-  test('zoom popover supports slider, presets, fit and selection', async ({ page }, testInfo) => {
-    test.skip(projectName(testInfo) === 'phone', 'Phone keeps zoom in the stage HUD and Fit in More.');
+  test('stage zoom HUD owns zoom controls on every tier', async ({ page }) => {
     await gotoEditor(page);
     const topbar = page.getByTestId('topbar');
-    const trigger = topbar.getByRole('button', { name: /^Zoom / });
-    const before = await trigger.getAttribute('aria-label');
-    await trigger.click();
-    const popover = page.getByRole('dialog', { name: 'Zoom', exact: true });
-    await expect(popover).toBeVisible();
-    const slider = popover.getByRole('slider', { name: 'Zoom level' });
-    await expect(slider).toBeVisible();
-    const initial = Number(await slider.getAttribute('aria-valuenow'));
-    expect(initial).toBeGreaterThanOrEqual(25);
-    await slider.focus();
-    await page.keyboard.press('ArrowRight');
-    await expect.poll(async () => Number(await slider.getAttribute('aria-valuenow'))).toBeGreaterThan(initial);
-    await expect(trigger).not.toHaveAttribute('aria-label', before ?? '');
+    await expect(topbar.getByRole('button', { name: /^Zoom / })).toHaveCount(0);
+    await expect(topbar.getByTestId('zoom-trigger')).toHaveCount(0);
+    const hud = page.getByTestId('zoom-hud');
+    await expect(hud).toBeVisible();
+    const reset = hud.getByTestId('zoom-reset');
+    await expect(reset).toHaveAccessibleName(/Reset zoom to 100%/);
+    // Let the initial fit effect settle before reading the fitted percentage.
+    await expect.poll(async () => (await reset.innerText()).trim()).not.toBe('100%');
+    const fittedText = (await reset.innerText()).trim();
+    expect(fittedText).toMatch(/^\d+%$/);
 
-    await popover.getByRole('button', { name: '100%', exact: true }).click();
-    await expect(trigger).toHaveAttribute('aria-label', 'Zoom 100%');
-    await expect(popover.getByRole('button', { name: '100%', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await hud.getByRole('button', { name: 'Zoom in', exact: true }).click();
+    await expect(reset).not.toHaveText(fittedText);
+    await reset.click();
+    await expect(reset).toHaveText('100%');
+    await expect(reset).toHaveAccessibleName(/Reset zoom to 100%/);
+    await hud.getByRole('button', { name: 'Zoom out', exact: true }).click();
+    await expect(reset).toHaveText('83%');
+    await hud.getByRole('button', { name: 'Zoom in', exact: true }).click();
+    await expect(reset).toHaveText('100%');
+    await hud.getByRole('button', { name: 'Fit card to stage', exact: true }).click();
+    await expect(reset).toHaveText(fittedText);
 
-    await popover.getByRole('button', { name: 'Fit', exact: true }).click();
-    await expect(trigger).not.toHaveAttribute('aria-label', 'Zoom 100%');
-    await popover.getByRole('button', { name: 'Zoom to selection', exact: true }).click();
-    await page.keyboard.press('Escape');
-    await expect(popover).toBeHidden();
-    await expect(trigger).toBeFocused();
-
-    // Clicking outside also dismisses the popover.
-    await trigger.click();
-    await expect(popover).toBeVisible();
-    await page.mouse.click(700, 500);
-    await expect(popover).toBeHidden();
+    // Zoom to selection changes the zoom, and Ctrl+0 resets it again.
+    await page.keyboard.press('Control+a');
+    await expect(page.getByTestId('selection-toolbar')).toBeVisible();
+    await hud.getByRole('button', { name: 'Zoom to selection', exact: true }).click();
+    await expect(reset).not.toHaveText(fittedText);
+    await page.keyboard.press('Control+0');
+    await expect(reset).toHaveText('100%');
   });
 
-  test('zoom slider track, ring and progress fill stay cleanly clipped', async ({ page }, testInfo) => {
-    test.skip(projectName(testInfo) === 'phone', 'Phone keeps zoom in the stage HUD and Fit in More.');
+  test('settings volume range slider track and progress fill stay cleanly clipped', async ({ page }) => {
     await gotoEditor(page);
-    const topbar = page.getByTestId('topbar');
-    await topbar.getByRole('button', { name: /^Zoom / }).click();
-    const popover = page.getByRole('dialog', { name: 'Zoom', exact: true });
-    await expect(popover).toBeVisible();
-    const slider = popover.getByRole('slider', { name: 'Zoom level' });
+    await page.getByTestId('project-menu-trigger').click();
+    await page.getByRole('menuitem', { name: 'Settings', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Settings', exact: true });
+    await expect(dialog).toBeVisible();
+    // Interface sound starts off, which disables the slider until opted in.
+    await dialog.getByRole('switch', { name: 'Turn interface sound off', exact: true }).click();
+    const slider = dialog.getByRole('slider', { name: 'Volume', exact: true });
     await expect(slider).toBeVisible();
+    await expect(slider).not.toHaveAttribute('aria-disabled', 'true');
 
     const readGeometry = () =>
-      popover.evaluate((root) => {
+      dialog.evaluate((root) => {
         const thumb = root.querySelector('[role="slider"]') as HTMLElement;
         const track = thumb.parentElement as HTMLElement;
         const clip = track.children[0] as HTMLElement;
@@ -340,17 +366,18 @@ test.describe('editor command bar', () => {
         const clipStyle = getComputedStyle(clip);
         const fillStyle = getComputedStyle(fill);
         return {
+          min: Number(thumb.getAttribute('aria-valuemin')),
+          max: Number(thumb.getAttribute('aria-valuemax')),
           value: Number(thumb.getAttribute('aria-valuenow')),
           track: box(track),
           clip: box(clip),
           fill: box(fill),
           thumb: box(thumb),
           row: box(row),
-          popover: box(root),
+          dialog: box(root),
           trackRadius: parseFloat(trackStyle.borderTopLeftRadius),
           clipRadius: parseFloat(clipStyle.borderTopLeftRadius),
           fillRadius: parseFloat(fillStyle.borderTopLeftRadius),
-          trackRing: trackStyle.boxShadow,
         };
       });
 
@@ -358,7 +385,7 @@ test.describe('editor command bar', () => {
       await expect
         .poll(async () => {
           const geometry = await readGeometry();
-          const fraction = (target - 25) / 375;
+          const fraction = (target - geometry.min) / (geometry.max - geometry.min);
           const expected = geometry.track.left + 8 + (geometry.track.width - 20) * fraction;
           return Math.abs(geometry.thumb.left - expected);
         })
@@ -370,7 +397,6 @@ test.describe('editor command bar', () => {
       expect(geometry.fillRadius, 'fill radius matches track radius').toBe(geometry.trackRadius);
       expect(geometry.track.overflow, 'track clips children').toBe('hidden');
       expect(geometry.clip.overflow, 'fill clip clips translated fill').toBe('hidden');
-      expect(geometry.trackRing, 'track keeps its inset ring').toContain('inset');
       // The fill clip is the track shape itself: no inset offset that cuts the left cap.
       expect(geometry.clip.left, 'fill clip left').toBeCloseTo(geometry.track.left, 0);
       expect(geometry.clip.right, 'fill clip right').toBeCloseTo(geometry.track.right, 0);
@@ -381,7 +407,7 @@ test.describe('editor command bar', () => {
       expect(geometry.fill.left, 'fill reaches track left').toBeLessThanOrEqual(geometry.track.left + 0.5);
       expect(geometry.fill.right, 'fill stays inside track right').toBeLessThanOrEqual(geometry.track.right + 0.5);
       expect(geometry.fill.right, 'fill covers the thumb').toBeGreaterThanOrEqual(geometry.thumb.right - 0.5);
-      // Handle stays inside the track, and the track stays inside its row and popover padding.
+      // Handle stays inside the track, and the track stays inside its row and dialog padding.
       expect(geometry.thumb.left, 'thumb left').toBeGreaterThanOrEqual(geometry.track.left - 0.5);
       expect(geometry.thumb.right, 'thumb right').toBeLessThanOrEqual(geometry.track.right + 0.5);
       expect(geometry.thumb.top, 'thumb top').toBeGreaterThanOrEqual(geometry.track.top - 0.5);
@@ -390,42 +416,37 @@ test.describe('editor command bar', () => {
       expect(geometry.track.right, 'track inside row right').toBeLessThanOrEqual(geometry.row.right + 0.5);
       expect(geometry.track.top, 'track inside row top').toBeGreaterThanOrEqual(geometry.row.top - 0.5);
       expect(geometry.track.bottom, 'track inside row bottom').toBeLessThanOrEqual(geometry.row.bottom + 0.5);
-      expect(geometry.track.left, 'track inside popover padding').toBeGreaterThanOrEqual(geometry.popover.left + 12 - 0.5);
-      expect(geometry.track.right, 'track inside popover padding').toBeLessThanOrEqual(geometry.popover.right - 12 + 0.5);
+      expect(geometry.track.left, 'track inside dialog padding').toBeGreaterThanOrEqual(geometry.dialog.left + 12 - 0.5);
+      expect(geometry.track.right, 'track inside dialog padding').toBeLessThanOrEqual(geometry.dialog.right - 12 + 0.5);
       return geometry;
     };
 
-    // Default fitted zoom (83% at 1440px) before touching the slider.
-    await assertCleanGeometry(Number(await slider.getAttribute('aria-valuenow')));
+    // Default volume before touching the slider.
+    const initialGeometry = await readGeometry();
+    expect(initialGeometry.min).toBe(0);
+    expect(initialGeometry.max).toBe(100);
+    const initialValue = initialGeometry.value;
+    await assertCleanGeometry(initialValue);
 
     // Keyboard focus and Home move to the left end; the focus ring stays inside the track.
     await slider.focus();
     await page.keyboard.press('Home');
-    const atMin = await assertCleanGeometry(25);
+    const atMin = await assertCleanGeometry(0);
     expect(atMin.track.outlineStyle, 'focus ring style').toBe('solid');
     expect(atMin.track.outlineWidth, 'focus ring width').toBe('2px');
     expect(atMin.track.outlineOffset, 'focus ring drawn inside').toBe('-2px');
 
     await page.keyboard.press('ArrowRight');
-    await assertCleanGeometry(30);
+    await assertCleanGeometry(1);
 
-    await popover.getByRole('button', { name: '50%', exact: true }).click();
-    await assertCleanGeometry(50);
+    for (let step = 0; step < 5; step += 1) await page.keyboard.press('PageUp');
+    await assertCleanGeometry(51);
 
-    await popover.getByRole('button', { name: '100%', exact: true }).click();
+    await page.keyboard.press('End');
     await assertCleanGeometry(100);
 
-    await popover.getByRole('button', { name: '200%', exact: true }).click();
-    await assertCleanGeometry(200);
-
-    await popover.getByRole('button', { name: '400%', exact: true }).click();
-    await assertCleanGeometry(400);
-
-    await slider.focus();
-    await page.keyboard.press('End');
-    await assertCleanGeometry(400);
     await page.keyboard.press('ArrowLeft');
-    await assertCleanGeometry(395);
+    await assertCleanGeometry(99);
   });
 
   test('Replay and Loop stay in sync with the timeline dock', async ({ page }, testInfo) => {
@@ -666,6 +687,93 @@ test.describe('editor command bar', () => {
 
     if (mode === 'tablet') await page.getByTestId('tablet-drawer-left').getByRole('button', { name: 'Close' }).click();
     if (mode === 'phone') await page.getByTestId('bottom-sheet').getByRole('button', { name: 'Close', exact: true }).click();
+  });
+
+  test('Cards rows show framed previews that follow the preview theme and keep text clean', async ({ page }, testInfo) => {
+    await gotoEditor(page);
+    const mode = projectName(testInfo);
+    const panel = await openLayersPanel(page, testInfo);
+    const list = panel.getByTestId('cards-list');
+    const previewOf = (index: number) => panel.locator(`[data-testid="card-item-${index}"] [data-card-preview]`);
+    await expect(list.locator('[data-card-row]')).toHaveCount(11);
+    await expect(list.locator('[data-card-preview]')).toHaveCount(11);
+
+    const first = panel.getByTestId('card-row-0');
+    const firstPreview = previewOf(0);
+    await expect(firstPreview).toHaveCount(1);
+    await expect(first.locator('[data-card-preview]')).toHaveCount(0);
+    await expect(firstPreview).toHaveAttribute('aria-hidden', 'true');
+    await expect(firstPreview).toHaveAttribute('data-fit', 'contain');
+    await expect(firstPreview).toHaveAttribute('data-preview-theme', 'dusk');
+    await expect(firstPreview.locator('svg')).toHaveCount(1);
+    expect(
+      await firstPreview.evaluate(
+        (el) => el.classList.contains('n-card-preview') && el.classList.contains('n-card-preview-compact'),
+      ),
+    ).toBe(true);
+    const frame = await firstPreview.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return {
+        ratio: rect.width / rect.height,
+        radius: parseFloat(style.borderTopLeftRadius),
+        shadow: style.boxShadow,
+      };
+    });
+    expect(frame.ratio).toBeCloseTo(880 / 432, 1);
+    expect(frame.radius).toBeGreaterThan(0);
+    expect(frame.shadow).toContain('rgba(221, 221, 245, 0.1)');
+
+    // Row text and accessible name stay index plus name; the sibling aria-hidden preview adds nothing.
+    const rowText = (await first.innerText()).trim();
+    expect(rowText).toMatch(/^01\s+hero$/);
+    await expect(first).toHaveAccessibleName('01 hero');
+
+    // The preview follows the preview theme and keeps rendering Dusk and Paper.
+    const duskHtml = await firstPreview.innerHTML();
+    if (mode === 'desktop') {
+      await setPreviewTheme(page, 'Paper');
+      await expect(firstPreview).toHaveAttribute('data-preview-theme', 'paper');
+      await expect
+        .poll(async () => firstPreview.innerHTML())
+        .not.toBe(duskHtml);
+      await setPreviewTheme(page, 'Dusk');
+      await expect(firstPreview).toHaveAttribute('data-preview-theme', 'dusk');
+      await expect.poll(async () => firstPreview.innerHTML()).toBe(duskHtml);
+    } else {
+      // Drawers and sheets cover the theme switch, so cycle the preview theme from the bar between openings.
+      await closeLeftPanel(page, mode);
+      await setPreviewTheme(page, 'Paper');
+      await openLayersPanel(page, testInfo);
+      const paperPreview = previewOf(0);
+      await expect(paperPreview).toHaveAttribute('data-preview-theme', 'paper');
+      await expect.poll(async () => paperPreview.innerHTML()).not.toBe(duskHtml);
+      await closeLeftPanel(page, mode);
+      await setPreviewTheme(page, 'Dusk');
+      await openLayersPanel(page, testInfo);
+      await expect(previewOf(0)).toHaveAttribute('data-preview-theme', 'dusk');
+    }
+
+    // Selection and reorder keep one preview per row and move the preview with its card.
+    await panel.getByTestId('card-row-1').click();
+    await expect(panel.getByTestId('card-row-1')).toHaveAttribute('aria-current', 'true');
+    await expect(list.locator('[data-card-preview]')).toHaveCount(11);
+    const movedHtml = await previewOf(1).innerHTML();
+    await panel.getByTestId('card-row-1').focus();
+    await page.keyboard.press('Alt+ArrowDown');
+    await expect(panel.getByTestId('card-row-2')).toHaveAttribute('aria-current', 'true');
+    await expect.poll(async () => previewOf(2).innerHTML()).toBe(movedHtml);
+    await expect(list.locator('[data-card-preview][aria-hidden="true"] svg')).toHaveCount(11);
+
+    // A new blank card gets a framed preview too.
+    await panel.getByTestId('cards-add').click();
+    await expect(list.locator('[data-card-row]')).toHaveCount(12);
+    await expect(list.locator('[data-card-preview]')).toHaveCount(12);
+    await expect(previewOf(11).locator('svg')).toHaveCount(1);
+    expect(await list.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+
+    await closeLeftPanel(page, mode);
   });
 
   test('toolbar shortcuts work and stay quiet in text fields', async ({ page }, testInfo) => {

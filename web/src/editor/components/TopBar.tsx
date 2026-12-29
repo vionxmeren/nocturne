@@ -50,7 +50,6 @@ import {
 import { MoreMenuContent } from './toolbar/MoreMenuContent';
 import { ThemePill } from './toolbar/ThemePill';
 import { ViewMenuItems } from './toolbar/ViewMenuItems';
-import { ZoomControl } from './toolbar/ZoomControl';
 
 interface ProjectTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   projectName: string;
@@ -167,7 +166,7 @@ export function TopBar() {
   const statusLabel = saveStatus === 'saved' ? t('status.saved') : saveStatus === 'saving' ? t('status.saving') : t('status.error');
   const snapshotTitle = `${t('status.snapshot')} · @${project.github.username} · ${project.github.snapshot.fetchedAt.slice(0, 10)}`;
 
-  const showViewGroup = layout.view || layout.zoom || layout.theme;
+  const showViewGroup = layout.view || layout.theme;
   const showUtilityGroup = layout.undo || layout.redo || layout.replay || layout.loop || layout.search;
 
   return (
@@ -367,7 +366,6 @@ export function TopBar() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : null}
-            {layout.zoom ? <ZoomControl compact={compact} /> : null}
             {layout.theme ? <ThemePill compact={compact} labels={layout.themeLabels} /> : null}
           </div>
         </>
