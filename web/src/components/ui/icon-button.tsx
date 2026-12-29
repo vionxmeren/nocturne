@@ -10,6 +10,8 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   active?: boolean;
   tone?: 'default' | 'danger';
   size?: 'sm' | 'md';
+  /** Preferred tooltip side. Defaults to bottom; bottom-anchored controls pass top. */
+  tooltipSide?: 'top' | 'bottom';
   children: ReactNode;
 }
 
@@ -18,7 +20,7 @@ export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
  * Uses `aria-pressed` only for toggle buttons (pass `active`).
  */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { label, tooltip, active, tone = 'default', size = 'md', className, children, type = 'button', ...props },
+  { label, tooltip, active, tone = 'default', size = 'md', tooltipSide = 'bottom', className, children, type = 'button', ...props },
   ref,
 ) {
   const button = (
@@ -41,7 +43,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
     </button>
   );
   return (
-    <Tooltip content={tooltip ?? label} side="bottom">
+    <Tooltip content={tooltip ?? label} side={tooltipSide}>
       {button}
     </Tooltip>
   );

@@ -1,3 +1,4 @@
+import './editorChunks';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { toast } from '../src/components/ui/toaster';

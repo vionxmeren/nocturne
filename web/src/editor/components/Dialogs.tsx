@@ -289,7 +289,7 @@ function TemplatesContent() {
           const label = t(meta.labelKey);
           return (
             <article key={meta.id} className="flex flex-col rounded-xl border border-border bg-card/60 p-2.5" data-testid={`template-card-${meta.id}`}>
-              <TemplateThumb doc={first} data={data} theme={projectThemeConfig(project, previewTheme)} className="border-border/60" />
+              <TemplateThumb doc={first} data={data} theme={projectThemeConfig(project, previewTheme)} fit="contain" />
               <div className="mt-2.5 flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h3 className="truncate text-sm font-semibold text-foreground">{label}</h3>
@@ -507,10 +507,24 @@ function ShortcutsContent() {
     {
       title: t('shortcuts.groupStage'),
       items: [
+        { keys: ['V'], label: t('stage.selectTool') },
+        { keys: ['H'], label: t('stage.handTool') },
         { keys: ['Shift', '1'], label: t('shortcuts.zoomFit') },
+        { keys: ['Ctrl/⌘', '0'], label: t('stage.zoomReset') },
         { keys: ['Ctrl/⌘', '+'], label: t('shortcuts.zoomIn') },
         { keys: ['Ctrl/⌘', '-'], label: t('shortcuts.zoomOut') },
         { keys: ['Space', 'Drag'], label: t('shortcuts.pan') },
+      ],
+    },
+    {
+      title: t('shortcuts.groupTimeline'),
+      items: [
+        { keys: ['←', '→'], label: t('shortcuts.timelineStep') },
+        { keys: ['PgUp', 'PgDn'], label: t('shortcuts.timelinePage') },
+        { keys: ['Ctrl/⌘', 'A'], label: t('shortcuts.selectKeys') },
+        { keys: ['←', '→'], label: t('shortcuts.nudgeKeys') },
+        { keys: ['Shift', '←', '→'], label: t('shortcuts.nudgeKeysBig') },
+        { keys: ['Alt', 'Drag'], label: t('shortcuts.disableSnap') },
       ],
     },
   ];

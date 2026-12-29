@@ -1,3 +1,4 @@
+import './editorChunks';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import EditorApp from '../src/editor/EditorApp';
@@ -50,6 +51,7 @@ describe('toolbar layout tiers', () => {
         const layout = resolveToolbarLayout(tier, coarse);
         expect(layout.compact).toBe((tier === 'desktop' || tier === 'wide') && !coarse);
         expect(layout.barClass).toBe(layout.compact ? 'h-12' : 'h-14');
+        expect('zoom' in layout).toBe(false);
         expect(layout.more).toBe(true);
         expect(layout.undo).toBe(true);
         expect(layout.redo).toBe(true);
@@ -69,7 +71,6 @@ describe('toolbar layout tiers', () => {
       publish: 'icon',
       export: false,
       view: false,
-      zoom: false,
       theme: false,
       replay: false,
       loop: false,
@@ -80,7 +81,6 @@ describe('toolbar layout tiers', () => {
       compact: false,
       view: true,
       viewLabel: false,
-      zoom: true,
       theme: false,
       replay: false,
       loop: false,
@@ -135,8 +135,9 @@ describe('toolbar rendering by tier', () => {
     for (const name of ['Dusk', 'Paper']) {
       expect(within(topbar).getByRole('tab', { name })).toBeInTheDocument();
     }
-    const zoom = within(topbar).getByRole('button', { name: 'Zoom 100%' });
-    expect(zoom).toHaveTextContent('100%');
+    expect(within(topbar).queryByRole('button', { name: /^Zoom/i })).toBeNull();
+    expect(within(topbar).queryByTestId('zoom-trigger')).toBeNull();
+    expect(within(topbar).queryByTestId('zoom-popover')).toBeNull();
     expect(within(topbar).getByRole('link', { name: 'Nocturne' })).toHaveTextContent('nocturne');
     expect(within(topbar).getByRole('button', { name: 'View' })).toHaveTextContent('View');
     expect(within(topbar).getByRole('button', { name: 'Export' })).toHaveTextContent('Export');
@@ -209,7 +210,8 @@ describe('toolbar rendering by tier', () => {
     expect(within(topbar).queryByRole('button', { name: 'Replay' })).toBeNull();
     expect(within(topbar).queryByRole('button', { name: 'Loop' })).toBeNull();
     expect(within(topbar).queryByRole('button', { name: 'Command palette' })).toBeNull();
-    expect(within(topbar).getByRole('button', { name: /^Zoom / })).toBeInTheDocument();
+    expect(within(topbar).queryByRole('button', { name: /^Zoom / })).toBeNull();
+    expect(within(topbar).queryByTestId('zoom-trigger')).toBeNull();
 
     fireEvent.click(within(topbar).getByRole('button', { name: 'More' }));
     const menu = await screen.findByRole('menu');
@@ -239,6 +241,8 @@ describe('toolbar rendering by tier', () => {
     expect(publish.className).toContain('bg-primary');
     expect(within(topbar).queryByRole('button', { name: 'Export' })).toBeNull();
     expect(within(topbar).queryByRole('button', { name: 'View' })).toBeNull();
+    expect(within(topbar).queryByRole('button', { name: /^Zoom / })).toBeNull();
+    expect(within(topbar).queryByTestId('zoom-trigger')).toBeNull();
     expect(within(topbar).getByTestId('project-menu-trigger')).toBeInTheDocument();
     const status = within(topbar).getByTestId('save-status');
     expect(status).toHaveAttribute('role', 'status');
@@ -274,7 +278,7 @@ describe('toolbar rendering by tier', () => {
   });
 });
 
-describe('View menu, focus mode and zoom popover', () => {
+describe('View menu and focus mode', () => {
   it('toggles panels, focus mode, fit and reset from the View menu', async () => {
     render(<EditorApp />);
     const openView = async () => {
@@ -343,46 +347,41 @@ describe('View menu, focus mode and zoom popover', () => {
     expect(screen.queryByTestId('focus-exit')).toBeNull();
   });
 
-  it('opens the zoom slider popover, updates zoom, applies presets and closes with Escape', async () => {
-    renderBar();
-    const trigger = screen.getByRole('button', { name: 'Zoom 100%' });
-    act(() => state().setViewport(0.83, { x: 0, y: 0 }));
-    expect(trigger).toHaveAttribute('aria-label', 'Zoom 83%');
+  it('keeps zoom out of the command bar at every tier and leaves zoom to the stage HUD', () => {
+    for (const width of [1440, 1100, 800, 390] as const) {
+      setViewportWidth(width);
+      const rendered = renderBar();
+      const topbar = screen.getByTestId('topbar');
+      expect(within(topbar).queryByRole('button', { name: /^Zoom/i }), `zoom button at ${width}px`).toBeNull();
+      expect(within(topbar).queryByTestId('zoom-trigger')).toBeNull();
+      expect(within(topbar).queryByTestId('zoom-popover')).toBeNull();
+      expect(screen.queryByRole('dialog', { name: 'Zoom' })).toBeNull();
+      rendered.unmount();
+    }
 
-    fireEvent.click(trigger);
-    const popover = screen.getByRole('dialog', { name: 'Zoom' });
-    expect(popover).toHaveAttribute('data-testid', 'zoom-popover');
-    const slider = within(popover).getByRole('slider', { name: 'Zoom level' });
-    expect(slider).toHaveAttribute('aria-valuenow', '83');
-    expect(slider).toHaveAttribute('aria-valuetext', '83%');
+    setViewportWidth(1440);
+    render(<EditorApp />);
+    const topbar = screen.getByTestId('topbar');
+    expect(within(topbar).queryByRole('button', { name: /^Zoom/i })).toBeNull();
+    expect(topbar.querySelector('[data-testid="zoom-trigger"]')).toBeNull();
 
-    // 83 snaps to the 5% grid at 90 when stepping up.
-    fireEvent.keyDown(slider, { key: 'ArrowRight' });
-    expect(slider).toHaveAttribute('aria-valuenow', '90');
-    expect(trigger).toHaveAttribute('aria-label', 'Zoom 90%');
-
-    fireEvent.click(within(popover).getByRole('button', { name: '50%' }));
-    expect(state().zoom).toBe(0.5);
-    expect(trigger).toHaveAttribute('aria-label', 'Zoom 50%');
-    expect(within(popover).getByRole('button', { name: '50%' })).toHaveAttribute('aria-pressed', 'true');
-
-    fireEvent.click(within(popover).getByRole('button', { name: '200%' }));
-    expect(state().zoom).toBe(2);
-
-    fireEvent.click(within(popover).getByRole('button', { name: 'Fit' }));
+    const hud = screen.getByTestId('zoom-hud');
+    expect(within(hud).getAllByRole('button')).toHaveLength(5);
+    act(() => state().setViewport(1, { x: 0, y: 0 }));
+    fireEvent.click(within(hud).getByRole('button', { name: 'Zoom in' }));
+    expect(state().zoom).toBeCloseTo(1.2, 5);
+    expect(within(hud).getByTestId('zoom-reset')).toHaveTextContent('120%');
+    fireEvent.click(within(hud).getByRole('button', { name: 'Zoom out' }));
+    expect(state().zoom).toBeCloseTo(1, 5);
+    fireEvent.click(within(hud).getByRole('button', { name: 'Zoom in' }));
+    fireEvent.click(within(hud).getByTestId('zoom-reset'));
+    expect(state().zoom).toBe(1);
+    act(() => state().setViewport(2, { x: 0, y: 0 }));
+    fireEvent.click(within(hud).getByRole('button', { name: 'Fit card to stage' }));
     expect(state().zoom).not.toBe(2);
-    fireEvent.click(within(popover).getByRole('button', { name: 'Zoom to selection' }));
-    expect(screen.getByRole('dialog', { name: 'Zoom' })).toBeInTheDocument();
-
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByTestId('zoom-popover')).toBeNull();
-    expect(trigger).toHaveFocus();
-
-    // Outside pointer down closes as well.
-    fireEvent.click(trigger);
-    expect(screen.getByTestId('zoom-popover')).toBeInTheDocument();
-    fireEvent.pointerDown(document.body);
-    expect(screen.queryByTestId('zoom-popover')).toBeNull();
+    expect(state().zoom).toBeGreaterThan(0);
+    fireEvent.click(within(hud).getByRole('button', { name: 'Zoom to selection' }));
+    expect(state().zoom).toBeGreaterThan(0);
   });
 });
 

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { addBlock, clickTopbarExport, editorRoot, gotoEditor, newBlankProject, projectName } from './helpers';
+import { addBlock, clickTopbarExport, editorRoot, ensureTimelineVisible, gotoEditor, newBlankProject, projectName } from './helpers';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -66,7 +66,7 @@ test.describe('accessibility audits', () => {
     await audit(page, 'editor');
   });
 
-  test('export, publish and theme dialogs have no WCAG 2.2 AA violations', async ({ page }, testInfo) => {
+  test('export, publish, theme and template picker dialogs have no WCAG 2.2 AA violations', async ({ page }, testInfo) => {
     await gotoEditor(page);
     const topbar = page.getByTestId('topbar');
 
@@ -93,6 +93,15 @@ test.describe('accessibility audits', () => {
     await expect(dialog).toBeVisible();
     await page.waitForTimeout(700);
     await audit(page, 'theme dialog', { include: ['[role="dialog"]'] });
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+
+    await page.getByTestId('project-menu-trigger').click();
+    await page.getByRole('menuitem', { name: /^From template/ }).click();
+    dialog = page.getByRole('dialog', { name: 'Template picker' });
+    await expect(dialog).toBeVisible();
+    await page.waitForTimeout(700);
+    await audit(page, 'template picker dialog', { include: ['[role="dialog"]'] });
   });
 
   test('left panel tabs have no WCAG 2.2 AA violations', async ({ page }, testInfo) => {
@@ -245,5 +254,108 @@ test.describe('accessibility audits', () => {
       await page.keyboard.press('Escape');
       await expect(menu).toBeHidden();
     }
+  });
+});
+
+test.describe('timeline accessibility', () => {
+  test('timeline surfaces, key editor, settings and curve popovers have no WCAG 2.2 AA violations', async ({ page }, testInfo) => {
+    const mode = projectName(testInfo);
+    await gotoEditor(page);
+    await newBlankProject(page);
+    await addBlock(page, testInfo, 'text');
+    const dock = await ensureTimelineVisible(page, testInfo);
+    await page.waitForTimeout(350);
+    await audit(page, `${mode} timeline default`, { include: ['[data-testid="timeline-dock"]'] });
+
+    const expander = dock.locator('[data-testid^="timeline-expand-"]').first();
+    await expander.scrollIntoViewIfNeeded();
+    await expander.click();
+    const addKey = dock.locator('[data-testid^="timeline-add-key-"]').first();
+    await addKey.scrollIntoViewIfNeeded();
+    await addKey.click();
+    await expect(page.getByTestId('keyframe-bar')).toBeVisible();
+    await page.waitForTimeout(250);
+    await audit(page, `${mode} timeline expanded with key selected`, { include: ['[data-testid="timeline-dock"]'] });
+
+    if (mode === 'phone') {
+      await dock.getByTestId('timeline-settings-button').click();
+    } else {
+      await page.getByTestId('timeline-time').click();
+    }
+    const settings = page.getByTestId('timeline-settings-popover');
+    await expect(settings).toBeVisible();
+    await page.waitForTimeout(300);
+    await audit(page, `${mode} timeline settings popover`, { include: ['[data-testid="timeline-settings-popover"]'] });
+    await page.keyboard.press('Escape');
+    await expect(settings).toBeHidden();
+
+    await page.getByTestId('timeline-dock').getByTestId('timeline-curve-button').click();
+    const curve = page.getByTestId('curve-editor');
+    await expect(curve).toBeVisible();
+    await page.waitForTimeout(300);
+    await audit(page, `${mode} timeline curve popover`, { include: ['[data-testid="curve-editor"]'] });
+    await page.keyboard.press('Escape');
+    await expect(curve).toBeHidden();
+  });
+});
+
+test.describe('stage accessibility', () => {
+  async function quotePoint(page: Page): Promise<{ x: number; y: number } | null> {
+    return page.evaluate(() => {
+      const stage = document.querySelector('[data-testid="stage-viewport"]')?.getBoundingClientRect();
+      if (!stage) return null;
+      const nodes = Array.from(document.querySelectorAll('[data-testid="card-svg"] svg text'));
+      const target = nodes.find((node) => (node.textContent ?? '').includes('Cards that compose') && node.getBoundingClientRect().width > 4);
+      if (!target) return null;
+      const rect = target.getBoundingClientRect();
+      return {
+        x: Math.min(stage.right - 6, Math.max(stage.left + 6, rect.x + Math.min(rect.width / 2, 40))),
+        y: Math.min(stage.bottom - 6, Math.max(stage.top + 6, rect.y + rect.height / 2)),
+      };
+    });
+  }
+
+  test('stage controls, selection toolbar, Arrange menu, context menu, focus mode and empty state have no WCAG 2.2 AA violations', async ({ page }, testInfo) => {
+    const mode = projectName(testInfo);
+    await gotoEditor(page);
+    await expect(page.getByTestId('stage-viewport')).toBeVisible();
+    await audit(page, `${mode} stage chrome`, { include: ['[data-testid="stage-viewport"]'] });
+
+    await page.keyboard.press('Control+a');
+    await expect(page.getByTestId('selection-toolbar')).toBeVisible();
+    await page.waitForTimeout(400);
+    await audit(page, `${mode} stage selection toolbar`, { include: ['[data-testid="selection-toolbar"]'] });
+    if (mode !== 'desktop') {
+      await page.getByTestId('selection-arrange').click();
+      const menu = page.getByRole('menu');
+      await expect(menu).toBeVisible();
+      await page.waitForTimeout(350);
+      await audit(page, `${mode} stage arrange menu`, { include: ['[role="menu"]'] });
+      await page.keyboard.press('Escape');
+      await expect(menu).toHaveCount(0);
+    }
+    await page.keyboard.press('Escape');
+
+    const point = await quotePoint(page);
+    expect(point).not.toBeNull();
+    await page.mouse.click(point!.x, point!.y, { button: 'right' });
+    const contextMenu = page.getByRole('menu');
+    await expect(contextMenu).toBeVisible();
+    await page.waitForTimeout(350);
+    await audit(page, `${mode} stage context menu`, { include: ['[role="menu"]'] });
+    await page.keyboard.press('Escape');
+    await expect(contextMenu).toHaveCount(0);
+
+    await page.keyboard.press('f');
+    await expect(page.getByTestId('focus-exit')).toBeVisible();
+    await page.waitForTimeout(350);
+    await audit(page, `${mode} stage focus mode`, { include: ['[data-testid="stage-viewport"]', '[data-testid="focus-exit"]'] });
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('focus-exit')).toHaveCount(0);
+
+    await newBlankProject(page);
+    await expect(page.getByTestId('stage-empty-action')).toBeVisible();
+    await page.waitForTimeout(250);
+    await audit(page, `${mode} stage empty state`, { include: ['[data-testid="stage-empty-state"]'] });
   });
 });

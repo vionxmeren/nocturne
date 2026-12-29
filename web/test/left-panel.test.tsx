@@ -1,3 +1,4 @@
+import './editorChunks';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import EditorApp from '../src/editor/EditorApp';
@@ -231,6 +232,67 @@ describe('layers panel', () => {
     expect(project().layerState.hero?.[id]?.locked).toBeUndefined();
   });
 
+  it('shows aria-hidden framed card previews that follow the preview theme and survive selection and reorder', () => {
+    seedStarter();
+    render(<EditorApp />);
+    openLayersTab();
+    const rows = () =>
+      Array.from(document.querySelectorAll<HTMLButtonElement>('[data-testid^="card-row-"]:not([data-testid^="card-row-handle"])'));
+    expect(rows()).toHaveLength(11);
+
+    const firstRow = rows()[0]!;
+    const previewOf = (index: number) =>
+      document.querySelector<HTMLElement>(`[data-testid="card-item-${index}"] [data-card-preview]`);
+    // The button text and accessible name are only the zero-padded index and name;
+    // the preview is a sibling so its SVG text never leaks into the button.
+    expect(firstRow.textContent?.trim()).toBe('01 hero');
+    expect(firstRow).toHaveAccessibleName('01 hero');
+    expect(firstRow.querySelector('[data-card-preview]')).toBeNull();
+    // No nested tab stops inside the row button.
+    expect(firstRow.querySelectorAll('button, a, input, [tabindex]')).toHaveLength(0);
+
+    const preview = previewOf(0)!;
+    expect(preview).toBeTruthy();
+    expect(preview).toHaveClass('n-card-preview', 'n-card-preview-compact');
+    expect(preview).toHaveAttribute('aria-hidden', 'true');
+    expect(preview).toHaveAttribute('data-fit', 'contain');
+    expect(preview).toHaveAttribute('data-preview-theme', 'dusk');
+    expect(preview.style.aspectRatio).toBe('880 / 432');
+    expect(preview.querySelector('svg')).toBeTruthy();
+    expect(preview.innerHTML.length).toBeGreaterThan(100);
+    expect(preview.innerHTML).not.toContain('@font-face');
+    expect(document.querySelectorAll('[data-testid="cards-section"] [data-card-preview]')).toHaveLength(11);
+    for (let index = 0; index < 11; index += 1) {
+      expect(previewOf(index)?.querySelector('svg'), `preview ${index}`).toBeTruthy();
+      expect(previewOf(index)).toHaveAttribute('aria-hidden', 'true');
+    }
+
+    // Previews follow the current preview theme.
+    const duskHtml = preview.innerHTML;
+    act(() => state().setPreviewTheme('paper'));
+    const paperPreview = previewOf(0)!;
+    expect(paperPreview).toHaveAttribute('data-preview-theme', 'paper');
+    expect(paperPreview.innerHTML).not.toBe(duskHtml);
+    act(() => state().setPreviewTheme('dusk'));
+    expect(previewOf(0)!.innerHTML).toBe(duskHtml);
+
+    // Selection and reorder keep one preview per row and move it with its card.
+    const cardPreviews = () => document.querySelectorAll('[data-testid="cards-section"] [data-card-preview]');
+    expect(cardPreviews()).toHaveLength(11);
+    fireEvent.click(rows()[1]!);
+    expect(state().activeCardIndex).toBe(1);
+    expect(cardPreviews()).toHaveLength(11);
+    fireEvent.click(rows()[2]!);
+    const movedHtml = previewOf(2)!.innerHTML;
+    fireEvent.keyDown(rows()[2]!, { key: 'ArrowUp', altKey: true });
+    expect(state().activeCardIndex).toBe(1);
+    expect(cardPreviews()).toHaveLength(11);
+    expect(previewOf(1)!.innerHTML).toBe(movedHtml);
+    for (let index = 0; index < 11; index += 1) {
+      expect(previewOf(index)?.querySelector('svg')).toBeTruthy();
+    }
+  });
+
   it('shows the selection action bar only with a selection and supports its actions', async () => {
     seedStarter();
     render(<EditorApp />);
@@ -354,6 +416,60 @@ describe('templates browser', () => {
     fireEvent.click(within(articles()[0]!).getByRole('button', { name: 'Open' }));
     expect(state().projects).toHaveLength(projectsBefore + 1);
     expect(activeProjectOf(state()).cards).toHaveLength(11);
+  });
+
+  it('uses the shared framed preview in the Templates panel and the template picker', async () => {
+    render(<EditorApp />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Templates' }));
+    const panelArticles = Array.from(document.querySelectorAll<HTMLElement>('[data-testid^="template-item-"]'));
+    expect(panelArticles).toHaveLength(4);
+    for (const article of panelArticles) {
+      const preview = article.querySelector<HTMLElement>('[data-card-preview]')!;
+      expect(preview).toBeTruthy();
+      expect(preview).toHaveClass('n-card-preview');
+      expect(preview).toHaveAttribute('aria-hidden', 'true');
+      expect(preview).toHaveAttribute('data-fit', 'contain');
+      expect(preview).toHaveAttribute('data-preview-theme', 'dusk');
+      expect(preview.style.aspectRatio).toBe('880 / 432');
+      expect(preview.querySelector('svg')).toBeTruthy();
+    }
+    const starterPanel = document.querySelector<HTMLElement>('[data-testid="template-item-starter-profile"] [data-card-preview]')!;
+    expect(starterPanel).toBeTruthy();
+    const panelDuskHtml = starterPanel.innerHTML;
+
+    act(() => state().setPreviewTheme('paper'));
+    const panelPaper = document.querySelector<HTMLElement>('[data-testid="template-item-starter-profile"] [data-card-preview]')!;
+    expect(panelPaper).toHaveAttribute('data-preview-theme', 'paper');
+    expect(panelPaper.innerHTML).not.toBe(panelDuskHtml);
+
+    act(() => state().setModal('templates'));
+    const dialog = await screen.findByRole('dialog', { name: 'Template picker' });
+    const dialogCards = Array.from(dialog.querySelectorAll<HTMLElement>('[data-testid^="template-card-"]'));
+    expect(dialogCards).toHaveLength(6);
+    for (const card of dialogCards) {
+      const preview = card.querySelector<HTMLElement>('[data-card-preview]')!;
+      expect(preview).toHaveClass('n-card-preview');
+      expect(preview).toHaveAttribute('aria-hidden', 'true');
+      expect(preview).toHaveAttribute('data-fit', 'contain');
+      expect(preview).toHaveAttribute('data-preview-theme', 'paper');
+      expect(preview.style.aspectRatio).toBe('880 / 432');
+      expect(preview.querySelector('svg')).toBeTruthy();
+    }
+    const starterDialog = dialog.querySelector<HTMLElement>('[data-testid="template-card-starter-profile"] [data-card-preview]')!;
+    expect(starterDialog.className).toBe(panelPaper.className);
+    expect(starterDialog.getAttribute('data-fit')).toBe(panelPaper.getAttribute('data-fit'));
+    expect(starterDialog.style.aspectRatio).toBe(panelPaper.style.aspectRatio);
+
+    // Both surfaces follow the theme back to Dusk.
+    act(() => state().setPreviewTheme('dusk'));
+    expect(document.querySelector('[data-testid="template-card-starter-profile"] [data-card-preview]')).toHaveAttribute(
+      'data-preview-theme',
+      'dusk',
+    );
+    expect(document.querySelector('[data-testid="template-item-starter-profile"] [data-card-preview]')).toHaveAttribute(
+      'data-preview-theme',
+      'dusk',
+    );
   });
 });
 

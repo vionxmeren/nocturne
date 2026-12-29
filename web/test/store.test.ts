@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { validateCardDoc } from '@nocturne/core';
 import {
   activeCardOf,
   activeProjectOf,
@@ -382,6 +383,30 @@ describe('editor store: B4 timeline, themes and remix', () => {
     expect(state().undo()).toBe(true);
     const restoredTracks = card().layers[0]!.motion?.tracks ?? [];
     expect(restoredTracks.flatMap((track) => track.keys)).toHaveLength(2);
+  });
+
+  it('keeps timeline duration at or above motion path points and clamps dock height', () => {
+    const layer = state().addLayer('badge');
+    state().addKeyframe(layer.id, 'opacity', 0, 1);
+    state().setLayerPath(layer.id, {
+      points: [
+        { t: 0, x: 0, y: 0 },
+        { t: 3, x: 40, y: -10 },
+      ],
+    });
+    state().updateCardSettings({ timeline: { duration: 1 } });
+    expect(card().timeline?.duration).toBe(3);
+    expect(validateCardDoc(card()).success).toBe(true);
+    state().updateCardSettings({ timeline: { duration: 6 } });
+    expect(card().timeline?.duration).toBe(6);
+
+    expect(state().timelineHeight).toBe(224);
+    state().setTimelineHeight(10);
+    expect(state().timelineHeight).toBe(140);
+    state().setTimelineHeight(999);
+    expect(state().timelineHeight).toBe(480);
+    state().setTimelineHeight(Number.NaN);
+    expect(state().timelineHeight).toBe(224);
   });
 
   it('applies motion presets to selected layers and expands the timeline rows', () => {

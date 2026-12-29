@@ -1,6 +1,6 @@
 import { Layers, Minimize, Play, Plus, SlidersHorizontal, X } from '@keyline-icons/react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { Dock, DockItem } from '@/components/ui/dock';
 import { SoundProvider } from '@/components/ui/sound';
 import { useFocusTrap } from '@/components/ui/focus';
@@ -14,17 +14,88 @@ import { decodeShareJson, extractShareToken } from '@/lib/share';
 import { cn } from '@/lib/utils';
 import { playSound } from '@/lib/sound';
 import { showToast } from './feedback';
+import { loadCommandPalette, loadDialogs, warmEditorLazyChunks } from './lazyChunks';
 import { useBreakpoint, type Breakpoint } from './hooks/useMediaQuery';
 import { useEditorShortcuts } from './useEditorShortcuts';
 import { useEditorStore, type MobilePanel } from './store';
 import { TEMPLATE_META } from './project';
 import { CanvasStage } from './components/CanvasStage';
-import { CommandPaletteLayer } from './components/CommandPaletteLayer';
-import { Dialogs } from './components/Dialogs';
 import { LeftPanel, LeftPanelBody } from './components/LeftPanel';
 import { Inspector } from './components/Inspector';
 import { TimelineDock } from './components/TimelineDock';
 import { TopBar } from './components/TopBar';
+
+// Dialogs and the command palette are dynamic chunks so their code, the
+// archive and share helpers and the virtual list stay out of the editor entry
+// chunk. They are warmed after the entry module runs and mounted from a module
+// cache once loaded. A manual loader is used instead of React.lazy because a
+// suspended dialog retry loop while the card plays delayed opening by seconds.
+let DialogsComponent: ComponentType | null = null;
+let CommandPaletteComponent: ComponentType | null = null;
+
+warmEditorLazyChunks();
+
+function LazyDialogs() {
+  const modal = useEditorStore((state) => state.modal);
+  const [Component, setComponent] = useState<ComponentType | null>(() => DialogsComponent);
+
+  useEffect(() => {
+    if (!modal || Component) return;
+    let cancelled = false;
+    void loadDialogs().then((module) => {
+      DialogsComponent = module.Dialogs;
+      if (!cancelled) setComponent(() => module.Dialogs);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [modal, Component]);
+
+  // Keep the loaded dialogs mounted so closing plays the modal exit motion.
+  if (!Component) return null;
+  return <Component />;
+}
+
+/**
+ * Mounts the command palette on first use. Until it is mounted a lightweight
+ * Ctrl/Cmd+K listener opens it; afterwards the palette owns that shortcut.
+ */
+function LazyCommandPaletteLayer() {
+  const open = useEditorStore((state) => state.commandOpen);
+  const [Component, setComponent] = useState<ComponentType | null>(() => CommandPaletteComponent);
+
+  useEffect(() => {
+    if (!Component) return;
+    CommandPaletteComponent = Component;
+  }, [Component]);
+
+  useEffect(() => {
+    if (Component || typeof window === 'undefined') return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      useEditorStore.getState().setCommandOpen(true);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [Component]);
+
+  useEffect(() => {
+    if (!open || Component) return;
+    let cancelled = false;
+    void loadCommandPalette().then((module) => {
+      CommandPaletteComponent = module.CommandPaletteLayer;
+      if (!cancelled) setComponent(() => module.CommandPaletteLayer);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, Component]);
+
+  // Once loaded the palette stays mounted so it keeps owning Ctrl/Cmd+K.
+  if (!Component) return null;
+  return <Component />;
+}
 
 function DesktopWorkspace() {
   const { t } = useI18n();
@@ -283,8 +354,18 @@ function PhoneWorkspace() {
 function FocusExit() {
   const { t } = useI18n();
   const setFocusMode = useEditorStore((state) => state.setFocusMode);
+  const breakpoint = useBreakpoint();
+  // On phone the bottom-left zoom HUD shares the bottom edge, and true screen
+  // centering under the top bar would overlap the coarse tool rail. The exit
+  // sits at the top instead, centered in the free space right of the rail.
+  const isPhone = breakpoint === 'phone';
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4 pb-[env(safe-area-inset-bottom)]">
+    <div
+      className={cn(
+        'pointer-events-none fixed z-40 flex justify-center',
+        isPhone ? 'left-[128px] right-3 top-16' : 'inset-x-0 bottom-4 px-4 pb-[env(safe-area-inset-bottom)]',
+      )}
+    >
       <button
         type="button"
         data-testid="focus-exit"
@@ -401,8 +482,8 @@ function EditorShell() {
       {breakpoint === 'tablet' ? <TabletWorkspace /> : null}
       {breakpoint === 'phone' ? <PhoneWorkspace /> : null}
       {focusMode ? <FocusExit /> : null}
-      <CommandPaletteLayer />
-      <Dialogs />
+      <LazyCommandPaletteLayer />
+      <LazyDialogs />
       <Toaster
         position={breakpoint === 'phone' ? 'top-center' : 'bottom-right'}
         offset={

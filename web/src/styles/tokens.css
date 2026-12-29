@@ -70,24 +70,10 @@
   --topbar-height: 56px;
   --left-panel-width: 288px;
   --right-panel-width: 312px;
-  --timeline-height: 168px;
+  --timeline-height: 224px;
 
   /* Typography */
   --font-display-family: "Fraunces", Georgia, "Times New Roman", serif;
   --font-sans-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-}
-
-/* Card-preview scope. Paper never restyles the app chrome. */
-[data-card-theme="paper"] {
-  --background: #ECECF8;
-  --foreground: #1A1A29;
-  --card: #DFDFF0;
-  --card-foreground: #1A1A29;
-  --muted: #DFDFF0;
-  --muted-foreground: #5C5E87;
-  --primary: #4C51A0;
-  --primary-foreground: #ECECF8;
-  --border: #C6C7E2;
-  --ring: #666BBD;
 }

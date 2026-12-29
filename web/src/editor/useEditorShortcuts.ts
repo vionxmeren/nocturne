@@ -108,6 +108,21 @@ export function useEditorShortcuts(): void {
           toggleFocus();
           return;
         }
+        if (lower === 'h') {
+          event.preventDefault();
+          const next = !state.handTool;
+          state.setHandTool(next);
+          state.dismissStageHint();
+          playSound(next ? 'toggleOn' : 'toggleOff');
+          return;
+        }
+        if (lower === 'v') {
+          event.preventDefault();
+          if (state.handTool) playSound('select');
+          state.setHandTool(false);
+          state.dismissStageHint();
+          return;
+        }
       }
 
       if (mod && lower === 'z') {
@@ -175,6 +190,11 @@ export function useEditorShortcuts(): void {
           else state.sendBackward();
           playSound('reorder');
         }
+        return;
+      }
+      if (mod && !event.shiftKey && (key === '0' || event.code === 'Digit0' || event.code === 'Numpad0')) {
+        event.preventDefault();
+        state.resetZoom();
         return;
       }
       if (mod && (key === '=' || key === '+')) {

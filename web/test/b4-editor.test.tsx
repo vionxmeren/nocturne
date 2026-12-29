@@ -1,3 +1,4 @@
+import './editorChunks';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import EditorApp from '../src/editor/EditorApp';
@@ -110,6 +111,7 @@ describe('B4 editor: theme studio, timeline, remix and starter', () => {
     // Clicking the lane adds another keyframe at that time.
     const lane = screen.getByTestId(`timeline-lane-${layer.id}-opacity`);
     fireEvent.pointerDown(lane, { button: 0, pointerType: 'mouse', clientX: 800, pointerId: 1 });
+    fireEvent.pointerUp(window, { pointerType: 'mouse', clientX: 800, pointerId: 1 });
     await waitFor(() => expect(card().layers[0]!.motion!.tracks[0]!.keys.length).toBe(2));
     expect(state().keySelection[0]?.property).toBe('opacity');
 

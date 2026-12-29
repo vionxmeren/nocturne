@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { clickTopbarExport, editorRoot, gotoEditor, projectName } from './helpers';
+import { addBlock, clickTopbarExport, editorRoot, gotoEditor, newBlankProject, projectName } from './helpers';
 
 async function expectNoOverflow(page: Page, label: string): Promise<void> {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -56,6 +56,10 @@ test.describe('responsive layout and touch targets', () => {
     await gotoEditor(page);
     const topbar = page.getByTestId('topbar');
     const mode = projectName(testInfo);
+    // The command bar no longer carries zoom; the stage HUD owns it on every tier.
+    await expect(topbar.getByTestId('zoom-trigger')).toHaveCount(0);
+    await expect(topbar.getByRole('button', { name: /^Zoom / })).toHaveCount(0);
+    await expect(page.getByTestId('zoom-hud')).toBeVisible();
     if (coarse) {
       await expectMinSize(page.getByTestId('project-menu-trigger'), 44, 44, 'project menu');
       await expectMinSize(topbar.getByRole('button', { name: 'Publish', exact: true }), 44, 44, 'publish button');
@@ -67,7 +71,6 @@ test.describe('responsive layout and touch targets', () => {
       }
       if (mode === 'tablet') {
         await expectMinSize(topbar.getByRole('button', { name: 'View', exact: true }), 44, 44, 'view button');
-        await expectMinSize(topbar.getByRole('button', { name: /^Zoom / }), 44, 44, 'zoom button');
       }
       if (mode === 'phone') {
         await topbar.getByRole('button', { name: 'More', exact: true }).click();
@@ -382,9 +385,11 @@ test.describe('responsive layout and touch targets', () => {
       expect(control.height, `${control.name} height`).toBeGreaterThanOrEqual(44);
     }
 
-    // Phone keeps Project, Undo, Redo, the save dot, Publish and More. Export moves into More.
+    // Phone keeps Project, Undo, Redo, the save dot, Publish and More. Export moves into More, and zoom stays in the stage HUD.
     await expect(topbar.getByRole('button', { name: 'Publish', exact: true })).toBeVisible();
     await expect(topbar.getByRole('button', { name: 'Export', exact: true })).toHaveCount(0);
+    await expect(topbar.getByRole('button', { name: /^Zoom / })).toHaveCount(0);
+    await expect(topbar.getByTestId('zoom-trigger')).toHaveCount(0);
     await expect(topbar.getByTestId('save-status')).toHaveAttribute('role', 'status');
     await expect(topbar.getByTestId('save-status')).toHaveAttribute('aria-live', 'polite');
     const project = await topbar.getByTestId('project-menu-trigger').boundingBox();
@@ -401,5 +406,261 @@ test.describe('responsive layout and touch targets', () => {
     expect(menuBox!.x + menuBox!.width).toBeLessThanOrEqual(320);
     await exportItem.click();
     await expect(page.getByRole('dialog', { name: 'Export' })).toBeVisible();
+  });
+});
+
+test.describe('stage chrome responsive', () => {
+  test('tool rail, zoom HUD, focus exit and selection toolbar fit the stage', async ({ page }, testInfo) => {
+    await gotoEditor(page);
+    const mode = projectName(testInfo);
+    const coarse = await page.evaluate(() => window.matchMedia('(pointer: coarse)').matches);
+    const overlap = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
+      Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+      Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+    const stage = (await page.getByTestId('stage-viewport').boundingBox())!;
+    const rail = page.getByRole('toolbar', { name: 'Canvas tools' });
+    const hud = page.getByTestId('zoom-hud');
+    const railBox = (await rail.boundingBox())!;
+    const hudBox = (await hud.boundingBox())!;
+    for (const [label, box] of [['rail', railBox], ['hud', hudBox]] as const) {
+      expect(box.x, `${label} left`).toBeGreaterThanOrEqual(stage.x - 0.5);
+      expect(box.y, `${label} top`).toBeGreaterThanOrEqual(stage.y - 0.5);
+      expect(box.x + box.width, `${label} right`).toBeLessThanOrEqual(stage.x + stage.width + 0.5);
+      expect(box.y + box.height, `${label} bottom`).toBeLessThanOrEqual(stage.y + stage.height + 0.5);
+    }
+    expect(overlap(railBox, hudBox), 'rail and HUD overlap').toBe(0);
+    if (coarse) {
+      for (const name of ['Zoom out', 'Zoom in', 'Fit card to stage', 'Zoom to selection']) {
+        await expectMinSize(hud.getByRole('button', { name }), 44, 44, `hud ${name}`);
+      }
+      await expectMinSize(hud.getByTestId('zoom-reset'), 44, 44, 'hud reset');
+      await expectMinSize(rail.getByRole('button', { name: 'Select tool' }), 44, 44, 'rail select');
+      await expectMinSize(rail.getByRole('button', { name: 'Hand tool' }), 44, 44, 'rail hand');
+    }
+
+    await page.keyboard.press('f');
+    const exit = page.getByTestId('focus-exit');
+    await expect(exit).toBeVisible();
+    const exitBox = (await exit.boundingBox())!;
+    const focusHudBox = (await hud.boundingBox())!;
+    const focusRailBox = (await rail.boundingBox())!;
+    expect(overlap(exitBox, focusHudBox), 'focus exit overlaps HUD').toBe(0);
+    expect(overlap(exitBox, focusRailBox), 'focus exit overlaps rail').toBe(0);
+    expect(exitBox.x).toBeGreaterThanOrEqual(0);
+    expect(exitBox.x + exitBox.width).toBeLessThanOrEqual(stage.x + stage.width + 0.5);
+    if (coarse) await expectMinSize(exit, 44, 44, 'focus exit');
+    await page.keyboard.press('Escape');
+    await expect(exit).toHaveCount(0);
+
+    await page.keyboard.press('Control+a');
+    const toolbar = page.getByTestId('selection-toolbar');
+    await expect(toolbar).toBeVisible();
+    await page.waitForTimeout(450);
+    const bar = (await toolbar.boundingBox())!;
+    expect(bar.x, 'toolbar left').toBeGreaterThanOrEqual(stage.x + 7);
+    expect(bar.y, 'toolbar top').toBeGreaterThanOrEqual(stage.y + 7);
+    expect(bar.x + bar.width, 'toolbar right').toBeLessThanOrEqual(stage.x + stage.width - 7);
+    expect(bar.y + bar.height, 'toolbar bottom').toBeLessThanOrEqual(stage.y + stage.height - 7);
+    const overflow = await toolbar.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(overflow, 'toolbar horizontal scroll').toBeLessThanOrEqual(1);
+    if (coarse) {
+      for (const name of ['Duplicate', 'Group selection', 'Lock', 'Delete']) {
+        await expectMinSize(toolbar.getByRole('button', { name, exact: true }), 44, 44, `toolbar ${name}`);
+      }
+    }
+    if (mode !== 'desktop') await expectMinSize(toolbar.getByTestId('selection-arrange'), 44, 44, 'arrange trigger');
+  });
+
+  test('stage chrome fits a 320 px phone width', async ({ page }, testInfo) => {
+    test.skip(projectName(testInfo) !== 'phone', '320 px stage check runs on the phone project');
+    await gotoEditor(page);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await expect(page.getByTestId('card-svg').locator('svg')).toBeVisible();
+    await page.waitForTimeout(550);
+    await expectNoOverflow(page, 'stage at 320px');
+    const overlap = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
+      Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+      Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+    const stage = (await page.getByTestId('stage-viewport').boundingBox())!;
+    const rail = page.getByRole('toolbar', { name: 'Canvas tools' });
+    const hud = page.getByTestId('zoom-hud');
+    const railBox = (await rail.boundingBox())!;
+    const hudBox = (await hud.boundingBox())!;
+    expect(hudBox.x).toBeGreaterThanOrEqual(stage.x);
+    expect(hudBox.x + hudBox.width).toBeLessThanOrEqual(stage.x + stage.width);
+    expect(hudBox.y + hudBox.height).toBeLessThanOrEqual(stage.y + stage.height);
+    expect(overlap(railBox, hudBox), 'rail and HUD overlap at 320').toBe(0);
+    for (const name of ['Zoom out', 'Zoom in', 'Fit card to stage', 'Zoom to selection']) {
+      await expectMinSize(hud.getByRole('button', { name }), 44, 44, `320 hud ${name}`);
+    }
+    await expectMinSize(hud.getByTestId('zoom-reset'), 44, 44, '320 hud reset');
+
+    await page.keyboard.press('f');
+    const exit = page.getByTestId('focus-exit');
+    await expect(exit).toBeVisible();
+    const exitBox = (await exit.boundingBox())!;
+    expect(exitBox.x).toBeGreaterThanOrEqual(0);
+    expect(exitBox.x + exitBox.width).toBeLessThanOrEqual(320);
+    expect(overlap(exitBox, (await hud.boundingBox())!), '320 exit overlaps HUD').toBe(0);
+    expect(overlap(exitBox, (await rail.boundingBox())!), '320 exit overlaps rail').toBe(0);
+    await page.keyboard.press('Escape');
+    await expect(exit).toHaveCount(0);
+
+    await page.keyboard.press('Control+a');
+    const toolbar = page.getByTestId('selection-toolbar');
+    await expect(toolbar).toBeVisible();
+    await page.waitForTimeout(450);
+    const bar = (await toolbar.boundingBox())!;
+    expect(bar.x, '320 toolbar left').toBeGreaterThanOrEqual(stage.x + 7);
+    expect(bar.x + bar.width, '320 toolbar right').toBeLessThanOrEqual(stage.x + stage.width - 7);
+    expect(bar.y, '320 toolbar top').toBeGreaterThanOrEqual(stage.y + 7);
+    expect(bar.y + bar.height, '320 toolbar bottom').toBeLessThanOrEqual(stage.y + stage.height - 7);
+    expect(await toolbar.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await expectMinSize(toolbar.getByTestId('selection-arrange'), 44, 44, '320 arrange trigger');
+  });
+});
+
+test.describe('timeline responsive', () => {
+  test('timeline header never scrolls, keeps collapse pinned and meets target sizes', async ({ page }, testInfo) => {
+    const mode = projectName(testInfo);
+    const coarse = await page.evaluate(() => window.matchMedia('(pointer: coarse)').matches);
+    await gotoEditor(page);
+    if (mode === 'phone') {
+      await page.getByRole('button', { name: 'Timeline', exact: true }).click();
+      await expect(page.getByTestId('bottom-sheet')).toBeVisible();
+      await page.waitForTimeout(450);
+    }
+    const dock = page.getByTestId('timeline-dock');
+    const header = page.getByTestId('timeline-header');
+    await expect(header).toBeVisible();
+    await expect(dock).toBeVisible();
+
+    const metrics = await header.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return {
+        scroll: el.scrollWidth - el.clientWidth,
+        height: rect.height,
+        left: rect.left,
+        right: rect.right,
+        vw: window.innerWidth,
+      };
+    });
+    expect(metrics.scroll, `${mode} timeline header horizontal overflow`).toBeLessThanOrEqual(1);
+    expect(metrics.left).toBeGreaterThanOrEqual(-0.5);
+    expect(metrics.right).toBeLessThanOrEqual(metrics.vw + 0.5);
+    if (mode === 'phone') expect(metrics.height, `${mode} timeline header rows`).toBeLessThanOrEqual(100);
+    const dockOverflow = await dock.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(dockOverflow, `${mode} timeline dock overflow`).toBeLessThanOrEqual(1);
+    await expectNoOverflow(page, `${mode} timeline`);
+
+    if (mode !== 'phone') {
+      const collapse = header.getByTestId('timeline-collapse-button');
+      await expect(collapse).toBeVisible();
+      const box = await collapse.boundingBox();
+      expect(box!.x + box!.width).toBeLessThanOrEqual(metrics.right + 0.5);
+      expect(box!.x + box!.width).toBeGreaterThanOrEqual(metrics.right - 56);
+    }
+
+    const headerTargets = header.locator('button, input, [role="switch"]');
+    const targetCount = await headerTargets.count();
+    expect(targetCount).toBeGreaterThanOrEqual(5);
+    for (let index = 0; index < targetCount; index += 1) {
+      const target = headerTargets.nth(index);
+      if (!(await target.isVisible().catch(() => false))) continue;
+      const size = await target.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return { width: rect.width, height: rect.height, label: el.getAttribute('aria-label') ?? el.textContent?.trim() ?? '' };
+      });
+      const minimum = coarse ? 44 : 24;
+      expect(size.width, `${mode} header ${size.label} width`).toBeGreaterThanOrEqual(minimum);
+      expect(size.height, `${mode} header ${size.label} height`).toBeGreaterThanOrEqual(minimum);
+    }
+
+    // Expanded tracks and one keyframe keep every hit target reachable.
+    const expander = dock.locator('[data-testid^="timeline-expand-"]').first();
+    await expander.scrollIntoViewIfNeeded();
+    if ((await expander.getAttribute('aria-expanded')) !== 'true') await expander.click();
+    const addKey = dock.locator('[data-testid^="timeline-add-key-"]').first();
+    await addKey.scrollIntoViewIfNeeded();
+    await addKey.click();
+    await expect(page.getByTestId('keyframe-bar')).toBeVisible();
+    const key = dock.locator('[data-testid^="timeline-key-"]').first();
+    await key.scrollIntoViewIfNeeded();
+    await expectMinSize(key, coarse ? 44 : 24, coarse ? 44 : 24, `${mode} keyframe hit target`);
+    if (coarse) await expectMinSize(expander, 44, 44, `${mode} layer expand target`);
+    if (coarse) await expectMinSize(addKey, 44, 44, `${mode} add key target`);
+
+    const keyBar = page.getByTestId('keyframe-bar');
+    const keyBarOverflow = await keyBar.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(keyBarOverflow, `${mode} key editor horizontal overflow`).toBeLessThanOrEqual(1);
+    if (coarse) {
+      const keyBarTargets = keyBar.locator('button, input');
+      const count = await keyBarTargets.count();
+      for (let index = 0; index < count; index += 1) {
+        const target = keyBarTargets.nth(index);
+        if (!(await target.isVisible().catch(() => false))) continue;
+        const height = await target.evaluate((el) => el.getBoundingClientRect().height);
+        expect(height, `${mode} key editor target ${index}`).toBeGreaterThanOrEqual(44);
+      }
+    }
+    await expectNoOverflow(page, `${mode} timeline with key`);
+  });
+
+  test('timeline fits a 320px phone sheet and settings popover', async ({ page }, testInfo) => {
+    test.skip(projectName(testInfo) !== 'phone', '320 px timeline check runs on the phone project');
+    await gotoEditor(page);
+    await newBlankProject(page);
+    await addBlock(page, testInfo, 'badge');
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.waitForTimeout(300);
+    await page.getByRole('button', { name: 'Timeline', exact: true }).click();
+    await expect(page.getByTestId('bottom-sheet')).toBeVisible();
+    await page.waitForTimeout(450);
+    const dock = page.getByTestId('timeline-dock');
+    const header = page.getByTestId('timeline-header');
+
+    const fit = await dock.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return { left: rect.left, right: rect.right, vw: window.innerWidth, overflow: el.scrollWidth - el.clientWidth };
+    });
+    expect(fit.left).toBeGreaterThanOrEqual(-0.5);
+    expect(fit.right).toBeLessThanOrEqual(320.5);
+    expect(fit.overflow).toBeLessThanOrEqual(0);
+    const headerFit = await header.evaluate((el) => ({ overflow: el.scrollWidth - el.clientWidth, height: el.getBoundingClientRect().height }));
+    expect(headerFit.overflow).toBeLessThanOrEqual(0);
+    expect(headerFit.height).toBeLessThanOrEqual(100);
+    await expectNoOverflow(page, '320px timeline sheet');
+
+    await dock.getByTestId('timeline-settings-button').click();
+    const popover = page.getByTestId('timeline-settings-popover');
+    await expect(popover).toBeVisible();
+    const popBox = await popover.boundingBox();
+    expect(popBox!.x).toBeGreaterThanOrEqual(0);
+    expect(popBox!.x + popBox!.width).toBeLessThanOrEqual(320.5);
+    expect(popBox!.y).toBeGreaterThanOrEqual(0);
+    expect(popBox!.y + popBox!.height).toBeLessThanOrEqual(640.5);
+    const popScroll = await popover.evaluate((el) => el.scrollHeight - el.clientHeight);
+    expect(popScroll).toBeLessThanOrEqual(1);
+    await expectMinSize(popover.getByTestId('timeline-duration-input'), 44, 44, '320 settings duration');
+    await expectMinSize(popover.getByTestId('timeline-speed-1'), 44, 44, '320 settings speed');
+    await expectMinSize(popover.getByTestId('timeline-preset-button'), 44, 44, '320 settings presets');
+    await expectMinSize(popover.getByRole('switch', { name: 'Static' }), 44, 44, '320 settings static');
+    await expectMinSize(popover.getByRole('switch', { name: 'Snap' }), 44, 44, '320 settings snap');
+    await page.keyboard.press('Escape');
+
+    const expander = dock.getByTestId('timeline-expand-badge');
+    await expander.scrollIntoViewIfNeeded();
+    await expander.click();
+    const addKey = dock.getByTestId('timeline-add-key-badge-opacity');
+    await addKey.scrollIntoViewIfNeeded();
+    await addKey.click();
+    const keyBar = page.getByTestId('keyframe-bar');
+    await expect(keyBar).toBeVisible();
+    expect(await keyBar.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    expect(await keyBar.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThanOrEqual(130);
+    await expectMinSize(keyBar.getByTestId('keyframe-time-input'), 44, 44, '320 key time');
+    await expectMinSize(keyBar.getByTestId('keyframe-value-input'), 44, 44, '320 key value');
+    await expectMinSize(dock.getByTestId('timeline-key-badge-opacity-0'), 44, 44, '320 key hit target');
+    await expectNoOverflow(page, '320px timeline with key');
   });
 });
