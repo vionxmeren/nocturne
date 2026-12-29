@@ -3,12 +3,12 @@
   "name": "stats-panel",
   "canvas": {
     "width": 880,
-    "height": 360,
+    "height": 340,
     "background": "card",
     "radius": 14
   },
   "timeline": {
-    "duration": 4,
+    "duration": 3.2,
     "loop": false
   },
   "layers": [
@@ -18,10 +18,10 @@
       "x": 36,
       "y": 28,
       "w": 808,
-      "h": 224,
+      "h": 168,
       "z": 1,
       "props": {
-        "eyebrow": "Last 12 months",
+        "eyebrow": "Contributions",
         "title": "Contribution summary",
         "streak": 0,
         "total": 0,
@@ -32,8 +32,7 @@
         "streak": "github.contributions.currentStreak",
         "total": "github.contributions.total",
         "activeDays": "github.contributions.activeDays",
-        "bestDay": "github.contributions.bestDay.count",
-        "monthly": "github.contributions.monthly"
+        "bestDay": "github.contributions.bestDay.count"
       },
       "motion": {
         "tracks": [
@@ -46,7 +45,7 @@
                 "ease": "ease-out"
               },
               {
-                "t": 0.7,
+                "t": 0.6,
                 "v": 1
               }
             ]
@@ -56,11 +55,11 @@
             "keys": [
               {
                 "t": 0,
-                "v": 14,
+                "v": 12,
                 "ease": "ease-out"
               },
               {
-                "t": 0.7,
+                "t": 0.6,
                 "v": 0
               }
             ]
@@ -72,12 +71,12 @@
       "id": "momentum",
       "type": "sparkline",
       "x": 36,
-      "y": 258,
-      "w": 392,
-      "h": 66,
+      "y": 226,
+      "w": 384,
+      "h": 76,
       "z": 1,
       "props": {
-        "eyebrow": "Momentum",
+        "eyebrow": "Monthly momentum",
         "meta": "Last 12 months",
         "values": [
           3,
@@ -95,6 +94,9 @@
         ],
         "showDot": true
       },
+      "bind": {
+        "values": "github.contributions.monthly"
+      },
       "motion": {
         "tracks": [
           {
@@ -106,7 +108,7 @@
                 "ease": "ease-out"
               },
               {
-                "t": 0.8,
+                "t": 0.7,
                 "v": 1
               }
             ]
@@ -118,12 +120,12 @@
       "id": "active-progress",
       "type": "progress",
       "x": 456,
-      "y": 270,
+      "y": 244,
       "w": 388,
       "h": 44,
       "z": 1,
       "props": {
-        "label": "Active days",
+        "label": "Active days goal",
         "value": 0,
         "max": 365,
         "showValue": true
@@ -142,7 +144,7 @@
                 "ease": "ease-out"
               },
               {
-                "t": 0.8999999999999999,
+                "t": 0.8,
                 "v": 1
               }
             ]

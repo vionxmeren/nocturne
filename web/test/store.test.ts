@@ -523,7 +523,8 @@ describe('editor store: B4 timeline, themes and remix', () => {
     expect(state().activeProjectId).toBe(id);
     expect(project().name).toContain('starter');
     const heroIdentity = project().cards[0]!.layers.find((layer) => layer.type === 'identity');
-    expect(heroIdentity?.type === 'identity' ? heroIdentity.props.first : '').toBe('Grace Hopper');
+    expect(heroIdentity?.type === 'identity' ? heroIdentity.props.first : '').toBe('Grace');
+    expect(heroIdentity?.type === 'identity' ? heroIdentity.props.last : '').toBe('Hopper');
     expect(project().theme).toBe('paper');
     expect(project().github.username).toBe('grace');
     expect(project().remixSeed).toBe(3);

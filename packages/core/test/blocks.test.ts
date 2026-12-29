@@ -252,6 +252,106 @@ describe('v1 blocks', () => {
     expect(svg).not.toContain('@keyframes');
   });
 
+  it('fits long badge labels inside the layer width', () => {
+    const doc: CardDoc = {
+      version: 1,
+      name: 'badge-overflow',
+      canvas: { width: 320, height: 120 },
+      layers: [
+        {
+          id: 'badge',
+          type: 'badge',
+          x: 20,
+          y: 20,
+          w: 112,
+          h: 28,
+          props: { label: 'Open source', dot: true },
+          bind: { label: 'github.user.company' },
+        },
+      ],
+    };
+    const svg = renderCard(doc, { dataOverride: FIXTURE_DATA });
+    assertInvariants(svg);
+    expect(svg).toContain('width="111"');
+    expect(svg).toMatch(/>ANALYTIC[^<]*…<\/text>/);
+    expect(svg).not.toContain('>ANALYTICAL ENGINE<');
+
+    const fits: CardDoc = {
+      ...doc,
+      layers: [{ id: 'badge', type: 'badge', x: 20, y: 20, w: 240, h: 28, props: { label: 'Analytical Engine', dot: true } }],
+    };
+    const fitsSvg = renderCard(fits, { dataOverride: FIXTURE_DATA });
+    expect(fitsSvg).toContain('>ANALYTICAL ENGINE<');
+    expect(fitsSvg).not.toContain('…');
+  });
+
+  it('uses repo language colors and distinct fallback swatches in both themes', () => {
+    const make = (languages: Array<{ name: string; pct: number }> | undefined, bind: boolean): CardDoc => ({
+      version: 1,
+      name: 'language-palette',
+      canvas: { width: 880, height: 200 },
+      layers: [
+        {
+          id: 'lang',
+          type: 'language-bar',
+          x: 48,
+          y: 30,
+          w: 784,
+          h: 120,
+          props: bind ? { showLegend: true, eyebrow: 'Language mix' } : { showLegend: true, eyebrow: 'Language mix', languages },
+          ...(bind ? { bind: { languages: 'github.languages' } } : {}),
+        },
+      ],
+    });
+    const swatchesOf = (svg: string) =>
+      Array.from(svg.matchAll(/<circle cx="[^"]+" cy="[^"]+" r="4" fill="(#[0-9A-F]{6})"\/>/g)).map((match) => match[1]);
+    for (const theme of ['dusk', 'paper'] as const) {
+      const known = renderCard(make(undefined, true), { themeOverride: theme, dataOverride: FIXTURE_DATA });
+      expect(swatchesOf(known), theme).toEqual(['#7A82D6', '#8E90B8', '#B08070', '#C7B46A']);
+    }
+    const unknown = [
+      { name: 'One', pct: 25 },
+      { name: 'Two', pct: 25 },
+      { name: 'Three', pct: 25 },
+      { name: 'Four', pct: 25 },
+    ];
+    for (const theme of ['dusk', 'paper'] as const) {
+      const svg = renderCard(make(unknown, false), { themeOverride: theme });
+      const swatches = swatchesOf(svg);
+      expect(swatches, theme).toHaveLength(4);
+      expect(new Set(swatches).size, theme).toBe(4);
+    }
+  });
+
+  it('places the heatmap legend clear of month labels when both are shown', () => {
+    const make = (showMonths: boolean): CardDoc => ({
+      version: 1,
+      name: 'heat-legend',
+      canvas: { width: 880, height: 257 },
+      layers: [
+        {
+          id: 'heat',
+          type: 'heatmap',
+          x: 0,
+          y: 0,
+          w: 880,
+          h: 257,
+          props: { weeks: 52, eyebrow: 'Contributions', meta: 'Daily', showLegend: true, showMonths },
+          bind: { days: 'github.contributions.days' },
+        },
+      ],
+    });
+    const yOf = (svg: string, label: string) => Number(new RegExp(`<text x="[^"]+" y="([^"]+)"[^>]*>${label}<\\/text>`).exec(svg)?.[1]);
+    const both = renderCard(make(true), { dataOverride: FIXTURE_DATA });
+    const monthY = yOf(both, 'Jan');
+    const legendY = yOf(both, 'Less');
+    expect(Number.isFinite(monthY)).toBe(true);
+    expect(Number.isFinite(legendY)).toBe(true);
+    expect(legendY - monthY).toBeGreaterThanOrEqual(12);
+    const legendOnly = renderCard(make(false), { dataOverride: FIXTURE_DATA });
+    expect(yOf(legendOnly, 'Less')).toBe(legendY - 17);
+  });
+
   it('renders a fixed number of heatmap cells', () => {
     const doc: CardDoc = {
       version: 1,

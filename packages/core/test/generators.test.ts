@@ -4,6 +4,7 @@ import { generateStarterProject, STARTER_CARD_SETS, STARTER_DENSITIES, STARTER_T
 import { remixThemeVariant } from '../src/remix.js';
 import { renderCard } from '../src/renderCard.js';
 import { parseCardDoc } from '../src/schema.js';
+import { createAsciiPortraitDoc } from '../src/templates.js';
 import { contrastChecksForTheme } from '../src/tokens.js';
 
 const PNG =
@@ -142,7 +143,8 @@ describe('starter generator', () => {
     });
     const hero = project.cards.find((card) => card.name === 'hero')!;
     const identity = hero.layers.find((layer) => layer.type === 'identity')!;
-    expect(identity.type === 'identity' ? identity.props.first : '').toBe('Grace Hopper');
+    expect(identity.type === 'identity' ? identity.props.first : '').toBe('Grace');
+    expect(identity.type === 'identity' ? identity.props.last : '').toBe('Hopper');
     expect(identity.type === 'identity' ? identity.props.handle : '').toBe('grace');
     expect(identity.type === 'identity' ? identity.props.eyebrow : '').toBe('Arlington · Navy');
     expect(identity.bind?.first).toBe('github.user.name');
@@ -151,5 +153,78 @@ describe('starter generator', () => {
     const repoLayer = repos[0]!.layers.find((layer) => layer.type === 'repo-card')!;
     expect(repoLayer.type === 'repo-card' ? repoLayer.props.name : '').toBe('compiler');
     expect(repoLayer.bind?.name).toBe('github.repos.0.name');
+
+    const editorial = generateStarterProject(snapshot, {
+      theme: 'dusk',
+      density: 'comfortable',
+      cardSet: 'compact',
+      template: 'editorial',
+      seed: 2,
+    });
+    const editorialQuote = editorial.cards[0]!.layers.find((layer) => layer.type === 'quote')!;
+    expect(editorialQuote.type === 'quote' ? editorialQuote.props.text : '').toBe('Compiler builder.');
+    expect(editorialQuote.bind?.author).toBe('github.user.name');
+    expect(editorialQuote.bind?.source).toBe('github.user.login');
+
+    const single = generateStarterProject(
+      { ...snapshot, user: { ...snapshot.user, name: 'Ada' } },
+      { theme: 'dusk', density: 'comfortable', cardSet: 'compact', template: 'starter', seed: 2 },
+    );
+    const singleIdentity = single.cards[0]!.layers.find((layer) => layer.type === 'identity')!;
+    expect(singleIdentity.type === 'identity' ? singleIdentity.props.first : '').toBe('Ada');
+    expect(singleIdentity.type === 'identity' ? singleIdentity.props.last : 'unset').toBeUndefined();
+  });
+
+  it('renders bound full names once when the identity also keeps a literal last name', () => {
+    const snapshot = {
+      ...FIXTURE_SNAPSHOT,
+      user: { ...FIXTURE_SNAPSHOT.user, login: 'grace', name: 'Grace Brewster Murray Hopper', bio: 'Compiler builder.' },
+    };
+    const project = generateStarterProject(snapshot, {
+      theme: 'dusk',
+      density: 'comfortable',
+      cardSet: 'compact',
+      template: 'starter',
+      seed: 2,
+    });
+    const hero = project.cards[0]!;
+    const heroIdentity = hero.layers.find((layer) => layer.type === 'identity')!;
+    expect(heroIdentity.type === 'identity' ? heroIdentity.props.last : '').toBe('Hopper');
+    expect(heroIdentity.bind?.first).toBe('github.user.name');
+    const svg = renderCard(hero, { dataOverride: { github: snapshot }, themeOverride: 'dusk' });
+    expect(svg).toContain('>Grace Brewster Murray</tspan>');
+    expect(svg).toContain('>Hopper</tspan>');
+    expect(svg).not.toMatch(/Hopper\s+Hopper/);
+
+    // The ASCII portrait template keeps a literal Lovelace and binds the full name.
+    const portrait = createAsciiPortraitDoc();
+    const fixture = renderCard(portrait, { dataOverride: { github: FIXTURE_SNAPSHOT }, themeOverride: 'dusk' });
+    expect(fixture).toContain('>Ada</tspan>');
+    expect(fixture).toContain('>Lovelace</tspan>');
+    const ada = renderCard(portrait, {
+      dataOverride: { github: { ...FIXTURE_SNAPSHOT, user: { ...FIXTURE_SNAPSHOT.user, name: 'Ada Lovelace' } } },
+      themeOverride: 'dusk',
+    });
+    expect(ada).toContain('>Ada</tspan>');
+    expect(ada).toContain('>Lovelace</tspan>');
+    expect(ada).not.toMatch(/Lovelace\s+Lovelace/);
+
+    // Names that do not end in the literal last name and single-word names stay intact.
+    const other = renderCard(portrait, {
+      dataOverride: { github: { ...FIXTURE_SNAPSHOT, user: { ...FIXTURE_SNAPSHOT.user, name: 'Grace Hopper' } } },
+      themeOverride: 'dusk',
+    });
+    expect(other).toContain('>Grace Hopper</tspan>');
+    expect(other).toContain('>Lovelace</tspan>');
+    const single = generateStarterProject(
+      { ...snapshot, user: { ...snapshot.user, name: 'Grace' } },
+      { theme: 'dusk', density: 'comfortable', cardSet: 'compact', template: 'starter', seed: 2 },
+    );
+    const singleSvg = renderCard(single.cards[0]!, {
+      dataOverride: { github: { ...snapshot, user: { ...snapshot.user, name: 'Grace' } } },
+      themeOverride: 'dusk',
+    });
+    expect(singleSvg).toContain('>Grace</tspan>');
+    expect(singleSvg).not.toMatch(/Grace\s+Grace/);
   });
 });

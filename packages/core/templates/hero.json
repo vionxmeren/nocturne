@@ -8,77 +8,45 @@
     "radius": 14
   },
   "timeline": {
-    "duration": 5.2,
+    "duration": 3.6,
     "loop": false
   },
   "layers": [
     {
-      "id": "staff",
+      "id": "backdrop",
       "type": "lines",
-      "x": 44,
+      "x": 552,
       "y": 36,
-      "w": 792,
+      "w": 288,
       "h": 360,
       "z": 0,
       "props": {
-        "variant": "staff",
-        "count": 5,
+        "variant": "dot-grid",
+        "count": 110,
         "opacity": 0.22
-      }
-    },
-    {
-      "id": "accent-bar",
-      "type": "shape",
-      "x": 28,
-      "y": 96,
-      "w": 4,
-      "h": 168,
-      "z": 2,
-      "props": {
-        "kind": "rect",
-        "fill": "accent",
-        "radius": 2,
-        "filled": true
-      },
-      "motion": {
-        "tracks": [
-          {
-            "property": "opacity",
-            "keys": [
-              {
-                "t": 0.2,
-                "v": 0,
-                "ease": "ease-out"
-              },
-              {
-                "t": 0.8,
-                "v": 1
-              }
-            ]
-          }
-        ]
       }
     },
     {
       "id": "portrait-group",
       "type": "group",
-      "x": 556,
-      "y": 28,
-      "w": 266,
-      "h": 308,
+      "x": 548,
+      "y": 32,
+      "w": 292,
+      "h": 304,
       "z": 1,
       "props": {
-        "variant": "plain",
-        "label": "Portrait"
+        "variant": "frame",
+        "radius": 26,
+        "color": "rule"
       }
     },
     {
       "id": "spark",
       "type": "icon",
-      "x": 792,
-      "y": 28,
-      "w": 30,
-      "h": 30,
+      "x": 798,
+      "y": 42,
+      "w": 22,
+      "h": 22,
       "z": 4,
       "parentId": "portrait-group",
       "props": {
@@ -92,12 +60,12 @@
             "property": "opacity",
             "keys": [
               {
-                "t": 0.6,
+                "t": 0.55,
                 "v": 0,
                 "ease": "ease-out"
               },
               {
-                "t": 1.1,
+                "t": 0.9,
                 "v": 1
               }
             ]
@@ -110,8 +78,8 @@
       "type": "identity",
       "x": 48,
       "y": 92,
-      "w": 480,
-      "h": 248,
+      "w": 484,
+      "h": 220,
       "z": 2,
       "props": {
         "first": "Ada",
@@ -137,7 +105,7 @@
                 "ease": "ease-out"
               },
               {
-                "t": 0.75,
+                "t": 0.7,
                 "v": 1
               }
             ]
@@ -147,11 +115,11 @@
             "keys": [
               {
                 "t": 0,
-                "v": 18,
+                "v": 16,
                 "ease": "ease-out"
               },
               {
-                "t": 0.75,
+                "t": 0.7,
                 "v": 0
               }
             ]
@@ -162,10 +130,10 @@
     {
       "id": "portrait",
       "type": "avatar",
-      "x": 556,
-      "y": 64,
-      "w": 268,
-      "h": 272,
+      "x": 560,
+      "y": 40,
+      "w": 280,
+      "h": 288,
       "z": 1,
       "parentId": "portrait-group",
       "props": {
@@ -179,12 +147,26 @@
             "property": "opacity",
             "keys": [
               {
-                "t": 0.3,
+                "t": 0.15,
                 "v": 0,
                 "ease": "ease-out"
               },
               {
-                "t": 1.1,
+                "t": 0.85,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "scale",
+            "keys": [
+              {
+                "t": 0.15,
+                "v": 0.97,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.85,
                 "v": 1
               }
             ]
@@ -196,16 +178,17 @@
       "id": "tagline",
       "type": "text",
       "x": 48,
-      "y": 354,
-      "w": 620,
-      "h": 40,
+      "y": 344,
+      "w": 470,
+      "h": 38,
       "z": 3,
       "props": {
         "text": "Cards that compose themselves.",
         "variant": "heading",
-        "size": 28,
+        "size": 26,
         "italic": true,
-        "color": "accent"
+        "color": "accent",
+        "maxLines": 1
       },
       "motion": {
         "tracks": [
@@ -213,12 +196,12 @@
             "property": "opacity",
             "keys": [
               {
-                "t": 0.45,
+                "t": 0.35,
                 "v": 0,
                 "ease": "ease-out"
               },
               {
-                "t": 1.05,
+                "t": 0.9,
                 "v": 1
               }
             ]
@@ -227,12 +210,12 @@
             "property": "y",
             "keys": [
               {
-                "t": 0.45,
-                "v": 10,
+                "t": 0.35,
+                "v": 8,
                 "ease": "ease-out"
               },
               {
-                "t": 1.05,
+                "t": 0.9,
                 "v": 0
               }
             ]
@@ -243,9 +226,9 @@
     {
       "id": "badge",
       "type": "badge",
-      "x": 720,
-      "y": 360,
-      "w": 112,
+      "x": 584,
+      "y": 372,
+      "w": 240,
       "h": 28,
       "z": 4,
       "props": {
@@ -261,12 +244,12 @@
             "property": "opacity",
             "keys": [
               {
-                "t": 0.75,
+                "t": 0.55,
                 "v": 0,
                 "ease": "ease-out"
               },
               {
-                "t": 1.25,
+                "t": 0.9500000000000001,
                 "v": 1
               }
             ]

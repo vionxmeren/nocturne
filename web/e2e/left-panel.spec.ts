@@ -288,7 +288,7 @@ test.describe('left panel refactor', () => {
     // Row sizing and per-row action visibility.
     const rows = panel.locator('[role="treeitem"]');
     const rowCount = await rows.count();
-    expect(rowCount).toBe(8);
+    expect(rowCount).toBe(7);
     const rowHeights = await rows.evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().height)));
     expect(Math.min(...rowHeights)).toBeGreaterThanOrEqual(mode === 'desktop' ? 32 : 44);
     if (mode === 'desktop') expect(Math.max(...rowHeights)).toBeLessThanOrEqual(38);

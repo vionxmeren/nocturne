@@ -15,12 +15,12 @@ Every card is a stack of layers. Each layer has one block type, a rectangle on t
 | `tile` | Soft or outline tile with label, value and blurb | Any metric |
 | `panel` | Surface panel with eyebrow, title and caption | Any text |
 | `bar-chart` | Monthly contribution bars | `github.contributions.monthly` |
-| `heatmap` | Contribution heatmap with tooltips | `github.contributions.days` |
+| `heatmap` | Contribution heatmap with tooltips and an optional legend | `github.contributions.days` |
 | `repo-card` | Repository card with language, stars and forks | `github.repos.0.name` |
-| `language-bar` | Stacked language bar and legend | `github.languages` |
+| `language-bar` | Stacked language bar and legend colored by repository language | `github.languages` |
 | `stats-panel` | Grid of summary stats | `github.totals` |
 | `section-title` | Indexed section heading with italic accent | Text fields |
-| `badge` | Small mono pill | Text fields |
+| `badge` | Small mono pill that truncates long labels to its width | Text fields |
 | `group` | Container that groups child layers with inherited transforms and optional frame or panel | Text fields |
 | `shape` | Rectangle, ellipse, line or arrow with fill and stroke | Style fields |
 | `icon` | One allowlisted Keyline icon with an accessible label | Text fields |
@@ -36,14 +36,15 @@ Every card is a stack of layers. Each layer has one block type, a rectangle on t
 - `shape`: rectangle, ellipse, line or arrow with fill, stroke, stroke width and corner radius. Turn off `filled` for an outline shape.
 - `icon`: one allowlisted Keyline icon (`star`, `heart`, `code`, `globe`, `mail`, `link`, `terminal`, `sparkles`, `briefcase` or `layers`) with color, stroke width and an accessible label. The icon list stays small to protect card size.
 - `quote`: wrapped italic quotation with a decorative mark, author and source. The quote scales its line count to the layer height.
-- `sparkline`: numeric series drawn as a line and soft area fill with an end dot. Edit Values as comma or space separated numbers in the inspector; the draft commits on blur or Enter. Bind `values` to a numeric array for live data.
+- `sparkline`: numeric series drawn as a line and soft area fill with an end dot. Edit Values as comma or space separated numbers in the inspector; the draft commits on blur or Enter. Bind `values` to a numeric array, or to an array of objects with a numeric `total` or `value` such as `github.contributions.monthly`, for live data.
 - `progress`: label, value, maximum and suffix with a rounded track and animated fill. Values clamp between 0 and the maximum; bind `value` to `github.contributions.activeDays` for live data.
+- `heatmap`: month labels and the Less/More legend never share a row. When both are shown, the legend moves to its own row under the month labels.
 
 ## Layers and geometry
 
 Select a layer to edit X, Y, width, height, rotation with degrees, Z order and opacity in the Inspector Layout section. Number fields show unit suffixes, accept Arrow keys and drag scrubbing on the label, and optional properties have a reset button that returns them to the renderer default. The layer context header carries the block type, Layer name, Visible and Locked toggles. Locking a layer disables the property controls until it is unlocked from the header. Use the eye and lock buttons on each row in the Layers tab, or the selection action bar and its More menu, to hide or lock layers. Hovering a layer on the stage outlines the layer that a click will select. On narrow stages and coarse pointers, reorder, align and distribute actions live in the selection toolbar's Arrange menu, while wide desktop shows them as direct buttons. Resize and rotate handles are pointer targets with localized names, and the Inspector remains the keyboard path for exact geometry. Hidden layers stay in the document but are skipped when the card renders. Locked layers cannot be moved on the stage. When several layers are selected, Width, Height and Rotation show Mixed until edited and then apply to every selected layer, while Visible and Locked switches show an indeterminate state for mixed values. The Inspector footer reports the real layer index and layer size.
 
-Canvas templates use an 880 px width so cards align with a GitHub README body. Tiles and cards use 12 px gutters, so three 293.33 px tiles or two wider tiles line up cleanly.
+Canvas templates use an 880 px width so cards align with a GitHub README body. Hero, editorial, and ASCII portrait cards are 880 x 432, activity is 880 x 352, stats panel is 880 x 340, heatmap is 880 x 232, language mix is 880 x 168, blank is 880 x 300, and section titles are 880 x 64. Tiles are 293.33 x 222 and repository cards are 293.33 x 168. Tiles and cards use 12 px gutters, so three 293.33 px tiles or two wider tiles line up cleanly.
 
 Editor card previews use the same core renderer as the stage. The Cards rows, the Templates panel and the template picker share one framed preview treatment with a hairline ring, soft shadow and fixed 880 by 432 preview frame, and every preview follows the current Dusk or Paper preview theme. The stage frame radius follows each card radius. Two-finger drag, wheel or trackpad scroll, or hold Space and drag to pan the stage without selecting layers.
 
