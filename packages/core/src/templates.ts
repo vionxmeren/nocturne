@@ -542,31 +542,20 @@ export function createAsciiPortraitDoc(): CardDoc {
   ], { timeline: { duration: 3.2, loop: false } });
 }
 export function createLanguagesDoc(): CardDoc {
-  return card('languages', 880, 212, [
-    {
-      id: 'eyebrow',
-      type: 'text',
-      x: 48,
-      y: 34,
-      w: 420,
-      h: 22,
-      z: 2,
-      props: { text: 'Language mix', variant: 'mono', color: 'accent' },
-      motion: fade(0, 0.5),
-    },
+  return card('languages', 880, 168, [
     {
       id: 'bar',
       type: 'language-bar',
       x: 48,
-      y: 76,
+      y: 48,
       w: 784,
-      h: 110,
+      h: 92,
       z: 1,
-      props: { showLegend: true },
+      props: { showLegend: true, eyebrow: 'Language mix' },
       bind: { languages: 'github.languages' },
-      motion: rise(0.1, 0.65, 10),
+      motion: rise(0.05, 0.6, 10),
     },
-  ], { timeline: { duration: 3.4, loop: false } });
+  ], { timeline: { duration: 2.8, loop: false } });
 }
 export function createBlankDoc(): CardDoc {
   return card('blank', 880, 300, [], { timeline: { duration: 2.0, loop: false } });
