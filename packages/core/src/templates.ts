@@ -304,14 +304,14 @@ export function createHeatmapDoc(): CardDoc {
 export function createRepoDocs(): CardDoc[] {
   return Array.from({ length: 6 }, (_, index) => {
     const slot = index + 1;
-    return card(`repo-${slot}`, 293.333, 188, [
+    return card(`repo-${slot}`, 293.333, 168, [
       {
         id: 'repo',
         type: 'repo-card',
         x: 0,
         y: 0,
         w: 293.333,
-        h: 188,
+        h: 168,
         z: 1,
         props: { name: 'repository', description: '', language: 'TypeScript', stars: 0, forks: 0, variant: 'soft' },
         bind: {
@@ -321,9 +321,9 @@ export function createRepoDocs(): CardDoc[] {
           stars: `github.repos.${index}.stars`,
           forks: `github.repos.${index}.forks`,
         },
-        motion: rise(index * 0.08, 0.65, 14),
+        motion: rise(index * 0.06, 0.55, 12),
       },
-    ], { timeline: { duration: 4.0, loop: false } });
+    ], { timeline: { duration: 3.0, loop: false } });
   });
 }
 export function createSectionTitleDocs(): CardDoc[] {

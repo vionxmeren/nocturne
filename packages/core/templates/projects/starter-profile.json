@@ -1146,12 +1146,12 @@
       "name": "repo-1",
       "canvas": {
         "width": 293.333,
-        "height": 188,
+        "height": 168,
         "background": "card",
         "radius": 14
       },
       "timeline": {
-        "duration": 4,
+        "duration": 3,
         "loop": false
       },
       "layers": [
@@ -1161,7 +1161,7 @@
           "x": 0,
           "y": 0,
           "w": 293.333,
-          "h": 188,
+          "h": 168,
           "z": 1,
           "props": {
             "name": "repository",
@@ -1189,7 +1189,7 @@
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.65,
+                    "t": 0.55,
                     "v": 1
                   }
                 ]
@@ -1199,11 +1199,11 @@
                 "keys": [
                   {
                     "t": 0,
-                    "v": 14,
+                    "v": 12,
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.65,
+                    "t": 0.55,
                     "v": 0
                   }
                 ]
@@ -1218,12 +1218,12 @@
       "name": "repo-2",
       "canvas": {
         "width": 293.333,
-        "height": 188,
+        "height": 168,
         "background": "card",
         "radius": 14
       },
       "timeline": {
-        "duration": 4,
+        "duration": 3,
         "loop": false
       },
       "layers": [
@@ -1233,7 +1233,7 @@
           "x": 0,
           "y": 0,
           "w": 293.333,
-          "h": 188,
+          "h": 168,
           "z": 1,
           "props": {
             "name": "repository",
@@ -1256,12 +1256,12 @@
                 "property": "opacity",
                 "keys": [
                   {
-                    "t": 0.08,
+                    "t": 0.06,
                     "v": 0,
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.73,
+                    "t": 0.6100000000000001,
                     "v": 1
                   }
                 ]
@@ -1270,12 +1270,12 @@
                 "property": "y",
                 "keys": [
                   {
-                    "t": 0.08,
-                    "v": 14,
+                    "t": 0.06,
+                    "v": 12,
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.73,
+                    "t": 0.6100000000000001,
                     "v": 0
                   }
                 ]
@@ -1290,12 +1290,12 @@
       "name": "repo-3",
       "canvas": {
         "width": 293.333,
-        "height": 188,
+        "height": 168,
         "background": "card",
         "radius": 14
       },
       "timeline": {
-        "duration": 4,
+        "duration": 3,
         "loop": false
       },
       "layers": [
@@ -1305,7 +1305,7 @@
           "x": 0,
           "y": 0,
           "w": 293.333,
-          "h": 188,
+          "h": 168,
           "z": 1,
           "props": {
             "name": "repository",
@@ -1328,12 +1328,12 @@
                 "property": "opacity",
                 "keys": [
                   {
-                    "t": 0.16,
+                    "t": 0.12,
                     "v": 0,
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.81,
+                    "t": 0.67,
                     "v": 1
                   }
                 ]
@@ -1342,12 +1342,12 @@
                 "property": "y",
                 "keys": [
                   {
-                    "t": 0.16,
-                    "v": 14,
+                    "t": 0.12,
+                    "v": 12,
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.81,
+                    "t": 0.67,
                     "v": 0
                   }
                 ]
