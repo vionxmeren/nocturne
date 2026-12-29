@@ -416,7 +416,26 @@
     "curveX1": "カーブ x1",
     "curveY1": "カーブ y1",
     "curveX2": "カーブ x2",
-    "curveY2": "カーブ y2"
+    "curveY2": "カーブ y2",
+    "settings": "タイムライン設定",
+    "transport": "再生コントロール",
+    "staticHint": "プレビューを最終フレームで固定します",
+    "snap": "スナップ",
+    "snapHint": "0.05 秒グリッド、再生位置、他のキーにスナップします",
+    "selectedOnly": "選択レイヤーのみ",
+    "filterEmpty": "トラックを絞り込むにはレイヤーを選択してください",
+    "collapseAll": "すべてのレイヤーを閉じる",
+    "expandAll": "すべてのレイヤーを開く",
+    "addProperty": "プロパティを追加",
+    "removeTrack": "{property} トラックを削除",
+    "trackKeySummary": "{tracks} トラック · {keys} キー",
+    "duplicateKeys": "キーフレームを複製",
+    "addKeyHere": "ここにキーフレームを追加",
+    "keyMenu": "キーフレーム操作",
+    "curve": "カーブ",
+    "curveTitle": "イージングカーブ",
+    "curveReset": "カーブをリセット",
+    "keyEditor": "キーフレームエディター"
   },
   "stage": {
     "canvasLabel": "カードキャンバス",
@@ -564,7 +583,14 @@
     "leftPanel": "左パネルを切り替え",
     "rightPanel": "右パネルを切り替え",
     "export": "書き出しダイアログを開く",
-    "publish": "公開ダイアログを開く"
+    "publish": "公開ダイアログを開く",
+    "groupTimeline": "タイムライン",
+    "timelineStep": "再生位置を 0.05 秒移動（ルーラーにフォーカス）",
+    "timelinePage": "再生位置を 0.5 秒移動（ルーラーにフォーカス）",
+    "selectKeys": "すべてのキーフレームを選択（タイムラインにフォーカス）",
+    "nudgeKeys": "選択したキーフレームを移動（タイムラインにフォーカス）",
+    "nudgeKeysBig": "選択したキーフレームを 0.25 秒移動",
+    "disableSnap": "ドラッグ中にスナップを無効化"
   },
   "context": {
     "menuLabel": "レイヤー操作",

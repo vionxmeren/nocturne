@@ -121,7 +121,7 @@ const lines = [
   '  --topbar-height: 56px;',
   '  --left-panel-width: 288px;',
   '  --right-panel-width: 312px;',
-  '  --timeline-height: 168px;',
+  '  --timeline-height: 224px;',
   '',
   '  /* Typography */',
   `  --font-display-family: "${typography.display ?? 'Fraunces'}", Georgia, "Times New Roman", serif;`,

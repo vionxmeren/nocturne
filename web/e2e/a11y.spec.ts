@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { addBlock, clickTopbarExport, editorRoot, gotoEditor, newBlankProject, projectName } from './helpers';
+import { addBlock, clickTopbarExport, editorRoot, ensureTimelineVisible, gotoEditor, newBlankProject, projectName } from './helpers';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -254,6 +254,48 @@ test.describe('accessibility audits', () => {
       await page.keyboard.press('Escape');
       await expect(menu).toBeHidden();
     }
+  });
+});
+
+test.describe('timeline accessibility', () => {
+  test('timeline surfaces, key editor, settings and curve popovers have no WCAG 2.2 AA violations', async ({ page }, testInfo) => {
+    const mode = projectName(testInfo);
+    await gotoEditor(page);
+    await newBlankProject(page);
+    await addBlock(page, testInfo, 'text');
+    const dock = await ensureTimelineVisible(page, testInfo);
+    await page.waitForTimeout(350);
+    await audit(page, `${mode} timeline default`, { include: ['[data-testid="timeline-dock"]'] });
+
+    const expander = dock.locator('[data-testid^="timeline-expand-"]').first();
+    await expander.scrollIntoViewIfNeeded();
+    await expander.click();
+    const addKey = dock.locator('[data-testid^="timeline-add-key-"]').first();
+    await addKey.scrollIntoViewIfNeeded();
+    await addKey.click();
+    await expect(page.getByTestId('keyframe-bar')).toBeVisible();
+    await page.waitForTimeout(250);
+    await audit(page, `${mode} timeline expanded with key selected`, { include: ['[data-testid="timeline-dock"]'] });
+
+    if (mode === 'phone') {
+      await dock.getByTestId('timeline-settings-button').click();
+    } else {
+      await page.getByTestId('timeline-time').click();
+    }
+    const settings = page.getByTestId('timeline-settings-popover');
+    await expect(settings).toBeVisible();
+    await page.waitForTimeout(300);
+    await audit(page, `${mode} timeline settings popover`, { include: ['[data-testid="timeline-settings-popover"]'] });
+    await page.keyboard.press('Escape');
+    await expect(settings).toBeHidden();
+
+    await page.getByTestId('timeline-dock').getByTestId('timeline-curve-button').click();
+    const curve = page.getByTestId('curve-editor');
+    await expect(curve).toBeVisible();
+    await page.waitForTimeout(300);
+    await audit(page, `${mode} timeline curve popover`, { include: ['[data-testid="curve-editor"]'] });
+    await page.keyboard.press('Escape');
+    await expect(curve).toBeHidden();
   });
 });
 

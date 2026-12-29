@@ -132,6 +132,28 @@ export async function ensureTimelineVisible(page: Page, testInfo: TestInfo): Pro
   return dock;
 }
 
+/** Opens the timeline settings popover from the settings button or the time pill. */
+export async function openTimelineSettings(page: Page, dock: Locator): Promise<Locator> {
+  if ((await dock.getByTestId('timeline-settings-button').count()) > 0) {
+    await dock.getByTestId('timeline-settings-button').click();
+  } else {
+    await dock.getByTestId('timeline-time').click();
+  }
+  const popover = page.getByTestId('timeline-settings-popover');
+  await expect(popover).toBeVisible();
+  return popover;
+}
+
+/** Returns the Motion presets trigger, opening timeline settings first on compact tiers. */
+export async function timelinePresetTrigger(page: Page, dock: Locator): Promise<Locator> {
+  const trigger = page.getByTestId('timeline-preset-button');
+  if ((await trigger.count()) === 0) {
+    await openTimelineSettings(page, dock);
+  }
+  await expect(trigger).toBeVisible();
+  return trigger;
+}
+
 export async function closeOverlayIfPhone(page: Page, testInfo: TestInfo): Promise<void> {
   if (projectName(testInfo) !== 'phone') return;
   const sheet = page.getByTestId('bottom-sheet');

@@ -416,7 +416,26 @@
     "curveX1": "曲线 x1",
     "curveY1": "曲线 y1",
     "curveX2": "曲线 x2",
-    "curveY2": "曲线 y2"
+    "curveY2": "曲线 y2",
+    "settings": "时间轴设置",
+    "transport": "播放控制",
+    "staticHint": "将预览冻结在最后一帧",
+    "snap": "吸附",
+    "snapHint": "吸附到 0.05 秒网格、播放头和其他关键帧",
+    "selectedOnly": "仅所选图层",
+    "filterEmpty": "选择图层以筛选轨道",
+    "collapseAll": "收起所有图层",
+    "expandAll": "展开所有图层",
+    "addProperty": "添加属性",
+    "removeTrack": "移除{property}轨道",
+    "trackKeySummary": "{tracks} 条轨道 · {keys} 个关键帧",
+    "duplicateKeys": "复制关键帧",
+    "addKeyHere": "在此处添加关键帧",
+    "keyMenu": "关键帧操作",
+    "curve": "曲线",
+    "curveTitle": "缓动曲线",
+    "curveReset": "重置曲线",
+    "keyEditor": "关键帧编辑器"
   },
   "stage": {
     "canvasLabel": "卡片画布",
@@ -564,7 +583,14 @@
     "leftPanel": "切换左侧面板",
     "rightPanel": "切换右侧面板",
     "export": "打开导出对话框",
-    "publish": "打开发布对话框"
+    "publish": "打开发布对话框",
+    "groupTimeline": "时间轴",
+    "timelineStep": "移动播放头 0.05 秒（标尺聚焦时）",
+    "timelinePage": "移动播放头 0.5 秒（标尺聚焦时）",
+    "selectKeys": "选择所有关键帧（时间轴聚焦时）",
+    "nudgeKeys": "微调所选关键帧（时间轴聚焦时）",
+    "nudgeKeysBig": "以 0.25 秒微调所选关键帧",
+    "disableSnap": "拖动时临时关闭吸附"
   },
   "context": {
     "menuLabel": "图层操作",

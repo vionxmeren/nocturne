@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { clickTopbarExport, editorRoot, gotoEditor, projectName } from './helpers';
+import { addBlock, clickTopbarExport, editorRoot, gotoEditor, newBlankProject, projectName } from './helpers';
 
 async function expectNoOverflow(page: Page, label: string): Promise<void> {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -517,5 +517,150 @@ test.describe('stage chrome responsive', () => {
     expect(bar.y + bar.height, '320 toolbar bottom').toBeLessThanOrEqual(stage.y + stage.height - 7);
     expect(await toolbar.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     await expectMinSize(toolbar.getByTestId('selection-arrange'), 44, 44, '320 arrange trigger');
+  });
+});
+
+test.describe('timeline responsive', () => {
+  test('timeline header never scrolls, keeps collapse pinned and meets target sizes', async ({ page }, testInfo) => {
+    const mode = projectName(testInfo);
+    const coarse = await page.evaluate(() => window.matchMedia('(pointer: coarse)').matches);
+    await gotoEditor(page);
+    if (mode === 'phone') {
+      await page.getByRole('button', { name: 'Timeline', exact: true }).click();
+      await expect(page.getByTestId('bottom-sheet')).toBeVisible();
+      await page.waitForTimeout(450);
+    }
+    const dock = page.getByTestId('timeline-dock');
+    const header = page.getByTestId('timeline-header');
+    await expect(header).toBeVisible();
+    await expect(dock).toBeVisible();
+
+    const metrics = await header.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return {
+        scroll: el.scrollWidth - el.clientWidth,
+        height: rect.height,
+        left: rect.left,
+        right: rect.right,
+        vw: window.innerWidth,
+      };
+    });
+    expect(metrics.scroll, `${mode} timeline header horizontal overflow`).toBeLessThanOrEqual(1);
+    expect(metrics.left).toBeGreaterThanOrEqual(-0.5);
+    expect(metrics.right).toBeLessThanOrEqual(metrics.vw + 0.5);
+    if (mode === 'phone') expect(metrics.height, `${mode} timeline header rows`).toBeLessThanOrEqual(100);
+    const dockOverflow = await dock.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(dockOverflow, `${mode} timeline dock overflow`).toBeLessThanOrEqual(1);
+    await expectNoOverflow(page, `${mode} timeline`);
+
+    if (mode !== 'phone') {
+      const collapse = header.getByTestId('timeline-collapse-button');
+      await expect(collapse).toBeVisible();
+      const box = await collapse.boundingBox();
+      expect(box!.x + box!.width).toBeLessThanOrEqual(metrics.right + 0.5);
+      expect(box!.x + box!.width).toBeGreaterThanOrEqual(metrics.right - 56);
+    }
+
+    const headerTargets = header.locator('button, input, [role="switch"]');
+    const targetCount = await headerTargets.count();
+    expect(targetCount).toBeGreaterThanOrEqual(5);
+    for (let index = 0; index < targetCount; index += 1) {
+      const target = headerTargets.nth(index);
+      if (!(await target.isVisible().catch(() => false))) continue;
+      const size = await target.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return { width: rect.width, height: rect.height, label: el.getAttribute('aria-label') ?? el.textContent?.trim() ?? '' };
+      });
+      const minimum = coarse ? 44 : 24;
+      expect(size.width, `${mode} header ${size.label} width`).toBeGreaterThanOrEqual(minimum);
+      expect(size.height, `${mode} header ${size.label} height`).toBeGreaterThanOrEqual(minimum);
+    }
+
+    // Expanded tracks and one keyframe keep every hit target reachable.
+    const expander = dock.locator('[data-testid^="timeline-expand-"]').first();
+    await expander.scrollIntoViewIfNeeded();
+    if ((await expander.getAttribute('aria-expanded')) !== 'true') await expander.click();
+    const addKey = dock.locator('[data-testid^="timeline-add-key-"]').first();
+    await addKey.scrollIntoViewIfNeeded();
+    await addKey.click();
+    await expect(page.getByTestId('keyframe-bar')).toBeVisible();
+    const key = dock.locator('[data-testid^="timeline-key-"]').first();
+    await key.scrollIntoViewIfNeeded();
+    await expectMinSize(key, coarse ? 44 : 24, coarse ? 44 : 24, `${mode} keyframe hit target`);
+    if (coarse) await expectMinSize(expander, 44, 44, `${mode} layer expand target`);
+    if (coarse) await expectMinSize(addKey, 44, 44, `${mode} add key target`);
+
+    const keyBar = page.getByTestId('keyframe-bar');
+    const keyBarOverflow = await keyBar.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(keyBarOverflow, `${mode} key editor horizontal overflow`).toBeLessThanOrEqual(1);
+    if (coarse) {
+      const keyBarTargets = keyBar.locator('button, input');
+      const count = await keyBarTargets.count();
+      for (let index = 0; index < count; index += 1) {
+        const target = keyBarTargets.nth(index);
+        if (!(await target.isVisible().catch(() => false))) continue;
+        const height = await target.evaluate((el) => el.getBoundingClientRect().height);
+        expect(height, `${mode} key editor target ${index}`).toBeGreaterThanOrEqual(44);
+      }
+    }
+    await expectNoOverflow(page, `${mode} timeline with key`);
+  });
+
+  test('timeline fits a 320px phone sheet and settings popover', async ({ page }, testInfo) => {
+    test.skip(projectName(testInfo) !== 'phone', '320 px timeline check runs on the phone project');
+    await gotoEditor(page);
+    await newBlankProject(page);
+    await addBlock(page, testInfo, 'badge');
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.waitForTimeout(300);
+    await page.getByRole('button', { name: 'Timeline', exact: true }).click();
+    await expect(page.getByTestId('bottom-sheet')).toBeVisible();
+    await page.waitForTimeout(450);
+    const dock = page.getByTestId('timeline-dock');
+    const header = page.getByTestId('timeline-header');
+
+    const fit = await dock.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return { left: rect.left, right: rect.right, vw: window.innerWidth, overflow: el.scrollWidth - el.clientWidth };
+    });
+    expect(fit.left).toBeGreaterThanOrEqual(-0.5);
+    expect(fit.right).toBeLessThanOrEqual(320.5);
+    expect(fit.overflow).toBeLessThanOrEqual(0);
+    const headerFit = await header.evaluate((el) => ({ overflow: el.scrollWidth - el.clientWidth, height: el.getBoundingClientRect().height }));
+    expect(headerFit.overflow).toBeLessThanOrEqual(0);
+    expect(headerFit.height).toBeLessThanOrEqual(100);
+    await expectNoOverflow(page, '320px timeline sheet');
+
+    await dock.getByTestId('timeline-settings-button').click();
+    const popover = page.getByTestId('timeline-settings-popover');
+    await expect(popover).toBeVisible();
+    const popBox = await popover.boundingBox();
+    expect(popBox!.x).toBeGreaterThanOrEqual(0);
+    expect(popBox!.x + popBox!.width).toBeLessThanOrEqual(320.5);
+    expect(popBox!.y).toBeGreaterThanOrEqual(0);
+    expect(popBox!.y + popBox!.height).toBeLessThanOrEqual(640.5);
+    const popScroll = await popover.evaluate((el) => el.scrollHeight - el.clientHeight);
+    expect(popScroll).toBeLessThanOrEqual(1);
+    await expectMinSize(popover.getByTestId('timeline-duration-input'), 44, 44, '320 settings duration');
+    await expectMinSize(popover.getByTestId('timeline-speed-1'), 44, 44, '320 settings speed');
+    await expectMinSize(popover.getByTestId('timeline-preset-button'), 44, 44, '320 settings presets');
+    await expectMinSize(popover.getByRole('switch', { name: 'Static' }), 44, 44, '320 settings static');
+    await expectMinSize(popover.getByRole('switch', { name: 'Snap' }), 44, 44, '320 settings snap');
+    await page.keyboard.press('Escape');
+
+    const expander = dock.getByTestId('timeline-expand-badge');
+    await expander.scrollIntoViewIfNeeded();
+    await expander.click();
+    const addKey = dock.getByTestId('timeline-add-key-badge-opacity');
+    await addKey.scrollIntoViewIfNeeded();
+    await addKey.click();
+    const keyBar = page.getByTestId('keyframe-bar');
+    await expect(keyBar).toBeVisible();
+    expect(await keyBar.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    expect(await keyBar.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThanOrEqual(130);
+    await expectMinSize(keyBar.getByTestId('keyframe-time-input'), 44, 44, '320 key time');
+    await expectMinSize(keyBar.getByTestId('keyframe-value-input'), 44, 44, '320 key value');
+    await expectMinSize(dock.getByTestId('timeline-key-badge-opacity-0'), 44, 44, '320 key hit target');
+    await expectNoOverflow(page, '320px timeline with key');
   });
 });
