@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addBlock, ensureTimelineVisible, gotoEditor, newBlankProject, screenshot } from './helpers';
+import { addBlock, ensureTimelineVisible, gotoEditor, newBlankProject, screenshot, timelinePresetTrigger } from './helpers';
 
 test.describe('editor shell and block editing', () => {
   test('loads the studio, adds a block, and undoes and redoes', async ({ page }, testInfo) => {
@@ -80,7 +80,8 @@ test.describe('editor shell and block editing', () => {
     await page.mouse.up();
     await expect.poll(async () => Number(await bar.getByLabel('Time').inputValue())).toBeGreaterThan(1.6);
 
-    await dock.getByTestId('timeline-preset-button').click();
+    const presetTrigger = await timelinePresetTrigger(page, dock);
+    await presetTrigger.click();
     await page.getByRole('menuitem', { name: /Pop/ }).click();
     await expect(dock.getByTestId('timeline-track-badge-scale')).toBeVisible();
     await expect(page.getByText('Applied Pop to 1 layers').first()).toBeVisible();

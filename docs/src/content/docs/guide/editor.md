@@ -10,7 +10,7 @@ The editor is a three-pane studio with a timeline dock. It runs as a client-only
 - **Left panel:** a compact segmented tab bar for Blocks, Layers and Templates. Blocks is a search-first library grouped into Content, Data, Visuals and Layout, with category chips and one-column rows that click or drag to add. Layers keeps a collapsible Cards section with rename, duplicate and delete above a single layer outliner with row visibility and lock buttons, drag reorder and a selection action bar. Templates is a searchable, category-filtered browser with pagination and fixed-height previews. All three panels stay mounted so Cards collapse, group collapse, filters and per-tab scroll positions survive tab switches. On tablet it becomes a drawer; on phone it becomes a bottom sheet with the same Blocks, Layers and Templates tabs inside the Blocks and Layers sheets.
 - **Stage:** the live card SVG on a dotted Dusk workspace with a hairline frame ring and stronger shadow that separate Dusk and Paper previews. The top-left Canvas tools rail holds Select (V) and Hand (H, or hold Space) with 44 px targets on coarse pointers. The bottom-left Zoom controls HUD has Zoom out, a percentage readout that resets zoom to 100 percent (Ctrl or Cmd + 0), Zoom in, Fit card to stage (Shift + 1) and Zoom to selection, with tooltips that open upward. Hovering a layer shows a subtle outline and move cursor. A one-time Hold Space to pan hint appears for fine pointers only and dismisses after a few seconds or on first pan or tool use. The stage supports drag, resize, rotate, snap guides, marquee selection, wheel and trackpad panning (Shift with the wheel pans horizontally), pinch zoom, Ctrl or Cmd with the wheel to zoom around the pointer and inline text editing. The card keeps its visual center when the stage is resized.
 - **Inspector:** a registry-driven sidebar for card settings, single-layer properties and multi-selection. It uses a compact context header, sentence-case collapsible sections, color swatches with a theme-aware picker, reset buttons for optional properties and a pinned footer. On tablet it lives in the right drawer and on phone in the Inspector bottom sheet, without repeating the Inspector title.
-- **Timeline dock:** transport, ruler, layer tracks and keyframes. Collapse it from its header or drag its top edge to resize.
+- **Timeline dock:** a quiet two-zone header with transport, a time pill, Loop and, on wide desktop, Duration, Speed, Motion presets and zoom, plus a Collapse control pinned at the far right. The time pill, or the compact settings button on narrow and touch layouts, opens Timeline settings with Static preview, Snap and the controls that do not fit inline. Tracks use a sticky left column with group hierarchy, a Selected only filter, expand or collapse all, high-contrast primary key diamonds on the summary lane, existing property rows plus Opacity, and an Add property menu. Click a lane to add a keyframe, drag on empty lane space to marquee select, drag keys to retime with a live time tooltip (hold Alt to disable snapping), and use the contextual key editor for time, value, easing and a Curve popover; right-click keys, lanes or property rows for duplicate, delete, easing and remove track actions. Collapse it from its header, drag its top edge or focus the separator and use the arrow keys, Home or End, or double-click to reset the height.
 
 ## Opening a project
 
@@ -67,7 +67,7 @@ The **Export** button in the command bar (inside More on phone) opens the Cards,
 
 ## Playback and static preview
 
-Play, pause and stop from the timeline dock, and use Replay and Loop from the command bar or the dock. The Loop toggle mirrors the active card's timeline loop switch. Scrubbing the ruler moves the same compiled CSS animations and count-up frames that the exported SVG uses. Turn on **Static** to freeze the final layout. When the system asks for reduced motion, the editor pauses on the final frame and exported SVG files skip animation through a media query.
+Play, pause and stop from the timeline header, and use Replay and Loop from the command bar or the dock header. Loop is saved with the card; Static preview is a temporary hold on the final frame and lives in Timeline settings together with Snap. Duration and Speed sit inline on wide desktop and in Timeline settings on compact and touch layouts. The ruler steps with Left and Right Arrow (0.05 s, Shift for 0.25 s), Page Up and Page Down (0.5 s), comma and period, Home and End, and shows a time bubble while scrubbing. Snapping targets the 0.05 s grid, the playhead and other keys; hold Alt while dragging a key to move freely. Linear keys are hollow diamonds and eased keys are filled, and a live time tooltip follows the pointer while dragging. On phone, Timeline opens as a bottom sheet with a compact header of at most two rows, a narrow track column, 44 px touch targets and a wrapping key editor. Scrubbing and playback move the same compiled CSS animations and count-up frames that the exported SVG uses. Turn on **Static** to freeze the final layout. When the system asks for reduced motion, the editor pauses on the final frame and exported SVG files skip animation through a media query.
 
 ## Keyboard shortcuts
 
@@ -86,6 +86,14 @@ Play, pause and stop from the timeline dock, and use Replay and Loop from the co
 | Duplicate layers | Ctrl or Cmd + D |
 | Copy, paste, select all | Ctrl or Cmd + C, V, A |
 | Reorder layers | Ctrl or Cmd + ] and [ |
+| Scrub playhead 0.05 s (ruler focused) | Left or Right Arrow |
+| Scrub playhead 0.25 s (ruler focused) | Shift + Left or Right Arrow |
+| Scrub playhead 0.5 s (ruler focused) | Page Up or Page Down |
+| Step playhead comma and period (ruler focused) | , or . |
+| Select all keyframes (timeline focused) | Ctrl or Cmd + A |
+| Nudge selected keyframes (timeline focused) | Left or Right Arrow, Shift for 0.25 s |
+| Disable snapping while dragging | Hold Alt |
+| Resize timeline (separator focused) | Up or Down Arrow, Home, End |
 | Select tool | V |
 | Hand tool | H |
 | Fit stage | Shift + 1 |

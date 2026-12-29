@@ -1,48 +1,30 @@
-import {
-  Bin as Trash,
-  ChevronDown,
-  ChevronRight,
-  ChevronUp,
-  Minus,
-  Pause,
-  Play,
-  Plus,
-  Replay,
-  Square,
-  WandSparkles,
-} from '@keyline-icons/react';
+import { Bin as TrashIcon, Copy } from '@keyline-icons/react';
 import {
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
-  type ReactNode,
 } from 'react';
-import {
-  MOTION_PRESET_NAMES,
-  type CardDoc,
-  type Easing,
-  type Keyframe,
-  type Layer,
-  type LayerMotion,
-  type MotionPresetName,
-  type MotionProperty,
-} from '@nocturne/core';
+import { createPortal } from 'react-dom';
+import type { CardDoc, Easing, Keyframe, Layer, LayerMotion, MotionPresetName, MotionProperty } from '@nocturne/core';
 import { useI18n } from '@/i18n/provider';
 import { playSound } from '@/lib/sound';
 import { cn } from '@/lib/utils';
-import { IconButton } from '@/components/ui/icon-button';
+import { showToast } from '../feedback';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
+  EASING_OPTIONS,
+  currentTrackValue,
+  formatMotionValue,
+  formatTime,
+  roundTime,
+  snapTime,
+  timelineDurationOf,
+} from '../motion';
 import {
   beginGesture,
   cancelGesture,
@@ -53,182 +35,26 @@ import {
   activeProjectOf,
   type KeyframeRef,
 } from '../store';
-import { cloneValue, projectData } from '../project';
+import { useBreakpoint, useIsCoarsePointer } from '../hooks/useMediaQuery';
+import { TimelineHeader } from '../timeline/TimelineHeader';
+import { TimelineKeyEditor, type SelectedKeyInfo } from '../timeline/TimelineKeyEditor';
+import { TimelineRuler } from '../timeline/TimelineRuler';
+import { TimelineTracks, TimelineTracksHeaderCell } from '../timeline/TimelineTracks';
 import {
-  EASING_OPTIONS,
-  FILL_COLOR_TOKENS,
-  MOTION_PROPERTIES,
-  baseMotionValue,
-  bezierOf,
-  bezierString,
-  clampMotionValue,
-  currentTrackValue,
-  formatMotionValue,
-  formatTime,
-  roundTime,
-  snapTime,
-  timelineDurationOf,
-} from '../motion';
-import { showToast } from '../feedback';
-import { LAYER_ICONS } from './LeftPanel';
+  TIMELINE_COLLAPSED_HEIGHT,
+  TIMELINE_DEFAULT_HEIGHT,
+  TIMELINE_MAX_HEIGHT,
+  TIMELINE_MIN_HEIGHT,
+  allCardKeys,
+  clampTimelineTime,
+  normalizeRect,
+  rectsIntersect,
+  refEquals,
+  resolveTimelineLayout,
+  stepPlayheadBy,
+} from '../timeline/timelineLayout';
 
-const LEFT_COLUMN = 184;
-const ROW_HEIGHT = 24;
-
-function refEquals(a: KeyframeRef, b: KeyframeRef): boolean {
-  return a.layerId === b.layerId && a.property === b.property && a.index === b.index;
-}
-
-function stepForDuration(duration: number): number {
-  const steps = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30];
-  return steps.find((step) => duration / step <= 8) ?? 60;
-}
-
-function getKeyRef(card: CardDoc, ref: KeyframeRef | undefined): { layer: Layer; track: LayerMotion['tracks'][number]; key: Keyframe } | null {
-  if (!ref) return null;
-  const layer = card.layers.find((item) => item.id === ref.layerId);
-  const track = layer?.motion?.tracks.find((item) => item.property === ref.property);
-  const key = track?.keys[ref.index];
-  if (!layer || !track || !key) return null;
-  return { layer, track, key };
-}
-
-function SmallNumberInput({
-  value,
-  min,
-  max,
-  step = 0.05,
-  label,
-  onCommit,
-  testId,
-}: {
-  value: number;
-  min?: number;
-  max?: number;
-  step?: number;
-  label: string;
-  onCommit: (value: number) => void;
-  testId?: string;
-}) {
-  const [text, setText] = useState(String(Math.round(value * 1000) / 1000));
-  const focusedRef = useRef(false);
-  useEffect(() => {
-    if (!focusedRef.current) setText(String(Math.round(value * 1000) / 1000));
-  }, [value]);
-  return (
-    <input
-      type="number"
-      aria-label={label}
-      data-testid={testId}
-      title={label}
-      value={text}
-      step={step}
-      min={min}
-      max={max}
-      onFocus={() => {
-        focusedRef.current = true;
-      }}
-      onBlur={(event) => {
-        focusedRef.current = false;
-        const next = Number(event.currentTarget.value);
-        if (event.currentTarget.value.trim() !== '' && Number.isFinite(next)) onCommit(next);
-        else setText(String(value));
-      }}
-      onChange={(event) => {
-        const raw = event.currentTarget.value;
-        setText(raw);
-        const next = Number(raw);
-        if (!focusedRef.current) return;
-        if (raw.trim() !== '' && Number.isFinite(next)) onCommit(next);
-      }}
-      onKeyDown={(event) => {
-        event.stopPropagation();
-        if (event.key === 'Enter') event.currentTarget.blur();
-      }}
-      className="n-mono h-7 w-16 rounded-md border border-input bg-card px-2 text-[11px] text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
-    />
-  );
-}
-
-function KeyValueInput({
-  layer,
-  property,
-  value,
-  label,
-  onCommit,
-}: {
-  layer: Layer;
-  property: MotionProperty;
-  value: number | string;
-  label: string;
-  onCommit: (value: number | string) => void;
-}) {
-  const [text, setText] = useState(formatMotionValue(value));
-  const focusedRef = useRef(false);
-  useEffect(() => {
-    if (!focusedRef.current) setText(formatMotionValue(value));
-  }, [value]);
-
-  if (property === 'fill') {
-    const current = String(value);
-    const options = FILL_COLOR_TOKENS.includes(current) ? FILL_COLOR_TOKENS : [current, ...FILL_COLOR_TOKENS];
-    return (
-      <div className="w-32">
-        <Select value={current} onValueChange={(next) => onCommit(next)}>
-          <SelectTrigger className="h-7 w-full rounded-md text-[11px]">
-            <SelectValue placeholder={current} />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map((option) => (
-              <SelectItem key={option} value={option}>
-                {option}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-    );
-  }
-
-  const step = property === 'opacity' || property === 'scale' ? 0.05 : 1;
-  return (
-    <input
-      type="number"
-      aria-label={label}
-      title={label}
-      value={text}
-      step={step}
-      onFocus={() => {
-        focusedRef.current = true;
-      }}
-      onBlur={(event) => {
-        focusedRef.current = false;
-        const raw = event.currentTarget.value;
-        const numeric = Number(raw);
-        if (raw.trim() === '' || !Number.isFinite(numeric)) {
-          setText(formatMotionValue(value));
-          return;
-        }
-        const clamped = clampMotionValue(layer, property, numeric);
-        setText(formatMotionValue(clamped));
-        onCommit(clamped);
-      }}
-      onChange={(event) => {
-        const raw = event.currentTarget.value;
-        setText(raw);
-        const numeric = Number(raw);
-        if (raw.trim() !== '' && Number.isFinite(numeric)) onCommit(clampMotionValue(layer, property, numeric));
-      }}
-      onKeyDown={(event) => {
-        event.stopPropagation();
-        if (event.key === 'Enter') event.currentTarget.blur();
-      }}
-      className="n-mono h-7 w-24 rounded-md border border-input bg-card px-2 text-[11px] text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
-    />
-  );
-}
-
-interface DragSession {
+interface KeyDragSession {
   pointerId: number;
   startX: number;
   laneWidth: number;
@@ -237,6 +63,8 @@ interface DragSession {
   affected: Map<string, { layerId: string; tracks: LayerMotion['tracks'] }>;
   primaryRef: KeyframeRef;
   primaryStartT: number;
+  primaryValue: string;
+  primaryLabel: string;
   minT: number;
   maxT: number;
   references: number[];
@@ -244,8 +72,76 @@ interface DragSession {
   moved: boolean;
 }
 
+interface ScrubSession {
+  pointerId: number;
+  duration: number;
+}
+
+interface LaneSession {
+  pointerId: number;
+  layerId: string;
+  property: MotionProperty;
+  time: number;
+  startX: number;
+  startY: number;
+  moved: boolean;
+  shiftKey: boolean;
+}
+
+interface DragTip {
+  x: number;
+  y: number;
+  time: number;
+  value: string;
+  label: string;
+}
+
+interface MarqueeState {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+type ContextTarget =
+  | { kind: 'key'; ref: KeyframeRef }
+  | { kind: 'lane'; layerId: string; property: MotionProperty; time: number }
+  | { kind: 'track'; layerId: string; property: MotionProperty };
+
+interface ContextMenuState {
+  x: number;
+  y: number;
+  target: ContextTarget;
+}
+
+function getKeyInfo(card: CardDoc, ref: KeyframeRef | undefined): SelectedKeyInfo | null {
+  if (!ref) return null;
+  const layer = card.layers.find((item) => item.id === ref.layerId);
+  const track = layer?.motion?.tracks.find((item) => item.property === ref.property);
+  const key = track?.keys[ref.index];
+  if (!layer || !track || !key) return null;
+  return { ref, layer, property: ref.property, key };
+}
+
+function commonEaseOf(card: CardDoc, refs: KeyframeRef[]): string {
+  if (refs.length === 0) return 'mixed';
+  const values = new Set<string>();
+  for (const ref of refs) {
+    const info = getKeyInfo(card, ref);
+    if (!info) continue;
+    values.add(info.key.ease ?? 'linear');
+  }
+  if (values.size === 0) return 'mixed';
+  return values.size === 1 ? [...values][0]! : 'mixed';
+}
+
+/** Extra room above the default dock height when the resize handle is dragged. */
+const TIMELINE_HEIGHT_STEP = 12;
+
 export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
   const { t } = useI18n();
+  const breakpoint = useBreakpoint();
+  const coarse = useIsCoarsePointer();
   const card = useEditorStore(activeCardOf);
   const project = useEditorStore(activeProjectOf);
   const timelineOpen = useEditorStore((state) => state.timelineOpen);
@@ -276,32 +172,61 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
   const deleteKeyframes = useEditorStore((state) => state.deleteKeyframes);
   const setKeyframeEase = useEditorStore((state) => state.setKeyframeEase);
   const removeMotionTrack = useEditorStore((state) => state.removeMotionTrack);
+  const snapEnabled = useEditorStore((state) => state.snapEnabled);
+  const setSnapEnabled = useEditorStore((state) => state.setSnapEnabled);
+  const playheadRef = useRef(playhead);
+  playheadRef.current = playhead;
 
   const duration = timelineDurationOf(card);
   const loop = card.timeline?.loop ?? false;
   const open = embedded || timelineOpen;
 
+  const sectionRef = useRef<HTMLElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const rulerRef = useRef<HTMLDivElement>(null);
-  const [laneWidth, setLaneWidth] = useState(600);
-  const [dragOverLayer, setDragOverLayer] = useState<string | null>(null);
+  const rowsRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [dockWidth, setDockWidth] = useState(0);
+  const [fitLaneWidth, setFitLaneWidth] = useState(600);
+  const [selectedOnly, setSelectedOnly] = useState(false);
+  const [scrubTime, setScrubTime] = useState<number | null>(null);
+  const [dragTip, setDragTip] = useState<DragTip | null>(null);
+  const [marquee, setMarquee] = useState<MarqueeState | null>(null);
+  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+  const [announcement, setAnnouncement] = useState('');
 
-  const dragRef = useRef<DragSession | null>(null);
-  const scrubRef = useRef<{ pointerId: number } | null>(null);
+  const layout = resolveTimelineLayout({
+    width: dockWidth,
+    breakpoint,
+    embedded,
+    coarse,
+    collapsed: !open,
+  });
+  const leftColumn = layout.leftColumn;
+  const laneWidth = Math.max(40, Math.round(fitLaneWidth * timelineZoom));
+  const activeLaneWidth = timelineZoom <= 1 ? Math.max(40, fitLaneWidth) : laneWidth;
+  const laneColumn = timelineZoom <= 1 ? 'minmax(0, 1fr)' : `${laneWidth}px`;
+  const gridStyle: CSSProperties = {
+    gridTemplateColumns: `${leftColumn}px ${laneColumn}`,
+  };
+  const innerWidth = timelineZoom > 1 ? leftColumn + laneWidth : '100%';
+
+  const dragRef = useRef<KeyDragSession | null>(null);
+  const scrubRef = useRef<ScrubSession | null>(null);
   const resizeRef = useRef<{ pointerId: number; startY: number; startHeight: number } | null>(null);
+  const laneRef = useRef<LaneSession | null>(null);
+  const bubbleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const layers = useMemo(
-    () => [...card.layers].sort((a, b) => (b.z ?? 0) - (a.z ?? 0)),
-    [card.layers],
-  );
+  const layers = card.layers;
 
-  // Fit lanes to the dock width at zoom 1; zoom multiplies the visible width.
+  // Measure dock width so the header can switch to its compact layout without
+  // ever scrolling horizontally.
   useEffect(() => {
-    const element = scrollRef.current;
-    if (!element || !open) return;
+    const element = sectionRef.current;
+    if (!element) return;
     const measure = () => {
-      const available = Math.max(180, element.clientWidth - LEFT_COLUMN);
-      setLaneWidth(Math.round(available * timelineZoom));
+      const next = Math.round(element.clientWidth || element.getBoundingClientRect().width || 0);
+      setDockWidth((current) => (Math.abs(current - next) > 0.5 ? next : current));
     };
     measure();
     let observer: ResizeObserver | null = null;
@@ -314,36 +239,88 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
       observer?.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [timelineZoom, open, embedded]);
+  }, [open, embedded]);
+
+  // Fit lane width to the visible scroll viewport at zoom 1. Zoom multiplies
+  // that base width; horizontal scrolling only exists when zoom > 1.
+  useEffect(() => {
+    const element = scrollRef.current;
+    if (!element || !open || layers.length === 0) return;
+    const measure = () => {
+      const width = element.clientWidth || Math.max(0, dockWidth - leftColumn);
+      const lane = Math.max(80, Math.round(width - leftColumn));
+      setFitLaneWidth((current) => (Math.abs(current - lane) > 0.5 ? lane : current));
+    };
+    measure();
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(measure);
+      observer.observe(element);
+    }
+    window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [open, leftColumn, timelineZoom, embedded, layers.length, dockWidth]);
+
+  useEffect(
+    () => () => {
+      if (bubbleTimerRef.current) clearTimeout(bubbleTimerRef.current);
+    },
+    [],
+  );
 
   const selectedRef = keySelection.length === 1 ? keySelection[0] : undefined;
-  const selectedKeyInfo = getKeyRef(card, selectedRef);
+  const selectedInfo = useMemo(() => getKeyInfo(card, selectedRef), [card, selectedRef]);
+  const commonEase = useMemo(
+    () => (keySelection.length > 1 || !selectedInfo ? commonEaseOf(card, keySelection) : 'mixed'),
+    [card, keySelection, selectedInfo],
+  );
+  const expandedSet = useMemo(() => new Set(expandedTimelineLayers), [expandedTimelineLayers]);
 
-  const timeFromClientX = useCallback(
-    (clientX: number): number => {
-      const element = rulerRef.current;
-      if (!element) return 0;
-      const rect = element.getBoundingClientRect();
-      const fraction = Math.min(1, Math.max(0, (clientX - rect.left) / Math.max(1, rect.width)));
-      return fraction * duration;
+  /* ------------------------------------------------------------------ */
+  /* Playback, settings and presets                                      */
+  /* ------------------------------------------------------------------ */
+
+  const onPreset = useCallback(
+    (name: MotionPresetName) => {
+      const count = applyPresetToSelection(name);
+      if (count === 0) return;
+      const state = useEditorStore.getState();
+      for (const id of state.selectedLayerIds) {
+        if (!state.expandedTimelineLayers.includes(id)) toggleTimelineLayer(id);
+      }
+      playSound('drop');
+      showToast(t('toast.presetApplied', { name: t(`motion.presets.${name}`), count }), 'success');
     },
-    [duration],
+    [applyPresetToSelection, t, toggleTimelineLayer],
   );
 
-  const updateScrub = useCallback(
-    (clientX: number) => {
-      const raw = timeFromClientX(clientX);
-      setPlayhead(snapTime(raw, duration, [], 0.025));
-    },
-    [duration, setPlayhead, timeFromClientX],
-  );
+  /* ------------------------------------------------------------------ */
+  /* Ruler scrubbing                                                     */
+  /* ------------------------------------------------------------------ */
+
+  const updateScrubFromClientX = useCallback((clientX: number) => {
+    const session = scrubRef.current;
+    const element = rulerRef.current;
+    if (!session || !element) return;
+    const rect = element.getBoundingClientRect();
+    const fraction = Math.min(1, Math.max(0, (clientX - rect.left) / Math.max(1, rect.width)));
+    const raw = fraction * session.duration;
+    const state = useEditorStore.getState();
+    const next = state.snapEnabled ? snapTime(raw, session.duration, [], 0.025) : roundTime(raw);
+    state.setPlayhead(next);
+    setScrubTime(next);
+    setAnnouncement(formatTime(next));
+  }, []);
 
   const onRulerPointerMove = useCallback(
     (event: PointerEvent) => {
       if (!scrubRef.current || event.pointerId !== scrubRef.current.pointerId) return;
-      updateScrub(event.clientX);
+      updateScrubFromClientX(event.clientX);
     },
-    [updateScrub],
+    [updateScrubFromClientX],
   );
 
   const onRulerPointerUp = useCallback(
@@ -353,6 +330,7 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
       window.removeEventListener('pointermove', onRulerPointerMove);
       window.removeEventListener('pointerup', onRulerPointerUp);
       window.removeEventListener('pointercancel', onRulerPointerUp);
+      setScrubTime(null);
       playSound('seek');
     },
     [onRulerPointerMove],
@@ -362,41 +340,62 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
     if (event.button !== 0 && event.pointerType === 'mouse') return;
     event.preventDefault();
     setPlaying(false);
-    scrubRef.current = { pointerId: event.pointerId };
-    updateScrub(event.clientX);
+    scrubRef.current = { pointerId: event.pointerId, duration };
+    updateScrubFromClientX(event.clientX);
     window.addEventListener('pointermove', onRulerPointerMove);
     window.addEventListener('pointerup', onRulerPointerUp);
     window.addEventListener('pointercancel', onRulerPointerUp);
   };
 
-  useEffect(() => {
-    return () => {
-      window.removeEventListener('pointermove', onRulerPointerMove);
-      window.removeEventListener('pointerup', onRulerPointerUp);
-      window.removeEventListener('pointercancel', onRulerPointerUp);
-    };
-  }, [onRulerPointerMove, onRulerPointerUp]);
+  const announcePlayhead = useCallback((time: number) => {
+    if (bubbleTimerRef.current) clearTimeout(bubbleTimerRef.current);
+    setScrubTime(time);
+    setAnnouncement(formatTime(time));
+    bubbleTimerRef.current = setTimeout(() => setScrubTime(null), 650);
+  }, []);
 
-  const onRulerKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault();
-      setPlaying(false);
-      const delta = event.shiftKey ? 0.25 : 0.05;
-      setPlayhead(Math.min(duration, Math.max(0, playhead + (event.key === 'ArrowRight' ? delta : -delta))));
-      playSound('seek');
-    } else if (event.key === 'Home') {
-      event.preventDefault();
-      setPlaying(false);
-      setPlayhead(0);
-    } else if (event.key === 'End') {
-      event.preventDefault();
-      setPlaying(false);
-      setPlayhead(duration);
-    }
+  const onRulerKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const state = useEditorStore.getState();
+    const current = state.playhead;
+    const total = timelineDurationOf(activeCardOf(state));
+    const big = event.shiftKey ? 0.25 : 0.05;
+    let next: number | null = null;
+    if (event.key === 'ArrowLeft') next = stepPlayheadBy(current, total, -big);
+    else if (event.key === 'ArrowRight') next = stepPlayheadBy(current, total, big);
+    else if (event.key === 'PageUp') next = stepPlayheadBy(current, total, 0.5);
+    else if (event.key === 'PageDown') next = stepPlayheadBy(current, total, -0.5);
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = total;
+    else if (event.key === ',') next = stepPlayheadBy(current, total, -big);
+    else if (event.key === '.') next = stepPlayheadBy(current, total, big);
+    if (next === null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    state.setPlaying(false);
+    state.setPlayhead(next);
+    announcePlayhead(next);
+    playSound('seek');
   };
 
-  // Keyframe drag listeners live on window so re-rendering and re-sorting keys
-  // mid-drag cannot detach pointer capture from the moved diamond.
+  /* ------------------------------------------------------------------ */
+  /* Keyframe drag, selection and duplicate                              */
+  /* ------------------------------------------------------------------ */
+
+  const onKeyDragKeyDown = useCallback((event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    const session = dragRef.current;
+    if (!session) return;
+    dragRef.current = null;
+    window.removeEventListener('pointermove', onKeyPointerMove);
+    window.removeEventListener('pointerup', onKeyPointerUp);
+    window.removeEventListener('pointercancel', onKeyPointerUp);
+    window.removeEventListener('keydown', onKeyDragKeyDown, true);
+    cancelGesture();
+    setDragTip(null);
+  }, []);
+
   const onKeyPointerMove = useCallback((event: PointerEvent) => {
     const session = dragRef.current;
     if (!session || event.pointerId !== session.pointerId) return;
@@ -409,17 +408,24 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
     }
     const rawDelta = (deltaX / Math.max(1, session.laneWidth)) * session.duration;
     const rawPrimary = session.primaryStartT + rawDelta;
-    const threshold = Math.max(0.02, (6 / Math.max(1, session.laneWidth)) * session.duration);
-    const snapped = snapTime(rawPrimary, session.duration, session.references, threshold);
-    const bounded = Math.min(session.duration - session.maxT, Math.max(-session.minT, snapped - session.primaryStartT));
+    const snapping = useEditorStore.getState().snapEnabled && !event.altKey;
+    let target = rawPrimary;
+    if (snapping) {
+      const threshold = Math.max(0.02, (6 / Math.max(1, session.laneWidth)) * session.duration);
+      target = snapTime(rawPrimary, session.duration, session.references, threshold);
+    }
+    const bounded = Math.min(
+      session.duration - session.maxT,
+      Math.max(-session.minT, target - session.primaryStartT),
+    );
     const delta = roundTime(bounded);
     session.delta = delta;
     updateGesture(({ card: draftCard }) => {
       for (const [layerId, snapshot] of session.affected) {
-        const target = draftCard.layers.find((item) => item.id === layerId);
-        if (!target?.motion) continue;
+        const targetLayer = draftCard.layers.find((item) => item.id === layerId);
+        if (!targetLayer?.motion) continue;
         for (const baseTrack of snapshot.tracks) {
-          const targetTrack = target.motion.tracks.find((item) => item.property === baseTrack.property);
+          const targetTrack = targetLayer.motion.tracks.find((item) => item.property === baseTrack.property);
           if (!targetTrack) continue;
           const selectedIndices = new Set(
             session.refs
@@ -435,47 +441,53 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
         }
       }
     });
+    const nextTime = roundTime(Math.min(session.duration, Math.max(0, session.primaryStartT + delta)));
+    setDragTip({
+      x: event.clientX,
+      y: event.clientY,
+      time: nextTime,
+      value: session.primaryValue,
+      label: session.primaryLabel,
+    });
   }, []);
 
-  const onKeyPointerUp = useCallback((event: PointerEvent) => {
-    const session = dragRef.current;
-    if (!session || event.pointerId !== session.pointerId) return;
-    dragRef.current = null;
-    window.removeEventListener('pointermove', onKeyPointerMove);
-    window.removeEventListener('pointerup', onKeyPointerUp);
-    window.removeEventListener('pointercancel', onKeyPointerUp);
-    if (!session.moved) return;
-    if (event.type === 'pointercancel') {
-      cancelGesture();
-      return;
-    }
-    endGesture('Move keyframes');
-    const state = useEditorStore.getState();
-    const cardNow = activeCardOf(state);
-    const finalRefs: KeyframeRef[] = [];
-    for (const ref of session.refs) {
-      const baseTrack = session.affected.get(ref.layerId)?.tracks.find((item) => item.property === ref.property);
-      const baseKey = baseTrack?.keys[ref.index];
-      if (!baseKey) continue;
-      const newT = roundTime(Math.min(session.duration, Math.max(0, baseKey.t + session.delta)));
-      const layer = cardNow.layers.find((item) => item.id === ref.layerId);
-      const currentTrack = layer?.motion?.tracks.find((item) => item.property === ref.property);
-      if (!currentTrack) continue;
-      let index = currentTrack.keys.findIndex((key) => Math.abs(key.t - newT) < 0.0006 && key.v === baseKey.v);
-      if (index < 0) index = currentTrack.keys.findIndex((key) => Math.abs(key.t - newT) < 0.0006);
-      if (index >= 0) finalRefs.push({ layerId: ref.layerId, property: ref.property, index });
-    }
-    state.setKeySelection(finalRefs);
-    playSound('drop');
-  }, [onKeyPointerMove]);
-
-  useEffect(() => {
-    return () => {
+  const onKeyPointerUp = useCallback(
+    (event: PointerEvent) => {
+      const session = dragRef.current;
+      if (!session || event.pointerId !== session.pointerId) return;
+      dragRef.current = null;
       window.removeEventListener('pointermove', onKeyPointerMove);
       window.removeEventListener('pointerup', onKeyPointerUp);
       window.removeEventListener('pointercancel', onKeyPointerUp);
-    };
-  }, [onKeyPointerMove, onKeyPointerUp]);
+      window.removeEventListener('keydown', onKeyDragKeyDown, true);
+      setDragTip(null);
+      if (!session.moved) return;
+      if (event.type === 'pointercancel') {
+        cancelGesture();
+        return;
+      }
+      endGesture('Move keyframes');
+      const state = useEditorStore.getState();
+      const cardNow = activeCardOf(state);
+      const finalRefs: KeyframeRef[] = [];
+      for (const ref of session.refs) {
+        const baseTrack = session.affected.get(ref.layerId)?.tracks.find((item) => item.property === ref.property);
+        const baseKey = baseTrack?.keys[ref.index];
+        if (!baseKey) continue;
+        const newT = roundTime(Math.min(session.duration, Math.max(0, baseKey.t + session.delta)));
+        const layer = cardNow.layers.find((item) => item.id === ref.layerId);
+        const currentTrack = layer?.motion?.tracks.find((item) => item.property === ref.property);
+        if (!currentTrack) continue;
+        let index = currentTrack.keys.findIndex((key) => Math.abs(key.t - newT) < 0.0006 && key.v === baseKey.v);
+        if (index < 0) index = currentTrack.keys.findIndex((key) => Math.abs(key.t - newT) < 0.0006);
+        if (index >= 0) finalRefs.push({ layerId: ref.layerId, property: ref.property, index });
+      }
+      state.setKeySelection(finalRefs);
+      setAnnouncement(formatTime(roundTime(Math.min(session.duration, Math.max(0, session.primaryStartT + session.delta)))));
+      playSound('drop');
+    },
+    [onKeyPointerMove, onKeyDragKeyDown],
+  );
 
   const startKeyDrag = (event: ReactPointerEvent<HTMLButtonElement>, ref: KeyframeRef) => {
     if (event.button !== 0 && event.pointerType === 'mouse') return;
@@ -496,30 +508,29 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
 
     const cardNow = activeCardOf(state);
     const affected = new Map<string, { layerId: string; tracks: LayerMotion['tracks'] }>();
-    const references: number[] = [playhead];
     let minT = Number.POSITIVE_INFINITY;
     let maxT = Number.NEGATIVE_INFINITY;
     for (const item of nextSelection) {
-      const layer = cardNow.layers.find((candidate) => candidate.id === item.layerId);
-      const track = layer?.motion?.tracks.find((candidate) => candidate.property === item.property);
-      const key = track?.keys[item.index];
-      if (!key) continue;
-      minT = Math.min(minT, key.t);
-      maxT = Math.max(maxT, key.t);
+      const info = getKeyInfo(cardNow, item);
+      if (!info) continue;
+      minT = Math.min(minT, info.key.t);
+      maxT = Math.max(maxT, info.key.t);
     }
     if (!Number.isFinite(minT) || !Number.isFinite(maxT)) return;
     for (const item of nextSelection) {
       const layer = cardNow.layers.find((candidate) => candidate.id === item.layerId);
       if (!layer?.motion) continue;
-      if (!affected.has(layer.id)) affected.set(layer.id, { layerId: layer.id, tracks: cloneValue(layer.motion.tracks) });
+      if (!affected.has(layer.id)) affected.set(layer.id, { layerId: layer.id, tracks: layer.motion.tracks.map((track) => ({ ...track, keys: track.keys.map((key) => ({ ...key })) })) });
     }
-    for (const item of nextSelection) {
-      const layer = cardNow.layers.find((candidate) => candidate.id === item.layerId);
-      for (const track of layer?.motion?.tracks ?? []) {
+    // Snap references: every other key in the card plus the playhead.
+    const references: number[] = [state.playhead];
+    for (const layer of cardNow.layers) {
+      for (const track of layer.motion?.tracks ?? []) {
         track.keys.forEach((key, index) => {
-          if (!nextSelection.some((selected) => refEquals(selected, { layerId: item.layerId, property: track.property, index }))) {
-            references.push(key.t);
-          }
+          const selected = nextSelection.some((selectedRefItem) =>
+            refEquals(selectedRefItem, { layerId: layer.id, property: track.property, index }),
+          );
+          if (!selected) references.push(key.t);
         });
       }
     }
@@ -530,12 +541,14 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
     dragRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
-      laneWidth,
+      laneWidth: activeLaneWidth,
       duration,
       refs: nextSelection,
       affected,
       primaryRef: ref,
       primaryStartT: primaryKey.t,
+      primaryValue: formatMotionValue(primaryKey.v),
+      primaryLabel: t(`motion.props.${ref.property}`),
       minT,
       maxT,
       references,
@@ -545,7 +558,160 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
     window.addEventListener('pointermove', onKeyPointerMove);
     window.addEventListener('pointerup', onKeyPointerUp);
     window.addEventListener('pointercancel', onKeyPointerUp);
+    window.addEventListener('keydown', onKeyDragKeyDown, true);
   };
+
+  const onKeyClick = (event: ReactMouseEvent<HTMLButtonElement>, ref: KeyframeRef) => {
+    event.stopPropagation();
+    if (event.detail !== 0) return;
+    selectLayer(ref.layerId, 'replace');
+    setKeySelection([ref]);
+    setPlaying(false);
+    playSound('select');
+  };
+
+  const deleteSelectedKeys = (refs: KeyframeRef[] = keySelection) => {
+    const count = deleteKeyframes(refs);
+    if (count > 0) {
+      setAnnouncement(t('timeline.keysSelected', { count }));
+    }
+    return count;
+  };
+
+  const duplicateKeys = useCallback(
+    (refs: KeyframeRef[]) => {
+      const state = useEditorStore.getState();
+      const cardNow = activeCardOf(state);
+      const total = timelineDurationOf(cardNow);
+      const copies: Array<{ layerId: string; property: MotionProperty; t: number; v: Keyframe['v']; ease: Keyframe['ease'] }> = [];
+      for (const ref of refs) {
+        const info = getKeyInfo(cardNow, ref);
+        if (!info) continue;
+        const nextTime = roundTime(Math.min(total, info.key.t + 0.1));
+        if (Math.abs(nextTime - info.key.t) < 0.001) continue;
+        copies.push({ layerId: ref.layerId, property: ref.property, t: nextTime, v: info.key.v, ease: info.key.ease });
+      }
+      const created: KeyframeRef[] = [];
+      for (const copy of copies) {
+        const newRef = state.addKeyframe(copy.layerId, copy.property, copy.t, copy.v, copy.ease ?? null);
+        if (newRef) created.push(newRef);
+      }
+      if (created.length > 0) {
+        useEditorStore.getState().setKeySelection(created);
+        playSound('copy');
+        setAnnouncement(t('timeline.keysSelected', { count: created.length }));
+      }
+    },
+    [t],
+  );
+
+  const nudgeSelectedKeys = useCallback((delta: number) => {
+    const state = useEditorStore.getState();
+    if (state.keySelection.length === 0) return;
+    const cardNow = activeCardOf(state);
+    const total = timelineDurationOf(cardNow);
+    const ordered = [...state.keySelection].sort((a, b) => {
+      if (a.layerId === b.layerId && a.property === b.property) return b.index - a.index;
+      return 0;
+    });
+    const nextRefs: KeyframeRef[] = [];
+    let moved = 0;
+    for (const ref of ordered) {
+      const info = getKeyInfo(cardNow, ref);
+      if (!info) continue;
+      const nextTime = clampTimelineTime(info.key.t + delta, total);
+      if (Math.abs(nextTime - info.key.t) < 1e-6) {
+        nextRefs.push(ref);
+        continue;
+      }
+      const nextRef = state.updateKeyframe(ref, { time: nextTime });
+      if (nextRef) nextRefs.push(nextRef);
+      moved += 1;
+    }
+    if (moved > 0) {
+      state.setKeySelection(nextRefs);
+      playSound('dragStart');
+    }
+  }, []);
+
+  /* ------------------------------------------------------------------ */
+  /* Lane click and marquee selection                                    */
+  /* ------------------------------------------------------------------ */
+
+  const onLanePointerMove = useCallback((event: PointerEvent) => {
+    const session = laneRef.current;
+    if (!session || event.pointerId !== session.pointerId) return;
+    const dx = event.clientX - session.startX;
+    const dy = event.clientY - session.startY;
+    if (!session.moved && Math.hypot(dx, dy) < 5) return;
+    session.moved = true;
+    setMarquee({ x0: session.startX, y0: session.startY, x1: event.clientX, y1: event.clientY });
+  }, []);
+
+  const onLanePointerUp = useCallback(
+    (event: PointerEvent) => {
+      const session = laneRef.current;
+      if (!session || event.pointerId !== session.pointerId) return;
+      laneRef.current = null;
+      window.removeEventListener('pointermove', onLanePointerMove);
+      window.removeEventListener('pointerup', onLanePointerUp);
+      window.removeEventListener('pointercancel', onLanePointerUp);
+      setMarquee(null);
+      const state = useEditorStore.getState();
+      if (event.type === 'pointercancel') return;
+
+      if (session.moved) {
+        const box = normalizeRect(session.startX, session.startY, event.clientX, event.clientY);
+        const hits: KeyframeRef[] = [];
+        const roots = rowsRef.current;
+        if (roots) {
+          roots.querySelectorAll<HTMLElement>('[data-key-layer][data-key-property][data-key-index]').forEach((node) => {
+            const rect = node.getBoundingClientRect();
+            if (!rectsIntersect(box, rect)) return;
+            const layerId = node.getAttribute('data-key-layer');
+            const property = node.getAttribute('data-key-property') as MotionProperty | null;
+            const index = Number(node.getAttribute('data-key-index'));
+            if (!layerId || !property || !Number.isInteger(index)) return;
+            hits.push({ layerId, property, index });
+          });
+        }
+        const next = session.shiftKey
+          ? [...state.keySelection, ...hits.filter((hit) => !state.keySelection.some((existing) => refEquals(existing, hit)))]
+          : hits;
+        state.setKeySelection(next);
+        state.setPlaying(false);
+        playSound('select');
+        setAnnouncement(t('timeline.keysSelected', { count: next.length }));
+        return;
+      }
+
+      // Plain click: select an existing key near the click or add a new one.
+      const cardNow = activeCardOf(state);
+      const layer = cardNow.layers.find((item) => item.id === session.layerId);
+      if (!layer) return;
+      state.setPlaying(false);
+      state.selectLayer(session.layerId, 'replace');
+      const track = layer.motion?.tracks.find((item) => item.property === session.property);
+      const existingIndex = track?.keys.findIndex((key) => Math.abs(key.t - session.time) < 0.06) ?? -1;
+      if (existingIndex >= 0 && track) {
+        state.setKeySelection([{ layerId: session.layerId, property: session.property, index: existingIndex }]);
+        state.setPlayhead(track.keys[existingIndex]!.t);
+        playSound('select');
+        return;
+      }
+      const created = state.addKeyframe(
+        session.layerId,
+        session.property,
+        session.time,
+        currentTrackValue(layer, session.property, session.time),
+      );
+      if (created) {
+        state.setPlayhead(session.time);
+        playSound('tick');
+      }
+    },
+    [onLanePointerMove, t],
+  );
 
   const onLanePointerDown = (event: ReactPointerEvent<HTMLDivElement>, layer: Layer, property: MotionProperty) => {
     if ((event.target as HTMLElement).closest('button')) return;
@@ -554,78 +720,178 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
     event.preventDefault();
     const rect = event.currentTarget.getBoundingClientRect();
     const fraction = Math.min(1, Math.max(0, (event.clientX - rect.left) / Math.max(1, rect.width)));
-    const time = snapTime(fraction * duration, duration, [playhead], 0.05);
-    const track = layer.motion?.tracks.find((item) => item.property === property);
-    const existingIndex = track?.keys.findIndex((key) => Math.abs(key.t - time) < 0.06) ?? -1;
-    setPlaying(false);
-    selectLayer(layer.id, 'replace');
-    if (existingIndex >= 0 && track) {
-      const existing = track.keys[existingIndex]!;
-      setKeySelection([{ layerId: layer.id, property, index: existingIndex }]);
-      setPlayhead(existing.t);
-      playSound('select');
-      return;
-    }
-    const created = addKeyframe(layer.id, property, time, currentTrackValue(layer, property, time));
-    if (created) {
-      setPlayhead(time);
-      playSound('tick');
-    }
+    const rawTime = fraction * duration;
+    const state = useEditorStore.getState();
+    const snapping = state.snapEnabled && !event.altKey;
+    const time = snapping
+      ? snapTime(rawTime, duration, [state.playhead], 0.05)
+      : clampTimelineTime(rawTime, duration);
+    laneRef.current = {
+      pointerId: event.pointerId,
+      layerId: layer.id,
+      property,
+      time,
+      startX: event.clientX,
+      startY: event.clientY,
+      moved: false,
+      shiftKey: event.shiftKey,
+    };
+    window.addEventListener('pointermove', onLanePointerMove);
+    window.addEventListener('pointerup', onLanePointerUp);
+    window.addEventListener('pointercancel', onLanePointerUp);
   };
 
   const selectOrAddKeyAtPlayhead = (layer: Layer, property: MotionProperty) => {
-    const track = layer.motion?.tracks.find((item) => item.property === property);
-    const existingIndex = track?.keys.findIndex((key) => Math.abs(key.t - playhead) < 0.03) ?? -1;
-    setPlaying(false);
-    selectLayer(layer.id, 'replace');
+    const state = useEditorStore.getState();
+    const cardNow = activeCardOf(state);
+    const current = cardNow.layers.find((item) => item.id === layer.id) ?? layer;
+    const currentPlayhead = state.playhead;
+    const track = current.motion?.tracks.find((item) => item.property === property);
+    const existingIndex = track?.keys.findIndex((key) => Math.abs(key.t - currentPlayhead) < 0.03) ?? -1;
+    state.setPlaying(false);
+    state.selectLayer(layer.id, 'replace');
     if (existingIndex >= 0 && track) {
-      setKeySelection([{ layerId: layer.id, property, index: existingIndex }]);
+      state.setKeySelection([{ layerId: layer.id, property, index: existingIndex }]);
       playSound('select');
       return;
     }
-    const created = addKeyframe(layer.id, property, playhead, currentTrackValue(layer, property, playhead));
+    const created = state.addKeyframe(
+      layer.id,
+      property,
+      currentPlayhead,
+      currentTrackValue(current, property, currentPlayhead),
+    );
     if (created) playSound('tick');
   };
 
-  const onDeleteKeys = () => {
-    const count = deleteKeyframes(keySelection);
-    if (count > 0) playSound('delete');
+  /* ------------------------------------------------------------------ */
+  /* Context menu                                                        */
+  /* ------------------------------------------------------------------ */
+
+  const openContextMenu = useCallback((state: ContextMenuState) => {
+    setContextMenu(state);
+  }, []);
+
+  const onKeyContextMenu = (event: ReactMouseEvent, ref: KeyframeRef) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const state = useEditorStore.getState();
+    if (!state.keySelection.some((item) => refEquals(item, ref))) {
+      state.setKeySelection([ref]);
+      state.selectLayer(ref.layerId, 'replace');
+      state.setPlaying(false);
+    }
+    openContextMenu({ x: event.clientX, y: event.clientY, target: { kind: 'key', ref } });
   };
 
-  const onPreset = (name: MotionPresetName) => {
-    const count = applyPresetToSelection(name);
-    if (count === 0) return;
-    for (const id of selectedLayerIds) {
-      if (!useEditorStore.getState().expandedTimelineLayers.includes(id)) toggleTimelineLayer(id);
-    }
-    playSound('drop');
-    showToast(t('toast.presetApplied', { name: t(`motion.presets.${name}`), count }), 'success');
+  const onLaneContextMenu = (event: ReactMouseEvent, layer: Layer, property: MotionProperty) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const rect = event.currentTarget.getBoundingClientRect();
+    const fraction = Math.min(1, Math.max(0, (event.clientX - rect.left) / Math.max(1, rect.width)));
+    const raw = fraction * duration;
+    const state = useEditorStore.getState();
+    const time = state.snapEnabled ? snapTime(raw, duration, [state.playhead], 0.05) : clampTimelineTime(raw, duration);
+    state.selectLayer(layer.id, 'replace');
+    openContextMenu({ x: event.clientX, y: event.clientY, target: { kind: 'lane', layerId: layer.id, property, time } });
   };
+
+  const onTrackContextMenu = (event: ReactMouseEvent, layer: Layer, property: MotionProperty) => {
+    event.preventDefault();
+    event.stopPropagation();
+    openContextMenu({ x: event.clientX, y: event.clientY, target: { kind: 'track', layerId: layer.id, property } });
+  };
+
+  const onKeyKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, ref: KeyframeRef) => {
+    if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+      event.preventDefault();
+      event.stopPropagation();
+      const rect = event.currentTarget.getBoundingClientRect();
+      const state = useEditorStore.getState();
+      if (!state.keySelection.some((item) => refEquals(item, ref))) {
+        state.setKeySelection([ref]);
+        state.selectLayer(ref.layerId, 'replace');
+      }
+      openContextMenu({ x: rect.left + 12, y: rect.bottom, target: { kind: 'key', ref } });
+    }
+  };
+
+  useEffect(() => {
+    if (!contextMenu) return;
+    const menu = menuRef.current;
+    const first = menu?.querySelector<HTMLButtonElement>('button[role="menuitem"]');
+    first?.focus({ preventScroll: true });
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (target && menuRef.current?.contains(target)) return;
+      setContextMenu(null);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      setContextMenu(null);
+    };
+    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('resize', onPointerDown as unknown as EventListener);
+    window.addEventListener('blur', onPointerDown as unknown as EventListener);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('resize', onPointerDown as unknown as EventListener);
+      window.removeEventListener('blur', onPointerDown as unknown as EventListener);
+    };
+  }, [contextMenu]);
+
+  const menuTargets = useMemo(() => {
+    if (!contextMenu) return null;
+    const target = contextMenu.target;
+    if (target.kind === 'key') {
+      const selected = keySelection.length > 0 && keySelection.some((item) => refEquals(item, target.ref))
+        ? keySelection
+        : [target.ref];
+      return { keys: selected, layerId: target.ref.layerId, property: target.ref.property, laneTime: null as number | null };
+    }
+    return {
+      keys: [] as KeyframeRef[],
+      layerId: target.layerId,
+      property: target.property,
+      laneTime: target.kind === 'lane' ? target.time : null,
+    };
+  }, [contextMenu, keySelection]);
+
+  const closeContextMenu = () => setContextMenu(null);
+  const hasTrackForMenu = (() => {
+    if (!menuTargets) return false;
+    const layer = card.layers.find((item) => item.id === menuTargets.layerId);
+    return Boolean(layer?.motion?.tracks.some((track) => track.property === menuTargets.property));
+  })();
+
+  /* ------------------------------------------------------------------ */
+  /* Resize                                                              */
+  /* ------------------------------------------------------------------ */
 
   const onResizeMove = useCallback((event: PointerEvent) => {
     const session = resizeRef.current;
     if (!session || event.pointerId !== session.pointerId) return;
-    setTimelineHeight(session.startHeight + (session.startY - event.clientY));
-  }, [setTimelineHeight]);
+    useEditorStore.getState().setTimelineHeight(session.startHeight + (session.startY - event.clientY));
+  }, []);
 
-  const onResizeUp = useCallback((event: PointerEvent) => {
-    const session = resizeRef.current;
-    if (!session || event.pointerId !== session.pointerId) return;
-    resizeRef.current = null;
-    window.removeEventListener('pointermove', onResizeMove);
-    window.removeEventListener('pointerup', onResizeUp);
-    window.removeEventListener('pointercancel', onResizeUp);
-  }, [onResizeMove]);
-
-  useEffect(() => {
-    return () => {
+  const onResizeUp = useCallback(
+    (event: PointerEvent) => {
+      const session = resizeRef.current;
+      if (!session || event.pointerId !== session.pointerId) return;
+      resizeRef.current = null;
       window.removeEventListener('pointermove', onResizeMove);
       window.removeEventListener('pointerup', onResizeUp);
       window.removeEventListener('pointercancel', onResizeUp);
-    };
-  }, [onResizeMove, onResizeUp]);
+    },
+    [onResizeMove],
+  );
 
   const startResize = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 && event.pointerType === 'mouse') return;
     event.preventDefault();
     resizeRef.current = { pointerId: event.pointerId, startY: event.clientY, startHeight: timelineHeight };
     window.addEventListener('pointermove', onResizeMove);
@@ -633,546 +899,448 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
     window.addEventListener('pointercancel', onResizeUp);
   };
 
-  const tickStep = stepForDuration(duration);
-  const ticks: number[] = [];
-  for (let time = 0; time <= duration + 0.0001; time += tickStep) ticks.push(roundTime(time));
-  if (ticks[ticks.length - 1]! < duration - 0.001) ticks.push(duration);
+  const onResizeKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    let next: number | null = null;
+    if (event.key === 'ArrowUp') next = timelineHeight + TIMELINE_HEIGHT_STEP;
+    else if (event.key === 'ArrowDown') next = timelineHeight - TIMELINE_HEIGHT_STEP;
+    else if (event.key === 'Home') next = TIMELINE_MIN_HEIGHT;
+    else if (event.key === 'End') next = TIMELINE_MAX_HEIGHT;
+    if (next === null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setTimelineHeight(next);
+  };
 
-  const playheadLeft = LEFT_COLUMN + (duration > 0 ? (playhead / duration) * laneWidth : 0);
+  // Remove window listeners if the dock unmounts mid gesture.
+  useEffect(
+    () => () => {
+      window.removeEventListener('pointermove', onRulerPointerMove);
+      window.removeEventListener('pointerup', onRulerPointerUp);
+      window.removeEventListener('pointercancel', onRulerPointerUp);
+      window.removeEventListener('pointermove', onKeyPointerMove);
+      window.removeEventListener('pointerup', onKeyPointerUp);
+      window.removeEventListener('pointercancel', onKeyPointerUp);
+      window.removeEventListener('keydown', onKeyDragKeyDown, true);
+      window.removeEventListener('pointermove', onLanePointerMove);
+      window.removeEventListener('pointerup', onLanePointerUp);
+      window.removeEventListener('pointercancel', onLanePointerUp);
+      window.removeEventListener('pointermove', onResizeMove);
+      window.removeEventListener('pointerup', onResizeUp);
+      window.removeEventListener('pointercancel', onResizeUp);
+      if (dragRef.current) cancelGesture();
+    },
+    [
+      onRulerPointerMove,
+      onRulerPointerUp,
+      onKeyPointerMove,
+      onKeyPointerUp,
+      onKeyDragKeyDown,
+      onLanePointerMove,
+      onLanePointerUp,
+      onResizeMove,
+      onResizeUp,
+    ],
+  );
+
+  // Auto-follow the playhead horizontally when zoomed in and playing.
+  useEffect(() => {
+    if (!playing || timelineZoom <= 1) return;
+    const element = scrollRef.current;
+    if (!element) return;
+    const playX = leftColumn + (duration > 0 ? (playhead / duration) * laneWidth : 0);
+    const leftBound = element.scrollLeft + leftColumn + 16;
+    const rightBound = element.scrollLeft + element.clientWidth - 28;
+    if (playX < leftBound) {
+      element.scrollLeft = Math.max(0, playX - leftColumn - 16);
+    } else if (playX > rightBound) {
+      element.scrollLeft = Math.max(0, playX - element.clientWidth + 28);
+    }
+  }, [playhead, playing, timelineZoom, laneWidth, leftColumn, duration]);
+
+  /* ------------------------------------------------------------------ */
+  /* Keyboard handling scoped to the timeline                            */
+  /* ------------------------------------------------------------------ */
+
+  const onSectionKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement;
+    const tag = target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) return;
+    const mod = event.metaKey || event.ctrlKey;
+    if (mod && !event.altKey && event.key.toLowerCase() === 'a') {
+      event.preventDefault();
+      event.stopPropagation();
+      const visibleLayers = selectedOnly
+        ? new Set(selectedLayerIds)
+        : new Set(layers.map((layer) => layer.id));
+      const refs = allCardKeys(card)
+        .map((item) => item.ref)
+        .filter((ref) => visibleLayers.has(ref.layerId));
+      setKeySelection(refs);
+      setPlaying(false);
+      playSound('select');
+      setAnnouncement(t('timeline.keysSelected', { count: refs.length }));
+      return;
+    }
+    if (keySelection.length > 0 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight') && !mod && !event.altKey) {
+      event.preventDefault();
+      event.stopPropagation();
+      const step = event.shiftKey ? 0.25 : 0.05;
+      nudgeSelectedKeys(event.key === 'ArrowRight' ? step : -step);
+    }
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Collapse / expand all                                               */
+  /* ------------------------------------------------------------------ */
+
+  const allExpanded = layers.length > 0 && layers.every((layer) => expandedSet.has(layer.id));
+  const collapseAll = () => {
+    // Toggle off every currently expanded layer.
+    for (const id of expandedTimelineLayers) toggleTimelineLayer(id);
+  };
+  const expandAll = () => {
+    for (const layer of layers) {
+      if (!expandedSet.has(layer.id)) toggleTimelineLayer(layer.id);
+    }
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Render                                                              */
+  /* ------------------------------------------------------------------ */
+
+  const playheadPercent = duration > 0 ? Math.min(1, Math.max(0, playhead / duration)) : 0;
+  const playheadLeft = leftColumn + playheadPercent * activeLaneWidth;
+  const collapsedHeight = coarse ? 48 : TIMELINE_COLLAPSED_HEIGHT;
+  const easingSummary = EASING_OPTIONS;
 
   return (
     <section
+      ref={sectionRef}
       className={cn('relative flex min-h-0 flex-col bg-background', embedded ? 'h-full' : 'shrink-0 border-t border-border')}
       data-testid="timeline-dock"
+      data-tier={layout.tier}
+      data-open={open ? 'true' : 'false'}
       aria-label={t('timeline.title')}
-      style={embedded ? undefined : { height: open ? `${timelineHeight}px` : '40px' }}
+      style={embedded ? undefined : { height: open ? `${timelineHeight}px` : `${collapsedHeight}px` }}
+      onKeyDown={onSectionKeyDown}
     >
       {!embedded && open ? (
         <div
           role="separator"
           aria-orientation="horizontal"
           aria-label={t('timeline.resize')}
+          aria-valuenow={timelineHeight}
+          aria-valuemin={TIMELINE_MIN_HEIGHT}
+          aria-valuemax={TIMELINE_MAX_HEIGHT}
+          aria-valuetext={`${timelineHeight}px`}
+          tabIndex={0}
           data-testid="timeline-resize-handle"
           onPointerDown={startResize}
-          className="absolute inset-x-0 top-0 z-30 h-1.5 cursor-ns-resize touch-none bg-transparent hover:bg-primary/30"
+          onDoubleClick={() => setTimelineHeight(TIMELINE_DEFAULT_HEIGHT)}
+          onKeyDown={onResizeKeyDown}
+          className="absolute inset-x-0 top-0 z-30 h-1.5 cursor-ns-resize touch-none rounded-t outline-none hover:bg-primary/30 focus-visible:bg-primary/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
       ) : null}
 
-      <div
-        className={cn(
-          'n-scroll flex shrink-0 items-center gap-1 border-b border-border px-2 sm:px-3',
-          embedded ? 'flex-wrap py-1.5' : 'h-10 overflow-x-auto',
-        )}
-      >
-        <span className="hidden shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground 2xl:inline">
-          {t('timeline.title')}
-        </span>
-        <span className="n-mono shrink-0 rounded-full border border-border bg-card/60 px-2 py-0.5 text-[10px] text-muted-foreground" data-testid="timeline-time">
-          {formatTime(playhead)} / {duration.toFixed(1)}s
-        </span>
-        <IconButton
-          label={playing ? t('timeline.pause') : t('timeline.play')}
-          size="sm"
-          onClick={() => {
-            if (playing) setPlaying(false);
-            else setPlaying(true);
-            playSound(playing ? 'pause' : 'play');
-          }}
-        >
-          {playing ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
-        </IconButton>
-        <IconButton
-          label={t('timeline.stop')}
-          size="sm"
-          onClick={() => {
-            setPlaying(false);
-            setPlayhead(0);
-            playSound('pause');
-          }}
-        >
-          <Square className="size-3.5" aria-hidden="true" />
-        </IconButton>
-        <IconButton
-          label={t('timeline.replay')}
-          size="sm"
-          onClick={() => {
-            replayCard();
-            playSound('play');
-          }}
-        >
-          <Replay className="size-4" aria-hidden="true" />
-        </IconButton>
-
-        <div className="mx-0.5 h-5 w-px shrink-0 bg-border" aria-hidden="true" />
-        <div className="shrink-0">
-          <Switch
-            checked={loop}
-            onCheckedChange={(checked) => {
-              updateCardSettings({ timeline: { loop: checked } });
-              playSound(checked ? 'toggleOn' : 'toggleOff');
-            }}
-            label={t('timeline.loop')}
-          />
-        </div>
-        <div className="shrink-0">
-          <Switch
-            checked={staticPreview}
-            onCheckedChange={(checked) => {
-              setStaticPreview(checked);
-              playSound(checked ? 'toggleOn' : 'toggleOff');
-            }}
-            label={t('timeline.static')}
-          />
-        </div>
-        <label className="flex shrink-0 items-center gap-1 text-[10px] text-muted-foreground">
-          <span>{t('timeline.duration')}</span>
-          <SmallNumberInput
-            label={t('timeline.duration')}
-            value={duration}
-            min={0.1}
-            max={120}
-            step={0.1}
-            testId="timeline-duration-input"
-            onCommit={(value) => updateCardSettings({ timeline: { duration: value } }, 'timeline-duration')}
-          />
-        </label>
-        <div className="w-[56px] shrink-0">
-          <Select
-            value={String(playbackSpeed)}
-            onValueChange={(value) => {
-              setPlaybackSpeed(Number(value));
-              playSound('select');
-            }}
-          >
-            <SelectTrigger className="h-7 w-full rounded-md px-2 text-[11px]" aria-label={t('timeline.speed')}>
-              <SelectValue placeholder={String(playbackSpeed)} />
-            </SelectTrigger>
-            <SelectContent>
-              {[0.25, 0.5, 1, 1.5, 2].map((speed) => (
-                <SelectItem key={speed} value={String(speed)}>
-                  {speed}x
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="mx-0.5 h-5 w-px shrink-0 bg-border" aria-hidden="true" />
-        <DropdownMenu>
-          <DropdownMenuTrigger>
-            <button
-              type="button"
-              disabled={selectedLayerIds.length === 0}
-              aria-label={t('timeline.preset')}
-              title={selectedLayerIds.length === 0 ? t('timeline.presetHint') : t('timeline.preset')}
-              data-testid="timeline-preset-button"
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card/70 px-2.5 text-[11px] font-medium text-foreground outline-none transition-colors hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
-            >
-              <WandSparkles className="size-3.5 text-primary" aria-hidden="true" />
-              {t('timeline.preset')}
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-52">
-            <DropdownMenuLabel>{t('timeline.preset')}</DropdownMenuLabel>
-            {MOTION_PRESET_NAMES.map((name) => (
-              <DropdownMenuItem key={name} onSelect={() => onPreset(name)}>
-                <span className="flex w-full items-center justify-between gap-2">
-                  <span>{t(`motion.presets.${name}`)}</span>
-                  <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden="true" />
-                </span>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        <span className="ml-auto" />
-        <div className="flex shrink-0 items-center gap-0.5">
-          <IconButton label={t('timeline.zoomOut')} size="sm" onClick={() => setTimelineZoom(Math.max(0.5, timelineZoom - 0.25))}>
-            <Minus className="size-3.5" aria-hidden="true" />
-          </IconButton>
-          <button
-            type="button"
-            onClick={() => setTimelineZoom(1)}
-            title={t('timeline.zoomFit')}
-            aria-label={`${Math.round(timelineZoom * 100)}% ${t('timeline.zoomFit')}`}
-            className="n-mono h-7 w-11 shrink-0 rounded-md text-center text-[10px] text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {Math.round(timelineZoom * 100)}%
-          </button>
-          <IconButton label={t('timeline.zoomIn')} size="sm" onClick={() => setTimelineZoom(Math.min(4, timelineZoom + 0.25))}>
-            <Plus className="size-3.5" aria-hidden="true" />
-          </IconButton>
-        </div>
-        {!embedded ? (
-          <IconButton
-            label={open ? t('timeline.collapse') : t('timeline.expand')}
-            size="sm"
-            onClick={() => setTimelineOpen(!timelineOpen)}
-          >
-            {open ? <ChevronDown className="size-4" aria-hidden="true" /> : <ChevronUp className="size-4" aria-hidden="true" />}
-          </IconButton>
-        ) : null}
-      </div>
+      <TimelineHeader
+        tier={layout.tier}
+        embedded={embedded}
+        open={open}
+        collapsed={!open}
+        duration={duration}
+        playhead={playhead}
+        playing={playing}
+        loop={loop}
+        staticPreview={staticPreview}
+        snapEnabled={snapEnabled}
+        playbackSpeed={playbackSpeed}
+        timelineZoom={timelineZoom}
+        selectedLayerCount={selectedLayerIds.length}
+        onTogglePlay={() => setPlaying(!playing)}
+        onStop={() => {
+          setPlaying(false);
+          setPlayhead(0);
+        }}
+        onReplay={replayCard}
+        onLoopChange={(checked) => updateCardSettings({ timeline: { loop: checked } })}
+        onToggleCollapse={() => setTimelineOpen(!timelineOpen)}
+        onDurationCommit={(value) => updateCardSettings({ timeline: { duration: value } }, 'timeline-duration')}
+        onPlaybackSpeed={setPlaybackSpeed}
+        onStaticPreview={setStaticPreview}
+        onSnapEnabled={setSnapEnabled}
+        onTimelineZoom={setTimelineZoom}
+        onPreset={onPreset}
+      />
 
       {open && keySelection.length > 0 ? (
-        <div className="flex h-9 shrink-0 items-center gap-2 overflow-x-auto border-b border-border bg-card/40 px-3 text-[11px]" data-testid="keyframe-bar">
-          {selectedKeyInfo && selectedRef ? (
-            <>
-              <span className="n-mono shrink-0 text-foreground">
-                {selectedRef.layerId} · {t(`motion.props.${selectedRef.property}`)}
-              </span>
-              <label className="flex shrink-0 items-center gap-1 text-muted-foreground">
-                {t('timeline.keyTime')}
-                <SmallNumberInput
-                  label={t('timeline.keyTime')}
-                  value={selectedKeyInfo.key.t}
-                  min={0}
-                  max={duration}
-                  step={0.05}
-                  testId="keyframe-time-input"
-                  onCommit={(value) => {
-                    const nextRef = updateKeyframe(selectedRef, { time: value });
-                    if (nextRef) setPlayhead(value);
-                  }}
-                />
-              </label>
-              <label className="flex shrink-0 items-center gap-1 text-muted-foreground">
-                {t('timeline.value')}
-                <KeyValueInput
-                  layer={selectedKeyInfo.layer}
-                  property={selectedRef.property}
-                  value={selectedKeyInfo.key.v}
-                  label={t('timeline.value')}
-                  onCommit={(value) =>
-                    updateKeyframe(selectedRef, { value }, `keyvalue:${selectedRef.layerId}:${selectedRef.property}:${selectedRef.index}`)
-                  }
-                />
-              </label>
-              <label className="flex shrink-0 items-center gap-1 text-muted-foreground">
-                {t('timeline.easing')}
-                <div className="w-32">
-                  <Select
-                    value={selectedKeyInfo.key.ease ?? 'linear'}
-                    onValueChange={(value) => {
-                      const nextRef = updateKeyframe(selectedRef, { ease: value === 'linear' ? null : (value as Easing) });
-                      if (nextRef) setKeySelection([nextRef]);
-                      playSound('select');
-                    }}
-                  >
-                    <SelectTrigger className="h-7 w-full rounded-md text-[11px]" aria-label={t('timeline.easing')}>
-                      <SelectValue placeholder={t('easing.linear')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {EASING_OPTIONS.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {t(option.labelKey)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </label>
-              {(() => {
-                const curve = bezierOf(selectedKeyInfo.key.ease);
-                const commitCurve = (index: number, value: number) => {
-                  const next: [number, number, number, number] = [...curve] as [number, number, number, number];
-                  next[index] = value;
-                  const nextRef = updateKeyframe(selectedRef, { ease: bezierString(next) });
-                  if (nextRef) setKeySelection([nextRef]);
-                };
-                const px = (value: number) => Math.round(value * 40 * 100) / 100;
-                const py = (value: number) => Math.round((32 - value * 32) * 100) / 100;
-                return (
-                  <div className="flex shrink-0 items-center gap-1 text-muted-foreground" data-testid="curve-editor">
-                    <svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true" className="shrink-0 rounded border border-border bg-card">
-                      <path d={`M 0 32 C ${px(curve[0])} ${py(curve[1])}, ${px(curve[2])} ${py(curve[3])}, 40 0`} fill="none" stroke="var(--primary)" strokeWidth="1.5" />
-                    </svg>
-                    <SmallNumberInput label={t('timeline.curveX1')} value={curve[0]} min={0} max={1} step={0.01} testId="curve-x1" onCommit={(value) => commitCurve(0, value)} />
-                    <SmallNumberInput label={t('timeline.curveY1')} value={curve[1]} min={-5} max={5} step={0.01} testId="curve-y1" onCommit={(value) => commitCurve(1, value)} />
-                    <SmallNumberInput label={t('timeline.curveX2')} value={curve[2]} min={0} max={1} step={0.01} testId="curve-x2" onCommit={(value) => commitCurve(2, value)} />
-                    <SmallNumberInput label={t('timeline.curveY2')} value={curve[3]} min={-5} max={5} step={0.01} testId="curve-y2" onCommit={(value) => commitCurve(3, value)} />
-                  </div>
-                );
-              })()}
-              <IconButton label={t('timeline.deleteKey')} size="sm" tone="danger" onClick={onDeleteKeys}>
-                <Trash className="size-4" aria-hidden="true" />
-              </IconButton>
-            </>
-          ) : (
-            <>
-              <span className="shrink-0 text-muted-foreground">{t('timeline.keysSelected', { count: keySelection.length })}</span>
-              <div className="w-36 shrink-0">
-                <Select
-                  value="mixed"
-                  onValueChange={(value) => {
-                    if (value === 'mixed') return;
-                    setKeyframeEase(keySelection, value === 'linear' ? null : (value as Easing));
-                    playSound('select');
-                  }}
-                >
-                  <SelectTrigger className="h-7 w-full rounded-md text-[11px]" aria-label={t('timeline.easing')}>
-                    <SelectValue placeholder={t('timeline.easing')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {EASING_OPTIONS.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {t(option.labelKey)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <IconButton label={t('timeline.deleteKey')} size="sm" tone="danger" onClick={onDeleteKeys}>
-                <Trash className="size-4" aria-hidden="true" />
-              </IconButton>
-            </>
-          )}
-        </div>
+        <TimelineKeyEditor
+          keySelection={keySelection}
+          selectedInfo={selectedInfo}
+          commonEase={commonEase}
+          duration={duration}
+          compact={layout.compact}
+          onDelete={() => deleteSelectedKeys(keySelection)}
+          onDuplicate={() => duplicateKeys(keySelection)}
+        />
       ) : null}
 
       {open ? (
         layers.length === 0 ? (
-          <div className="grid min-h-0 flex-1 place-items-center p-4 text-xs text-muted-foreground">{t('timeline.empty')}</div>
+          <div
+            className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5 p-4 text-center"
+            data-testid="timeline-empty"
+          >
+            <p className="text-xs font-medium text-foreground">{t('timeline.empty')}</p>
+            <p className="max-w-md text-[11px] leading-relaxed text-muted-foreground">{t('timeline.hint')}</p>
+          </div>
         ) : (
           <div
             ref={scrollRef}
             className="n-scroll relative min-h-0 flex-1 overflow-auto"
             data-testid="timeline-scroll"
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                setKeySelection([]);
-              }
-            }}
           >
-            <div className="relative" style={{ width: LEFT_COLUMN + laneWidth }}>
+            <div className="relative" style={{ width: innerWidth }}>
               <div
-                className="sticky top-0 z-20 grid h-7 border-b border-border/70 bg-background/95 text-[10px] text-muted-foreground backdrop-blur"
-                style={{ gridTemplateColumns: `${LEFT_COLUMN}px ${laneWidth}px` }}
+                className="sticky top-0 z-30 grid h-8 border-b border-border bg-background/95 backdrop-blur pointer-coarse:h-11"
+                style={gridStyle}
+                data-testid="timeline-header-row"
               >
-                <div className="sticky left-0 z-30 flex items-center gap-2 border-r border-border bg-background/95 px-3 uppercase tracking-[0.12em]">
-                  {t('timeline.tracks')}
-                </div>
-                <div
+                <TimelineTracksHeaderCell
+                  layout={layout}
+                  selectedOnly={selectedOnly}
+                  allExpanded={allExpanded}
+                  onToggleSelectedOnly={() => setSelectedOnly((value) => !value)}
+                  onCollapseAll={collapseAll}
+                  onExpandAll={expandAll}
+                />
+                <TimelineRuler
                   ref={rulerRef}
-                  role="slider"
-                  tabIndex={0}
-                  aria-label={t('timeline.scrub')}
-                  aria-valuemin={0}
-                  aria-valuemax={duration}
-                  aria-valuenow={Math.round(playhead * 100) / 100}
-                  aria-valuetext={formatTime(playhead)}
-                  data-testid="timeline-ruler"
+                  duration={duration}
+                  laneWidth={activeLaneWidth}
+                  playhead={playhead}
+                  scrubTime={scrubTime}
                   onPointerDown={startScrub}
                   onKeyDown={onRulerKeyDown}
-                  className="relative cursor-ew-resize touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                >
-                  {ticks.map((time) => (
-                    <span
-                      key={time}
-                      className="pointer-events-none absolute top-0 flex h-full flex-col justify-end pb-0.5"
-                      style={{ left: `${(time / duration) * 100}%` }}
-                    >
-                      <span className="n-mono block -translate-x-1/2 text-[9px] whitespace-nowrap">{time.toFixed(tickStep < 1 ? 1 : 0)}s</span>
-                      <span className="-mt-3 block h-2 w-px bg-border" aria-hidden="true" />
-                    </span>
-                  ))}
-                </div>
+                />
               </div>
 
-              <div className="relative">
-                {layers.map((layer) => {
-                  const expanded = expandedTimelineLayers.includes(layer.id);
-                  const layerUi = project.layerState[card.name]?.[layer.id] ?? {};
-                  const tracks = layer.motion?.tracks ?? [];
-                  const selectedLayer = selectedLayerIds.includes(layer.id);
-                  const Icon = LAYER_ICONS[layer.type];
-                  const summaryKeys = tracks.flatMap((track) =>
-                    track.keys.map((key, index) => ({ track, key, index })),
-                  );
-                  return (
-                    <div key={layer.id} data-testid={`timeline-layer-${layer.id}`}>
-                      <div
-                        className={cn(
-                          'grid border-b border-border/40 text-[11px] transition-colors',
-                          selectedLayer ? 'bg-primary/10' : 'hover:bg-card/40',
-                          layerUi.hidden && 'opacity-55',
-                        )}
-                        style={{ gridTemplateColumns: `${LEFT_COLUMN}px ${laneWidth}px`, height: ROW_HEIGHT }}
-                        onDragOver={(event) => {
-                          if (dragOverLayer === null) return;
-                          event.preventDefault();
-                        }}
-                      >
-                        <div
-                          className={cn(
-                            'sticky left-0 z-10 flex min-w-0 cursor-pointer items-center gap-1 border-r border-border bg-background px-2',
-                            selectedLayer && 'bg-[color-mix(in_srgb,var(--primary)_10%,var(--background))]',
-                          )}
-                          onClick={() => {
-                            selectLayer(layer.id, 'replace');
-                            playSound('select');
-                          }}
-                          data-testid={`timeline-layer-row-${layer.id}`}
-                        >
-                          <button
-                            type="button"
-                            aria-label={expanded ? t('timeline.collapseLayer') : t('timeline.expandLayer')}
-                            aria-expanded={expanded}
-                            data-testid={`timeline-expand-${layer.id}`}
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              toggleTimelineLayer(layer.id);
-                              playSound(expanded ? 'collapse' : 'expand');
-                            }}
-                            className="grid size-6 shrink-0 place-items-center rounded text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-9"
-                          >
-                            {expanded ? <ChevronDown className="size-3.5" aria-hidden="true" /> : <ChevronRight className="size-3.5" aria-hidden="true" />}
-                          </button>
-                          <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                          <span className="truncate font-medium text-foreground">{layer.id}</span>
-                          {tracks.length > 0 ? (
-                            <span className="n-mono ml-auto shrink-0 rounded-full border border-border bg-card/70 px-1.5 text-[9px] text-muted-foreground">
-                              {tracks.length}
-                            </span>
-                          ) : null}
-                        </div>
-                        <div
-                          className="relative cursor-pointer"
-                          data-testid={`timeline-summary-lane-${layer.id}`}
-                          onClick={() => {
-                            selectLayer(layer.id, 'replace');
-                            if (!expanded) toggleTimelineLayer(layer.id);
-                            playSound('select');
-                          }}
-                        >
-                          <span className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-border/60" aria-hidden="true" />
-                          {summaryKeys.map(({ track, key, index }) => (
-                            <span
-                              key={`${track.property}-${index}-${key.t}`}
-                              aria-hidden="true"
-                              className={cn(
-                                'pointer-events-none absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rotate-45 border',
-                                expanded ? 'border-border bg-card' : 'border-primary/70 bg-card',
-                              )}
-                              style={{ left: `${(key.t / duration) * 100}%` }}
-                            />
-                          ))}
-                          {summaryKeys.length === 0 ? (
-                            <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground/70">
-                              {t('timeline.noTracks')}
-                            </span>
-                          ) : null}
-                        </div>
-                      </div>
-
-                      {expanded
-                        ? MOTION_PROPERTIES.map((property) => {
-                            const track = layer.motion?.tracks.find((item) => item.property === property);
-                            const keys = track?.keys ?? [];
-                            const value = currentTrackValue(layer, property, playhead);
-                            const label = t(`motion.props.${property}`);
-                            const atPlayhead = keys.findIndex((key) => Math.abs(key.t - playhead) < 0.03);
-                            return (
-                              <div
-                                key={`${layer.id}-${property}`}
-                                className="grid border-b border-border/25 text-[10px]"
-                                style={{ gridTemplateColumns: `${LEFT_COLUMN}px ${laneWidth}px`, height: ROW_HEIGHT }}
-                                data-testid={`timeline-track-${layer.id}-${property}`}
-                              >
-                                <div className="sticky left-0 z-10 flex min-w-0 items-center gap-1 border-r border-border bg-background pl-8 pr-2">
-                                  <span className="shrink-0 font-medium text-muted-foreground">{label}</span>
-                                  <span className="n-mono min-w-0 flex-1 truncate text-right text-[9px] text-foreground/80" title={formatMotionValue(value)}>
-                                    {formatMotionValue(value)}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    aria-label={t('timeline.addKeyAtPlayhead')}
-                                    title={t('timeline.addKeyAtPlayhead')}
-                                    data-testid={`timeline-add-key-${layer.id}-${property}`}
-                                    onClick={(event) => {
-                                      event.stopPropagation();
-                                      selectOrAddKeyAtPlayhead(layer, property);
-                                    }}
-                                    className={cn(
-                                      'grid size-5 shrink-0 place-items-center rounded outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
-                                      atPlayhead >= 0 ? 'text-primary' : 'text-muted-foreground',
-                                    )}
-                                  >
-                                    <span
-                                      aria-hidden="true"
-                                      className={cn(
-                                        'block size-2 rotate-45 border',
-                                        atPlayhead >= 0 ? 'border-primary bg-primary' : 'border-muted-foreground',
-                                      )}
-                                    />
-                                  </button>
-                                </div>
-                                <div
-                                  className="relative cursor-crosshair touch-none"
-                                  data-testid={`timeline-lane-${layer.id}-${property}`}
-                                  onPointerDown={(event) => onLanePointerDown(event, layer, property)}
-                                >
-                                  <span className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-border/60" aria-hidden="true" />
-                                  {keys.map((key, index) => {
-                                    const ref: KeyframeRef = { layerId: layer.id, property, index };
-                                    const selected = keySelection.some((item) => refEquals(item, ref));
-                                    return (
-                                      <button
-                                        key={`${key.t}-${index}-${String(key.v)}`}
-                                        type="button"
-                                        aria-label={`${label} ${formatTime(key.t)} ${formatMotionValue(key.v)}`}
-                                        aria-pressed={selected}
-                                        title={`${formatTime(key.t)} · ${formatMotionValue(key.v)} · ${t(
-                                          EASING_OPTIONS.find((option) => option.value === (key.ease ?? 'linear'))?.labelKey ?? 'easing.linear',
-                                        )}`}
-                                        data-testid={`timeline-key-${layer.id}-${property}-${index}`}
-                                        onPointerDown={(event) => startKeyDrag(event, ref)}
-                                        onClick={(event) => {
-                                          event.stopPropagation();
-                                          if (event.detail === 0) {
-                                            selectLayer(layer.id, 'replace');
-                                            setKeySelection([ref]);
-                                            setPlaying(false);
-                                            playSound('select');
-                                          }
-                                        }}
-                                        className="absolute top-1/2 grid size-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                        style={{ left: `${(key.t / duration) * 100}%` }}
-                                      >
-                                        <span
-                                          aria-hidden="true"
-                                          className={cn(
-                                            'block size-2.5 rotate-45 border transition-colors',
-                                            selected
-                                              ? 'border-primary bg-primary shadow-[0_0_0_2px_color-mix(in_srgb,var(--primary)_35%,transparent)]'
-                                              : 'border-primary bg-card hover:bg-primary/40',
-                                          )}
-                                        />
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-                            );
-                          })
-                        : null}
-                    </div>
-                  );
-                })}
+              <div ref={rowsRef} className="relative" data-testid="timeline-rows">
+                <TimelineTracks
+                  card={card}
+                  project={project}
+                  layout={layout}
+                  coarse={coarse}
+                  gridStyle={gridStyle}
+                  duration={duration}
+                  playhead={playhead}
+                  selectedLayerIds={selectedLayerIds}
+                  expandedTimelineLayers={expandedTimelineLayers}
+                  keySelection={keySelection}
+                  selectedOnly={selectedOnly}
+                  onSelectLayer={(layerId) => {
+                    selectLayer(layerId, 'replace');
+                    playSound('select');
+                  }}
+                  onToggleExpand={(layerId) => toggleTimelineLayer(layerId)}
+                  onSummaryClick={(layerId, expanded) => {
+                    selectLayer(layerId, 'replace');
+                    if (!expanded) toggleTimelineLayer(layerId);
+                    playSound('select');
+                  }}
+                  onAddKeyAtPlayhead={selectOrAddKeyAtPlayhead}
+                  onRemoveTrack={(layerId, property) => {
+                    removeMotionTrack(layerId, property);
+                    playSound('delete');
+                  }}
+                  onAddProperty={(layerId, property) => {
+                    const current = activeCardOf(useEditorStore.getState());
+                    const layer = current.layers.find((item) => item.id === layerId);
+                    if (!layer) return;
+                    const currentPlayhead = useEditorStore.getState().playhead;
+                    addKeyframe(
+                      layerId,
+                      property,
+                      currentPlayhead,
+                      currentTrackValue(layer, property, currentPlayhead),
+                    );
+                  }}
+                  onKeyPointerDown={startKeyDrag}
+                  onKeyClick={onKeyClick}
+                  onKeyContextMenu={onKeyContextMenu}
+                  onKeyKeyDown={onKeyKeyDown}
+                  onLanePointerDown={onLanePointerDown}
+                  onLaneContextMenu={onLaneContextMenu}
+                  onTrackContextMenu={onTrackContextMenu}
+                />
 
                 <div
                   aria-hidden="true"
                   data-testid="timeline-playhead"
                   className="pointer-events-none absolute bottom-0 top-0 z-10 w-px bg-primary"
                   style={{ left: playheadLeft }}
-                >
-                  <span className="absolute -left-[5px] top-0 block size-[11px] rounded-full border-2 border-primary bg-background" />
-                </div>
+                />
+
+                {marquee ? (
+                  (() => {
+                    const box = normalizeRect(marquee.x0, marquee.y0, marquee.x1, marquee.y1);
+                    return (
+                      <div
+                        aria-hidden="true"
+                        data-testid="timeline-marquee"
+                        className="pointer-events-none fixed z-[60] rounded-sm border border-primary bg-primary/10"
+                        style={{
+                          left: box.left,
+                          top: box.top,
+                          width: box.right - box.left,
+                          height: box.bottom - box.top,
+                        }}
+                      />
+                    );
+                  })()
+                ) : null}
               </div>
             </div>
           </div>
         )
       ) : null}
+
+      {dragTip ? (
+        <div
+          data-testid="timeline-drag-tooltip"
+          role="presentation"
+          className="n-mono pointer-events-none fixed z-[95] block whitespace-nowrap rounded-md border border-primary/45 bg-card px-2 py-1 text-[10px] leading-none text-foreground shadow-xl"
+          style={{
+            left: Math.max(8, Math.min(dragTip.x + 14, (typeof window !== 'undefined' ? window.innerWidth : 1024) - 136)),
+            top: Math.max(8, dragTip.y - 34),
+          }}
+        >
+          <span className="text-muted-foreground">{dragTip.label}</span> {formatTime(dragTip.time)} · {dragTip.value}
+        </div>
+      ) : null}
+
+      <span role="status" aria-live="polite" data-testid="timeline-live" className="sr-only">
+        {announcement}
+      </span>
+
+      {contextMenu && menuTargets
+        ? createPortal(
+            <div
+              ref={menuRef}
+              role="menu"
+              aria-label={t('timeline.keyMenu')}
+              data-testid="timeline-context-menu"
+              style={{
+                position: 'fixed',
+                left: Math.max(8, Math.min(contextMenu.x, (typeof window !== 'undefined' ? window.innerWidth : 1024) - 216)),
+                top: Math.max(8, Math.min(contextMenu.y, (typeof window !== 'undefined' ? window.innerHeight : 720) - 320)),
+              }}
+              className="z-[95] flex w-52 flex-col gap-0.5 rounded-xl border border-border bg-card p-1.5 text-xs text-foreground shadow-2xl"
+              onContextMenu={(event) => event.preventDefault()}
+            >
+              {menuTargets.laneTime !== null ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-testid="timeline-menu-add-key"
+                  onClick={() => {
+                    const state = useEditorStore.getState();
+                    const cardNow = activeCardOf(state);
+                    const layer = cardNow.layers.find((item) => item.id === menuTargets.layerId);
+                    if (layer) {
+                      const time = menuTargets.laneTime!;
+                      state.setPlaying(false);
+                      state.selectLayer(layer.id, 'replace');
+                      const created = state.addKeyframe(
+                        layer.id,
+                        menuTargets.property,
+                        time,
+                        currentTrackValue(layer, menuTargets.property, time),
+                      );
+                      if (created) {
+                        state.setPlayhead(time);
+                        playSound('tick');
+                      }
+                    }
+                    closeContextMenu();
+                  }}
+                  className="flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-left outline-none transition-colors hover:bg-muted focus-visible:bg-muted pointer-coarse:h-11"
+                >
+                  {t('timeline.addKeyHere')}
+                </button>
+              ) : null}
+              {menuTargets.keys.length > 0 ? (
+                <>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-testid="timeline-menu-duplicate"
+                    onClick={() => {
+                      duplicateKeys(menuTargets.keys);
+                      closeContextMenu();
+                    }}
+                    className="flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-left outline-none transition-colors hover:bg-muted focus-visible:bg-muted pointer-coarse:h-11"
+                  >
+                    <Copy className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                    {t('timeline.duplicateKeys')}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-testid="timeline-menu-delete"
+                    onClick={() => {
+                      deleteSelectedKeys(menuTargets.keys);
+                      playSound('delete');
+                      closeContextMenu();
+                    }}
+                    className="flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-destructive outline-none transition-colors hover:bg-destructive/20 focus-visible:bg-destructive/20 pointer-coarse:h-11"
+                  >
+                    <TrashIcon className="size-3.5" aria-hidden="true" />
+                    {t('timeline.deleteKey')}
+                  </button>
+                  <div role="separator" className="my-1 h-px bg-border" />
+                  <div role="presentation" className="px-2 pb-0.5 pt-0.5 text-[10px] font-medium text-muted-foreground">
+                    {t('timeline.easing')}
+                  </div>
+                  {easingSummary.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setKeyframeEase(menuTargets.keys, option.value === 'linear' ? null : option.value);
+                        playSound('select');
+                        closeContextMenu();
+                      }}
+                      className="flex h-8 w-full cursor-pointer items-center rounded-lg px-2 text-left outline-none transition-colors hover:bg-muted focus-visible:bg-muted pointer-coarse:h-11"
+                    >
+                      {t(option.labelKey)}
+                    </button>
+                  ))}
+                </>
+              ) : null}
+              {hasTrackForMenu ? (
+                <>
+                  <div role="separator" className="my-1 h-px bg-border" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-testid="timeline-menu-remove-track"
+                    onClick={() => {
+                      removeMotionTrack(menuTargets.layerId, menuTargets.property);
+                      playSound('delete');
+                      closeContextMenu();
+                    }}
+                    className="flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-destructive outline-none transition-colors hover:bg-destructive/20 focus-visible:bg-destructive/20 pointer-coarse:h-11"
+                  >
+                    <TrashIcon className="size-3.5" aria-hidden="true" />
+                    {t('timeline.removeTrack', { property: t(`motion.props.${menuTargets.property}`) })}
+                  </button>
+                </>
+              ) : null}
+            </div>,
+            document.body,
+          )
+        : null}
     </section>
   );
 }

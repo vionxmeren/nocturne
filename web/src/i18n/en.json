@@ -419,7 +419,26 @@
     "curveX1": "Curve x1",
     "curveY1": "Curve y1",
     "curveX2": "Curve x2",
-    "curveY2": "Curve y2"
+    "curveY2": "Curve y2",
+    "settings": "Timeline settings",
+    "transport": "Playback controls",
+    "staticHint": "Freezes the preview on the final frame",
+    "snap": "Snap",
+    "snapHint": "Snap to the 0.05 s grid, playhead and other keys",
+    "selectedOnly": "Selected only",
+    "filterEmpty": "Select a layer to filter tracks",
+    "collapseAll": "Collapse all layers",
+    "expandAll": "Expand all layers",
+    "addProperty": "Add property",
+    "removeTrack": "Remove {property} track",
+    "trackKeySummary": "{tracks} tracks · {keys} keys",
+    "duplicateKeys": "Duplicate keyframes",
+    "addKeyHere": "Add keyframe here",
+    "keyMenu": "Keyframe actions",
+    "curve": "Curve",
+    "curveTitle": "Easing curve",
+    "curveReset": "Reset curve",
+    "keyEditor": "Keyframe editor"
   },
   "stage": {
     "canvasLabel": "Card canvas",
@@ -567,7 +586,14 @@
     "leftPanel": "Toggle left panel",
     "rightPanel": "Toggle right panel",
     "export": "Open export dialog",
-    "publish": "Open publish dialog"
+    "publish": "Open publish dialog",
+    "groupTimeline": "Timeline",
+    "timelineStep": "Scrub playhead 0.05 s (ruler focused)",
+    "timelinePage": "Scrub playhead 0.5 s (ruler focused)",
+    "selectKeys": "Select all keyframes (timeline focused)",
+    "nudgeKeys": "Nudge selected keyframes (timeline focused)",
+    "nudgeKeysBig": "Nudge selected keyframes by 0.25 s",
+    "disableSnap": "Disable snapping while dragging"
   },
   "context": {
     "menuLabel": "Layer actions",

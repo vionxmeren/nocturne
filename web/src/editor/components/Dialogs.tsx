@@ -516,6 +516,17 @@ function ShortcutsContent() {
         { keys: ['Space', 'Drag'], label: t('shortcuts.pan') },
       ],
     },
+    {
+      title: t('shortcuts.groupTimeline'),
+      items: [
+        { keys: ['←', '→'], label: t('shortcuts.timelineStep') },
+        { keys: ['PgUp', 'PgDn'], label: t('shortcuts.timelinePage') },
+        { keys: ['Ctrl/⌘', 'A'], label: t('shortcuts.selectKeys') },
+        { keys: ['←', '→'], label: t('shortcuts.nudgeKeys') },
+        { keys: ['Shift', '←', '→'], label: t('shortcuts.nudgeKeysBig') },
+        { keys: ['Alt', 'Drag'], label: t('shortcuts.disableSnap') },
+      ],
+    },
   ];
 
   return (

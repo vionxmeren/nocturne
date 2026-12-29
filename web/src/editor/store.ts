@@ -344,6 +344,10 @@ function maxKeyTime(card: CardDoc): number {
     for (const track of layer.motion?.tracks ?? []) {
       for (const key of track.keys) max = Math.max(max, key.t);
     }
+    // Motion path points are keyframes too: the schema and timelineDurationOf
+    // both cap the timeline at the last path point, so the duration floor must
+    // include them to keep documents valid.
+    for (const point of layer.motion?.path?.points ?? []) max = Math.max(max, point.t);
   }
   return max;
 }
@@ -490,7 +494,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     playing: true,
     playbackSpeed: 1,
     timelineZoom: 1,
-    timelineHeight: 168,
+    timelineHeight: 224,
     keySelection: [],
     expandedTimelineLayers: [],
 
@@ -542,7 +546,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     },
 
     setTimelineHeight(height) {
-      set({ timelineHeight: Math.min(440, Math.max(120, Number.isFinite(height) ? Math.round(height) : 168)) });
+      set({ timelineHeight: Math.min(480, Math.max(140, Number.isFinite(height) ? Math.round(height) : 224)) });
     },
 
     setKeySelection(refs) {
@@ -2380,7 +2384,7 @@ export function resetEditorForTests(): void {
     playing: false,
     playbackSpeed: 1,
     timelineZoom: 1,
-    timelineHeight: 168,
+    timelineHeight: 224,
     keySelection: [],
     expandedTimelineLayers: [],
   });
