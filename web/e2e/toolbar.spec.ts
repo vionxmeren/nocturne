@@ -574,6 +574,11 @@ test.describe('editor command bar', () => {
     await expect(tooltip).toBeVisible();
     await expect(tooltip).toContainText('Replay');
     await expect(tooltip).toContainText('R');
+    const barBox = await topbar.boundingBox();
+    const tooltipBox = await tooltip.boundingBox();
+    expect(barBox).not.toBeNull();
+    expect(tooltipBox).not.toBeNull();
+    expect(tooltipBox!.y - (barBox!.y + barBox!.height)).toBeGreaterThanOrEqual(4);
 
     const undo = topbar.getByRole('button', { name: 'Undo', exact: true });
     await expect(undo).toHaveAttribute('aria-disabled', 'true');
