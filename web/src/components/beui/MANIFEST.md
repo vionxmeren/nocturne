@@ -19,6 +19,7 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 13. `animated-sidebar.tsx` takes an optional `keyboardShortcut` prop (default `true`). Its built-in Ctrl/Cmd+B listener now skips alt or shift chords, already handled events and text fields. The editor passes `keyboardShortcut={false}` because `web/src/editor/useEditorShortcuts.ts` owns Ctrl/Cmd+B and Ctrl/Cmd+Alt+B for desktop, tablet and phone and respects modals, menus and gestures.
 14. The left panel refactor dropped the unused `morphing-tabs.tsx` and `file-tree.tsx` components, their `ui/` wrappers and their `beui.morphingTabs` and `beui.fileTree` catalog namespaces. The panel now uses a local segmented tab bar, a local accessible layer tree and its own search and filter controls. `shared-layout-bg.tsx` stays because `animated-sidebar.tsx` still renders it.
 15. The Inspector refactor gave `SelectTrigger` optional `radius`, `aria-label` and `aria-labelledby` props so compact selects keep the panel radius and expose a programmatic label. When `aria-label` is set, the trigger appends the registered selected option label if the visible value is missing, keeping the label-in-name rule satisfied for existing selects. `Switch` gained an optional `indeterminate` state (announced as mixed) and `controlClassName` for coarse-pointer sizing. `CollapsibleContent` sets `overflow: visible` while open so the Inspector color picker popover can extend past its section; the closed state still clips to its collapsed height. Existing callers keep the default pill radius and switch behavior.
+16. `ContextMenuTrigger` cancels a pending touch or pen long press when a second finger lands or a non-primary pointer arrives, so a two-finger pan or pinch on the stage never opens the context menu over the gesture.
 
 ## Component mapping
 
@@ -36,7 +37,7 @@ Source: [beUI](https://beui.dev) free components, MIT. Files were copied from th
 | `collapsible` | `ui/collapsible.tsx` | Inspector sections |
 | `color-picker` | `ui/color-picker.tsx` | Theme studio token color pickers |
 | `command-palette` | `ui/command.tsx` | Ctrl/Cmd+K command palette |
-| `context-menu` | `ui/context-menu.tsx` | Canvas right-click and long-press menu; extended with an optional viewport boundary, height cap and upward flip for the stage |
+| `context-menu` | `ui/context-menu.tsx` | Canvas right-click and long-press menu; extended with an optional viewport boundary, height cap and upward flip for the stage, and a second finger cancels a pending long press |
 | `dock` | `ui/dock.tsx` | Phone bottom tab bar and UI kit tests |
 | `dropdown-menu` | `ui/dropdown.tsx` | Project, zoom and language menus |
 | `expandable-control` | `ui/expandable.tsx` | Wrapper kept for the UI kit; the stage zoom HUD uses first-class buttons instead |

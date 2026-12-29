@@ -293,6 +293,14 @@ export function ContextMenuTrigger({
       event.pointerType === "touch" || event.pointerType === "pen";
     if (event.defaultPrevented || disabled || !pressToOpen) return;
 
+    // A second finger turns the press into a two-finger pan or pinch. Cancel
+    // any pending long press instead of stacking another timer, so the menu
+    // never opens over the gesture.
+    if (!event.isPrimary || longPressTimer.current) {
+      endPress();
+      return;
+    }
+
     // `pointer-coarse:select-none` misses this press on a laptop whose mouse
     // is the primary pointer and whose touchscreen is not, and the platform's
     // own long-press selection then claims the gesture and cancels ours. The

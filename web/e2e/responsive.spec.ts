@@ -56,6 +56,10 @@ test.describe('responsive layout and touch targets', () => {
     await gotoEditor(page);
     const topbar = page.getByTestId('topbar');
     const mode = projectName(testInfo);
+    // The command bar no longer carries zoom; the stage HUD owns it on every tier.
+    await expect(topbar.getByTestId('zoom-trigger')).toHaveCount(0);
+    await expect(topbar.getByRole('button', { name: /^Zoom / })).toHaveCount(0);
+    await expect(page.getByTestId('zoom-hud')).toBeVisible();
     if (coarse) {
       await expectMinSize(page.getByTestId('project-menu-trigger'), 44, 44, 'project menu');
       await expectMinSize(topbar.getByRole('button', { name: 'Publish', exact: true }), 44, 44, 'publish button');
@@ -67,7 +71,6 @@ test.describe('responsive layout and touch targets', () => {
       }
       if (mode === 'tablet') {
         await expectMinSize(topbar.getByRole('button', { name: 'View', exact: true }), 44, 44, 'view button');
-        await expectMinSize(topbar.getByRole('button', { name: /^Zoom / }), 44, 44, 'zoom button');
       }
       if (mode === 'phone') {
         await topbar.getByRole('button', { name: 'More', exact: true }).click();
@@ -382,9 +385,11 @@ test.describe('responsive layout and touch targets', () => {
       expect(control.height, `${control.name} height`).toBeGreaterThanOrEqual(44);
     }
 
-    // Phone keeps Project, Undo, Redo, the save dot, Publish and More. Export moves into More.
+    // Phone keeps Project, Undo, Redo, the save dot, Publish and More. Export moves into More, and zoom stays in the stage HUD.
     await expect(topbar.getByRole('button', { name: 'Publish', exact: true })).toBeVisible();
     await expect(topbar.getByRole('button', { name: 'Export', exact: true })).toHaveCount(0);
+    await expect(topbar.getByRole('button', { name: /^Zoom / })).toHaveCount(0);
+    await expect(topbar.getByTestId('zoom-trigger')).toHaveCount(0);
     await expect(topbar.getByTestId('save-status')).toHaveAttribute('role', 'status');
     await expect(topbar.getByTestId('save-status')).toHaveAttribute('aria-live', 'polite');
     const project = await topbar.getByTestId('project-menu-trigger').boundingBox();

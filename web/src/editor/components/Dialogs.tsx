@@ -289,7 +289,7 @@ function TemplatesContent() {
           const label = t(meta.labelKey);
           return (
             <article key={meta.id} className="flex flex-col rounded-xl border border-border bg-card/60 p-2.5" data-testid={`template-card-${meta.id}`}>
-              <TemplateThumb doc={first} data={data} theme={projectThemeConfig(project, previewTheme)} className="border-border/60" />
+              <TemplateThumb doc={first} data={data} theme={projectThemeConfig(project, previewTheme)} fit="contain" />
               <div className="mt-2.5 flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h3 className="truncate text-sm font-semibold text-foreground">{label}</h3>
