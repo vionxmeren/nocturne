@@ -1,21 +1,28 @@
 import { escapeXml, formatNumber } from '../text.js';
 import { FONT_STACKS } from '../tokens.js';
 import type { LanguageBarLayer } from '../types.js';
-import { safeIdPart, type BlockContext } from './context.js';
+import { LANGUAGE_COLORS, safeIdPart, type BlockContext } from './context.js';
 
 export function renderLanguageBar(layer: LanguageBarLayer, context: BlockContext): string {
   const { props } = layer;
   const { theme, prefix } = context;
   const raw = (props.languages ?? []).filter((item) => item.pct > 0);
   const parts: string[] = [];
-  const palette = [
+  // Known languages reuse the repo-card dot colors. Unknown languages cycle
+  // through four theme roles that stay distinct in both presets plus two
+  // fixed accents, never repeating the Paper quiet/muted pair.
+  const fallback = [
     theme.color('accent'),
     theme.color('accentBright'),
-    theme.color('quiet'),
-    theme.color('muted'),
-    theme.color('rule'),
     theme.color('text'),
+    theme.color('muted'),
+    '#6FA3B8',
+    '#8FA88A',
   ];
+  const colorAt = (index: number) => {
+    const name = raw[index]?.name ?? '';
+    return LANGUAGE_COLORS[name] ?? fallback[index % fallback.length]!;
+  };
   const id = `${prefix}-${safeIdPart(layer.id)}-lang`;
   const barY = props.eyebrow ? 28 : 2;
   const barHeight = 10;
@@ -32,7 +39,7 @@ export function renderLanguageBar(layer: LanguageBarLayer, context: BlockContext
   raw.forEach((item, index) => {
     const width = (item.pct / total) * layer.w;
     parts.push(
-      `<rect x="${formatNumber(cursor)}" y="${barY}" width="${formatNumber(Math.max(1, width))}" height="${barHeight}" fill="${escapeXml(palette[index % palette.length]!)}" clip-path="url(#${id}-clip)"/>`,
+      `<rect x="${formatNumber(cursor)}" y="${barY}" width="${formatNumber(Math.max(1, width))}" height="${barHeight}" fill="${escapeXml(colorAt(index))}" clip-path="url(#${id}-clip)"/>`,
     );
     cursor += width;
   });
@@ -47,7 +54,7 @@ export function renderLanguageBar(layer: LanguageBarLayer, context: BlockContext
       const row = index % Math.ceil(raw.length / columns);
       const x = col * columnWidth;
       const y = startY + row * rowHeight;
-      parts.push(`<circle cx="${formatNumber(x + 4)}" cy="${formatNumber(y - 4)}" r="4" fill="${escapeXml(palette[index % palette.length]!)}"/>`);
+      parts.push(`<circle cx="${formatNumber(x + 4)}" cy="${formatNumber(y - 4)}" r="4" fill="${escapeXml(colorAt(index))}"/>`);
       parts.push(
         `<text x="${formatNumber(x + 14)}" y="${formatNumber(y)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="12" fill="${escapeXml(theme.color('text'))}">${escapeXml(item.name)}</text>`,
       );

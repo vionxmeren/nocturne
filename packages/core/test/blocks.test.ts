@@ -285,6 +285,44 @@ describe('v1 blocks', () => {
     expect(fitsSvg).not.toContain('…');
   });
 
+  it('uses repo language colors and distinct fallback swatches in both themes', () => {
+    const make = (languages: Array<{ name: string; pct: number }> | undefined, bind: boolean): CardDoc => ({
+      version: 1,
+      name: 'language-palette',
+      canvas: { width: 880, height: 200 },
+      layers: [
+        {
+          id: 'lang',
+          type: 'language-bar',
+          x: 48,
+          y: 30,
+          w: 784,
+          h: 120,
+          props: bind ? { showLegend: true, eyebrow: 'Language mix' } : { showLegend: true, eyebrow: 'Language mix', languages },
+          ...(bind ? { bind: { languages: 'github.languages' } } : {}),
+        },
+      ],
+    });
+    const swatchesOf = (svg: string) =>
+      Array.from(svg.matchAll(/<circle cx="[^"]+" cy="[^"]+" r="4" fill="(#[0-9A-F]{6})"\/>/g)).map((match) => match[1]);
+    for (const theme of ['dusk', 'paper'] as const) {
+      const known = renderCard(make(undefined, true), { themeOverride: theme, dataOverride: FIXTURE_DATA });
+      expect(swatchesOf(known), theme).toEqual(['#7A82D6', '#8E90B8', '#B08070', '#C7B46A']);
+    }
+    const unknown = [
+      { name: 'One', pct: 25 },
+      { name: 'Two', pct: 25 },
+      { name: 'Three', pct: 25 },
+      { name: 'Four', pct: 25 },
+    ];
+    for (const theme of ['dusk', 'paper'] as const) {
+      const svg = renderCard(make(unknown, false), { themeOverride: theme });
+      const swatches = swatchesOf(svg);
+      expect(swatches, theme).toHaveLength(4);
+      expect(new Set(swatches).size, theme).toBe(4);
+    }
+  });
+
   it('places the heatmap legend clear of month labels when both are shown', () => {
     const make = (showMonths: boolean): CardDoc => ({
       version: 1,
