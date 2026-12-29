@@ -3,10 +3,27 @@ import { FONT_STACKS } from '../tokens.js';
 import type { SparklineLayer } from '../types.js';
 import { resolveColor, safeIdPart, type BlockContext } from './context.js';
 
+function toSparkValue(item: unknown): number | null {
+  if (typeof item === 'number' && Number.isFinite(item)) return item;
+  if (item && typeof item === 'object' && !Array.isArray(item)) {
+    const record = item as { total?: unknown; value?: unknown };
+    if (typeof record.total === 'number' && Number.isFinite(record.total)) return record.total;
+    if (typeof record.value === 'number' && Number.isFinite(record.value)) return record.value;
+  }
+  return null;
+}
+
 export function renderSparkline(layer: SparklineLayer, context: BlockContext): string {
   const { props } = layer;
   const { theme, prefix } = context;
-  const values = Array.isArray(props.values) ? props.values.filter((value): value is number => typeof value === 'number' && Number.isFinite(value)) : [];
+  // Literal series are numbers; bound series such as github.contributions.monthly
+  // arrive as objects with a total or value field.
+  const rawValues: unknown[] = Array.isArray(props.values) ? props.values : [];
+  const values: number[] = [];
+  for (const item of rawValues) {
+    const value = toSparkValue(item);
+    if (value !== null) values.push(value);
+  }
   const stroke = context.useCurrentColor ? 'currentColor' : resolveColor(theme, props.stroke, 'accent');
   const fill = context.useCurrentColor ? 'currentColor' : resolveColor(theme, props.fill, 'accent');
   const strokeWidth = Math.min(12, Math.max(0.5, props.strokeWidth ?? 2));
