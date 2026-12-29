@@ -18,7 +18,7 @@ Cards render from a GitHub snapshot: a plain JSON object with the user, reposito
 
 ## Starter flow
 
-Open **From starter profile** from the project menu or visit the editor from the landing page. Enter a handle, optionally add a token, and review the loaded profile. Then choose a template, theme, card set, density and seed before creating the project.
+Open **From starter profile** from the project menu or visit the editor from the landing page. Enter a handle, optionally add a token, and review the loaded profile. Then choose a template, theme, card set, density and seed before creating the project. Generated cards split your display name so the last word keeps the italic accent, and the editorial template uses your bio as the pull quote.
 
 Without a token, public profile data and repositories load from the GitHub REST API and contribution activity uses sample data. The dialog tells you when sample contributions are shown.
 
