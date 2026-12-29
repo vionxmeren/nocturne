@@ -21088,17 +21088,32 @@ function renderAvatar(layer, context) {
 }
 
 // packages/core/src/blocks/badge.ts
+var BADGE_FONT_SIZE = 11;
+var BADGE_TRACKING = 0.09;
+function measureBadgeLabel(value) {
+  return estimateTextWidth(value, BADGE_FONT_SIZE, "mono") + value.length * BADGE_TRACKING * BADGE_FONT_SIZE;
+}
+function fitBadgeLabel(value, maxWidth) {
+  if (measureBadgeLabel(value) <= maxWidth) return value;
+  let trimmed = value;
+  while (trimmed.length > 0 && measureBadgeLabel(`${trimmed.trimEnd()}\u2026`) > maxWidth) {
+    trimmed = trimmed.slice(0, -1);
+  }
+  const fitted = trimmed.trimEnd();
+  return fitted ? `${fitted}\u2026` : "\u2026";
+}
 function renderBadge(layer, context) {
   const { props } = layer;
   const { theme } = context;
   const label = (props.label ?? "").trim();
   if (!label) return "";
   const upper = label.toUpperCase();
-  const fontSize = 11;
   const padding = 13;
   const dot = props.dot === true;
-  const textWidth = estimateTextWidth(upper, fontSize, "mono") + upper.length * 0.09 * fontSize;
-  const width = Math.min(layer.w, textWidth + padding * 2 + (dot ? 11 : 0));
+  const fullWidth = measureBadgeLabel(upper) + padding * 2 + (dot ? 11 : 0);
+  const width = Math.min(layer.w, fullWidth);
+  const textX = padding + (dot ? 11 : 0);
+  const text = fitBadgeLabel(upper, Math.max(0, layer.w - textX - padding));
   const height = 26;
   const top = Math.max(0, (layer.h - height) / 2);
   const fill = resolveColor(theme, props.background, "surface");
@@ -21107,13 +21122,11 @@ function renderBadge(layer, context) {
   const parts = [
     `<rect x="0.5" y="${formatNumber(top + 0.5)}" width="${formatNumber(Math.max(0, width - 1))}" height="${height - 1}" rx="${height / 2 - 0.5}" fill="${escapeXml(fill)}" stroke="${escapeXml(stroke)}" stroke-width="1"/>`
   ];
-  let textX = padding;
   if (dot) {
     parts.push(`<circle cx="${formatNumber(padding + 2.5)}" cy="${formatNumber(top + height / 2)}" r="3" fill="${escapeXml(theme.color("accent"))}"/>`);
-    textX = padding + 11;
   }
   parts.push(
-    `<text x="${formatNumber(textX)}" y="${formatNumber(top + height / 2 + 3.8)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="${fontSize}" font-weight="500" letter-spacing="0.9" fill="${escapeXml(textColor)}">${escapeXml(upper)}</text>`
+    `<text x="${formatNumber(textX)}" y="${formatNumber(top + height / 2 + 3.8)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="${BADGE_FONT_SIZE}" font-weight="500" letter-spacing="0.9" fill="${escapeXml(textColor)}">${escapeXml(text)}</text>`
   );
   return parts.join("");
 }
@@ -21318,17 +21331,18 @@ function renderHeatmap(layer, context) {
     const legendWidth = legendLevels.length * (swatch + gapSwatch) - gapSwatch;
     const moreWidth = 34;
     const lessWidth = 30;
+    const legendY = props.showMonths !== false ? labelY + 17 : labelY;
     const startX = Math.max(x0, layer.w - x0 - legendWidth - moreWidth - lessWidth - 8);
     parts.push(
-      `<text x="${formatNumber(startX)}" y="${formatNumber(labelY)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="9.5" fill="${escapeXml(theme.color("muted"))}">Less</text>`
+      `<text x="${formatNumber(startX)}" y="${formatNumber(legendY)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="9.5" fill="${escapeXml(theme.color("muted"))}">Less</text>`
     );
     legendLevels.forEach((level, index) => {
       parts.push(
-        `<rect x="${formatNumber(startX + lessWidth + index * (swatch + gapSwatch))}" y="${formatNumber(labelY - 9)}" width="${swatch}" height="${swatch}" rx="2.5" fill="${escapeXml(activeColor && level > 0 ? activeColor : ramp[level] ?? ramp[0])}"/>`
+        `<rect x="${formatNumber(startX + lessWidth + index * (swatch + gapSwatch))}" y="${formatNumber(legendY - 9)}" width="${swatch}" height="${swatch}" rx="2.5" fill="${escapeXml(activeColor && level > 0 ? activeColor : ramp[level] ?? ramp[0])}"/>`
       );
     });
     parts.push(
-      `<text x="${formatNumber(startX + lessWidth + legendWidth + 8)}" y="${formatNumber(labelY)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="9.5" fill="${escapeXml(theme.color("muted"))}">More</text>`
+      `<text x="${formatNumber(startX + lessWidth + legendWidth + 8)}" y="${formatNumber(legendY)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="9.5" fill="${escapeXml(theme.color("muted"))}">More</text>`
     );
   }
   return parts.join("");
@@ -21442,14 +21456,18 @@ function renderLanguageBar(layer, context) {
   const { theme, prefix } = context;
   const raw = (props.languages ?? []).filter((item) => item.pct > 0);
   const parts = [];
-  const palette = [
+  const fallback = [
     theme.color("accent"),
     theme.color("accentBright"),
-    theme.color("quiet"),
+    theme.color("text"),
     theme.color("muted"),
-    theme.color("rule"),
-    theme.color("text")
+    "#6FA3B8",
+    "#8FA88A"
   ];
+  const colorAt = (index) => {
+    const name = raw[index]?.name ?? "";
+    return LANGUAGE_COLORS[name] ?? fallback[index % fallback.length];
+  };
   const id = `${prefix}-${safeIdPart(layer.id)}-lang`;
   const barY = props.eyebrow ? 28 : 2;
   const barHeight = 10;
@@ -21465,7 +21483,7 @@ function renderLanguageBar(layer, context) {
   raw.forEach((item, index) => {
     const width = item.pct / total * layer.w;
     parts.push(
-      `<rect x="${formatNumber(cursor)}" y="${barY}" width="${formatNumber(Math.max(1, width))}" height="${barHeight}" fill="${escapeXml(palette[index % palette.length])}" clip-path="url(#${id}-clip)"/>`
+      `<rect x="${formatNumber(cursor)}" y="${barY}" width="${formatNumber(Math.max(1, width))}" height="${barHeight}" fill="${escapeXml(colorAt(index))}" clip-path="url(#${id}-clip)"/>`
     );
     cursor += width;
   });
@@ -21479,7 +21497,7 @@ function renderLanguageBar(layer, context) {
       const row = index % Math.ceil(raw.length / columns);
       const x = col * columnWidth;
       const y = startY + row * rowHeight;
-      parts.push(`<circle cx="${formatNumber(x + 4)}" cy="${formatNumber(y - 4)}" r="4" fill="${escapeXml(palette[index % palette.length])}"/>`);
+      parts.push(`<circle cx="${formatNumber(x + 4)}" cy="${formatNumber(y - 4)}" r="4" fill="${escapeXml(colorAt(index))}"/>`);
       parts.push(
         `<text x="${formatNumber(x + 14)}" y="${formatNumber(y)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="12" fill="${escapeXml(theme.color("text"))}">${escapeXml(item.name)}</text>`
       );
@@ -21832,10 +21850,24 @@ function renderQuote(layer, context) {
 }
 
 // packages/core/src/blocks/sparkline.ts
+function toSparkValue(item) {
+  if (typeof item === "number" && Number.isFinite(item)) return item;
+  if (item && typeof item === "object" && !Array.isArray(item)) {
+    const record2 = item;
+    if (typeof record2.total === "number" && Number.isFinite(record2.total)) return record2.total;
+    if (typeof record2.value === "number" && Number.isFinite(record2.value)) return record2.value;
+  }
+  return null;
+}
 function renderSparkline(layer, context) {
   const { props } = layer;
   const { theme, prefix } = context;
-  const values = Array.isArray(props.values) ? props.values.filter((value) => typeof value === "number" && Number.isFinite(value)) : [];
+  const rawValues = Array.isArray(props.values) ? props.values : [];
+  const values = [];
+  for (const item of rawValues) {
+    const value = toSparkValue(item);
+    if (value !== null) values.push(value);
+  }
   const stroke = context.useCurrentColor ? "currentColor" : resolveColor(theme, props.stroke, "accent");
   const fill = context.useCurrentColor ? "currentColor" : resolveColor(theme, props.fill, "accent");
   const strokeWidth = Math.min(12, Math.max(0.5, props.strokeWidth ?? 2));
