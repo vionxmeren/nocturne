@@ -338,9 +338,9 @@ export function createSectionTitleDocs(): CardDoc[] {
         h: 64,
         z: 1,
         props: { title: 'Selected', accent: 'work', index: '01', subtitle: 'Projects', align: 'start' },
-        motion: rise(0, 0.6, 10),
+        motion: rise(0, 0.55, 8),
       },
-    ], { theme: { preset: theme }, timeline: { duration: 2.4, loop: false } });
+    ], { theme: { preset: theme }, timeline: { duration: 2.2, loop: false } });
   return [make('dusk', 'title-dark'), make('paper', 'title-light')];
 }
 export function createEditorialDoc(): CardDoc {

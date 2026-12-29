@@ -559,7 +559,7 @@
         "radius": 14
       },
       "timeline": {
-        "duration": 2.4,
+        "duration": 2.2,
         "loop": false
       },
       "layers": [
@@ -589,7 +589,7 @@
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.6,
+                    "t": 0.55,
                     "v": 1
                   }
                 ]
@@ -599,11 +599,11 @@
                 "keys": [
                   {
                     "t": 0,
-                    "v": 10,
+                    "v": 8,
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.6,
+                    "t": 0.55,
                     "v": 0
                   }
                 ]
