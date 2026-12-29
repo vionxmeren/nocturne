@@ -22368,10 +22368,20 @@ function resolvePath(data, path2) {
 function applyBindings(layer, data) {
   if (!layer.bind || !data) return layer;
   const props = { ...layer.props };
+  let boundFirst = false;
   for (const [prop, path2] of Object.entries(layer.bind)) {
     const value = resolvePath(data, path2);
     if (typeof value === "string" || typeof value === "number" || typeof value === "boolean" || value !== null && typeof value === "object") {
       props[prop] = value;
+      if (prop === "first") boundFirst = true;
+    }
+  }
+  if (layer.type === "identity" && boundFirst) {
+    const last = typeof props.last === "string" ? props.last.trim() : "";
+    const first = typeof props.first === "string" ? props.first.trimEnd() : "";
+    const suffix = last ? ` ${last}` : "";
+    if (suffix && first.length > suffix.length && first.endsWith(suffix)) {
+      props.first = first.slice(0, -suffix.length).trimEnd();
     }
   }
   return { ...layer, props };
