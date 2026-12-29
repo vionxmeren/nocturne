@@ -252,6 +252,39 @@ describe('v1 blocks', () => {
     expect(svg).not.toContain('@keyframes');
   });
 
+  it('fits long badge labels inside the layer width', () => {
+    const doc: CardDoc = {
+      version: 1,
+      name: 'badge-overflow',
+      canvas: { width: 320, height: 120 },
+      layers: [
+        {
+          id: 'badge',
+          type: 'badge',
+          x: 20,
+          y: 20,
+          w: 112,
+          h: 28,
+          props: { label: 'Open source', dot: true },
+          bind: { label: 'github.user.company' },
+        },
+      ],
+    };
+    const svg = renderCard(doc, { dataOverride: FIXTURE_DATA });
+    assertInvariants(svg);
+    expect(svg).toContain('width="111"');
+    expect(svg).toMatch(/>ANALYTIC[^<]*…<\/text>/);
+    expect(svg).not.toContain('>ANALYTICAL ENGINE<');
+
+    const fits: CardDoc = {
+      ...doc,
+      layers: [{ id: 'badge', type: 'badge', x: 20, y: 20, w: 240, h: 28, props: { label: 'Analytical Engine', dot: true } }],
+    };
+    const fitsSvg = renderCard(fits, { dataOverride: FIXTURE_DATA });
+    expect(fitsSvg).toContain('>ANALYTICAL ENGINE<');
+    expect(fitsSvg).not.toContain('…');
+  });
+
   it('renders a fixed number of heatmap cells', () => {
     const doc: CardDoc = {
       version: 1,
