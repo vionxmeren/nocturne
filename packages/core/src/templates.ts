@@ -441,54 +441,54 @@ export function createEditorialDoc(): CardDoc {
   ], { timeline: { duration: 3.6, loop: false } });
 }
 export function createStatsPanelDoc(): CardDoc {
-  return card('stats-panel', 880, 360, [
+  return card('stats-panel', 880, 340, [
     {
       id: 'stats',
       type: 'stats-panel',
       x: 36,
       y: 28,
       w: 808,
-      h: 224,
+      h: 168,
       z: 1,
-      props: { eyebrow: 'Last 12 months', title: 'Contribution summary', streak: 0, total: 0, activeDays: 0, bestDay: 0 },
+      props: { eyebrow: 'Contributions', title: 'Contribution summary', streak: 0, total: 0, activeDays: 0, bestDay: 0 },
       bind: {
         streak: 'github.contributions.currentStreak',
         total: 'github.contributions.total',
         activeDays: 'github.contributions.activeDays',
         bestDay: 'github.contributions.bestDay.count',
-        monthly: 'github.contributions.monthly',
       },
-      motion: rise(0, 0.7, 14),
+      motion: rise(0, 0.6, 12),
     },
     {
       id: 'momentum',
       type: 'sparkline',
       x: 36,
-      y: 258,
-      w: 392,
-      h: 66,
+      y: 226,
+      w: 384,
+      h: 76,
       z: 1,
       props: {
-        eyebrow: 'Momentum',
+        eyebrow: 'Monthly momentum',
         meta: 'Last 12 months',
         values: [3, 5, 4, 8, 6, 9, 7, 11, 9, 12, 10, 14],
         showDot: true,
       },
-      motion: fade(0.2, 0.6),
+      bind: { values: 'github.contributions.monthly' },
+      motion: fade(0.2, 0.5),
     },
     {
       id: 'active-progress',
       type: 'progress',
       x: 456,
-      y: 270,
+      y: 244,
       w: 388,
       h: 44,
       z: 1,
-      props: { label: 'Active days', value: 0, max: 365, showValue: true },
+      props: { label: 'Active days goal', value: 0, max: 365, showValue: true },
       bind: { value: 'github.contributions.activeDays' },
-      motion: fade(0.3, 0.6),
+      motion: fade(0.3, 0.5),
     },
-  ], { timeline: { duration: 4.0, loop: false } });
+  ], { timeline: { duration: 3.2, loop: false } });
 }
 export function createAsciiPortraitDoc(): CardDoc {
   return card('ascii-portrait', 880, 440, [
