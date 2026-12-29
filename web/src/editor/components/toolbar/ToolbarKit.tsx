@@ -3,6 +3,9 @@ import { cn } from '@/lib/utils';
 import { Tooltip } from '@/components/ui/tooltip';
 import type { SaveStatus } from '../../store';
 
+/** Below the top bar edge, not just the button edge, so tooltips never touch the bar border. */
+export const TOPBAR_TOOLTIP_OFFSET = 14;
+
 /** Keyboard shortcut key lists shared by tooltips, menus and tests. */
 export const SHORTCUTS = {
   palette: ['Ctrl/⌘', 'K'],
@@ -151,7 +154,7 @@ export const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(f
 ) {
   const content = tooltip ?? (shortcut && shortcut.length > 0 ? <TooltipHint label={label} keys={shortcut} /> : label);
   return (
-    <Tooltip content={content} side="bottom">
+    <Tooltip content={content} side="bottom" sideOffset={TOPBAR_TOOLTIP_OFFSET}>
       <button
         ref={(node) => assignRef(ref, node)}
         type="button"
