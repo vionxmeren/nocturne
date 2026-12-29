@@ -142,7 +142,8 @@ describe('starter generator', () => {
     });
     const hero = project.cards.find((card) => card.name === 'hero')!;
     const identity = hero.layers.find((layer) => layer.type === 'identity')!;
-    expect(identity.type === 'identity' ? identity.props.first : '').toBe('Grace Hopper');
+    expect(identity.type === 'identity' ? identity.props.first : '').toBe('Grace');
+    expect(identity.type === 'identity' ? identity.props.last : '').toBe('Hopper');
     expect(identity.type === 'identity' ? identity.props.handle : '').toBe('grace');
     expect(identity.type === 'identity' ? identity.props.eyebrow : '').toBe('Arlington · Navy');
     expect(identity.bind?.first).toBe('github.user.name');
@@ -151,5 +152,25 @@ describe('starter generator', () => {
     const repoLayer = repos[0]!.layers.find((layer) => layer.type === 'repo-card')!;
     expect(repoLayer.type === 'repo-card' ? repoLayer.props.name : '').toBe('compiler');
     expect(repoLayer.bind?.name).toBe('github.repos.0.name');
+
+    const editorial = generateStarterProject(snapshot, {
+      theme: 'dusk',
+      density: 'comfortable',
+      cardSet: 'compact',
+      template: 'editorial',
+      seed: 2,
+    });
+    const editorialQuote = editorial.cards[0]!.layers.find((layer) => layer.type === 'quote')!;
+    expect(editorialQuote.type === 'quote' ? editorialQuote.props.text : '').toBe('Compiler builder.');
+    expect(editorialQuote.bind?.author).toBe('github.user.name');
+    expect(editorialQuote.bind?.source).toBe('github.user.login');
+
+    const single = generateStarterProject(
+      { ...snapshot, user: { ...snapshot.user, name: 'Ada' } },
+      { theme: 'dusk', density: 'comfortable', cardSet: 'compact', template: 'starter', seed: 2 },
+    );
+    const singleIdentity = single.cards[0]!.layers.find((layer) => layer.type === 'identity')!;
+    expect(singleIdentity.type === 'identity' ? singleIdentity.props.first : '').toBe('Ada');
+    expect(singleIdentity.type === 'identity' ? singleIdentity.props.last : 'unset').toBeUndefined();
   });
 });
