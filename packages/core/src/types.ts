@@ -5,11 +5,17 @@ export interface ThemeConfig {
   tokens?: Record<string, string>;
 }
 
+export type CanvasPattern = 'dot-grid' | 'grain' | 'staff' | 'grid' | 'diagonal' | 'crosshatch' | 'waves';
+
 export interface CanvasConfig {
   width: number;
   height: number;
   background?: string;
   radius?: number;
+  /** Optional background pattern drawn behind every layer inside the frame clip. */
+  pattern?: CanvasPattern;
+  /** Overrides the per-pattern default opacity when set. */
+  patternOpacity?: number;
 }
 
 export type Easing =
@@ -97,7 +103,7 @@ export interface IdentityProps {
 }
 
 export interface LinesProps {
-  variant?: 'staff' | 'dot-grid' | 'grain';
+  variant?: CanvasPattern;
   seed?: number | string;
   count?: number;
   opacity?: number;

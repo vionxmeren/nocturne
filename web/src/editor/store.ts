@@ -1,9 +1,11 @@
 import { create } from 'zustand';
 import {
   applyMotionPreset,
+  CANVAS_PATTERNS,
   createPrng,
   generateStarterProject,
   remixThemeVariant,
+  type CanvasPattern,
   type CardDoc,
   type Easing,
   type GitHubSnapshot,
@@ -22,6 +24,7 @@ import { applyOps, clone, createEntry, mergeEntries, pushHistory, type HistoryEn
 import {
   BINDING_SUGGESTIONS,
   LAYER_TYPES,
+  clampLayerToCanvas,
   createDefaultLayer,
   descendantIds,
   directChildren,
@@ -96,9 +99,11 @@ export type LayerLayoutPatch = Partial<Pick<Layer, 'x' | 'y' | 'w' | 'h' | 'z' |
 
 export interface CardSettingsPatch {
   name?: string;
-  canvas?: Partial<Omit<CardDoc['canvas'], 'background' | 'radius'>> & {
+  canvas?: Partial<Omit<CardDoc['canvas'], 'background' | 'radius' | 'pattern' | 'patternOpacity'>> & {
     background?: string | null;
     radius?: number | null;
+    pattern?: CanvasPattern | null;
+    patternOpacity?: number | null;
   };
   timeline?: Partial<NonNullable<CardDoc['timeline']>>;
   export?: Partial<NonNullable<CardDoc['export']>>;
@@ -193,6 +198,8 @@ export interface EditorState {
   setPreviewTheme: (theme: ThemeName) => void;
 
   addLayer: (type: Layer['type'], point?: { x: number; y: number }) => Layer;
+  /** Adds a badge layer at the bottom-left of the active card and selects it for editing. */
+  addBadge: () => Layer;
   updateLayer: (layerId: string, patch: LayerLayoutPatch, coalesceKey?: string) => void;
   updateLayerProps: (layerId: string, patch: Record<string, unknown>, coalesceKey?: string) => void;
   setLayerBind: (layerId: string, prop: string, path: string | null) => void;
@@ -1448,6 +1455,21 @@ export const useEditorStore = create<EditorState>()((set, get) => {
             } else if (typeof patch.canvas.radius === 'number' && Number.isFinite(patch.canvas.radius)) {
               draftCard.canvas.radius = clamp(patch.canvas.radius, 0, 200);
             }
+            if (patch.canvas.pattern === null) {
+              delete draftCard.canvas.pattern;
+              delete draftCard.canvas.patternOpacity;
+            } else if (typeof patch.canvas.pattern === 'string' && CANVAS_PATTERNS.includes(patch.canvas.pattern as CanvasPattern)) {
+              draftCard.canvas.pattern = patch.canvas.pattern as CanvasPattern;
+            }
+            if (patch.canvas.patternOpacity === null) {
+              delete draftCard.canvas.patternOpacity;
+            } else if (
+              typeof patch.canvas.patternOpacity === 'number' &&
+              Number.isFinite(patch.canvas.patternOpacity) &&
+              patch.canvas.pattern !== null
+            ) {
+              draftCard.canvas.patternOpacity = Math.round(clamp(patch.canvas.patternOpacity, 0.05, 1) * 100) / 100;
+            }
           }
           if (patch.timeline) {
             const timeline = draftCard.timeline ?? { duration: 3, loop: false };
@@ -1484,6 +1506,48 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       const layer = createDefaultLayer(type, card, point);
       commit(
         'Add layer',
+        ({ card: draftCard }) => {
+          draftCard.layers.push(cloneValue(layer));
+        },
+        { extra: { selectedLayerIds: [layer.id], editingLayerId: null } },
+      );
+      return layer;
+    },
+
+    addBadge() {
+      const state = get();
+      const card = activeCardOf(state);
+      const layer = createDefaultLayer('badge', card) as Extract<Layer, { type: 'badge' }>;
+      layer.props = { label: 'Badge', dot: true };
+      const margin = Math.max(12, Math.round(Math.min(36, card.canvas.width * 0.05, card.canvas.height * 0.06)));
+      const step = 36;
+      const existing = card.layers.filter((item) => item.type === 'badge');
+      let x = margin;
+      let y = Math.max(margin, card.canvas.height - margin - layer.h);
+      const overlaps = (cx: number, cy: number) =>
+        existing.some(
+          (item) =>
+            cx < item.x + item.w + 8 &&
+            cx + layer.w + 8 > item.x &&
+            cy < item.y + item.h + 8 &&
+            cy + layer.h + 8 > item.y,
+        );
+      let attempts = 0;
+      while (overlaps(x, y) && attempts < 60) {
+        y -= step;
+        if (y < margin) {
+          y = Math.max(margin, card.canvas.height - margin - layer.h);
+          x += layer.w + 8;
+        }
+        attempts += 1;
+      }
+      const placed = clampLayerToCanvas(card.canvas, x, y, layer.w, layer.h);
+      layer.x = placed.x;
+      layer.y = placed.y;
+      const maxZ = card.layers.reduce((max, item) => Math.max(max, item.z ?? 0), 0);
+      layer.z = Math.max(0, maxZ + 1);
+      commit(
+        'Add badge',
         ({ card: draftCard }) => {
           draftCard.layers.push(cloneValue(layer));
         },

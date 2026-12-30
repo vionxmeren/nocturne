@@ -251,6 +251,62 @@ describe('editor store: cards, projects and persistence', () => {
     expect(card().timeline).toEqual({ duration: 0.1, loop: true });
   });
 
+  it('updates canvas pattern and opacity with clamping, clearing and undo', () => {
+    expect(card().canvas.pattern).toBeUndefined();
+    state().updateCardSettings({ canvas: { pattern: 'grid', patternOpacity: 0.4 } });
+    expect(card().canvas.pattern).toBe('grid');
+    expect(card().canvas.patternOpacity).toBe(0.4);
+    state().updateCardSettings({ canvas: { patternOpacity: 4 } });
+    expect(card().canvas.patternOpacity).toBe(1);
+    state().updateCardSettings({ canvas: { patternOpacity: 0.01 } });
+    expect(card().canvas.patternOpacity).toBe(0.05);
+    state().undo();
+    expect(card().canvas.patternOpacity).toBe(1);
+    state().updateCardSettings({ canvas: { pattern: 'waves' } });
+    expect(card().canvas.pattern).toBe('waves');
+    expect(card().canvas.patternOpacity).toBe(1);
+    state().updateCardSettings({ canvas: { pattern: null } });
+    expect('pattern' in card().canvas).toBe(false);
+    expect('patternOpacity' in card().canvas).toBe(false);
+    state().undo();
+    expect(card().canvas.pattern).toBe('waves');
+    expect(card().canvas.patternOpacity).toBe(1);
+    state().updateCardSettings({ canvas: { pattern: 'bogus' as never } });
+    expect(card().canvas.pattern).toBe('waves');
+    state().updateCardSettings({ canvas: { pattern: 'grain', patternOpacity: 0.3 } });
+    expect(validateCardDoc(card()).success).toBe(true);
+    const json = state().exportProjectJson()!;
+    expect(state().importProjectFromJson(json)).toBe(true);
+    expect(card().canvas.pattern).toBe('grain');
+    expect(card().canvas.patternOpacity).toBe(0.3);
+  });
+
+  it('adds badges at the bottom-left, selects them, avoids overlap and undoes', () => {
+    const first = state().addBadge();
+    expect(first.type).toBe('badge');
+    if (first.type !== 'badge') throw new Error('expected badge');
+    expect(first.props).toEqual({ label: 'Badge', dot: true });
+    expect(card().layers).toHaveLength(1);
+    expect(state().selectedLayerIds).toEqual([first.id]);
+    expect(first.x).toBeGreaterThanOrEqual(12);
+    expect(first.y).toBeGreaterThan(0);
+    expect(first.x + first.w).toBeLessThanOrEqual(card().canvas.width);
+    expect(first.y + first.h).toBeLessThanOrEqual(card().canvas.height);
+    expect(first.z).toBeGreaterThan(0);
+    const second = state().addBadge();
+    expect(second.id).not.toBe(first.id);
+    expect(second.id).toBe('badge-2');
+    expect(second.y).toBeLessThan(first.y);
+    expect(state().selectedLayerIds).toEqual([second.id]);
+    expect(validateCardDoc(card()).success).toBe(true);
+    state().undo();
+    expect(card().layers).toHaveLength(1);
+    expect(state().selectedLayerIds).toEqual([]);
+    state().undo();
+    expect(card().layers).toHaveLength(0);
+    expect(state().selectedLayerIds).toEqual([]);
+  });
+
   it('opens templates as projects and appends cards with unique names', () => {
     expect(state().openTemplateAsNewProject('starter-profile')).toBe(true);
     expect(project().cards).toHaveLength(11);

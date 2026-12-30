@@ -231,6 +231,14 @@
     "updated": "Updated",
     "highlightColor": "Highlight color",
     "background": "Background",
+    "pattern": "Background pattern",
+    "patternNone": "None",
+    "patternIntensity": "Pattern intensity",
+    "badges": "Badges",
+    "noBadges": "No badges yet.",
+    "addBadge": "Add badge",
+    "selectBadge": "Edit badge {label}",
+    "removeBadge": "Remove badge {label}",
     "invalidName": "Use letters, digits, dash or underscore. Names must be unique on the card.",
     "fontMode": "Font mode",
     "kind": "Kind",
@@ -315,7 +323,11 @@
       "linesVariant": {
         "staff": "Staff",
         "dot-grid": "Dot grid",
-        "grain": "Grain"
+        "grain": "Grain",
+        "grid": "Grid",
+        "diagonal": "Diagonal",
+        "crosshatch": "Crosshatch",
+        "waves": "Waves"
       },
       "panelVariant": {
         "outline": "Outline",

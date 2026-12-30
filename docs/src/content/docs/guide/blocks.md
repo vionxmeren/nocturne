@@ -28,7 +28,7 @@ Every card is a stack of layers. Each layer has one block type, a rectangle on t
 | `sparkline` | Numeric series as a line with a soft area fill and end dot | `values` |
 | `progress` | Label, value, maximum and suffix with a rounded fill bar | `value`, `max`, `label` |
 | `divider` | Rule with optional centered label | Text fields |
-| `lines` | Seeded texture lines for editorial depth | None |
+| `lines` | Seeded texture lines and patterns for editorial depth (staff, dot grid, grain, grid, diagonal, crosshatch, waves) | None |
 
 ## Extra blocks
 
@@ -39,6 +39,7 @@ Every card is a stack of layers. Each layer has one block type, a rectangle on t
 - `sparkline`: numeric series drawn as a line and soft area fill with an end dot. Edit Values as comma or space separated numbers in the inspector; the draft commits on blur or Enter. Bind `values` to a numeric array, or to an array of objects with a numeric `total` or `value` such as `github.contributions.monthly`, for live data.
 - `progress`: label, value, maximum and suffix with a rounded track and animated fill. Values clamp between 0 and the maximum; bind `value` to `github.contributions.activeDays` for live data.
 - `heatmap`: month labels and the Less/More legend never share a row. When both are shown, the legend moves to its own row under the month labels.
+- `lines` and canvas patterns: lines layers and card canvases share seven deterministic patterns: `staff`, `dot-grid`, `grain`, `grid`, `diagonal`, `crosshatch` and `waves`. A lines layer draws the chosen pattern inside its own bounds. A card canvas can set `canvas.pattern` and an optional `canvas.patternOpacity` from 0.05 to 1 to draw a subtle pattern behind every layer inside the frame clip, with per-pattern defaults for opacity. Pattern colors resolve from theme tokens (`rule` for staff and `dot` for the other patterns), so they follow Dusk, Paper and custom themes.
 
 ## Layers and geometry
 

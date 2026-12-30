@@ -67,6 +67,16 @@ describe('share links', () => {
     expect(longLink.tooLong).toBe(true);
   });
 
+  it('preserves canvas patterns through share links', () => {
+    const project = createBlankProject('Pattern share');
+    project.cards[0]!.canvas.pattern = 'waves';
+    project.cards[0]!.canvas.patternOpacity = 0.33;
+    const link = buildShareLink(project, 'https://example.com/editor/');
+    const decoded = decodeSharedProject(link.token);
+    expect(decoded?.cards[0]!.canvas.pattern).toBe('waves');
+    expect(decoded?.cards[0]!.canvas.patternOpacity).toBe(0.33);
+  });
+
   it('extracts tokens and rejects damaged payloads', () => {
     expect(extractShareToken('#doc=abc123')).toBe('abc123');
     expect(extractShareToken('doc=abc123')).toBe('abc123');

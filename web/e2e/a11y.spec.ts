@@ -198,6 +198,25 @@ test.describe('accessibility audits', () => {
     await audit(page, `${mode} inspector card mode`, { include });
 
     let inspector = page.getByTestId('inspector');
+    await inspector.getByRole('group', { name: 'Background pattern' }).getByRole('button', { name: 'Grid', exact: true }).click();
+    await page.waitForTimeout(250);
+    await audit(page, `${mode} inspector card pattern`, { include });
+    await inspector.getByTestId('inspector-section-badges').getByRole('button', { name: 'Add badge', exact: true }).click();
+    await page.waitForTimeout(300);
+    await audit(page, `${mode} inspector badge layer`, { include });
+    await page.keyboard.press('Escape');
+    if (mode === 'tablet') await expect(page.getByTestId('tablet-drawer-right')).toBeHidden();
+    if (mode === 'phone') await expect(page.getByTestId('bottom-sheet')).toBeHidden();
+    if (mode !== 'desktop') {
+      await openInspector();
+      inspector = page.getByTestId('inspector');
+    }
+    await page.waitForTimeout(250);
+    await audit(page, `${mode} inspector badge list`, { include });
+    await inspector.getByTestId('inspector-section-badges').getByRole('button', { name: 'Remove badge Badge', exact: true }).click();
+    await expect(inspector.getByTestId('inspector-section-badges').getByText('No badges yet.')).toBeVisible();
+    await inspector.getByRole('group', { name: 'Background pattern' }).getByRole('button', { name: 'None', exact: true }).click();
+    await page.waitForTimeout(200);
     await inspector.getByRole('button', { name: /^Data snapshot/ }).click();
     await page.waitForTimeout(250);
     await audit(page, `${mode} inspector data snapshot`, { include });

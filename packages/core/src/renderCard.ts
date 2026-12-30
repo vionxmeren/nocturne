@@ -1,4 +1,4 @@
-import { renderGroup, renderLayerContent } from './blocks/index.js';
+import { CANVAS_PATTERN_DEFAULT_OPACITY, renderCanvasPattern, renderGroup, renderLayerContent } from './blocks/index.js';
 import { embeddedFontStyles } from './fonts.js';
 import { shortHash, stableStringify } from './prng.js';
 import { parseCardDoc } from './schema.js';
@@ -168,6 +168,32 @@ function renderTheme(doc: CardDoc, themeConfig: ThemeConfig | ThemeName | undefi
 
   const layerMarkup = orderedRoots.map(({ layer }) => renderLayer(layer, 0, 0));
 
+  let patternMarkup = '';
+  if (doc.canvas.pattern) {
+    const pattern = doc.canvas.pattern;
+    const patternOpacity = doc.canvas.patternOpacity ?? CANVAS_PATTERN_DEFAULT_OPACITY[pattern];
+    const patternSeed = shortHash(
+      stableStringify({ name: doc.name, pattern, width: doc.canvas.width, height: doc.canvas.height }),
+      8,
+    );
+    const patternContext = {
+      prefix,
+      theme,
+      static: staticMode,
+      loop,
+      duration,
+      useCurrentColor: false,
+      assets: doc.assets,
+      addDef(markup: string) {
+        defs.push(markup);
+      },
+      addCss(markup: string) {
+        css.push(markup);
+      },
+    };
+    patternMarkup = renderCanvasPattern(pattern, doc.canvas.width, doc.canvas.height, patternSeed, patternOpacity, patternContext);
+  }
+
   const fontMode = options.fonts ?? 'embedded';
   const fontStyle = fontMode === 'embedded' ? embeddedFontStyles(layerMarkup.join('')) : '';
   const styleParts = [fontStyle, ...css].filter((part) => part !== '');
@@ -182,7 +208,7 @@ function renderTheme(doc: CardDoc, themeConfig: ThemeConfig | ThemeName | undefi
     `<defs>${defs.join('')}</defs>`,
     styleBlock,
     `<rect x="0" y="0" width="${doc.canvas.width}" height="${doc.canvas.height}" rx="${formatNumber(radius)}" fill="${escapeXml(background)}"/>`,
-    `<g clip-path="url(#${frameClipId})">${layerMarkup.join('')}</g>`,
+    `<g clip-path="url(#${frameClipId})">${patternMarkup}${layerMarkup.join('')}</g>`,
     `</svg>`,
   ]
     .filter((part) => part !== '')

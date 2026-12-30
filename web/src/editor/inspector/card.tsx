@@ -1,7 +1,15 @@
+import { Bin as Trash, Plus } from '@keyline-icons/react';
 import { useEffect, useId, useState } from 'react';
+import {
+  CANVAS_PATTERNS,
+  CANVAS_PATTERN_DEFAULT_OPACITY,
+  type BadgeLayer,
+  type CanvasPattern,
+} from '@nocturne/core';
 import { useI18n } from '@/i18n/provider';
 import { playSound } from '@/lib/sound';
 import { cn } from '@/lib/utils';
+import { IconButton } from '@/components/ui/icon-button';
 import { activeCardOf, activeProjectOf, useEditorStore } from '../store';
 import {
   CANVAS_COLOR_TOKENS,
@@ -9,10 +17,142 @@ import {
   ColorControl,
   FieldFrame,
   NumberControl,
+  OpacityControl,
+  SECONDARY_BUTTON,
   SegmentedControl,
   SwitchRow,
 } from './controls';
 import { InspectorSection } from './sections';
+
+type PatternChoice = 'none' | CanvasPattern;
+const PATTERN_CHOICES: PatternChoice[] = ['none', ...CANVAS_PATTERNS];
+
+function PatternSwatch({ pattern }: { pattern: PatternChoice }) {
+  const lineProps = {
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.1,
+    strokeLinecap: 'round' as const,
+  };
+  const diagonal: string[] = [];
+  const cross: string[] = [];
+  for (let c = 8; c <= 64; c += 9) diagonal.push(`M${c} 0 L${c - 24} 24`);
+  for (let c = 8; c <= 64; c += 9) cross.push(`M${c} 0 L${c - 24} 24`);
+  for (let c = -28; c <= 44; c += 9) cross.push(`M0 ${-c} L24 ${24 - c}`);
+  let shape = null;
+  if (pattern === 'none') {
+    shape = <line x1="9" y1="19" x2="35" y2="5" {...lineProps} strokeDasharray="2 3" opacity="0.65" />;
+  } else if (pattern === 'dot-grid') {
+    shape = (
+      <g fill="currentColor" opacity="0.85">
+        {[6, 17, 28, 39].flatMap((cx) =>
+          [6, 17].map((cy) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="1.35" />),
+        )}
+      </g>
+    );
+  } else if (pattern === 'grain') {
+    shape = (
+      <g fill="currentColor" opacity="0.85">
+        {[
+          [6, 6, 1.4, 0.8],
+          [15, 4, 0.8, 0.5],
+          [24, 9, 1.7, 0.7],
+          [33, 5, 1, 0.9],
+          [39, 11, 1.3, 0.5],
+          [9, 16, 1.6, 0.6],
+          [19, 19, 1, 0.85],
+          [28, 15, 0.8, 0.7],
+          [36, 20, 1.5, 0.6],
+          [13, 11, 0.7, 0.4],
+        ].map(([cx, cy, r, opacity], index) => (
+          <circle key={index} cx={cx} cy={cy} r={r} opacity={opacity} />
+        ))}
+      </g>
+    );
+  } else if (pattern === 'staff') {
+    shape = (
+      <g {...lineProps} opacity="0.85">
+        {[6, 12, 18].map((y) => (
+          <line key={y} x1="2" y1={y} x2="42" y2={y} />
+        ))}
+      </g>
+    );
+  } else if (pattern === 'grid') {
+    shape = (
+      <g {...lineProps} opacity="0.8">
+        {[11, 22, 33].map((x) => (
+          <line key={`v${x}`} x1={x} y1="1" x2={x} y2="23" />
+        ))}
+        {[8, 16].map((y) => (
+          <line key={`h${y}`} x1="1" y1={y} x2="43" y2={y} />
+        ))}
+      </g>
+    );
+  } else if (pattern === 'diagonal') {
+    shape = <path d={diagonal.join(' ')} {...lineProps} opacity="0.8" />;
+  } else if (pattern === 'crosshatch') {
+    shape = <path d={cross.join(' ')} {...lineProps} opacity="0.75" />;
+  } else {
+    shape = (
+      <g {...lineProps} opacity="0.85">
+        {[6, 13, 20].map((y) => (
+          <path key={y} d={`M0 ${y} q5.5 -3.6 11 0 t11 0 t11 0 t11 0`} />
+        ))}
+      </g>
+    );
+  }
+  return (
+    <svg viewBox="0 0 44 24" className="h-6 w-full" aria-hidden="true" focusable="false">
+      {shape}
+    </svg>
+  );
+}
+
+function BackgroundPatternPicker({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: CanvasPattern | undefined;
+  onChange: (next: CanvasPattern | null) => void;
+}) {
+  const { t } = useI18n();
+  const labelId = useId();
+  const selected: PatternChoice = value ?? 'none';
+  return (
+    <FieldFrame labelId={labelId} label={label}>
+      <div role="group" aria-labelledby={labelId} className="grid grid-cols-4 gap-1.5">
+        {PATTERN_CHOICES.map((choice) => {
+          const active = choice === selected;
+          const text = t(choice === 'none' ? 'inspector.patternNone' : `inspector.options.linesVariant.${choice}`);
+          return (
+            <button
+              key={choice}
+              type="button"
+              aria-pressed={active}
+              aria-label={text}
+              title={text}
+              data-pattern={choice}
+              onClick={() => onChange(choice === 'none' ? null : choice)}
+              className={cn(
+                'flex min-w-0 cursor-pointer flex-col items-center gap-1 rounded-lg border p-1 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11',
+                active
+                  ? 'border-primary/50 bg-primary/20 text-foreground ring-1 ring-inset ring-primary/30'
+                  : 'border-border bg-card/40 text-muted-foreground hover:border-primary/40 hover:bg-muted/60 hover:text-foreground',
+              )}
+            >
+              <span className="flex h-7 w-full items-center justify-center rounded-md bg-card/60 px-1">
+                <PatternSwatch pattern={choice} />
+              </span>
+              <span className="w-full truncate text-center text-[10px] leading-3">{text}</span>
+            </button>
+          );
+        })}
+      </div>
+    </FieldFrame>
+  );
+}
 
 const FONT_MODE_OPTIONS = [
   { value: 'embedded', labelKey: 'inspector.options.fontMode.embedded' },
@@ -86,10 +226,18 @@ export function CardSettingsPanel() {
   const project = useEditorStore(activeProjectOf);
   const card = useEditorStore(activeCardOf);
   const updateCardSettings = useEditorStore((state) => state.updateCardSettings);
+  const selectLayer = useEditorStore((state) => state.selectLayer);
+  const deleteLayers = useEditorStore((state) => state.deleteLayers);
+  const addBadge = useEditorStore((state) => state.addBadge);
   const duration = card.timeline?.duration ?? 3;
   const loop = card.timeline?.loop ?? false;
   const fontMode = card.export?.fonts ?? 'embedded';
   const snapshot = project.github.snapshot;
+  const pattern = card.canvas.pattern;
+  const patternOpacity = pattern
+    ? card.canvas.patternOpacity ?? CANVAS_PATTERN_DEFAULT_OPACITY[pattern]
+    : 0;
+  const badges = card.layers.filter((layer): layer is BadgeLayer => layer.type === 'badge');
 
   return (
     <>
@@ -149,6 +297,97 @@ export function CardSettingsPanel() {
           }
           resetLabel={t('inspector.resetField', { field: t('inspector.background') })}
         />
+        <BackgroundPatternPicker
+          label={t('inspector.pattern')}
+          value={pattern}
+          onChange={(next) => {
+            if (next === null) updateCardSettings({ canvas: { pattern: null, patternOpacity: null } });
+            else updateCardSettings({ canvas: { pattern: next } });
+            playSound(next === null ? 'toggleOff' : 'select');
+          }}
+        />
+        {pattern ? (
+          <OpacityControl
+            label={t('inspector.patternIntensity')}
+            value={patternOpacity}
+            min={0.05}
+            max={1}
+            onReset={
+              card.canvas.patternOpacity !== undefined
+                ? () => updateCardSettings({ canvas: { patternOpacity: null } }, `canvas-po:${card.name}`)
+                : undefined
+            }
+            resetLabel={t('inspector.resetField', { field: t('inspector.patternIntensity') })}
+            onChange={(next) => updateCardSettings({ canvas: { patternOpacity: next } }, `canvas-po:${card.name}`)}
+          />
+        ) : null}
+      </InspectorSection>
+
+      <InspectorSection
+        scope="card"
+        id="badges"
+        title={t('inspector.badges')}
+        defaultOpen
+        badge={badges.length > 0 ? badges.length : undefined}
+        testId="inspector-section"
+      >
+        {badges.length === 0 ? (
+          <p className="text-[11px] leading-relaxed text-muted-foreground">{t('inspector.noBadges')}</p>
+        ) : (
+          <ul className="flex min-w-0 flex-col gap-1" aria-label={t('inspector.badges')}>
+            {badges.map((badge) => {
+              const label = badge.props.label?.trim() || t('blocks.badge');
+              const hasDot = badge.props.dot === true;
+              return (
+                <li
+                  key={badge.id}
+                  className="flex min-w-0 items-center gap-1 rounded-lg border border-border bg-card/40 p-0.5"
+                  data-testid={`card-badge-row-${badge.id}`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      selectLayer(badge.id);
+                      playSound('select');
+                    }}
+                    aria-label={t('inspector.selectBadge', { label })}
+                    title={t('inspector.selectBadge', { label })}
+                    className="flex min-h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-2 text-left outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
+                  >
+                    <span
+                      className={cn('size-2 shrink-0 rounded-full', hasDot ? 'bg-primary' : 'border border-border')}
+                      aria-hidden="true"
+                    />
+                    <span className="n-mono min-w-0 flex-1 truncate text-[11px] uppercase leading-4 tracking-wide text-foreground">
+                      {label}
+                    </span>
+                  </button>
+                  <IconButton
+                    label={t('inspector.removeBadge', { label })}
+                    size="sm"
+                    tone="danger"
+                    onClick={() => {
+                      if (deleteLayers([badge.id]) > 0) playSound('drop');
+                    }}
+                  >
+                    <Trash className="size-3.5" aria-hidden="true" />
+                  </IconButton>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            addBadge();
+            playSound('drop');
+          }}
+          className={cn(SECONDARY_BUTTON, 'w-full')}
+        >
+          <Plus className="size-3.5" aria-hidden="true" />
+          <span>{t('inspector.addBadge')}</span>
+        </button>
       </InspectorSection>
 
       <InspectorSection scope="card" id="playback" title={t('inspector.playback')} defaultOpen testId="inspector-section">
