@@ -19761,11 +19761,14 @@ var themeConfigSchema = external_exports.union([
     tokens: external_exports.record(external_exports.string().regex(/^[a-zA-Z][a-zA-Z0-9-]*$/), colorRefSchema).optional()
   })
 ]);
+var canvasPatternSchema = external_exports.enum(["dot-grid", "grain", "staff", "grid", "diagonal", "crosshatch", "waves"]);
 var canvasSchema = external_exports.strictObject({
   width: external_exports.number().min(64).max(4096),
   height: external_exports.number().min(64).max(4096),
   background: external_exports.string().regex(/^(?:bg|card|[a-zA-Z][a-zA-Z0-9-]*|#[0-9a-fA-F]{3,8}|(?:rgb|rgba|hsl|hsla)\([^);]*\))$/).optional(),
-  radius: external_exports.number().min(0).max(200).optional()
+  radius: external_exports.number().min(0).max(200).optional(),
+  pattern: canvasPatternSchema.optional(),
+  patternOpacity: external_exports.number().min(0.05).max(1).optional()
 });
 var keyframeSchema = external_exports.strictObject({
   t: external_exports.number().min(0).max(120),
@@ -19857,7 +19860,7 @@ var identityPropsSchema = external_exports.strictObject({
   website: external_exports.string().max(160).optional()
 });
 var linesPropsSchema = external_exports.strictObject({
-  variant: external_exports.enum(["staff", "dot-grid", "grain"]).optional(),
+  variant: canvasPatternSchema.optional(),
   seed: external_exports.union([external_exports.number().int(), external_exports.string().max(120)]).optional(),
   count: external_exports.number().int().min(1).max(400).optional(),
   opacity: external_exports.number().min(0).max(1).optional(),
@@ -21510,6 +21513,15 @@ function renderLanguageBar(layer, context) {
 }
 
 // packages/core/src/blocks/lines.ts
+var CANVAS_PATTERN_DEFAULT_OPACITY = {
+  "dot-grid": 0.22,
+  grain: 0.28,
+  staff: 0.18,
+  grid: 0.16,
+  diagonal: 0.16,
+  crosshatch: 0.14,
+  waves: 0.18
+};
 function renderLines(layer, context) {
   const variant = layer.props.variant ?? "staff";
   const color = resolveColor(context.theme, layer.props.color, variant === "staff" ? "rule" : "dot");
@@ -21552,7 +21564,7 @@ function renderLines(layer, context) {
       dots.push(`<circle cx="${formatNumber(cx)}" cy="${formatNumber(cy)}" r="${formatNumber(radius)}" fill="${escapeAttr(color)}"/>`);
     }
     shapes = dots.join("");
-  } else {
+  } else if (variant === "grain") {
     const count = Math.min(layer.props.count ?? 140, 400);
     const dots = [];
     for (let index = 0; index < count; index += 1) {
@@ -21563,9 +21575,123 @@ function renderLines(layer, context) {
       dots.push(`<circle cx="${formatNumber(x)}" cy="${formatNumber(y)}" r="${formatNumber(radius)}" fill="${escapeAttr(color)}" opacity="${formatNumber(alpha)}"/>`);
     }
     shapes = dots.join("");
+  } else if (variant === "grid") {
+    const spacing = 24;
+    const offsetX = prng() * spacing;
+    const offsetY = prng() * spacing;
+    const lines = [];
+    for (let x = offsetX; x <= layer.w; x += spacing) {
+      lines.push(`<line x1="${formatNumber(x)}" y1="0" x2="${formatNumber(x)}" y2="${formatNumber(layer.h)}" stroke="${escapeAttr(color)}" stroke-width="1"/>`);
+    }
+    for (let y = offsetY; y <= layer.h; y += spacing) {
+      lines.push(`<line x1="0" y1="${formatNumber(y)}" x2="${formatNumber(layer.w)}" y2="${formatNumber(y)}" stroke="${escapeAttr(color)}" stroke-width="1"/>`);
+    }
+    shapes = lines.join("");
+  } else if (variant === "diagonal") {
+    const spacing = 18;
+    const phase = prng() * spacing;
+    const lines = [];
+    for (let c = -layer.h + phase; c <= layer.w; c += spacing) {
+      lines.push(
+        `<line x1="${formatNumber(c)}" y1="0" x2="${formatNumber(c + layer.h)}" y2="${formatNumber(layer.h)}" stroke="${escapeAttr(color)}" stroke-width="1"/>`
+      );
+    }
+    shapes = lines.join("");
+  } else if (variant === "crosshatch") {
+    const spacing = 20;
+    const phase = prng() * spacing;
+    const lines = [];
+    for (let c = -layer.h + phase; c <= layer.w; c += spacing) {
+      lines.push(
+        `<line x1="${formatNumber(c)}" y1="0" x2="${formatNumber(c + layer.h)}" y2="${formatNumber(layer.h)}" stroke="${escapeAttr(color)}" stroke-width="1"/>`
+      );
+    }
+    for (let c = phase; c <= layer.w + layer.h; c += spacing) {
+      lines.push(
+        `<line x1="${formatNumber(c)}" y1="0" x2="${formatNumber(c - layer.h)}" y2="${formatNumber(layer.h)}" stroke="${escapeAttr(color)}" stroke-width="1"/>`
+      );
+    }
+    shapes = lines.join("");
+  } else if (variant === "waves") {
+    const spacing = 22;
+    const amplitude = 3.2 + prng() * 1.8;
+    const wavelength = 40 + prng() * 16;
+    const phase = prng() * wavelength;
+    const half = wavelength / 2;
+    const waves = [];
+    for (let baseY = spacing / 2; baseY <= layer.h + amplitude; baseY += spacing) {
+      let d = `M${formatNumber(-phase - wavelength)} ${formatNumber(baseY)}`;
+      let x = -phase - wavelength;
+      let sign = 1;
+      while (x < layer.w) {
+        d += ` q${formatNumber(half / 2)} ${formatNumber(sign * amplitude)} ${formatNumber(half)} 0`;
+        x += half;
+        sign *= -1;
+      }
+      waves.push(`<path d="${d}" fill="none" stroke="${escapeAttr(color)}" stroke-width="1"/>`);
+    }
+    shapes = waves.join("");
   }
   const attrText = attrs.length > 0 ? ` ${attrs.join(" ")}` : "";
   return `<g clip-path="url(#${id}-clip)" opacity="${formatNumber(opacity)}"${attrText}>${shapes}</g>`;
+}
+function renderCanvasPattern(pattern, width, height, seed, opacity, context) {
+  const id = `${context.prefix}-__canvas-pattern`;
+  const color = context.theme.color(pattern === "staff" ? "rule" : "dot");
+  const stroke = escapeAttr(color);
+  const prng = createPrng(`canvas-pattern:${pattern}:${seed}`);
+  let tile = "";
+  if (pattern === "staff") {
+    const spacing = 56;
+    const offset = prng() * spacing;
+    tile = `<pattern id="${id}" width="8" height="${spacing}" patternUnits="userSpaceOnUse" patternTransform="translate(0 ${formatNumber(offset)})"><line x1="0" y1="0" x2="8" y2="0" stroke="${stroke}" stroke-width="1"/></pattern>`;
+  } else if (pattern === "dot-grid") {
+    const cell = 16;
+    const size = cell * 2;
+    const centers = [
+      [cell / 2, cell / 2],
+      [cell * 1.5, cell / 2],
+      [cell / 2, cell * 1.5],
+      [cell * 1.5, cell * 1.5]
+    ];
+    const dots = centers.map(([cx, cy]) => {
+      const jitterX = (prng() - 0.5) * 2;
+      const jitterY = (prng() - 0.5) * 2;
+      const radius = 1.1 + prng() * 0.8;
+      return `<circle cx="${formatNumber(cx + jitterX)}" cy="${formatNumber(cy + jitterY)}" r="${formatNumber(radius)}" fill="${stroke}"/>`;
+    }).join("");
+    tile = `<pattern id="${id}" width="${size}" height="${size}" patternUnits="userSpaceOnUse">${dots}</pattern>`;
+  } else if (pattern === "grain") {
+    const size = 64;
+    const dots = [];
+    for (let index = 0; index < 22; index += 1) {
+      const radius = 0.5 + prng() * 1.3;
+      const x = radius + prng() * (size - radius * 2);
+      const y = radius + prng() * (size - radius * 2);
+      const alpha = 0.25 + prng() * 0.65;
+      dots.push(`<circle cx="${formatNumber(x)}" cy="${formatNumber(y)}" r="${formatNumber(radius)}" fill="${stroke}" opacity="${formatNumber(alpha)}"/>`);
+    }
+    tile = `<pattern id="${id}" width="${size}" height="${size}" patternUnits="userSpaceOnUse">${dots.join("")}</pattern>`;
+  } else if (pattern === "grid") {
+    const size = 28;
+    const phase = prng() * size;
+    tile = `<pattern id="${id}" width="${size}" height="${size}" patternUnits="userSpaceOnUse" patternTransform="translate(${formatNumber(phase)} ${formatNumber(phase)})"><path d="M ${size} 0 L 0 0 L 0 ${size}" fill="none" stroke="${stroke}" stroke-width="1"/></pattern>`;
+  } else if (pattern === "diagonal") {
+    const phase = prng() * 16;
+    tile = `<pattern id="${id}" width="12" height="16" patternUnits="userSpaceOnUse" patternTransform="translate(${formatNumber(phase)} ${formatNumber(phase)}) rotate(45)"><line x1="0" y1="0" x2="12" y2="0" stroke="${stroke}" stroke-width="1"/></pattern>`;
+  } else if (pattern === "crosshatch") {
+    const phase = prng() * 14;
+    tile = `<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="translate(${formatNumber(phase)} ${formatNumber(phase)}) rotate(45)"><path d="M 0 0 H 14 M 0 0 V 14" fill="none" stroke="${stroke}" stroke-width="1"/></pattern>`;
+  } else {
+    const tileHeight = 22;
+    const amplitude = 3 + prng() * 1.8;
+    const wavelength = 44 + prng() * 16;
+    const phase = prng() * wavelength;
+    const mid = tileHeight / 2;
+    tile = `<pattern id="${id}" width="${formatNumber(wavelength)}" height="${tileHeight}" patternUnits="userSpaceOnUse" x="${formatNumber(phase)}"><path d="M 0 ${mid} C ${formatNumber(wavelength * 0.25)} ${formatNumber(mid - amplitude * 1.33)} ${formatNumber(wavelength * 0.75)} ${formatNumber(mid + amplitude * 1.33)} ${formatNumber(wavelength)} ${mid}" fill="none" stroke="${stroke}" stroke-width="1"/></pattern>`;
+  }
+  context.addDef(tile);
+  return `<rect x="0" y="0" width="${formatNumber(width)}" height="${formatNumber(height)}" fill="url(#${id})" opacity="${formatNumber(opacity)}"/>`;
 }
 function escapeAttr(value) {
   return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -22464,6 +22590,31 @@ function renderTheme(doc, themeConfig, options) {
     return `<g data-layer="${escapeXml(layer.id)}" transform="translate(${formatNumber(layer.x - originX)} ${formatNumber(layer.y - originY)})${rotate}"${opacity}>${wrapped}</g>`;
   };
   const layerMarkup = orderedRoots.map(({ layer }) => renderLayer(layer, 0, 0));
+  let patternMarkup = "";
+  if (doc.canvas.pattern) {
+    const pattern = doc.canvas.pattern;
+    const patternOpacity = doc.canvas.patternOpacity ?? CANVAS_PATTERN_DEFAULT_OPACITY[pattern];
+    const patternSeed = shortHash(
+      stableStringify({ name: doc.name, pattern, width: doc.canvas.width, height: doc.canvas.height }),
+      8
+    );
+    const patternContext = {
+      prefix,
+      theme,
+      static: staticMode,
+      loop,
+      duration: duration3,
+      useCurrentColor: false,
+      assets: doc.assets,
+      addDef(markup) {
+        defs.push(markup);
+      },
+      addCss(markup) {
+        css.push(markup);
+      }
+    };
+    patternMarkup = renderCanvasPattern(pattern, doc.canvas.width, doc.canvas.height, patternSeed, patternOpacity, patternContext);
+  }
   const fontMode = options.fonts ?? "embedded";
   const fontStyle = fontMode === "embedded" ? embeddedFontStyles(layerMarkup.join("")) : "";
   const styleParts = [fontStyle, ...css].filter((part) => part !== "");
@@ -22477,7 +22628,7 @@ function renderTheme(doc, themeConfig, options) {
     `<defs>${defs.join("")}</defs>`,
     styleBlock,
     `<rect x="0" y="0" width="${doc.canvas.width}" height="${doc.canvas.height}" rx="${formatNumber(radius)}" fill="${escapeXml(background)}"/>`,
-    `<g clip-path="url(#${frameClipId})">${layerMarkup.join("")}</g>`,
+    `<g clip-path="url(#${frameClipId})">${patternMarkup}${layerMarkup.join("")}</g>`,
     `</svg>`
   ].filter((part) => part !== "").join("");
 }
