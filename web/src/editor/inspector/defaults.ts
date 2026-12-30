@@ -1,4 +1,4 @@
-import { ICON_LABELS, ICON_NAMES, type IconName, type Layer } from '@nocturne/core';
+import { CANVAS_PATTERNS, ICON_LABELS, ICON_NAMES, type IconName, type Layer } from '@nocturne/core';
 
 export type Props = Record<string, unknown>;
 export type TextVariant = 'heading' | 'body' | 'mono';
@@ -14,7 +14,7 @@ const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback:
   typeof value === 'string' && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
 
 export const textVariantOf = (props: Props): TextVariant => pick(props.variant, ['heading', 'body', 'mono'], 'body');
-export const linesVariantOf = (props: Props) => pick(props.variant, ['staff', 'dot-grid', 'grain'], 'staff');
+export const linesVariantOf = (props: Props) => pick(props.variant, CANVAS_PATTERNS, 'staff');
 export const avatarModeOf = (props: Props) => pick(props.mode, ['image', 'ascii'], 'image');
 export const shapeKindOf = (props: Props) => pick(props.kind, ['rect', 'ellipse', 'line', 'arrow'], 'rect');
 export const groupVariantOf = (props: Props) => pick(props.variant, ['plain', 'frame', 'panel'], 'plain');

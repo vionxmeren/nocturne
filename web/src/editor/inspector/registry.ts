@@ -1,4 +1,4 @@
-import { ICON_NAMES, type Layer } from '@nocturne/core';
+import { CANVAS_PATTERNS, ICON_NAMES, type Layer } from '@nocturne/core';
 import { avatarModeOf, defaultPropValue, groupVariantOf, hasProp, panelVariantOf, shapeKindOf, type Props } from './defaults';
 
 export type FieldControl =
@@ -93,7 +93,7 @@ const options = (group: string, values: string[]): FieldOption[] =>
 
 export const ALIGN_OPTIONS = options('align', ['start', 'center', 'end']);
 const TEXT_VARIANTS = options('textVariant', ['heading', 'body', 'mono']);
-const LINE_VARIANTS = options('linesVariant', ['staff', 'dot-grid', 'grain']);
+const LINE_VARIANTS = options('linesVariant', [...CANVAS_PATTERNS]);
 const PANEL_VARIANTS = options('panelVariant', ['outline', 'soft', 'solid']);
 const TILE_VARIANTS = options('tileVariant', ['solid', 'outline', 'soft']);
 const REPO_VARIANTS = options('repoVariant', ['soft', 'outline']);

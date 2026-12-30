@@ -231,6 +231,14 @@
     "updated": "更新时间",
     "highlightColor": "强调色",
     "background": "背景",
+    "pattern": "背景图案",
+    "patternNone": "无",
+    "patternIntensity": "图案强度",
+    "badges": "徽章",
+    "noBadges": "还没有徽章。",
+    "addBadge": "添加徽章",
+    "selectBadge": "编辑徽章 {label}",
+    "removeBadge": "移除徽章 {label}",
     "invalidName": "只能使用字母、数字、连字符或下划线。同一卡片内名称不能重复。",
     "fontMode": "字体模式",
     "kind": "类型",
@@ -315,7 +323,11 @@
       "linesVariant": {
         "staff": "线条",
         "dot-grid": "点阵",
-        "grain": "颗粒"
+        "grain": "颗粒",
+        "grid": "网格",
+        "diagonal": "斜线",
+        "crosshatch": "交叉线",
+        "waves": "波浪"
       },
       "panelVariant": {
         "outline": "描边",

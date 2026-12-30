@@ -231,6 +231,14 @@
     "updated": "更新日",
     "highlightColor": "強調色",
     "background": "背景",
+    "pattern": "背景パターン",
+    "patternNone": "なし",
+    "patternIntensity": "パターンの強さ",
+    "badges": "バッジ",
+    "noBadges": "バッジはまだありません。",
+    "addBadge": "バッジを追加",
+    "selectBadge": "バッジ {label} を編集",
+    "removeBadge": "バッジ {label} を削除",
     "invalidName": "英数字、ハイフン、アンダースコアのみ使用できます。名前はカード内で一意にしてください。",
     "fontMode": "フォントモード",
     "kind": "種類",
@@ -315,7 +323,11 @@
       "linesVariant": {
         "staff": "スタッフ",
         "dot-grid": "ドットグリッド",
-        "grain": "グレイン"
+        "grain": "グレイン",
+        "grid": "グリッド",
+        "diagonal": "斜線",
+        "crosshatch": "クロスハッチ",
+        "waves": "波線"
       },
       "panelVariant": {
         "outline": "アウトライン",

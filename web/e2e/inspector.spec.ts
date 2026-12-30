@@ -56,6 +56,18 @@ async function inspectorWithBlock(page: Page, testInfo: TestInfo, type: string):
   return openInspector(page, testInfo);
 }
 
+async function setPreviewTheme(page: Page, theme: 'Dusk' | 'Paper'): Promise<void> {
+  const topbar = page.getByTestId('topbar');
+  const tab = topbar.getByRole('tab', { name: theme, exact: true });
+  if ((await tab.count()) > 0) {
+    await tab.click();
+    return;
+  }
+  await topbar.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('menuitemradio', { name: theme, exact: true }).click();
+  await expect(page.getByRole('menu')).toBeHidden();
+}
+
 async function expectMinHeight(locator: Locator, min: number, label: string): Promise<void> {
   const box = await locator.boundingBox();
   expect(box, `${label} box`).not.toBeNull();
@@ -389,6 +401,115 @@ test.describe('inspector refactor', () => {
     await expect(inspector.getByRole('button', { name: 'Delete', exact: true })).toBeVisible();
     await expectNoHorizontalOverflow(inspector);
     await expectFitsViewport(page, inspector);
+  });
+
+  test('card mode: background patterns, intensity, Dusk and Paper, badges and 320 fit', async ({ page }, testInfo) => {
+    const mode = projectName(testInfo);
+    await gotoEditor(page);
+    await newBlankProject(page);
+    let inspector = await openInspector(page, testInfo);
+    const badges = inspector.getByTestId('inspector-section-badges');
+    await expect(badges).toBeVisible();
+    await expect(badges.getByText('No badges yet.')).toBeVisible();
+    await expect(badges.locator('button button')).toHaveCount(0);
+
+    const patternGroup = inspector.getByRole('group', { name: 'Background pattern' });
+    await expect(patternGroup.getByRole('button')).toHaveCount(8);
+    await expect(patternGroup.getByRole('button', { name: 'None', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(inspector.getByRole('slider', { name: 'Pattern intensity' })).toHaveCount(0);
+
+    const stageSvg = page.getByTestId('card-svg');
+    const patternRect = stageSvg.locator('svg > g > rect[fill^="url(#"]');
+    await patternGroup.getByRole('button', { name: 'Grid', exact: true }).click();
+    await expect(patternGroup.getByRole('button', { name: 'Grid', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(patternRect).toHaveCount(1);
+    await expect(patternRect).toHaveAttribute('opacity', '0.16');
+    expect(await stageSvg.innerHTML()).toContain('stroke="#8085C9"');
+    const intensity = inspector.getByRole('slider', { name: 'Pattern intensity' });
+    await expect(intensity).toBeVisible();
+    await intensity.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(patternRect).toHaveAttribute('opacity', '0.17');
+    await expect(inspector.getByText('17%', { exact: true })).toBeVisible();
+    await inspector.getByRole('button', { name: 'Reset Pattern intensity to default' }).click();
+    await expect(patternRect).toHaveAttribute('opacity', '0.16');
+
+    await patternGroup.getByRole('button', { name: 'Crosshatch', exact: true }).click();
+    await expect(patternGroup.getByRole('button', { name: 'Crosshatch', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await closeInspector(page, testInfo);
+    await setPreviewTheme(page, 'Paper');
+    expect(await stageSvg.innerHTML()).toContain('stroke="#4C51A0"');
+    await setPreviewTheme(page, 'Dusk');
+    expect(await stageSvg.innerHTML()).toContain('stroke="#8085C9"');
+
+    inspector = await openInspector(page, testInfo);
+    const groupAgain = inspector.getByRole('group', { name: 'Background pattern' });
+    await groupAgain.getByRole('button', { name: 'Waves', exact: true }).click();
+    await expect(patternRect).toHaveCount(1);
+    await groupAgain.getByRole('button', { name: 'None', exact: true }).click();
+    await expect(patternRect).toHaveCount(0);
+    await expect(inspector.getByRole('slider', { name: 'Pattern intensity' })).toHaveCount(0);
+
+    await badges.getByRole('button', { name: 'Add badge', exact: true }).click();
+    await expect(inspector.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Badge');
+    await expect(inspector.getByLabel('Label', { exact: true })).toHaveValue('Badge');
+    await expect(stageSvg).toContainText('BADGE');
+    await expect(stageSvg.locator('[data-layer="badge"]')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    if (mode === 'tablet') await expect(page.getByTestId('tablet-drawer-right')).toBeHidden();
+    if (mode === 'phone') await expect(page.getByTestId('bottom-sheet')).toBeHidden();
+    if (mode !== 'desktop') inspector = await openInspector(page, testInfo);
+    await expect(inspector.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Card');
+    const badgeRow = inspector.getByTestId('inspector-section-badges');
+    await expect(badgeRow.getByRole('button', { name: 'Edit badge Badge', exact: true })).toBeVisible();
+    await badgeRow.getByRole('button', { name: 'Remove badge Badge', exact: true }).click();
+    await expect(stageSvg.locator('[data-layer="badge"]')).toHaveCount(0);
+    await expect(badgeRow.getByText('No badges yet.')).toBeVisible();
+    await page.keyboard.press('Control+z');
+    await expect(stageSvg.locator('[data-layer="badge"]')).toHaveCount(1);
+    await expect(inspector.getByTestId('inspector-section-badges').getByRole('button', { name: 'Edit badge Badge', exact: true })).toBeVisible();
+
+    if (mode === 'phone') {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await page.waitForTimeout(450);
+      inspector = await openInspector(page, testInfo);
+      const fit = await inspector.evaluate((el) => {
+        const root = el.getBoundingClientRect();
+        const scroller = el.querySelector('.n-scroll') as HTMLElement;
+        const patterns = Array.from(el.querySelectorAll<HTMLElement>('[data-pattern]'));
+        const patternsWithin = patterns.every((node) => {
+          const box = node.getBoundingClientRect();
+          return box.left >= root.left - 1 && box.right <= root.right + 1 && box.height >= 43.5;
+        });
+        const badgeRow = el.querySelector('[data-testid="inspector-section-badges"] li');
+        return {
+          overflow: el.scrollWidth - el.clientWidth,
+          scrollerOverflow: scroller.scrollWidth - scroller.clientWidth,
+          right: root.right,
+          vw: window.innerWidth,
+          patternsWithin,
+          badgeRowHeight: badgeRow ? badgeRow.getBoundingClientRect().height : 0,
+        };
+      });
+      expect(fit.overflow).toBeLessThanOrEqual(1);
+      expect(fit.scrollerOverflow).toBeLessThanOrEqual(1);
+      expect(fit.right).toBeLessThanOrEqual(fit.vw + 2);
+      expect(fit.patternsWithin).toBe(true);
+      expect(fit.badgeRowHeight).toBeGreaterThanOrEqual(43.5);
+    }
+  });
+
+  test('starter hero lists existing badges and selecting one opens the layer editor', async ({ page }, testInfo) => {
+    await gotoEditor(page);
+    const inspector = await openInspector(page, testInfo);
+    const section = inspector.getByTestId('inspector-section-badges');
+    await expect(section.getByRole('button', { name: 'Edit badge Open source', exact: true })).toBeVisible();
+    await expect(section.getByRole('button', { name: 'Remove badge Open source', exact: true })).toBeVisible();
+    await expect(section.locator('button button')).toHaveCount(0);
+    await section.getByRole('button', { name: 'Edit badge Open source', exact: true }).click();
+    await expect(inspector.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Badge');
+    await expect(inspector.getByLabel('Label', { exact: true })).toHaveValue('github.user.company');
+    await expect(page.getByTestId('card-svg').locator('[data-layer="badge"]')).toHaveCount(1);
   });
 
   test('320px phone fit, color popover bounds and ja/zh-CN layout', async ({ page }) => {
