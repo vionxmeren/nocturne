@@ -3,12 +3,12 @@
   "name": "heatmap",
   "canvas": {
     "width": 880,
-    "height": 257,
+    "height": 232,
     "background": "card",
     "radius": 14
   },
   "timeline": {
-    "duration": 3.8,
+    "duration": 3.2,
     "loop": false
   },
   "layers": [
@@ -18,13 +18,13 @@
       "x": 0,
       "y": 0,
       "w": 880,
-      "h": 257,
+      "h": 232,
       "z": 1,
       "props": {
         "weeks": 52,
         "eyebrow": "Contributions",
-        "meta": "Refreshed daily",
-        "showLegend": true,
+        "meta": "Last 12 months",
+        "showLegend": false,
         "showMonths": true
       },
       "bind": {
@@ -42,6 +42,177 @@
               },
               {
                 "t": 0.6,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "legend-less",
+      "type": "text",
+      "x": 548,
+      "y": 8,
+      "w": 30,
+      "h": 12,
+      "z": 2,
+      "props": {
+        "text": "Less",
+        "variant": "mono",
+        "size": 9.5,
+        "color": "muted"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.3,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.7,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "legend-swatch-low",
+      "type": "shape",
+      "x": 580,
+      "y": 7,
+      "w": 9,
+      "h": 9,
+      "z": 2,
+      "props": {
+        "kind": "rect",
+        "fill": "surface",
+        "stroke": "rule",
+        "strokeWidth": 1,
+        "radius": 2,
+        "filled": true
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.3,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.7,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "legend-swatch-mid",
+      "type": "shape",
+      "x": 592,
+      "y": 7,
+      "w": 9,
+      "h": 9,
+      "z": 2,
+      "props": {
+        "kind": "rect",
+        "fill": "accent",
+        "stroke": "accent",
+        "strokeWidth": 1,
+        "radius": 2,
+        "filled": true
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.3,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.7,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "legend-swatch-high",
+      "type": "shape",
+      "x": 604,
+      "y": 7,
+      "w": 9,
+      "h": 9,
+      "z": 2,
+      "props": {
+        "kind": "rect",
+        "fill": "text",
+        "stroke": "text",
+        "strokeWidth": 1,
+        "radius": 2,
+        "filled": true
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.3,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.7,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "legend-more",
+      "type": "text",
+      "x": 618,
+      "y": 8,
+      "w": 32,
+      "h": 12,
+      "z": 2,
+      "props": {
+        "text": "More",
+        "variant": "mono",
+        "size": 9.5,
+        "color": "muted"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.3,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.7,
                 "v": 1
               }
             ]

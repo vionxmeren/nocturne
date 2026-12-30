@@ -102,17 +102,21 @@ export function renderHeatmap(layer: HeatmapLayer, context: BlockContext): strin
     const legendWidth = legendLevels.length * (swatch + gapSwatch) - gapSwatch;
     const moreWidth = 34;
     const lessWidth = 30;
+    // Month labels and the legend both sit on the right edge of the grid.
+    // Drop the legend to its own row whenever months are shown so the labels
+    // never overlap, and keep them inline when months are hidden.
+    const legendY = props.showMonths !== false ? labelY + 17 : labelY;
     const startX = Math.max(x0, layer.w - x0 - legendWidth - moreWidth - lessWidth - 8);
     parts.push(
-      `<text x="${formatNumber(startX)}" y="${formatNumber(labelY)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="9.5" fill="${escapeXml(theme.color('muted'))}">Less</text>`,
+      `<text x="${formatNumber(startX)}" y="${formatNumber(legendY)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="9.5" fill="${escapeXml(theme.color('muted'))}">Less</text>`,
     );
     legendLevels.forEach((level, index) => {
       parts.push(
-        `<rect x="${formatNumber(startX + lessWidth + index * (swatch + gapSwatch))}" y="${formatNumber(labelY - 9)}" width="${swatch}" height="${swatch}" rx="2.5" fill="${escapeXml(activeColor && level > 0 ? activeColor : ramp[level] ?? ramp[0])}"/>`,
+        `<rect x="${formatNumber(startX + lessWidth + index * (swatch + gapSwatch))}" y="${formatNumber(legendY - 9)}" width="${swatch}" height="${swatch}" rx="2.5" fill="${escapeXml(activeColor && level > 0 ? activeColor : ramp[level] ?? ramp[0])}"/>`,
       );
     });
     parts.push(
-      `<text x="${formatNumber(startX + lessWidth + legendWidth + 8)}" y="${formatNumber(labelY)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="9.5" fill="${escapeXml(theme.color('muted'))}">More</text>`,
+      `<text x="${formatNumber(startX + lessWidth + legendWidth + 8)}" y="${formatNumber(legendY)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="9.5" fill="${escapeXml(theme.color('muted'))}">More</text>`,
     );
   }
 

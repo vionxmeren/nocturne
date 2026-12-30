@@ -8,7 +8,7 @@
     "radius": 14
   },
   "timeline": {
-    "duration": 3.4,
+    "duration": 3,
     "loop": false
   },
   "layers": [
@@ -39,12 +39,12 @@
             "property": "opacity",
             "keys": [
               {
-                "t": 0.24,
+                "t": 0.2,
                 "v": 0,
                 "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
               },
               {
-                "t": 0.94,
+                "t": 0.8999999999999999,
                 "v": 1
               }
             ]
@@ -53,12 +53,12 @@
             "property": "y",
             "keys": [
               {
-                "t": 0.24,
+                "t": 0.2,
                 "v": 22,
                 "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
               },
               {
-                "t": 1.24,
+                "t": 1.2,
                 "v": 0
               }
             ]
@@ -67,12 +67,12 @@
             "property": "scale",
             "keys": [
               {
-                "t": 0.24,
+                "t": 0.2,
                 "v": 0.92,
                 "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
               },
               {
-                "t": 1.24,
+                "t": 1.2,
                 "v": 1
               }
             ]

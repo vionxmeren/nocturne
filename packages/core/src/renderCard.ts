@@ -43,6 +43,7 @@ function resolvePath(data: unknown, path: string): unknown {
 function applyBindings(layer: Layer, data: Record<string, unknown> | undefined): Layer {
   if (!layer.bind || !data) return layer;
   const props: Record<string, unknown> = { ...(layer.props as Record<string, unknown>) };
+  let boundFirst = false;
   for (const [prop, path] of Object.entries(layer.bind)) {
     const value = resolvePath(data, path);
     if (
@@ -52,6 +53,18 @@ function applyBindings(layer: Layer, data: Record<string, unknown> | undefined):
       (value !== null && typeof value === 'object')
     ) {
       props[prop] = value;
+      if (prop === 'first') boundFirst = true;
+    }
+  }
+  if (layer.type === 'identity' && boundFirst) {
+    // A full-name binding such as github.user.name replaces `first` with the
+    // whole name. When the layer also keeps a literal `last`, strip a matching
+    // trailing last name so the styled italic surname is not rendered twice.
+    const last = typeof props.last === 'string' ? props.last.trim() : '';
+    const first = typeof props.first === 'string' ? props.first.trimEnd() : '';
+    const suffix = last ? ` ${last}` : '';
+    if (suffix && first.length > suffix.length && first.endsWith(suffix)) {
+      props.first = first.slice(0, -suffix.length).trimEnd();
     }
   }
   return { ...layer, props } as Layer;

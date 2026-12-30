@@ -8,7 +8,7 @@
     "radius": 14
   },
   "timeline": {
-    "duration": 3.4,
+    "duration": 3,
     "loop": false
   },
   "layers": [
@@ -25,7 +25,7 @@
         "label": "Repositories",
         "value": 0,
         "suffix": "",
-        "blurb": "Public projects maintained.",
+        "blurb": "Public repositories maintained.",
         "color": "accent",
         "arrow": true,
         "radius": 14

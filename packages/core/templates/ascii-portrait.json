@@ -3,12 +3,12 @@
   "name": "ascii-portrait",
   "canvas": {
     "width": 880,
-    "height": 440,
+    "height": 432,
     "background": "card",
     "radius": 14
   },
   "timeline": {
-    "duration": 4.4,
+    "duration": 3.2,
     "loop": false
   },
   "layers": [
@@ -16,9 +16,9 @@
       "id": "portrait",
       "type": "avatar",
       "x": 56,
-      "y": 44,
-      "w": 330,
-      "h": 350,
+      "y": 40,
+      "w": 336,
+      "h": 352,
       "z": 1,
       "props": {
         "mode": "ascii",
@@ -31,8 +31,22 @@
             "property": "opacity",
             "keys": [
               {
-                "t": 0,
+                "t": 0.05,
                 "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.8,
+                "v": 1
+              }
+            ]
+          },
+          {
+            "property": "scale",
+            "keys": [
+              {
+                "t": 0.05,
+                "v": 0.98,
                 "ease": "ease-out"
               },
               {
@@ -45,18 +59,53 @@
       }
     },
     {
+      "id": "rule",
+      "type": "shape",
+      "x": 411,
+      "y": 116,
+      "w": 2,
+      "h": 224,
+      "z": 1,
+      "props": {
+        "kind": "rect",
+        "fill": "rule",
+        "stroke": "rule",
+        "strokeWidth": 1,
+        "radius": 1,
+        "filled": true
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.5,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "identity",
       "type": "identity",
-      "x": 432,
-      "y": 118,
-      "w": 390,
-      "h": 230,
+      "x": 440,
+      "y": 104,
+      "w": 384,
+      "h": 236,
       "z": 2,
       "props": {
         "first": "Ada",
         "last": "Lovelace",
-        "eyebrow": "ASCII portrait",
-        "bio": "Rendered entirely from text rows. No image tags, no scripts.",
+        "eyebrow": "Profile in type",
+        "bio": "Builds small systems with clear edges. Drawn from a block of monospace text.",
         "handle": "ada",
         "website": "ada.example"
       },
@@ -71,12 +120,12 @@
             "property": "opacity",
             "keys": [
               {
-                "t": 0.2,
+                "t": 0.15,
                 "v": 0,
                 "ease": "ease-out"
               },
               {
-                "t": 0.8999999999999999,
+                "t": 0.8,
                 "v": 1
               }
             ]
@@ -85,12 +134,12 @@
             "property": "y",
             "keys": [
               {
-                "t": 0.2,
-                "v": 14,
+                "t": 0.15,
+                "v": 12,
                 "ease": "ease-out"
               },
               {
-                "t": 0.8999999999999999,
+                "t": 0.8,
                 "v": 0
               }
             ]
@@ -101,13 +150,13 @@
     {
       "id": "badge",
       "type": "badge",
-      "x": 432,
-      "y": 362,
-      "w": 176,
+      "x": 440,
+      "y": 360,
+      "w": 196,
       "h": 28,
       "z": 2,
       "props": {
-        "label": "Rendered from text",
+        "label": "Drawn in monospace",
         "dot": false
       },
       "motion": {
@@ -116,12 +165,12 @@
             "property": "opacity",
             "keys": [
               {
-                "t": 0.6,
+                "t": 0.5,
                 "v": 0,
                 "ease": "ease-out"
               },
               {
-                "t": 1.1,
+                "t": 0.9,
                 "v": 1
               }
             ]

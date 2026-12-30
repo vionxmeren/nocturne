@@ -67,6 +67,12 @@ export function generateStarterProject(snapshot: GitHubSnapshot, options: Starte
   const seed = Number.isFinite(options.seed) ? Math.max(0, Math.trunc(options.seed ?? 1)) : 1;
   const user = snapshot.user;
   const login = user.login || 'github';
+  const displayName = (user.name || login).trim() || login;
+  const nameParts = displayName.split(/\s+/);
+  const hasLastName = nameParts.length > 1;
+  const lastName = hasLastName ? nameParts[nameParts.length - 1]! : '';
+  const firstName = hasLastName ? nameParts.slice(0, -1).join(' ') : displayName;
+  const bio = typeof user.bio === 'string' ? user.bio.trim().slice(0, 600) : '';
   const prng = createPrng(`nocturne-starter:${login}:${seed}:${options.template}:${options.theme}:${options.cardSet}:${options.density}`);
   const cards = cardSetDocs(options.cardSet, options.template, options.theme);
   const tileShift = Math.floor(prng() * TILE_COLORS.length);
@@ -81,15 +87,20 @@ export function generateStarterProject(snapshot: GitHubSnapshot, options: Starte
         cleanLayerProps(layer, (props) => {
           const next: Record<string, unknown> = {
             ...props,
-            first: user.name || login,
+            first: firstName,
             eyebrow: [user.location, user.company].filter((part) => typeof part === 'string' && part.trim()).join(' · ') || 'GitHub',
-            bio: user.bio || props.bio || 'GitHub profile',
+            bio: bio || props.bio || 'GitHub profile',
             handle: login,
             website: user.blog || props.website || '',
           };
-          delete next.last;
+          if (hasLastName) next.last = lastName;
+          else delete next.last;
           return next;
         });
+      } else if (layer.type === 'quote') {
+        if (bio) {
+          cleanLayerProps(layer, (props) => ({ ...props, text: bio }));
+        }
       } else if (layer.type === 'avatar') {
         if (options.template === 'portrait' && avatar) {
           cleanLayerProps(layer, (props) => {

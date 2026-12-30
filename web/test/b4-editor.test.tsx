@@ -219,7 +219,8 @@ describe('B4 editor: theme studio, timeline, remix and starter', () => {
     expect(project().cards.length).toBe(12);
     expect(project().name).toContain('starter');
     const heroIdentity = project().cards[0]!.layers.find((layer) => layer.type === 'identity');
-    expect(heroIdentity?.type === 'identity' ? heroIdentity.props.first : '').toBe('Grace Hopper');
+    expect(heroIdentity?.type === 'identity' ? heroIdentity.props.first : '').toBe('Grace');
+    expect(heroIdentity?.type === 'identity' ? heroIdentity.props.last : '').toBe('Hopper');
     expect((await screen.findAllByText(/Created a starter project with 12 cards/)).length).toBeGreaterThan(0);
   });
 

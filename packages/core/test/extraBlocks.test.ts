@@ -97,6 +97,36 @@ describe('extra card blocks', () => {
     expect(renderCard(doc, { dataOverride: FIXTURE_DATA })).toBe(animated);
   });
 
+  it('draws bound object series and literal number series from the same input', () => {
+    const make = (values: number[], bind: boolean): CardDoc => ({
+      version: 1,
+      name: 'spark-bound',
+      canvas: { width: 480, height: 120 },
+      layers: [
+        {
+          id: 'spark',
+          type: 'sparkline',
+          x: 20,
+          y: 20,
+          w: 440,
+          h: 80,
+          props: { eyebrow: 'Momentum', meta: '12 months', values, showDot: true },
+          ...(bind ? { bind: { values: 'github.contributions.monthly' } } : {}),
+        },
+      ],
+    });
+    const points = (svg: string) => /<polyline[^>]*points="([^"]+)"/.exec(svg)?.[1] ?? '';
+    const totals = FIXTURE_DATA.github.contributions.monthly.map((item) => item.total);
+    const bound = renderCard(make([1, 2, 3], true), { dataOverride: FIXTURE_DATA });
+    const literal = renderCard(make(totals, false), { dataOverride: FIXTURE_DATA });
+    const fallback = renderCard(make([1, 2, 3], false), { dataOverride: FIXTURE_DATA });
+    assertInvariants(bound);
+    expect(points(bound)).toContain(',');
+    expect(points(bound)).toBe(points(literal));
+    expect(points(bound)).not.toBe(points(fallback));
+    expect(bound).not.toContain('NaN');
+  });
+
   it('clamps progress values and handles empty sparklines safely', () => {
     const doc: CardDoc = {
       version: 1,

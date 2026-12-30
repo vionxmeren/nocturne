@@ -4,7 +4,7 @@
     {
       "slug": "editorial-notes",
       "title": "Editorial notes",
-      "description": "Quiet serif layout with a pull quote, grain texture and grouped side panel.",
+      "description": "Oversized serif statement with a pull quote, masthead panel and grain texture confined to the right column.",
       "author": "Nocturne",
       "authorUrl": "https://github.com/vionxmeren/nocturne",
       "license": "MIT",
@@ -14,7 +14,7 @@
     {
       "slug": "stats-momentum",
       "title": "Stats and momentum",
-      "description": "Contribution summary with sparkline, active day progress and best day.",
+      "description": "Contribution summary with a live monthly momentum sparkline and an active days goal bar.",
       "author": "Nocturne",
       "authorUrl": "https://github.com/vionxmeren/nocturne",
       "license": "MIT",
@@ -24,7 +24,7 @@
     {
       "slug": "language-mix",
       "title": "Language mix",
-      "description": "Stacked language bar with legend and matching eyebrow.",
+      "description": "Stacked language bar with a matching eyebrow and a legend colored by repository language.",
       "author": "Nocturne",
       "authorUrl": "https://github.com/vionxmeren/nocturne",
       "license": "MIT",

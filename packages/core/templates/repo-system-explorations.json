@@ -3,12 +3,12 @@
   "name": "repo-5",
   "canvas": {
     "width": 293.333,
-    "height": 188,
+    "height": 168,
     "background": "card",
     "radius": 14
   },
   "timeline": {
-    "duration": 4,
+    "duration": 3,
     "loop": false
   },
   "layers": [
@@ -18,7 +18,7 @@
       "x": 0,
       "y": 0,
       "w": 293.333,
-      "h": 188,
+      "h": 168,
       "z": 1,
       "props": {
         "name": "repository",
@@ -41,12 +41,12 @@
             "property": "opacity",
             "keys": [
               {
-                "t": 0.32,
+                "t": 0.24,
                 "v": 0,
                 "ease": "ease-out"
               },
               {
-                "t": 0.97,
+                "t": 0.79,
                 "v": 1
               }
             ]
@@ -55,12 +55,12 @@
             "property": "y",
             "keys": [
               {
-                "t": 0.32,
-                "v": 14,
+                "t": 0.24,
+                "v": 12,
                 "ease": "ease-out"
               },
               {
-                "t": 0.97,
+                "t": 0.79,
                 "v": 0
               }
             ]
