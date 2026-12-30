@@ -632,6 +632,8 @@ export function OpacityControl({
   disabled,
   onReset,
   resetLabel,
+  min = 0,
+  max = 1,
 }: {
   label: string;
   value: number;
@@ -640,10 +642,14 @@ export function OpacityControl({
   disabled?: boolean;
   onReset?: () => void;
   resetLabel?: string;
+  min?: number;
+  max?: number;
 }) {
   const { t } = useI18n();
   const labelId = useId();
-  const percent = Math.round(Math.max(0, Math.min(1, value)) * 100);
+  const minPercent = Math.round(Math.min(min, max) * 100);
+  const maxPercent = Math.round(Math.max(min, max) * 100);
+  const percent = Math.round(Math.max(min, Math.min(max, value)) * 100);
   return (
     <FieldFrame
       labelId={labelId}
@@ -657,8 +663,8 @@ export function OpacityControl({
       }
     >
       <BubbleSlider
-        min={0}
-        max={100}
+        min={minPercent}
+        max={maxPercent}
         step={1}
         value={percent}
         disabled={disabled}

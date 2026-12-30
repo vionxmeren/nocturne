@@ -316,6 +316,100 @@ describe('inspector card settings and chrome', () => {
     expect('radius' in card().canvas).toBe(false);
   });
 
+  it('chooses, adjusts and clears the canvas background pattern', () => {
+    render(<EditorApp />);
+    const group = insp().getByRole('group', { name: 'Background pattern' });
+    expect(within(group).getAllByRole('button')).toHaveLength(8);
+    expect(within(group).getByRole('button', { name: 'None' })).toHaveAttribute('aria-pressed', 'true');
+    expect(insp().queryByRole('slider', { name: 'Pattern intensity' })).toBeNull();
+    fireEvent.click(within(group).getByRole('button', { name: 'Crosshatch' }));
+    expect(card().canvas.pattern).toBe('crosshatch');
+    expect(within(group).getByRole('button', { name: 'Crosshatch' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('card-svg').innerHTML).toContain('__canvas-pattern');
+    const slider = insp().getByRole('slider', { name: 'Pattern intensity' });
+    expect(slider).toBeInTheDocument();
+    expect(insp().getByText('14%')).toBeInTheDocument();
+    fireEvent.keyDown(slider, { key: 'ArrowRight' });
+    expect(card().canvas.patternOpacity).toBeCloseTo(0.15, 2);
+    expect(insp().getByText('15%')).toBeInTheDocument();
+    fireEvent.click(insp().getByRole('button', { name: 'Reset Pattern intensity to default' }));
+    expect('patternOpacity' in card().canvas).toBe(false);
+    expect(insp().getByText('14%')).toBeInTheDocument();
+    fireEvent.click(within(group).getByRole('button', { name: 'Waves' }));
+    expect(card().canvas.pattern).toBe('waves');
+    expect(insp().getByText('18%')).toBeInTheDocument();
+    fireEvent.keyDown(insp().getByRole('slider', { name: 'Pattern intensity' }), { key: 'ArrowRight' });
+    expect(card().canvas.patternOpacity).toBeCloseTo(0.19, 2);
+    fireEvent.click(within(group).getByRole('button', { name: 'None' }));
+    expect(card().canvas.pattern).toBeUndefined();
+    expect(card().canvas.patternOpacity).toBeUndefined();
+    expect(insp().queryByRole('slider', { name: 'Pattern intensity' })).toBeNull();
+    expect(screen.getByTestId('card-svg').innerHTML).not.toContain('__canvas-pattern');
+    act(() => {
+      state().undo();
+    });
+    expect(card().canvas.pattern).toBe('waves');
+    expect(card().canvas.patternOpacity).toBeCloseTo(0.19, 2);
+  });
+
+  it('lists, selects, removes and adds badges with undo and an empty state', () => {
+    act(() => {
+      state().openTemplateAsNewProject('hero');
+    });
+    render(<EditorApp />);
+    let section = screen.getByTestId('inspector-section-badges');
+    expect(within(section).getByRole('button', { name: 'Edit badge Open source' })).toBeInTheDocument();
+    expect(within(section).getByText('Open source')).toBeInTheDocument();
+    fireEvent.click(within(section).getByRole('button', { name: 'Edit badge Open source' }));
+    expect(insp().getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(/Badge/);
+    expect(insp().getByLabelText('Label')).toHaveValue('github.user.company');
+    act(() => {
+      state().clearSelection();
+    });
+    section = screen.getByTestId('inspector-section-badges');
+    fireEvent.click(within(section).getByRole('button', { name: 'Remove badge Open source' }));
+    expect(card().layers.some((layer) => layer.type === 'badge')).toBe(false);
+    section = screen.getByTestId('inspector-section-badges');
+    expect(within(section).getByText('No badges yet.')).toBeInTheDocument();
+    expect(screen.getByTestId('card-svg').innerHTML).not.toContain('data-layer="badge"');
+    act(() => {
+      state().undo();
+    });
+    section = screen.getByTestId('inspector-section-badges');
+    fireEvent.click(within(section).getByRole('button', { name: 'Add badge' }));
+    const added = card().layers.find((layer) => layer.type === 'badge' && layer.props.label === 'Badge')!;
+    expect(added).toBeTruthy();
+    expect(state().selectedLayerIds).toEqual([added.id]);
+    expect(insp().getByLabelText('Label')).toHaveValue('Badge');
+    expect(screen.getByTestId('card-svg').innerHTML).toContain('>BADGE<');
+    act(() => {
+      state().undo();
+    });
+    expect(card().layers.some((layer) => layer.id === added.id)).toBe(false);
+  });
+
+  it('shows the badges empty state on a blank card and adds a badge in one undo step', () => {
+    act(() => {
+      state().createBlankProjectAction('Badges');
+    });
+    render(<EditorApp />);
+    const section = screen.getByTestId('inspector-section-badges');
+    expect(within(section).getByText('No badges yet.')).toBeInTheDocument();
+    fireEvent.click(within(section).getByRole('button', { name: 'Add badge' }));
+    const badge = card().layers[0]!;
+    expect(badge.type).toBe('badge');
+    expect(card().layers).toHaveLength(1);
+    expect(state().past).toHaveLength(1);
+    expect(state().selectedLayerIds).toEqual([badge.id]);
+    expect(insp().getByLabelText('Label')).toHaveValue('Badge');
+    expect(validateCardDoc(card()).success).toBe(true);
+    act(() => {
+      state().undo();
+    });
+    expect(card().layers).toHaveLength(0);
+    expect(state().selectedLayerIds).toEqual([]);
+  });
+
   it('localizes the data snapshot rows and expands them', () => {
     render(<EditorApp />);
     fireEvent.click(insp().getByRole('button', { name: /^Data snapshot/ }));

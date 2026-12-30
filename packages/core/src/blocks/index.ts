@@ -25,7 +25,7 @@ import { renderTile } from './tile.js';
 export type { BlockContext } from './context.js';
 export { renderText } from './text.js';
 export { renderIdentity } from './identity.js';
-export { renderLines } from './lines.js';
+export { renderLines, renderCanvasPattern, CANVAS_PATTERNS, CANVAS_PATTERN_DEFAULT_OPACITY } from './lines.js';
 export { renderDivider } from './divider.js';
 export { renderPanel } from './panel.js';
 export { renderAvatar, resolveAsset } from './avatar.js';

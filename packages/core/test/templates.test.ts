@@ -169,6 +169,32 @@ describe('templates', () => {
     }
   });
 
+  it('renders the editorial version panel in both themes', () => {
+    const editorial = TEMPLATES.find((entry) => entry.id === 'editorial')!.build()[0]!;
+    const panel = editorial.layers.find((layer) => layer.id === 'side-panel')!;
+    expect(panel.type).toBe('panel');
+    if (panel.type !== 'panel') throw new Error('expected panel layer');
+    expect(panel.x).toBe(620);
+    expect(panel.y).toBe(252);
+    expect(panel.w).toBe(220);
+    expect(panel.h).toBe(148);
+    expect(panel.props).toMatchObject({
+      variant: 'outline',
+      eyebrow: 'Version',
+      title: 'v1.0.0',
+      caption: 'Nocturne field notes',
+      radius: 16,
+    });
+    for (const theme of ['dusk', 'paper'] as const) {
+      const svg = renderCard(editorial, { themeOverride: theme, dataOverride: FIXTURE_DATA });
+      assertValidSvg(svg);
+      expect(svg, theme).toContain('>VERSION<');
+      expect(svg, theme).toContain('>v1.0.0<');
+      expect(svg, theme).toContain('>Nocturne field notes<');
+      expect(svg, theme).not.toContain('Quiet type, lots of air.');
+    }
+  });
+
   it('matches the starter hero snapshot', () => {
     const hero = TEMPLATES.find((entry) => entry.id === 'hero')!.build()[0]!;
     expect(renderCard(hero, { dataOverride: FIXTURE_DATA, themeOverride: 'dusk' })).toMatchSnapshot();

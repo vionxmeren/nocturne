@@ -432,7 +432,7 @@ export function createEditorialDoc(): CardDoc {
       w: 220,
       h: 148,
       z: 2,
-      props: { variant: 'outline', eyebrow: 'Column', title: 'Editorial', caption: 'Quiet type, lots of air.', radius: 16 },
+      props: { variant: 'outline', eyebrow: 'Version', title: 'v1.0.0', caption: 'Nocturne field notes', radius: 16 },
       motion: {
         tracks: [{ property: 'opacity', keys: [{ t: 0.45, v: 0, ease: EASE_OUT }, { t: 1.05, v: 1 }] }],
         path: {

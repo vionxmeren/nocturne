@@ -152,6 +152,32 @@ describe('projects and templates', () => {
     expect(backup.cards[0]!.export).toEqual({ fonts: 'system', themePair: true });
   });
 
+  it('preserves canvas patterns through sanitize and backups', () => {
+    const project = createBlankProject('Pattern settings');
+    project.cards[0]!.canvas.pattern = 'crosshatch';
+    project.cards[0]!.canvas.patternOpacity = 0.35;
+    const cleaned = sanitizeProject(JSON.parse(JSON.stringify(project)))!;
+    expect(cleaned.cards[0]!.canvas.pattern).toBe('crosshatch');
+    expect(cleaned.cards[0]!.canvas.patternOpacity).toBe(0.35);
+    const backup = parseProjectBackup(JSON.parse(buildBackup(cleaned)))!;
+    expect(backup.cards[0]!.canvas.pattern).toBe('crosshatch');
+    expect(backup.cards[0]!.canvas.patternOpacity).toBe(0.35);
+    const legacy = createBlankProject('Legacy pattern');
+    const cleanedLegacy = sanitizeProject(JSON.parse(JSON.stringify(legacy)))!;
+    expect(cleanedLegacy.cards[0]!.canvas.pattern).toBeUndefined();
+    expect(cleanedLegacy.cards[0]!.canvas.patternOpacity).toBeUndefined();
+    const invalid = {
+      ...project,
+      cards: [{ ...project.cards[0]!, canvas: { ...project.cards[0]!.canvas, pattern: 'nope' } }],
+    };
+    expect(sanitizeProject(invalid)).toBeNull();
+    const invalidOpacity = {
+      ...project,
+      cards: [{ ...project.cards[0]!, canvas: { ...project.cards[0]!.canvas, patternOpacity: 0.01 } }],
+    };
+    expect(sanitizeProject(invalidOpacity)).toBeNull();
+  });
+
   it('preserves optional track loop flags through sanitize and backups', () => {
     const project = createBlankProject('Loop flags');
     const card = project.cards[0]!;

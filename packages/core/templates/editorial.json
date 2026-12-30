@@ -263,9 +263,9 @@
       "z": 2,
       "props": {
         "variant": "outline",
-        "eyebrow": "Column",
-        "title": "Editorial",
-        "caption": "Quiet type, lots of air.",
+        "eyebrow": "Version",
+        "title": "v1.0.0",
+        "caption": "Nocturne field notes",
         "radius": 16
       },
       "motion": {
