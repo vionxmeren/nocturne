@@ -19,11 +19,15 @@ export const themeConfigSchema = z.union([
   }),
 ]);
 
+export const canvasPatternSchema = z.enum(['dot-grid', 'grain', 'staff', 'grid', 'diagonal', 'crosshatch', 'waves']);
+
 export const canvasSchema = z.strictObject({
   width: z.number().min(64).max(4096),
   height: z.number().min(64).max(4096),
   background: z.string().regex(/^(?:bg|card|[a-zA-Z][a-zA-Z0-9-]*|#[0-9a-fA-F]{3,8}|(?:rgb|rgba|hsl|hsla)\([^);]*\))$/).optional(),
   radius: z.number().min(0).max(200).optional(),
+  pattern: canvasPatternSchema.optional(),
+  patternOpacity: z.number().min(0.05).max(1).optional(),
 });
 
 export const keyframeSchema = z.strictObject({
@@ -131,7 +135,7 @@ export const identityPropsSchema = z.strictObject({
 });
 
 export const linesPropsSchema = z.strictObject({
-  variant: z.enum(['staff', 'dot-grid', 'grain']).optional(),
+  variant: canvasPatternSchema.optional(),
   seed: z.union([z.number().int(), z.string().max(120)]).optional(),
   count: z.number().int().min(1).max(400).optional(),
   opacity: z.number().min(0).max(1).optional(),
