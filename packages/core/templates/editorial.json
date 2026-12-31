@@ -262,7 +262,7 @@
       "h": 148,
       "z": 2,
       "props": {
-        "variant": "outline",
+        "variant": "soft",
         "eyebrow": "Version",
         "title": "v1.0.0",
         "caption": "Nocturne field notes",
