@@ -179,7 +179,7 @@ describe('templates', () => {
     expect(panel.w).toBe(220);
     expect(panel.h).toBe(148);
     expect(panel.props).toMatchObject({
-      variant: 'outline',
+      variant: 'soft',
       eyebrow: 'Version',
       title: 'v1.0.0',
       caption: 'Nocturne field notes',
@@ -192,6 +192,7 @@ describe('templates', () => {
       expect(svg, theme).toContain('>v1.0.0<');
       expect(svg, theme).toContain('>Nocturne field notes<');
       expect(svg, theme).not.toContain('Quiet type, lots of air.');
+      expect(svg, theme).toContain('rx="16"');
     }
   });
 
