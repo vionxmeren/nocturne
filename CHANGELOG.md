@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.13.1](https://github.com/vionxmeren/nocturne/compare/v0.13.0...v0.13.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **core:** make editorial version panel opaque ([#95](https://github.com/vionxmeren/nocturne/issues/95)) ([35a7e37](https://github.com/vionxmeren/nocturne/commit/35a7e3794c8963030abcebcc8fde42d6fecf729a))
+* promote development to production ([#96](https://github.com/vionxmeren/nocturne/issues/96)) ([35a7e37](https://github.com/vionxmeren/nocturne/commit/35a7e3794c8963030abcebcc8fde42d6fecf729a))
+
 ## [0.13.0](https://github.com/vionxmeren/nocturne/compare/v0.12.0...v0.13.0) (2026-12-30)
 
 
