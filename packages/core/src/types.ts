@@ -153,6 +153,8 @@ export interface StatProps {
 
 export interface TileProps {
   variant?: 'solid' | 'outline' | 'soft';
+  /** Optional small index marker such as 01 shown in the poster header. */
+  index?: string;
   label?: string;
   value?: number | string;
   suffix?: string;

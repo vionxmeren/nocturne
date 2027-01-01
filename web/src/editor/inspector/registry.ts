@@ -230,6 +230,7 @@ const SPECS: Record<Layer['type'], BlockSpec> = {
   tile: {
     groups: STYLE_GROUPS,
     fields: [
+      text('index', 'index', 'content'),
       text('label', 'label', 'content', { bindable: true }),
       text('value', 'value', 'content', { bindable: true }),
       text('suffix', 'suffix', 'content', { bindable: true }),

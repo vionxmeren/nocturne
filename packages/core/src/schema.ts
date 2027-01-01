@@ -183,6 +183,7 @@ export const statPropsSchema = z.strictObject({
 
 export const tilePropsSchema = z.strictObject({
   variant: z.enum(['solid', 'outline', 'soft']).optional(),
+  index: z.string().max(12).optional(),
   label: z.string().max(80).optional(),
   value: z.union([z.number().finite(), z.string().max(60)]).optional(),
   suffix: z.string().max(20).optional(),

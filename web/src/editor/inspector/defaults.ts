@@ -99,6 +99,7 @@ export function defaultPropValue(layer: Layer, key: string): unknown {
         arrow: true,
         value: 0,
         suffix: EMPTY,
+        index: EMPTY,
         label: EMPTY,
         blurb: EMPTY,
       };

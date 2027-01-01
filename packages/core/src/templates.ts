@@ -218,7 +218,9 @@ export function createHeroDoc(): CardDoc {
 }
 
 export function createTileDocs(): CardDoc[] {
-  const make = (name: string, label: string, valuePath: string, suffix: string, blurb: string, color: string, delay: number): CardDoc =>
+  // The metric triptych: three flat poster tiles with a shared grid (index,
+  // serif label, oversized value, hairline and blurb) and stepped tones.
+  const make = (name: string, index: string, label: string, valuePath: string, suffix: string, blurb: string, color: string, delay: number): CardDoc =>
     card(name, 293.333, 222, [
       {
         id: 'tile',
@@ -228,16 +230,16 @@ export function createTileDocs(): CardDoc[] {
         w: 293.333,
         h: 222,
         z: 1,
-        props: { variant: 'solid', label, value: 0, suffix, blurb, color, arrow: true, radius: 14 },
+        props: { variant: 'solid', index, label, value: 0, suffix, blurb, color, arrow: true, radius: 0 },
         bind: { value: valuePath },
         motion: tileIn(delay, 1.0),
       },
-    ], { background: color, timeline: { duration: 3.0, loop: false } });
+    ], { background: color, radius: 0, timeline: { duration: 3.0, loop: false } });
 
   return [
-    make('build', 'Repositories', 'github.totals.publicRepos', '', 'Public repositories maintained.', 'accent', 0),
-    make('brand', 'Stars', 'github.totals.stars', '+', 'Across public repositories.', 'surfaceRaised', 0.1),
-    make('learn', 'Followers', 'github.totals.followers', '', 'People following the work.', 'quiet', 0.2),
+    make('build', '01', 'Repositories', 'github.totals.publicRepos', '', 'Public repositories maintained.', 'accent', 0),
+    make('brand', '02', 'Stars', 'github.totals.stars', '+', 'Across public repositories.', 'surfaceRaised', 0.1),
+    make('learn', '03', 'Followers', 'github.totals.followers', '', 'People following the work.', 'quiet', 0.2),
   ];
 }
 

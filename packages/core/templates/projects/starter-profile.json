@@ -226,7 +226,7 @@
         "width": 293.333,
         "height": 222,
         "background": "accent",
-        "radius": 14
+        "radius": 0
       },
       "timeline": {
         "duration": 3,
@@ -243,13 +243,14 @@
           "z": 1,
           "props": {
             "variant": "solid",
+            "index": "01",
             "label": "Repositories",
             "value": 0,
             "suffix": "",
             "blurb": "Public repositories maintained.",
             "color": "accent",
             "arrow": true,
-            "radius": 14
+            "radius": 0
           },
           "bind": {
             "value": "github.totals.publicRepos"
@@ -310,7 +311,7 @@
         "width": 293.333,
         "height": 222,
         "background": "surfaceRaised",
-        "radius": 14
+        "radius": 0
       },
       "timeline": {
         "duration": 3,
@@ -327,13 +328,14 @@
           "z": 1,
           "props": {
             "variant": "solid",
+            "index": "02",
             "label": "Stars",
             "value": 0,
             "suffix": "+",
             "blurb": "Across public repositories.",
             "color": "surfaceRaised",
             "arrow": true,
-            "radius": 14
+            "radius": 0
           },
           "bind": {
             "value": "github.totals.stars"
@@ -394,7 +396,7 @@
         "width": 293.333,
         "height": 222,
         "background": "quiet",
-        "radius": 14
+        "radius": 0
       },
       "timeline": {
         "duration": 3,
@@ -411,13 +413,14 @@
           "z": 1,
           "props": {
             "variant": "solid",
+            "index": "03",
             "label": "Followers",
             "value": 0,
             "suffix": "",
             "blurb": "People following the work.",
             "color": "quiet",
             "arrow": true,
-            "radius": 14
+            "radius": 0
           },
           "bind": {
             "value": "github.totals.followers"

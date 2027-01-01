@@ -7,7 +7,7 @@ import { parseCardDoc } from '../src/schema.js';
 import { renderCard } from '../src/renderCard.js';
 import { FIXTURE_DATA, FIXTURE_SNAPSHOT } from '../src/data/fixtures.js';
 import { generateStarterProject } from '../src/generators.js';
-import { TEMPLATES, createStarterProfileProject } from '../src/templates.js';
+import { TEMPLATES, createStarterProfileProject, createTileDocs } from '../src/templates.js';
 import { contrastRatio, resolveTheme } from '../src/tokens.js';
 import type { CardDoc } from '../src/types.js';
 
@@ -160,7 +160,7 @@ describe('templates', () => {
       expect(doc.layers.every((layer) => layer.motion?.tracks.length === 3), id).toBe(true);
       for (const theme of ['dusk', 'paper'] as const) {
         const fill = resolveTheme(theme).color(String(tile.props.color));
-        const backgroundRect = new RegExp(`<rect x="0" y="0" width="[^"]+" height="222" rx="14" fill="${fill}"/>`);
+        const backgroundRect = new RegExp(`<rect x="0" y="0" width="[^"]+" height="222" rx="0" fill="${fill}"/>`);
         const svg = renderCard(doc, { themeOverride: theme, dataOverride: FIXTURE_DATA });
         assertValidSvg(svg);
         expect(svg, `${id}/${theme}`).toMatch(backgroundRect);
@@ -181,6 +181,30 @@ describe('templates', () => {
         expect(svg, `${id}/${theme}`).toContain(`-tile-sheen-kf ${doc.timeline!.duration}s linear 0s infinite both;`);
       }
     }
+  });
+
+  it('renders the metric triptych with poster indexes, serif labels and AA copy in both themes', () => {
+    const indexes = ['01', '02', '03'];
+    const labels = ['Repositories', 'Stars', 'Followers'];
+    createTileDocs().forEach((doc, index) => {
+      const tile = doc.layers[0]!;
+      if (tile.type !== 'tile') throw new Error('expected tile layer');
+      expect(tile.props).toMatchObject({ variant: 'solid', index: indexes[index], label: labels[index], radius: 0 });
+      expect(tile.props.arrow).toBe(true);
+      for (const theme of ['dusk', 'paper'] as const) {
+        const svg = renderCard(doc, { themeOverride: theme, dataOverride: FIXTURE_DATA });
+        assertValidSvg(svg);
+        expect(svg, `${doc.name}/${theme}`).toContain(`>${indexes[index]}<`);
+        expect(svg, `${doc.name}/${theme}`).toContain(`>${labels[index]}<`);
+        const fill = resolveTheme(theme).color(String(tile.props.color));
+        for (const text of [labels[index]!, tile.props.blurb!]) {
+          const match = new RegExp(`<text[^>]*fill="(#[0-9A-F]{6})"[^>]*>${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<`).exec(svg);
+          expect(match, `${doc.name}/${theme} ${text}`).not.toBeNull();
+          expect(contrastRatio(match![1]!, fill), `${doc.name}/${theme} ${text}`).toBeGreaterThanOrEqual(4.5);
+        }
+        expect(svg, `${doc.name}/${theme}`).toContain(`fill="${fill}" stroke="${fill}"`);
+      }
+    });
   });
 
   it('renders the editorial version panel in both themes', () => {

@@ -12,7 +12,7 @@ description: 二十一种卡片区块、数据绑定，以及图层如何组成�
 | `text` | 标题、正文或等宽文本，支持自动换行 | 任意文本字段 |
 | `avatar` | 照片框或 ASCII 肖像 | 头像资源 |
 | `stat` | 大数字，可选数字滚动 | `github.contributions.currentStreak` |
-| `tile` | 带标签、数值和说明的磁贴 | 任意指标 |
+| `tile` | 带可选序号、衬线标签、大号数值、细线和说明的海报式指标磁贴 | 任意指标 |
 | `panel` | 带眉题、标题和说明的面板 | 任意文本 |
 | `bar-chart` | 每月贡献柱状图 | `github.contributions.monthly` |
 | `heatmap` | 带提示和可选图例的贡献热力图 | `github.contributions.days` |
@@ -39,6 +39,7 @@ description: 二十一种卡片区块、数据绑定，以及图层如何组成�
 - `sparkline`：用线条、浅色面积填充和终点圆点绘制数值序列。在检查器的 Values 中输入以逗号或空格分隔的数字，失焦或按 Enter 时提交草稿；把 `values` 绑定到数字数组，或绑定到由带数字 `total` 或 `value` 的对象组成的数组（例如 `github.contributions.monthly`），即可显示实时数据。
 - `progress`：带标签、数值、最大值、后缀、圆角轨道和动画填充的进度条。数值会被限制在 0 到最大值之间；绑定 `value` 到 `github.contributions.activeDays` 可使用实时数据。
 - `identity`：将姓名布局设为双行可把姓氏放到第二行，姓名字号用于调整显示名称的大小；过长的名称会自动缩小以适配图层宽度。颜色角色 `onAccent` 会针对 Dusk、Paper 和自定义主题的强调色填充返回满足 WCAG AA 的文字颜色，让放在强调色区域上的图案和标签保持清晰可读。
+- `tile`：海报布局显示可选序号、衬线标签、超大衬线数值、细线分隔和一至两行说明。实心磁贴会为填充色选择对比度安全的文字颜色，并保持无外边框的平面效果；较小的磁贴会切换为等宽标签的紧凑布局。
 - `heatmap`：月份标签和 Less/More 图例不会共用同一行。两者同时显示时，图例移到月份标签下方的独立一行。
 - `lines` 与画布图案：lines 图层和卡片画布共用七种确定性图案：`staff`、`dot-grid`、`grain`、`grid`、`diagonal`、`crosshatch` 和 `waves`。lines 图层在自身边界内绘制所选图案。卡片画布可设置 `canvas.pattern` 和可选的 `canvas.patternOpacity`（0.05 到 1），在边框裁剪区域内把所有图层的背后绘制出柔和图案，未设置时使用各图案的默认不透明度。图案颜色从主题令牌解析（staff 使用 `rule`，其余使用 `dot`），因此会跟随 Dusk、Paper 和自定义主题。
 

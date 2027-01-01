@@ -12,7 +12,7 @@ Every card is a stack of layers. Each layer has one block type, a rectangle on t
 | `text` | Heading, body or mono text with wrapping | Any text field |
 | `avatar` | Photo frame or ASCII portrait | Avatar asset |
 | `stat` | Single big number with optional count-up | `github.contributions.currentStreak` |
-| `tile` | Soft or outline tile with label, value and blurb | Any metric |
+| `tile` | Poster-style metric tile with optional index, serif label, large value, hairline and blurb | Any metric |
 | `panel` | Surface panel with eyebrow, title and caption | Any text |
 | `bar-chart` | Monthly contribution bars | `github.contributions.monthly` |
 | `heatmap` | Contribution heatmap with tooltips and an optional legend | `github.contributions.days` |
@@ -39,6 +39,7 @@ Every card is a stack of layers. Each layer has one block type, a rectangle on t
 - `sparkline`: numeric series drawn as a line and soft area fill with an end dot. Edit Values as comma or space separated numbers in the inspector; the draft commits on blur or Enter. Bind `values` to a numeric array, or to an array of objects with a numeric `total` or `value` such as `github.contributions.monthly`, for live data.
 - `progress`: label, value, maximum and suffix with a rounded track and animated fill. Values clamp between 0 and the maximum; bind `value` to `github.contributions.activeDays` for live data.
 - `identity`: set Name layout to Stacked to place the surname on a second line, and Name size to scale the display name; the renderer shrinks long names to fit the layer width. The `onAccent` color role returns a WCAG AA ink for the active accent fill in Dusk, Paper and custom themes, which keeps art and labels placed on accent fields readable.
+- `tile`: the poster layout shows an optional index, serif label, oversized serif value, hairline rule and one or two lines of blurb. Solid tiles pick a contrast-safe ink for their fill and stay flat with no outer border; small tiles switch to a compact layout with a mono label.
 - `heatmap`: month labels and the Less/More legend never share a row. When both are shown, the legend moves to its own row under the month labels.
 - `lines` and canvas patterns: lines layers and card canvases share seven deterministic patterns: `staff`, `dot-grid`, `grain`, `grid`, `diagonal`, `crosshatch` and `waves`. A lines layer draws the chosen pattern inside its own bounds. A card canvas can set `canvas.pattern` and an optional `canvas.patternOpacity` from 0.05 to 1 to draw a subtle pattern behind every layer inside the frame clip, with per-pattern defaults for opacity. Pattern colors resolve from theme tokens (`rule` for staff and `dot` for the other patterns), so they follow Dusk, Paper and custom themes.
 
