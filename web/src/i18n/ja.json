@@ -108,6 +108,8 @@
     "deleteCard": "カードを削除",
     "renameCard": "カード名を変更",
     "cardName": "カード名",
+    "cardMetaLayers": "{count} レイヤー",
+    "cardMetaLayersOne": "{count} レイヤー",
     "openTemplate": "新しいプロジェクトとして使う",
     "appendTemplate": "このプロジェクトにカードを追加",
     "templateStarter": "スタータープロフィール",

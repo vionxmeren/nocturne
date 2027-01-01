@@ -375,6 +375,45 @@ describe('layers panel', () => {
     }
   });
 
+  it('shows card index chips, metadata, framed previews, active state and footer panel details', () => {
+    seedStarter();
+    render(<EditorApp />);
+    openLayersTab();
+    const toggle = screen.getByTestId('cards-toggle');
+    expect(toggle).toHaveTextContent(String(project().cards.length));
+    expect(toggle.querySelector('svg')).toHaveClass('rotate-90');
+    const firstRow = screen.getByTestId('card-item-0');
+    expect(firstRow).toHaveAttribute('data-active', 'true');
+    expect(firstRow.querySelectorAll('span.absolute')).toHaveLength(1);
+    const button = screen.getByTestId('card-row-0');
+    expect(button.textContent?.trim()).toBe('01 hero');
+    expect(button).toHaveAccessibleName('01 hero');
+    expect(button.querySelector('span')?.className).toContain('w-6');
+    const firstCard = project().cards[0]!;
+    const firstMeta = firstRow.querySelector('[data-card-meta="0"]') as HTMLElement;
+    expect(firstMeta).toHaveTextContent(`${firstCard.layers.length} layers`);
+    expect(firstMeta).toHaveTextContent(`${Math.round(firstCard.canvas.width)}×${Math.round(firstCard.canvas.height)}`);
+    expect(firstMeta).toHaveAttribute('title', expect.stringContaining('layers'));
+    const frame = firstRow.querySelector('[data-card-preview-frame="0"]') as HTMLElement;
+    expect(frame.querySelector('[data-card-preview]')).toBeTruthy();
+    expect(frame.className).toContain('border-primary/40');
+    const secondMeta = screen.getByTestId('card-item-1').querySelector('[data-card-meta="1"]') as HTMLElement;
+    expect(secondMeta).toHaveTextContent('1 layer');
+    expect(secondMeta.textContent).not.toContain('1 layers');
+
+    fireEvent.click(screen.getByTestId('card-row-1'));
+    expect(screen.getByTestId('card-item-1')).toHaveAttribute('data-active', 'true');
+    expect(screen.getByTestId('card-item-0')).not.toHaveAttribute('data-active');
+    expect(screen.getByTestId('card-item-0').querySelectorAll('span.absolute')).toHaveLength(0);
+    const section = screen.getByTestId('cards-section');
+    expect(section.textContent).toContain('02 / 11');
+    expect(section.textContent).toContain('Card name');
+
+    fireEvent.click(toggle);
+    expect(screen.getByTestId('cards-toggle').querySelector('svg')).not.toHaveClass('rotate-90');
+    expect(screen.queryByTestId('cards-list')).toBeNull();
+  });
+
   it('shows the selection action bar only with a selection and supports its actions', async () => {
     seedStarter();
     render(<EditorApp />);

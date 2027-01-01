@@ -108,6 +108,8 @@
     "deleteCard": "删除卡片",
     "renameCard": "重命名卡片",
     "cardName": "卡片名称",
+    "cardMetaLayers": "{count} 个图层",
+    "cardMetaLayersOne": "{count} 个图层",
     "openTemplate": "作为新项目使用",
     "appendTemplate": "将卡片添加到此项目",
     "templateStarter": "入门档案",

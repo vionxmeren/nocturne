@@ -290,6 +290,22 @@ test.describe('left panel refactor', () => {
     await expect(panel.getByTestId('card-row-0')).toContainText('hero-renamed');
     await renameInput.fill('hero');
     await expect(panel.getByTestId('card-row-0')).toContainText('hero');
+    // Card rows show an active state, layer and size metadata and a framed preview sibling.
+    const firstCard = panel.getByTestId('card-item-0');
+    await expect(firstCard).toHaveAttribute('data-active', 'true');
+    await expect(firstCard.locator('[data-card-meta="0"]')).toContainText('layers');
+    await expect(firstCard.locator('[data-card-preview-frame="0"] [data-card-preview]')).toHaveCount(1);
+    await expect(panel.getByTestId('cards-section')).toContainText('01 / 11');
+    const cardRowFit = await panel.evaluate((el) => {
+      const list = el.querySelector('[data-testid="cards-list"]') as HTMLElement;
+      const rows = Array.from(el.querySelectorAll<HTMLElement>('[data-card-row]'));
+      return {
+        listOverflow: list.scrollWidth - list.clientWidth,
+        minRowHeight: Math.min(...rows.map((row) => row.getBoundingClientRect().height)),
+      };
+    });
+    expect(cardRowFit.listOverflow).toBeLessThanOrEqual(1);
+    if (mode === 'phone') expect(Math.round(cardRowFit.minRowHeight)).toBeGreaterThanOrEqual(44);
     await panel.getByTestId('cards-duplicate').click();
     await expect(panel.getByTestId('cards-list').locator('[data-card-row]')).toHaveCount(12);
     await panel.getByTestId('cards-delete').click();

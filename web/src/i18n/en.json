@@ -108,6 +108,8 @@
     "deleteCard": "Delete card",
     "renameCard": "Rename card",
     "cardName": "Card name",
+    "cardMetaLayers": "{count} layers",
+    "cardMetaLayersOne": "{count} layer",
     "openTemplate": "Use as new project",
     "appendTemplate": "Add cards to this project",
     "templateStarter": "Starter profile",
