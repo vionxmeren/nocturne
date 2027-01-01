@@ -393,6 +393,27 @@ describe('templates', () => {
     }
   });
 
+  it('renders the language mix as a designed data line with a percent-first aligned legend', () => {
+    const doc = TEMPLATES.find((entry) => entry.id === 'languages')!.build()[0]!;
+    expect(doc.canvas.radius).toBe(0);
+    const bar = doc.layers.find((layer) => layer.id === 'bar')!;
+    expect(bar).toMatchObject({ type: 'language-bar', x: 44, y: 0, w: 792, h: 168 });
+    expect(bar.bind).toEqual({ languages: 'github.languages' });
+    for (const theme of ['dusk', 'paper'] as const) {
+      const svg = renderCard(doc, { themeOverride: theme, dataOverride: FIXTURE_DATA });
+      assertValidSvg(svg);
+      expect(svg, theme).toContain('>Language mix<');
+      expect(svg, theme).toContain('>LANGUAGES BY SHARE<');
+      expect(svg, theme).toContain('>33%<');
+      expect(svg, theme).toContain('>17%<');
+      for (const name of ['TypeScript', 'Python', 'Rust', 'JavaScript']) expect(svg, `${theme} ${name}`).toContain(`>${name}<`);
+      expect((svg.match(/<rect x="[^"]+" y="58" width="[^"]+" height="14"/g) ?? []).length, theme).toBe(4);
+      expect(svg, theme).toContain('<line x1="0" y1="84"');
+      // The first legend entry starts at the left edge and the third under the third segment start.
+      expect(svg, theme).toMatch(/<text x="0" y="120" font-family="Fraunces[^"]*" font-size="24" font-weight="500" fill="#[0-9A-F]{6}">33%<\/text>/);
+    }
+  });
+
   it('matches the starter hero snapshot', () => {
     const hero = TEMPLATES.find((entry) => entry.id === 'hero')!.build()[0]!;
     expect(renderCard(hero, { dataOverride: FIXTURE_DATA, themeOverride: 'dusk' })).toMatchSnapshot();

@@ -5,7 +5,7 @@
     "width": 880,
     "height": 168,
     "background": "card",
-    "radius": 14
+    "radius": 0
   },
   "timeline": {
     "duration": 2.8,
@@ -13,13 +13,79 @@
   },
   "layers": [
     {
+      "id": "spine",
+      "type": "shape",
+      "x": 0,
+      "y": 0,
+      "w": 10,
+      "h": 168,
+      "props": {
+        "kind": "rect",
+        "fill": "accent",
+        "stroke": "accent",
+        "strokeWidth": 0.5,
+        "radius": 0,
+        "filled": true
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.4,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "kicker",
+      "type": "text",
+      "x": 520,
+      "y": 30,
+      "w": 316,
+      "h": 14,
+      "props": {
+        "text": "LANGUAGES BY SHARE",
+        "variant": "mono",
+        "size": 10,
+        "color": "accent",
+        "align": "end"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.05,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.45,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "bar",
       "type": "language-bar",
-      "x": 48,
-      "y": 48,
-      "w": 784,
-      "h": 92,
-      "z": 1,
+      "x": 44,
+      "y": 0,
+      "w": 792,
+      "h": 168,
       "props": {
         "showLegend": true,
         "eyebrow": "Language mix"

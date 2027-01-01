@@ -24,7 +24,7 @@
     {
       "slug": "language-mix",
       "title": "Language mix",
-      "description": "Stacked language bar with a matching eyebrow and a legend colored by repository language.",
+      "description": "Flat segmented language bar with a serif title and a percent-first legend aligned under each segment, colored by repository language.",
       "author": "Nocturne",
       "authorUrl": "https://github.com/vionxmeren/nocturne",
       "license": "MIT",

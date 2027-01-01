@@ -304,7 +304,7 @@ describe('v1 blocks', () => {
       ],
     });
     const swatchesOf = (svg: string) =>
-      Array.from(svg.matchAll(/<circle cx="[^"]+" cy="[^"]+" r="4" fill="(#[0-9A-F]{6})"\/>/g)).map((match) => match[1]);
+      Array.from(svg.matchAll(/<rect x="[^"]+" y="[^"]+" width="9" height="9" rx="2" fill="(#[0-9A-F]{6})"\/>/g)).map((match) => match[1]);
     for (const theme of ['dusk', 'paper'] as const) {
       const known = renderCard(make(undefined, true), { themeOverride: theme, dataOverride: FIXTURE_DATA });
       expect(swatchesOf(known), theme).toEqual(['#7A82D6', '#8E90B8', '#B08070', '#C7B46A']);

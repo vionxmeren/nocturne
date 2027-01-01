@@ -613,20 +613,32 @@ export function createAsciiPortraitDoc(): CardDoc {
 }
 
 export function createLanguagesDoc(): CardDoc {
+  // Designed data line: accent spine, serif title with a mono kicker, flat
+  // segmented bar with ticks and a percent-first legend under each segment.
   return card('languages', 880, 168, [
+    block('spine', 0, 0, 10, 168, 'accent', { motion: fade(0, 0.4) }),
+    {
+      id: 'kicker',
+      type: 'text',
+      x: 520,
+      y: 30,
+      w: 316,
+      h: 14,
+      props: { text: 'LANGUAGES BY SHARE', variant: 'mono', size: 10, color: 'accent', align: 'end' },
+      motion: fade(0.05, 0.4),
+    },
     {
       id: 'bar',
       type: 'language-bar',
-      x: 48,
-      y: 48,
-      w: 784,
-      h: 92,
-      z: 1,
+      x: 44,
+      y: 0,
+      w: 792,
+      h: 168,
       props: { showLegend: true, eyebrow: 'Language mix' },
       bind: { languages: 'github.languages' },
       motion: rise(0.05, 0.6, 10),
     },
-  ], { timeline: { duration: 2.8, loop: false } });
+  ], { radius: 0, timeline: { duration: 2.8, loop: false } });
 }
 
 export function createBlankDoc(): CardDoc {
