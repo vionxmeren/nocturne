@@ -39,21 +39,6 @@ function card(name: string, width: number, height: number, layers: Layer[], opti
   return doc;
 }
 
-/** Thin 2 px rule drawn as a filled rect with a matching stroke so it stays crisp. */
-function rule(id: string, x: number, y: number, width: number, height: number, motion: LayerMotion): Layer {
-  return {
-    id,
-    type: 'shape',
-    x,
-    y,
-    w: width,
-    h: height,
-    z: 1,
-    props: { kind: 'rect', fill: 'rule', stroke: 'rule', strokeWidth: 1, radius: 1, filled: true },
-    motion,
-  };
-}
-
 /** Crisp 1 px hairline drawn as a line shape. `y` is the line center. */
 function hairline(
   id: string,
@@ -553,32 +538,63 @@ export function createStatsPanelDoc(): CardDoc {
 }
 
 export function createAsciiPortraitDoc(): CardDoc {
+  // Typographic poster: a left accent plate carries the halftone portrait in
+  // type with plate marks, while the right column stacks a 96 px serif name
+  // over a hairline rule, bio and footer.
   return card('ascii-portrait', 880, 432, [
     {
-      id: 'portrait',
-      type: 'avatar',
-      x: 56,
-      y: 40,
-      w: 336,
-      h: 352,
-      z: 1,
-      props: { mode: 'ascii', ascii: DEMO_ASCII, color: 'accentBright' },
+      id: 'portrait-panel',
+      type: 'group',
+      x: 0,
+      y: 0,
+      w: 412,
+      h: 432,
+      props: { variant: 'plain' },
       motion: {
         tracks: [
-          { property: 'opacity', keys: [{ t: 0.05, v: 0, ease: EASE_OUT }, { t: 0.8, v: 1 }] },
-          { property: 'scale', keys: [{ t: 0.05, v: 0.98, ease: EASE_OUT }, { t: 0.8, v: 1 }] },
+          { property: 'opacity', keys: [{ t: 0.04, v: 0, ease: EASE_OUT }, { t: 0.42, v: 1 }] },
+          { property: 'x', keys: [{ t: 0.04, v: -28, ease: SPRING }, { t: 0.78, v: 0 }] },
         ],
       },
     },
-    rule('rule', 411, 116, 2, 224, fade(0, 0.5)),
+    block('field', 0, 0, 412, 432, 'accent', { parentId: 'portrait-panel' }),
+    {
+      id: 'portrait',
+      type: 'avatar',
+      x: 28,
+      y: 32,
+      w: 356,
+      h: 368,
+      parentId: 'portrait-panel',
+      props: { mode: 'ascii', ascii: DEMO_ASCII, color: 'onAccent' },
+    },
+    {
+      id: 'plate-top',
+      type: 'text',
+      x: 28,
+      y: 14,
+      w: 356,
+      h: 14,
+      parentId: 'portrait-panel',
+      props: { text: 'FIG. 01', variant: 'mono', size: 10, color: 'onAccent' },
+    },
+    {
+      id: 'plate-bottom',
+      type: 'text',
+      x: 28,
+      y: 410,
+      w: 356,
+      h: 14,
+      parentId: 'portrait-panel',
+      props: { text: 'HALFTONE IN MONOSPACE', variant: 'mono', size: 10, color: 'onAccent' },
+    },
     {
       id: 'identity',
       type: 'identity',
-      x: 440,
-      y: 104,
-      w: 384,
-      h: 236,
-      z: 2,
+      x: 448,
+      y: 44,
+      w: 388,
+      h: 348,
       props: {
         first: 'Ada',
         last: 'Lovelace',
@@ -586,22 +602,14 @@ export function createAsciiPortraitDoc(): CardDoc {
         bio: 'Builds small systems with clear edges. Drawn from a block of monospace text.',
         handle: 'ada',
         website: 'ada.example',
+        layout: 'stacked',
+        size: 96,
       },
       bind: { first: 'github.user.name', handle: 'github.user.login', bio: 'github.user.bio' },
-      motion: rise(0.15, 0.65, 12),
+      motion: rise(0.06, 0.65, 14),
     },
-    {
-      id: 'badge',
-      type: 'badge',
-      x: 440,
-      y: 360,
-      w: 196,
-      h: 28,
-      z: 2,
-      props: { label: 'Drawn in monospace', dot: false },
-      motion: fade(0.5, 0.4),
-    },
-  ], { timeline: { duration: 3.2, loop: false } });
+    hairline('rule', 448, 350, 388, 'rule', fade(0.32, 0.45)),
+  ], { radius: 0, timeline: { duration: 3.2, loop: false } });
 }
 
 export function createLanguagesDoc(): CardDoc {

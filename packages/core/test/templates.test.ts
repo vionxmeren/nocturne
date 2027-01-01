@@ -368,6 +368,31 @@ describe('templates', () => {
     expect(nameSize).toBeLessThan(112);
   });
 
+  it('sets the ascii portrait as a poster plate with stacked name and onAccent halftone', () => {
+    const portrait = TEMPLATES.find((entry) => entry.id === 'ascii-portrait')!.build()[0]!;
+    expect(portrait.canvas.radius).toBe(0);
+    expect(portrait.layers.some((layer) => layer.type === 'badge')).toBe(false);
+    const panel = portrait.layers.find((layer) => layer.id === 'portrait-panel')!;
+    expect(panel.type).toBe('group');
+    expect(panel.motion?.tracks.some((track) => track.property === 'x')).toBe(true);
+    const identity = portrait.layers.find((layer) => layer.id === 'identity')!;
+    expect(identity.type === 'identity' && identity.props).toMatchObject({ layout: 'stacked', size: 96, first: 'Ada', last: 'Lovelace' });
+    for (const theme of ['dusk', 'paper'] as const) {
+      const resolved = resolveTheme(theme);
+      const svg = renderCard(portrait, { themeOverride: theme, dataOverride: FIXTURE_DATA });
+      assertValidSvg(svg);
+      const accent = resolved.color('accent');
+      const ink = resolved.color('onAccent');
+      expect(svg, theme).toContain(`fill="${accent}"`);
+      expect(svg, theme).toContain(`fill="${ink}"`);
+      expect(contrastRatio(ink, accent), theme).toBeGreaterThanOrEqual(4.5);
+      expect(svg, theme).toContain('>FIG. 01<');
+      expect(svg, theme).toContain('>HALFTONE IN MONOSPACE<');
+      expect(svg, theme).toMatch(/<tspan x="0" y="[^"]+" font-style="italic" fill="url\(#[^)]+\)">Lovelace<\/tspan>/);
+      expect(svg, theme).toContain('>PROFILE IN TYPE<');
+    }
+  });
+
   it('matches the starter hero snapshot', () => {
     const hero = TEMPLATES.find((entry) => entry.id === 'hero')!.build()[0]!;
     expect(renderCard(hero, { dataOverride: FIXTURE_DATA, themeOverride: 'dusk' })).toMatchSnapshot();
