@@ -556,7 +556,10 @@
     "ungroup": "取消图层编组",
     "actions": "图层操作",
     "collapseAll": "折叠所有分组",
-    "expandAll": "展开所有分组"
+    "expandAll": "展开所有分组",
+    "hintNavigate": "导航",
+    "hintGroups": "分组",
+    "hintMulti": "多选"
   },
   "projects": {
     "modalTitle": "项目",

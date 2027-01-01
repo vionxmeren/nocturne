@@ -273,6 +273,47 @@ describe('layers panel', () => {
     expect(project().layerState.hero?.[id]?.locked).toBeUndefined();
   });
 
+  it('renders icon chips, depth rails, disclosure state, state dots and key hints', () => {
+    seedStarter();
+    render(<EditorApp />);
+    openLayersTab();
+    expect(screen.getByRole('heading', { name: /Layers/ })).toHaveTextContent(String(card().layers.length));
+    const tree = screen.getByRole('tree', { name: 'Layers' });
+    expect(tree).toHaveAttribute('aria-orientation', 'vertical');
+    const rows = screen.getAllByRole('treeitem');
+    const topRow = rows[0]!;
+    expect(topRow.querySelectorAll('[data-depth-rail]')).toHaveLength(0);
+    expect(topRow.querySelector('[data-testid^="layer-disclosure-"]')).toBeNull();
+    expect(topRow.querySelector('[data-testid^="layer-actions-"]')?.className).toContain('group-hover/row:opacity-100');
+    const groupRow = rows.find((row) => row.getAttribute('aria-expanded') === 'true')!;
+    const groupId = groupRow.getAttribute('data-testid')!.replace('layer-row-', '');
+    expect(groupRow).toHaveAttribute('data-group', 'true');
+    const disclosure = screen.getByTestId(`layer-disclosure-${groupId}`);
+    expect(disclosure.querySelector('svg')).toHaveClass('rotate-90');
+    const childRow = rows[rows.indexOf(groupRow) + 1]!;
+    expect(childRow).toHaveAttribute('aria-level', '2');
+    expect(childRow.querySelectorAll('[data-depth-rail]')).toHaveLength(1);
+    expect(childRow.querySelector('[data-state-dot]')).toBeNull();
+
+    fireEvent.click(groupRow);
+    expect(screen.getByTestId(`layer-disclosure-${groupId}`).querySelector('svg')).not.toHaveClass('rotate-90');
+    expect(screen.getAllByRole('treeitem')).toHaveLength(5);
+
+    const id = topRow.getAttribute('data-testid')!.replace('layer-row-', '');
+    fireEvent.click(screen.getByTestId(`layer-hide-${id}`));
+    expect(screen.getByTestId(`layer-row-${id}`).querySelector('[data-state-dot="hidden"]')).toBeTruthy();
+    fireEvent.click(screen.getByTestId(`layer-hide-${id}`));
+    expect(screen.getByTestId(`layer-row-${id}`).querySelector('[data-state-dot]')).toBeNull();
+    fireEvent.click(screen.getByTestId(`layer-lock-${id}`));
+    expect(screen.getByTestId(`layer-row-${id}`).querySelector('[data-state-dot="locked"]')).toBeTruthy();
+
+    const hints = screen.getByTestId('layers-key-hints');
+    expect(hints).toHaveTextContent('Navigate');
+    expect(hints).toHaveTextContent('Groups');
+    expect(hints).toHaveTextContent('Multi-select');
+    expect(hints.querySelectorAll('kbd')).toHaveLength(3);
+  });
+
   it('shows aria-hidden framed card previews that follow the preview theme and survive selection and reorder', () => {
     seedStarter();
     render(<EditorApp />);
@@ -347,6 +388,9 @@ describe('layers panel', () => {
     const bar = panel.getByRole('toolbar', { name: 'Layer actions' });
     expect(bar).toBeInTheDocument();
     expect(screen.getByTestId('layers-selection-count')).toHaveTextContent('1');
+    expect(bar.className).toContain('border-primary/30');
+    expect(bar.querySelectorAll('[data-selection-separator]')).toHaveLength(3);
+    expect(bar.querySelectorAll('button')).toHaveLength(7);
     expect(state().selectedLayerIds).toEqual([firstId]);
     expect(within(bar).getByRole('button', { name: 'Move up' })).toBeEnabled();
     expect(within(bar).getByRole('button', { name: 'Ungroup layers' })).toBeDisabled();

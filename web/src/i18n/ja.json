@@ -556,7 +556,10 @@
     "ungroup": "レイヤーのグループを解除",
     "actions": "レイヤーの操作",
     "collapseAll": "すべてのグループを折りたたむ",
-    "expandAll": "すべてのグループを展開"
+    "expandAll": "すべてのグループを展開",
+    "hintNavigate": "移動",
+    "hintGroups": "グループ",
+    "hintMulti": "複数選択"
   },
   "projects": {
     "modalTitle": "プロジェクト",

@@ -556,7 +556,10 @@
     "ungroup": "Ungroup layers",
     "actions": "Layer actions",
     "collapseAll": "Collapse all groups",
-    "expandAll": "Expand all groups"
+    "expandAll": "Expand all groups",
+    "hintNavigate": "Navigate",
+    "hintGroups": "Groups",
+    "hintMulti": "Multi-select"
   },
   "projects": {
     "modalTitle": "Projects",
