@@ -375,7 +375,8 @@ test.describe('left panel refactor', () => {
     await bar.getByRole('button', { name: 'Delete', exact: true }).click();
     await expect(rows).toHaveCount(rowCount - 1);
     const baseRows = rowCount - 1;
-    const collapsedRows = baseRows - 2;
+    // The hero cover field group holds four child layers in round 2.
+    const collapsedRows = baseRows - 4;
     await rows.nth(0).click({ position: { x: 54, y: 14 } });
     await page.keyboard.down('Shift');
     await rows.nth(1).click({ position: { x: 54, y: 14 } });

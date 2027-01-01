@@ -618,7 +618,8 @@ test.describe('canvas stage', () => {
     expect(shadowDusk).toContain('rgba(221, 221, 245, 0.1)');
     expect(shadowDusk).toContain('rgba(0, 0, 0, 0.8)');
     const radius = await frame.evaluate((el) => getComputedStyle(el).borderRadius);
-    expect(parseFloat(radius)).toBeGreaterThan(0);
+    // Round 2 templates use square editorial corners; the frame follows the card radius.
+    expect(parseFloat(radius)).toBe(0);
 
     const before = await page.getByTestId('card-svg').innerHTML();
     await page.keyboard.press('t');
