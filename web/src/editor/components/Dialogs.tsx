@@ -246,6 +246,7 @@ function TemplatesContent() {
   const setModal = useEditorStore((state) => state.setModal);
   const [category, setCategory] = useState<string>('all');
   const [page, setPage] = useState(1);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const data = useMemo(() => projectData(project), [project]);
 
   const filtered = useMemo(
@@ -256,31 +257,42 @@ function TemplatesContent() {
   const safePage = Math.min(page, totalPages);
   const visible = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
-  return (
-    <div className="flex min-h-full flex-col gap-4">
-      <Tabs
-        value={category}
-        onValueChange={(value) => {
-          setCategory(value);
-          setPage(1);
-          playSound('select');
-        }}
-        variant="pill"
-        className="min-w-0 shrink-0"
-      >
-        <TabsList className="w-full">
-          <TabsTrigger value="all">{t('templates.categoryAll')}</TabsTrigger>
-          <TabsTrigger value="profile">{t('templates.categoryProfile')}</TabsTrigger>
-          <TabsTrigger value="tiles">{t('templates.categoryTiles')}</TabsTrigger>
-          <TabsTrigger value="stats">{t('templates.categoryStats')}</TabsTrigger>
-          <TabsTrigger value="repos">{t('templates.categoryRepos')}</TabsTrigger>
-          <TabsTrigger value="titles">{t('templates.categoryTitles')}</TabsTrigger>
-          <TabsTrigger value="utility">{t('templates.categoryUtility')}</TabsTrigger>
-        </TabsList>
-      </Tabs>
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [safePage, category]);
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {visible.map((meta) => {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="shrink-0 border-b border-border px-5 py-3">
+        <Tabs
+          value={category}
+          onValueChange={(value) => {
+            setCategory(value);
+            setPage(1);
+            playSound('select');
+          }}
+          variant="pill"
+          className="min-w-0"
+        >
+          <TabsList className="w-full">
+            <TabsTrigger value="all">{t('templates.categoryAll')}</TabsTrigger>
+            <TabsTrigger value="profile">{t('templates.categoryProfile')}</TabsTrigger>
+            <TabsTrigger value="tiles">{t('templates.categoryTiles')}</TabsTrigger>
+            <TabsTrigger value="stats">{t('templates.categoryStats')}</TabsTrigger>
+            <TabsTrigger value="repos">{t('templates.categoryRepos')}</TabsTrigger>
+            <TabsTrigger value="titles">{t('templates.categoryTitles')}</TabsTrigger>
+            <TabsTrigger value="utility">{t('templates.categoryUtility')}</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </div>
+
+      <div
+        ref={scrollRef}
+        data-testid="template-picker-scroll"
+        className="n-scroll min-h-0 flex-1 overflow-y-auto px-5 py-4"
+      >
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {visible.map((meta) => {
           const entry = templateById(meta.id);
           if (!entry) return null;
           const docs = entry.build();
@@ -338,9 +350,13 @@ function TemplatesContent() {
             </article>
           );
         })}
+        </div>
       </div>
 
-      <div className="sticky bottom-0 z-10 -mx-5 -mb-4 mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card px-5 py-3">
+      <div
+        data-testid="template-picker-footer"
+        className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border bg-card px-5 py-3"
+      >
         <span className="text-[11px] text-muted-foreground">{t('templates.page', { page: safePage, total: totalPages })}</span>
         <Pagination totalPages={totalPages} page={safePage} onPageChange={(next) => {
           setPage(next);
@@ -583,6 +599,7 @@ export function Dialogs() {
       subtitle={current?.subtitle}
       className={current?.className}
       placement={breakpoint === 'phone' ? 'bottom' : 'center'}
+      bodyScroll={modal !== 'templates'}
     >
       {modal === 'projects' ? <ProjectsContent /> : null}
       {modal === 'templates' ? <TemplatesContent /> : null}

@@ -13,10 +13,12 @@ export interface AppModalProps {
   children: ReactNode;
   className?: string;
   placement?: 'bottom' | 'center';
+  /** Let the modal body own its vertical scrolling. Set false when children provide their own scroll region. */
+  bodyScroll?: boolean;
 }
 
 /** Dusk-themed wrapper around the vendored beUI MorphingModal with a close button. */
-export function AppModal({ viewId, onClose, title, subtitle, children, className, placement = 'center' }: AppModalProps) {
+export function AppModal({ viewId, onClose, title, subtitle, children, className, placement = 'center', bodyScroll = true }: AppModalProps) {
   const { t } = useI18n();
   return (
     <MorphingModal
@@ -38,7 +40,13 @@ export function AppModal({ viewId, onClose, title, subtitle, children, className
           <X className="size-4" aria-hidden="true" />
         </IconButton>
       </div>
-      <div data-testid="modal-scroll" className="n-scroll min-h-0 flex-1 overflow-y-auto px-5 py-4">
+      <div
+        data-testid={bodyScroll ? 'modal-scroll' : 'modal-body'}
+        className={cn(
+          'min-h-0 flex-1',
+          bodyScroll ? 'n-scroll overflow-y-auto px-5 py-4' : 'flex flex-col overflow-hidden',
+        )}
+      >
         {children}
       </div>
     </MorphingModal>
