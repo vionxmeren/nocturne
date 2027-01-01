@@ -7,14 +7,29 @@ import {
   AlignStartHorizontal,
   AlignStartVertical,
   AlignVerticalDistributeCenter,
-  Image as ImageIcon,
+  Bin as Trash,
+  Check,
+  CircleAlert,
+  FileImage,
+  Link2,
+  RefreshCw,
   RotateCcw,
   TextAlignCenter,
   TextAlignEnd,
   TextAlignStart,
   Upload,
 } from '@keyline-icons/react';
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type DragEvent,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { ICON_PATHS, resolveAsset, resolveTheme, type IconName } from '@nocturne/core';
 import { useI18n } from '@/i18n/provider';
 import { cn } from '@/lib/utils';
@@ -909,10 +924,15 @@ export function AssetControl({
   const { t } = useI18n();
   const card = useEditorStore(activeCardOf);
   const id = useId();
+  const hintId = `${id}-hint`;
+  const errorId = `${id}-error`;
   const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
   const resolved = resolveAsset(value || undefined, card.assets);
+  const blocked = disabled === true || busy;
+  const dropTargetLabel = resolved ? t('inspector.imageReplace') : t('inspector.imageChoose');
   const onFile = async (file: File | undefined) => {
     if (!file) return;
     setError(null);
@@ -940,60 +960,177 @@ export function AssetControl({
       if (fileRef.current) fileRef.current.value = '';
     }
   };
+  const hasFileDrag = (event: DragEvent<HTMLDivElement>) =>
+    Array.from(event.dataTransfer?.types ?? []).includes('Files');
+  const onDragOver = (event: DragEvent<HTMLDivElement>) => {
+    if (blocked || !hasFileDrag(event)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+    if (!dragActive) setDragActive(true);
+  };
+  const onDragLeave = (event: DragEvent<HTMLDivElement>) => {
+    const next = event.relatedTarget as Node | null;
+    if (next && event.currentTarget.contains(next)) return;
+    setDragActive(false);
+  };
+  const onDrop = (event: DragEvent<HTMLDivElement>) => {
+    if (blocked || !hasFileDrag(event)) return;
+    event.preventDefault();
+    setDragActive(false);
+    void onFile(event.dataTransfer.files?.[0]);
+  };
+  const statusText = resolved
+    ? t('inspector.imageReady')
+    : value !== ''
+      ? t('inspector.imageUnresolved')
+      : t('inspector.assetEmpty');
   return (
-    <FieldFrame htmlFor={id} label={label} onReset={onReset} resetLabel={resetLabel} error={error}>
-      <div className="flex min-w-0 items-start gap-2">
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif"
-          className="sr-only"
-          tabIndex={-1}
-          aria-hidden="true"
-          onChange={(event) => void onFile(event.target.files?.[0])}
-        />
-        <button
-          type="button"
-          disabled={disabled || busy}
-          aria-label={resolved ? t('inspector.imageReplace') : t('inspector.imageChoose')}
-          title={resolved ? t('inspector.imageReplace') : t('inspector.imageChoose')}
-          onClick={() => fileRef.current?.click()}
-          className="grid size-8 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-lg border border-border bg-card/60 text-muted-foreground outline-none transition-colors hover:border-primary/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:size-11"
-        >
-          {resolved ? (
-            <img src={resolved} alt="" className="size-full object-cover" />
-          ) : (
-            <Upload className="size-3.5" aria-hidden="true" />
+    <FieldFrame htmlFor={id} label={label} onReset={onReset} resetLabel={resetLabel}>
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <div
+          data-testid="asset-dropzone"
+          data-dragging={dragActive ? 'true' : undefined}
+          data-invalid={error ? 'true' : undefined}
+          onDragEnter={onDragOver}
+          onDragOver={onDragOver}
+          onDragLeave={onDragLeave}
+          onDrop={onDrop}
+          className={cn(
+            'flex min-w-0 flex-col gap-2 rounded-xl border bg-card/40 p-2 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)] transition-colors',
+            error
+              ? 'border-destructive/45'
+              : dragActive
+                ? 'border-primary/70 bg-primary/10 ring-2 ring-ring/50'
+                : resolved
+                  ? 'border-border hover:border-primary/35'
+                  : 'border-dashed border-border hover:border-primary/40',
           )}
-        </button>
-        <input
-          id={id}
-          type="text"
-          autoComplete="off"
-          spellCheck={false}
-          value={value}
-          disabled={disabled}
-          placeholder={t('inspector.assetPlaceholder')}
-          onChange={(event) => {
-            setError(null);
-            onChange(event.target.value);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              event.currentTarget.blur();
-            }
-            event.stopPropagation();
-          }}
-          className={cn(CONTROL_CLASS, 'n-mono min-w-0 flex-1 text-[10px]')}
-        />
+        >
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={(event) => void onFile(event.target.files?.[0])}
+          />
+          <button
+            type="button"
+            disabled={blocked}
+            aria-label={dropTargetLabel}
+            aria-describedby={hintId}
+            aria-busy={busy || undefined}
+            title={dropTargetLabel}
+            onClick={() => fileRef.current?.click()}
+            className="group flex min-h-14 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-lg p-0.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:min-h-16"
+          >
+            <span
+              className={cn(
+                'relative grid h-14 w-16 shrink-0 place-items-center overflow-hidden rounded-lg border bg-background/80 shadow-[inset_0_1px_0_rgba(221,221,245,0.06)] transition-colors',
+                resolved ? 'border-primary/40' : 'border-border group-hover:border-primary/40',
+              )}
+            >
+              {resolved ? (
+                <img src={resolved} alt="" draggable={false} className="size-full object-cover" />
+              ) : (
+                <FileImage className="size-5 text-muted-foreground/70 transition-colors group-hover:text-primary" aria-hidden="true" />
+              )}
+              {busy ? (
+                <span className="absolute inset-0 grid place-items-center bg-background/75">
+                  <RefreshCw className="size-4 animate-spin text-primary motion-reduce:animate-none" aria-hidden="true" />
+                </span>
+              ) : null}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="min-w-0 text-xs font-medium leading-4 text-foreground">
+                {dragActive ? t('inspector.imageDropActive') : dropTargetLabel}
+              </span>
+              <span id={hintId} className="min-w-0 text-[11px] leading-4 text-muted-foreground">
+                {t('inspector.imageFormats')}
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className={cn(
+                'grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-card/60 text-muted-foreground transition-colors',
+                'group-hover:border-primary/50 group-hover:bg-primary/20 group-hover:text-foreground',
+                'group-focus-visible:border-primary/50 group-focus-visible:bg-primary/20 group-focus-visible:text-foreground',
+              )}
+            >
+              {resolved ? <RefreshCw className="size-3.5" /> : <Upload className="size-3.5" />}
+            </span>
+          </button>
+          {error ? (
+            <p
+              role="alert"
+              id={errorId}
+              className="flex min-w-0 items-start gap-2 rounded-lg border border-destructive/35 bg-destructive/10 px-2.5 py-2 text-destructive"
+            >
+              <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-[11px] font-semibold leading-4">{t('inspector.imageErrorTitle')}</span>
+                <span className="break-words text-[11px] leading-4 [overflow-wrap:anywhere]">{error}</span>
+              </span>
+            </p>
+          ) : null}
+          <div className="flex min-w-0 items-center justify-between gap-2 px-0.5">
+            <span className="flex min-w-0 flex-1 items-start gap-1.5 text-[11px] leading-4 text-muted-foreground">
+              {resolved ? (
+                <Check className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true" />
+              ) : value !== '' ? (
+                <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <span className="mt-1.5 size-1.5 shrink-0 rounded-full border border-border" aria-hidden="true" />
+              )}
+              <span className="min-w-0 break-words">{statusText}</span>
+            </span>
+            {value !== '' && !disabled ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  onChange('');
+                }}
+                className="inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 text-[11px] font-medium text-muted-foreground outline-none transition-colors hover:bg-destructive/15 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 pointer-coarse:px-2"
+              >
+                <Trash className="size-3.5" aria-hidden="true" />
+                {t('inspector.imageRemove')}
+              </button>
+            ) : null}
+          </div>
+        </div>
+        <div className="relative flex min-w-0 items-center">
+          <Link2 className="pointer-events-none absolute left-2.5 size-3.5 text-muted-foreground/80" aria-hidden="true" />
+          <input
+            id={id}
+            type="text"
+            autoComplete="off"
+            spellCheck={false}
+            value={value}
+            disabled={disabled}
+            placeholder={t('inspector.assetPlaceholder')}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? errorId : hintId}
+            onChange={(event) => {
+              setError(null);
+              onChange(event.target.value);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                event.currentTarget.blur();
+              }
+              event.stopPropagation();
+            }}
+            className={cn(
+              CONTROL_CLASS,
+              'n-mono min-w-0 flex-1 pl-8 text-[10px]',
+              error && 'border-destructive/60',
+            )}
+          />
+        </div>
       </div>
-      {value === '' ? (
-        <p className="flex items-center gap-1 text-[11px] leading-4 text-muted-foreground">
-          <ImageIcon className="size-3" aria-hidden="true" />
-          {t('inspector.assetEmpty')}
-        </p>
-      ) : null}
     </FieldFrame>
   );
 }
