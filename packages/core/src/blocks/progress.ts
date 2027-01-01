@@ -17,7 +17,7 @@ export function renderProgress(layer: ProgressLayer, context: BlockContext): str
   const hasHeader = Boolean(label || showValue);
   const headerHeight = hasHeader ? 20 : 2;
   const available = Math.max(2, layer.h - headerHeight);
-  const barHeight = Math.min(14, Math.max(4, available));
+  const barHeight = Math.min(7, Math.max(3, available));
   const barY = hasHeader ? headerHeight : 0;
   const id = `${prefix}-${safeIdPart(layer.id)}-progress`;
   const parts: string[] = [];

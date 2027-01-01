@@ -42,8 +42,10 @@ export function defaultPropValue(layer: Layer, key: string): unknown {
       };
       return table[key];
     }
-    case 'identity':
-      return EMPTY;
+    case 'identity': {
+      const table: Record<string, unknown> = { layout: 'inline' };
+      return table[key] ?? EMPTY;
+    }
     case 'lines': {
       const variant = linesVariantOf(props);
       const table: Record<string, unknown> = {
@@ -97,6 +99,7 @@ export function defaultPropValue(layer: Layer, key: string): unknown {
         arrow: true,
         value: 0,
         suffix: EMPTY,
+        index: EMPTY,
         label: EMPTY,
         blurb: EMPTY,
       };

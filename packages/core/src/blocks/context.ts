@@ -1,5 +1,5 @@
 import type { CountUpCompilation } from '../timeline.js';
-import type { ResolvedTheme } from '../tokens.js';
+import { contrastRatio, type ResolvedTheme } from '../tokens.js';
 
 export interface BlockContext {
   prefix: string;
@@ -20,6 +20,12 @@ export function safeIdPart(value: string): string {
 
 export function resolveColor(theme: ResolvedTheme, value: string | undefined, fallbackRole: string): string {
   return value ? theme.color(value) : theme.color(fallbackRole);
+}
+
+/** Accent ink for small secondary text: accentBright when it passes AA on the card, else accent. */
+export function readableAccent(theme: ResolvedTheme): string {
+  const bright = theme.color('accentBright');
+  return contrastRatio(bright, theme.color('card')) >= 4.5 ? bright : theme.color('accent');
 }
 
 export const LANGUAGE_COLORS: Record<string, string> = {

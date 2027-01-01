@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { FIXTURE_DATA } from '../src/data/fixtures.js';
 import { renderCard, renderCardPair } from '../src/renderCard.js';
 import { parseCardDoc } from '../src/schema.js';
+import { createActivityDoc } from '../src/templates.js';
+import { contrastRatio, resolveTheme } from '../src/tokens.js';
 import type { CardDoc } from '../src/types.js';
 
 function parseSvg(svg: string) {
@@ -144,6 +146,25 @@ describe('extra card blocks', () => {
     expect(svg).toContain('width="300"');
     expect(svg).toContain('Low');
     expect(svg).not.toContain('NaN');
+  });
+
+  it('keeps small stat suffixes and bar-chart labels AA-readable in both themes', () => {
+    for (const theme of ['dusk', 'paper'] as const) {
+      const card = resolveTheme(theme).color('card');
+      const svg = renderCard(createActivityDoc(), { themeOverride: theme, dataOverride: FIXTURE_DATA });
+      assertInvariants(svg);
+      const suffix = /<text[^>]*fill="(#[0-9A-F]{6})"[^>]*>d<\/text>/.exec(svg);
+      expect(suffix, theme).not.toBeNull();
+      expect(contrastRatio(suffix![1]!, card), `${theme} stat suffix`).toBeGreaterThanOrEqual(4.5);
+      const peak = /<text[^>]*fill="(#[0-9A-F]{6})"[^>]*>91<\/text>/.exec(svg);
+      expect(peak, theme).not.toBeNull();
+      expect(contrastRatio(peak![1]!, card), `${theme} peak label`).toBeGreaterThanOrEqual(4.5);
+      // Quiet gridlines and a hairline baseline replace the old background tracks.
+      expect(svg).toContain('opacity="0.55"');
+      expect(svg).toContain(`stroke="${resolveTheme(theme).color('rule')}" stroke-width="1"/>`);
+      expect(svg).toContain('>MONTHLY TOTAL<');
+      expect(svg).toContain('>CONTRIBUTION ACTIVITY<');
+    }
   });
 
   it('validates strict props for the new blocks', () => {

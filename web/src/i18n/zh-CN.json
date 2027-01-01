@@ -199,6 +199,8 @@
     "index": "编号",
     "first": "名",
     "last": "姓",
+    "nameLayout": "姓名布局",
+    "nameSize": "姓名字号",
     "bio": "简介",
     "handle": "用户名",
     "website": "网站",
@@ -342,6 +344,10 @@
       "repoVariant": {
         "soft": "柔和",
         "outline": "描边"
+      },
+      "identityLayout": {
+        "inline": "单行",
+        "stacked": "双行"
       },
       "avatarMode": {
         "image": "图片",

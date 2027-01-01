@@ -5,7 +5,7 @@
     "width": 293.333,
     "height": 222,
     "background": "accent",
-    "radius": 14
+    "radius": 0
   },
   "timeline": {
     "duration": 3,
@@ -22,13 +22,14 @@
       "z": 1,
       "props": {
         "variant": "solid",
+        "index": "01",
         "label": "Repositories",
         "value": 0,
         "suffix": "",
         "blurb": "Public repositories maintained.",
         "color": "accent",
         "arrow": true,
-        "radius": 14
+        "radius": 0
       },
       "bind": {
         "value": "github.totals.publicRepos"

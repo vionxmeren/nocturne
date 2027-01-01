@@ -19857,7 +19857,9 @@ var identityPropsSchema = external_exports.strictObject({
   eyebrow: external_exports.string().max(120).optional(),
   bio: external_exports.string().max(600).optional(),
   handle: external_exports.string().max(80).optional(),
-  website: external_exports.string().max(160).optional()
+  website: external_exports.string().max(160).optional(),
+  layout: external_exports.enum(["inline", "stacked"]).optional(),
+  size: external_exports.number().min(12).max(200).optional()
 });
 var linesPropsSchema = external_exports.strictObject({
   variant: canvasPatternSchema.optional(),
@@ -19901,6 +19903,7 @@ var statPropsSchema = external_exports.strictObject({
 });
 var tilePropsSchema = external_exports.strictObject({
   variant: external_exports.enum(["solid", "outline", "soft"]).optional(),
+  index: external_exports.string().max(12).optional(),
   label: external_exports.string().max(80).optional(),
   value: external_exports.union([external_exports.number().finite(), external_exports.string().max(60)]).optional(),
   suffix: external_exports.string().max(20).optional(),
@@ -20250,22 +20253,27 @@ function resolveTheme(config2) {
   }
   const tokens = { ...THEME_PRESETS[preset], ...overrides };
   const aliases = ROLE_ALIASES[preset];
+  const color = (role) => {
+    if (/^(?:#|rgb\(|rgba\(|hsl\(|hsla\(|currentColor$|none$|transparent$|url\()/.test(role)) return role;
+    if (role in tokens) return tokens[role];
+    if (role in aliases) {
+      const target = aliases[role];
+      if (target in tokens) return tokens[target];
+      if (target in THEME_PRESETS[preset]) return THEME_PRESETS[preset][target];
+    }
+    if (role in THEME_PRESETS[preset]) {
+      return THEME_PRESETS[preset][role];
+    }
+    if (role === "onAccent") {
+      const fill = color("accent");
+      return contrastRatio(fill, DUSK.void) >= contrastRatio(fill, PAPER.paper) ? DUSK.void : PAPER.paper;
+    }
+    return tokens.text ?? (preset === "dusk" ? DUSK.mist : PAPER.graphite);
+  };
   return {
     name: Object.keys(overrides).length > 0 ? "custom" : preset,
     tokens,
-    color(role) {
-      if (/^(?:#|rgb\(|rgba\(|hsl\(|hsla\(|currentColor$|none$|transparent$|url\()/.test(role)) return role;
-      if (role in tokens) return tokens[role];
-      if (role in aliases) {
-        const target = aliases[role];
-        if (target in tokens) return tokens[target];
-        if (target in THEME_PRESETS[preset]) return THEME_PRESETS[preset][target];
-      }
-      if (role in THEME_PRESETS[preset]) {
-        return THEME_PRESETS[preset][role];
-      }
-      return tokens.text ?? (preset === "dusk" ? DUSK.mist : PAPER.graphite);
-    },
+    color,
     font(kind) {
       return FONT_STACKS[kind];
     }
@@ -20987,6 +20995,10 @@ function safeIdPart(value) {
 function resolveColor(theme, value, fallbackRole) {
   return value ? theme.color(value) : theme.color(fallbackRole);
 }
+function readableAccent(theme) {
+  const bright = theme.color("accentBright");
+  return contrastRatio(bright, theme.color("card")) >= 4.5 ? bright : theme.color("accent");
+}
 var LANGUAGE_COLORS = {
   TypeScript: "#7A82D6",
   JavaScript: "#C7B46A",
@@ -21155,7 +21167,8 @@ function renderBarChart(layer, context) {
   }));
   const id = `${prefix}-${safeIdPart(layer.id)}-bars`;
   const parts = [];
-  const top = 34;
+  const hasHeader = Boolean(props.eyebrow || props.meta);
+  const top = hasHeader ? 34 : 20;
   const bottom = 24;
   const areaHeight = Math.max(10, layer.h - top - bottom);
   if (props.eyebrow) {
@@ -21168,15 +21181,24 @@ function renderBarChart(layer, context) {
       `<text x="${formatNumber(layer.w)}" y="12" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10.5" letter-spacing="0.6" fill="${escapeXml(theme.color("muted"))}">${escapeXml(props.meta)}</text>`
     );
   }
+  const baseline = top + areaHeight;
   if (items.length === 0) {
-    parts.push(`<line x1="0" y1="${formatNumber(top + areaHeight)}" x2="${formatNumber(layer.w)}" y2="${formatNumber(top + areaHeight)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1"/>`);
+    parts.push(`<line x1="0" y1="${formatNumber(baseline)}" x2="${formatNumber(layer.w)}" y2="${formatNumber(baseline)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1"/>`);
     return parts.join("");
   }
   const maxValue = Math.max(1, ...items.map((item) => item.value));
   const maxIndex = items.findIndex((item) => item.value === maxValue);
   const column = layer.w / items.length;
-  const barWidth = Math.min(28, Math.max(6, column * 0.5));
-  const baseline = top + areaHeight;
+  const barWidth = Math.min(20, Math.max(5, column * 0.36));
+  for (const ratio of [0.25, 0.5, 0.75]) {
+    const y = baseline - areaHeight * ratio;
+    parts.push(
+      `<line x1="0" y1="${formatNumber(y)}" x2="${formatNumber(layer.w)}" y2="${formatNumber(y)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1" opacity="0.55"/>`
+    );
+  }
+  parts.push(
+    `<line x1="0" y1="${formatNumber(baseline)}" x2="${formatNumber(layer.w)}" y2="${formatNumber(baseline)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1"/>`
+  );
   const animate = !context.static;
   if (animate) {
     const cls = `${id}-grow`;
@@ -21186,29 +21208,30 @@ function renderBarChart(layer, context) {
 @media (prefers-reduced-motion: reduce) { .${cls} { animation: none !important; } }`
     );
   }
+  const showAllValues = column >= 60;
+  const showLabelEvery = column >= 26 ? 1 : 2;
   items.forEach((item, index) => {
     const cx = column * index + column / 2;
-    const barHeight = item.value <= 0 ? 2 : Math.max(2, item.value / maxValue * areaHeight);
+    const barHeight = item.value <= 0 ? 0 : Math.max(2, item.value / maxValue * areaHeight);
     const x = cx - barWidth / 2;
     const y = baseline - barHeight;
     const isMax = index === maxIndex && item.value > 0;
-    parts.push(
-      `<rect x="${formatNumber(x)}" y="${formatNumber(top)}" width="${formatNumber(barWidth)}" height="${formatNumber(areaHeight)}" rx="4" fill="${escapeXml(theme.color("surface"))}" opacity="0.55"/>`
-    );
     const fill = isMax ? highlight : color;
-    const opacityAttr = item.partial ? ' opacity="0.45"' : "";
+    const opacityAttr = item.partial ? ' opacity="0.45"' : isMax ? "" : ' opacity="0.72"';
     const delay = ` style="animation-delay:${(index * 0.045).toFixed(2)}s"`;
-    parts.push(
-      `<rect${animate ? ` class="${id}-grow"` : ""}${animate ? delay : ""} x="${formatNumber(x)}" y="${formatNumber(y)}" width="${formatNumber(barWidth)}" height="${formatNumber(barHeight)}" rx="4" fill="${escapeXml(fill)}"${opacityAttr}/>`
-    );
-    if (props.showValues && (isMax || item.value > 0)) {
+    if (barHeight > 0) {
       parts.push(
-        `<text x="${formatNumber(cx)}" y="${formatNumber(y - 6)}" text-anchor="middle" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" fill="${escapeXml(isMax ? highlight : theme.color("muted"))}">${escapeXml(String(item.value))}</text>`
+        `<rect${animate ? ` class="${id}-grow"` : ""}${animate ? delay : ""} x="${formatNumber(x)}" y="${formatNumber(y)}" width="${formatNumber(barWidth)}" height="${formatNumber(barHeight)}" fill="${escapeXml(fill)}"${opacityAttr}/>`
       );
     }
-    if (item.label) {
+    if (props.showValues && item.value > 0 && (isMax || showAllValues)) {
       parts.push(
-        `<text x="${formatNumber(cx)}" y="${formatNumber(baseline + 17)}" text-anchor="middle" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" fill="${escapeXml(isMax ? theme.color("text") : theme.color("muted"))}">${escapeXml(item.label)}</text>`
+        `<text x="${formatNumber(cx)}" y="${formatNumber(y - 7)}" text-anchor="middle" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="${isMax ? 11 : 10}" font-weight="${isMax ? 600 : 400}" fill="${escapeXml(isMax ? theme.color("text") : theme.color("muted"))}">${escapeXml(String(item.value))}</text>`
+      );
+    }
+    if (item.label && (index % showLabelEvery === 0 || isMax)) {
+      parts.push(
+        `<text x="${formatNumber(cx)}" y="${formatNumber(baseline + 17)}" text-anchor="middle" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" font-weight="${isMax ? 600 : 400}" fill="${escapeXml(isMax ? theme.color("text") : theme.color("muted"))}">${escapeXml(item.label)}</text>`
       );
     }
   });
@@ -21243,6 +21266,11 @@ function renderDivider(layer, context) {
 
 // packages/core/src/blocks/heatmap.ts
 var MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+var WEEKDAY_TICKS = [
+  { row: 1, label: "M" },
+  { row: 3, label: "W" },
+  { row: 5, label: "F" }
+];
 function emptyDay(index) {
   return { date: `empty-${index}`, count: 0, level: 0 };
 }
@@ -21261,34 +21289,39 @@ function renderHeatmap(layer, context) {
   const cell = 12;
   const gap = 3;
   const gridWidth = weeks * (cell + gap) - gap;
-  const x0 = Math.max(0, Math.min(44, (layer.w - gridWidth) / 2));
-  const y0 = props.eyebrow || props.meta ? 62 : 34;
+  const side = Math.max(8, (layer.w - gridWidth) / 2);
+  const x0 = side;
+  const hasHeader = Boolean(props.eyebrow || props.meta);
+  const y0 = hasHeader ? 58 : 28;
+  const topY = 16;
   const parts = [];
-  const topY = 12;
   if (props.eyebrow) {
     parts.push(
-      `<text x="${formatNumber(x0)}" y="${topY + 4}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10.5" font-weight="500" letter-spacing="1.4" fill="${escapeXml(theme.color("accent"))}">${escapeXml(props.eyebrow.toUpperCase())}</text>`
+      `<text x="${formatNumber(x0)}" y="${topY}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10.5" font-weight="500" letter-spacing="1.4" fill="${escapeXml(theme.color("accent"))}">${escapeXml(props.eyebrow.toUpperCase())}</text>`
     );
   }
   if (props.meta) {
     parts.push(
-      `<text x="${formatNumber(layer.w - x0)}" y="${topY + 4}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10.5" letter-spacing="0.6" fill="${escapeXml(theme.color("muted"))}">${escapeXml(props.meta)}</text>`
+      `<text x="${formatNumber(layer.w - x0)}" y="${topY}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10.5" letter-spacing="0.6" fill="${escapeXml(theme.color("muted"))}">${escapeXml(props.meta)}</text>`
+    );
+  }
+  if (hasHeader && gridWidth > 40) {
+    parts.push(
+      `<line x1="${formatNumber(x0)}" y1="36" x2="${formatNumber(x0 + gridWidth)}" y2="36" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1" opacity="0.6"/>`
     );
   }
   const animate = !context.static;
+  const cellClass = `${id}-cell`;
   if (animate) {
-    const cls = `${id}-cell`;
     context.addCss(
-      `@keyframes ${id}-pop-kf { 0% { opacity: 0; transform: scale(0.3); } 70% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
-.${cls} { transform-box: fill-box; transform-origin: center; animation: ${id}-pop-kf 0.4s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .${cls} { animation: none !important; } }`
+      `@keyframes ${id}-pop-kf { 0% { opacity: 0; transform: scale(0.82); } 100% { opacity: 1; transform: scale(1); } }
+.${cellClass} { transform-box: fill-box; transform-origin: center; animation: ${id}-pop-kf 0.5s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .${cellClass} { animation: none !important; } }`
     );
   }
-  const cellClass = `${id}-cell`;
   const activeColor = props.color ? theme.color(props.color) : void 0;
   let monthCursor = "";
   const monthLabels = [];
-  let maxDelay = 0;
   days.forEach((day, index) => {
     const col = Math.floor(index / 7);
     const row = index % 7;
@@ -21298,8 +21331,7 @@ function renderHeatmap(layer, context) {
     const isEmpty = day.date.startsWith("empty-");
     const fill = isEmpty ? theme.color("surface") : activeColor && level > 0 ? activeColor : ramp[level] ?? ramp[0];
     const opacity = isEmpty ? ' opacity="0.45"' : "";
-    const delay = animate ? ` style="animation-delay:${Math.min(0.9, index * 22e-4).toFixed(3)}s"` : "";
-    maxDelay = index;
+    const delay = animate ? ` style="animation-delay:${Math.min(0.78, col * 0.014).toFixed(3)}s"` : "";
     if (!isEmpty) {
       const date5 = /* @__PURE__ */ new Date(`${day.date}T00:00:00Z`);
       const monthKey = Number.isNaN(date5.getTime()) ? "" : `${date5.getUTCFullYear()}-${date5.getUTCMonth()}`;
@@ -21314,12 +21346,25 @@ function renderHeatmap(layer, context) {
       }
     }
     parts.push(
-      `<rect${animate && !isEmpty ? ` class="${cellClass}"${delay}` : ""} x="${formatNumber(x)}" y="${formatNumber(y)}" width="${cell}" height="${cell}" rx="3" fill="${escapeXml(fill)}"${opacity}><title>${escapeXml(isEmpty ? "" : `${day.date}: ${day.count} contributions`)}</title></rect>`
+      `<rect${animate && !isEmpty ? ` class="${cellClass}"${delay}` : ""} x="${formatNumber(x)}" y="${formatNumber(y)}" width="${cell}" height="${cell}" rx="1" fill="${escapeXml(fill)}"${opacity}><title>${escapeXml(isEmpty ? "" : `${day.date}: ${day.count} contributions`)}</title></rect>`
     );
   });
-  void maxDelay;
+  if (x0 >= 28) {
+    for (const tick of WEEKDAY_TICKS) {
+      const y = y0 + tick.row * (cell + gap) + cell * 0.8;
+      parts.push(
+        `<text x="${formatNumber(x0 - 10)}" y="${formatNumber(y)}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="9.5" fill="${escapeXml(theme.color("muted"))}">${tick.label}</text>`
+      );
+    }
+  }
   const gridBottom = y0 + 7 * (cell + gap) - gap;
-  const labelY = gridBottom + 18;
+  const axisY = gridBottom + 7;
+  if (props.showMonths !== false || props.showLegend !== false) {
+    parts.push(
+      `<line x1="${formatNumber(x0)}" y1="${formatNumber(axisY)}" x2="${formatNumber(x0 + gridWidth)}" y2="${formatNumber(axisY)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1"/>`
+    );
+  }
+  const labelY = axisY + 18;
   if (props.showMonths !== false) {
     for (const item of monthLabels) {
       parts.push(
@@ -21337,15 +21382,15 @@ function renderHeatmap(layer, context) {
     const legendY = props.showMonths !== false ? labelY + 17 : labelY;
     const startX = Math.max(x0, layer.w - x0 - legendWidth - moreWidth - lessWidth - 8);
     parts.push(
-      `<text x="${formatNumber(startX)}" y="${formatNumber(legendY)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="9.5" fill="${escapeXml(theme.color("muted"))}">Less</text>`
+      `<text x="${formatNumber(startX)}" y="${formatNumber(legendY)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" fill="${escapeXml(theme.color("muted"))}">Less</text>`
     );
     legendLevels.forEach((level, index) => {
       parts.push(
-        `<rect x="${formatNumber(startX + lessWidth + index * (swatch + gapSwatch))}" y="${formatNumber(legendY - 9)}" width="${swatch}" height="${swatch}" rx="2.5" fill="${escapeXml(activeColor && level > 0 ? activeColor : ramp[level] ?? ramp[0])}"/>`
+        `<rect x="${formatNumber(startX + lessWidth + index * (swatch + gapSwatch))}" y="${formatNumber(legendY - 9)}" width="${swatch}" height="${swatch}" rx="1" fill="${escapeXml(activeColor && level > 0 ? activeColor : ramp[level] ?? ramp[0])}"/>`
       );
     });
     parts.push(
-      `<text x="${formatNumber(startX + lessWidth + legendWidth + 8)}" y="${formatNumber(legendY)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="9.5" fill="${escapeXml(theme.color("muted"))}">More</text>`
+      `<text x="${formatNumber(startX + lessWidth + legendWidth + 8)}" y="${formatNumber(legendY)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" fill="${escapeXml(theme.color("muted"))}">More</text>`
     );
   }
   return parts.join("");
@@ -21361,12 +21406,19 @@ function renderIdentity(layer, context) {
   const bio = props.bio?.trim();
   const handle = props.handle?.trim();
   const website = props.website?.trim();
+  const stacked = props.layout === "stacked" && Boolean(last);
   const nameTop = eyebrow ? 34 : 4;
-  let nameSize = 60;
-  const estimate = estimateTextWidth(last ? `${first}  ${last}` : first, nameSize, "display");
-  if (estimate > layer.w) nameSize = Math.max(26, nameSize * (layer.w / estimate));
+  let nameSize = props.size ?? (stacked ? 112 : 60);
+  if (stacked && last) {
+    const widest = Math.max(estimateTextWidth(first, nameSize, "display"), estimateTextWidth(last, nameSize, "display"));
+    if (widest > layer.w) nameSize = Math.max(26, nameSize * (layer.w / widest));
+  } else {
+    const estimate = estimateTextWidth(last ? `${first}  ${last}` : first, nameSize, "display");
+    if (estimate > layer.w) nameSize = Math.max(26, nameSize * (layer.w / estimate));
+  }
   const baseline = nameTop + nameSize * 0.84;
-  const lastX = estimateTextWidth(`${first}  `, nameSize, "display") + nameSize * 0.18;
+  const lastBaseline = stacked ? baseline + nameSize * 0.88 : baseline;
+  const lastX = stacked ? 0 : estimateTextWidth(`${first}  `, nameSize, "display") + nameSize * 0.18;
   const nameColor = context.useCurrentColor ? "currentColor" : theme.color("text");
   const parts = [];
   if (eyebrow) {
@@ -21389,12 +21441,14 @@ function renderIdentity(layer, context) {
   const clipId = `${prefix}-${safeIdPart(layer.id)}-name-clip`;
   const usesGradient = Boolean(last) && !context.useCurrentColor;
   if (usesGradient) {
+    const gradientAttrs = stacked ? ` gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${formatNumber(Math.max(1, estimateTextWidth(last ?? "", nameSize, "display")))}" y2="0"` : ' x1="0" y1="0" x2="1" y2="0"';
     context.addDef(
-      `<linearGradient id="${gradientId}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${escapeXml(theme.color("accentBright"))}"/><stop offset="0.55" stop-color="${escapeXml(theme.color("text"))}"/><stop offset="1" stop-color="${escapeXml(theme.color("accentBright"))}"/></linearGradient>`
+      `<linearGradient id="${gradientId}"${gradientAttrs}><stop offset="0" stop-color="${escapeXml(theme.color("accentBright"))}"/><stop offset="0.55" stop-color="${escapeXml(theme.color("text"))}"/><stop offset="1" stop-color="${escapeXml(theme.color("accentBright"))}"/></linearGradient>`
     );
   }
   const lastFill = usesGradient ? `url(#${gradientId})` : context.useCurrentColor ? "currentColor" : theme.color("accentBright");
-  const nameSpans = last ? `<tspan>${escapeXml(first)}</tspan><tspan dx="${formatNumber(nameSize * 0.18)}" font-style="italic" fill="${escapeXml(lastFill)}">${escapeXml(last)}</tspan>` : `<tspan>${escapeXml(first)}</tspan>`;
+  const lastTspan = last ? stacked ? `<tspan x="0" y="${formatNumber(lastBaseline)}" font-style="italic" fill="${escapeXml(lastFill)}">${escapeXml(last)}</tspan>` : `<tspan dx="${formatNumber(nameSize * 0.18)}" font-style="italic" fill="${escapeXml(lastFill)}">${escapeXml(last)}</tspan>` : "";
+  const nameSpans = `<tspan${stacked ? ` x="0" y="${formatNumber(baseline)}"` : ""}>${escapeXml(first)}</tspan>${lastTspan}`;
   const nameText = `<text x="0" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(nameSize)}" font-weight="500" fill="${escapeXml(nameColor)}">${nameSpans}</text>`;
   parts.push(nameText);
   if (last && !context.static && usesGradient) {
@@ -21407,7 +21461,7 @@ function renderIdentity(layer, context) {
       `<linearGradient id="${sweepId}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${escapeXml(theme.color("accentBright"))}" stop-opacity="0"/><stop offset="0.5" stop-color="${escapeXml(theme.color("mist"))}" stop-opacity="0.85"/><stop offset="1" stop-color="${escapeXml(theme.color("accentBright"))}" stop-opacity="0"/></linearGradient>`
     );
     context.addDef(
-      `<clipPath id="${clipId}"><text x="0" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(nameSize)}" font-weight="500">${nameSpans.replace(/ fill="[^"]*"/, "")}</text></clipPath>`
+      `<clipPath id="${clipId}"><text x="0" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(nameSize)}" font-weight="500">${nameSpans.replace(/ fill="[^"]*"/g, "")}</text></clipPath>`
     );
     context.addCss(
       `@keyframes ${sheenClass}-kf { 0% { transform: translateX(0px); } 60%, 100% { transform: translateX(${formatNumber(travel)}px); } }
@@ -21415,14 +21469,18 @@ function renderIdentity(layer, context) {
 @media (prefers-reduced-motion: reduce) { .${sheenClass} { animation: none !important; visibility: hidden; } }`
     );
     parts.push(
-      `<g clip-path="url(#${clipId})"><rect class="${sheenClass}" x="${formatNumber(lastX - barWidth)}" y="${formatNumber(nameTop)}" width="${formatNumber(barWidth)}" height="${formatNumber(nameSize * 1.2)}" fill="url(#${sweepId})"/></g>`
+      `<g clip-path="url(#${clipId})"><rect class="${sheenClass}" x="${formatNumber(lastX - barWidth)}" y="${formatNumber(stacked ? baseline - nameSize * 0.95 : nameTop)}" width="${formatNumber(barWidth)}" height="${formatNumber(nameSize * (stacked ? 2.1 : 1.2))}" fill="url(#${sweepId})"/></g>`
     );
   }
   if (bio) {
     const bioSize = 15;
     const lineHeight = 23;
-    const bioTop = baseline + 22;
-    const lines = wrapText(bio, { maxWidth: layer.w, fontSize: bioSize, font: "sans", maxLines: 3 });
+    const bioTop = lastBaseline + 22;
+    const hasFooter = Boolean(handle || website);
+    const bottomLimit = hasFooter ? layer.h - 24 : layer.h - 6;
+    const fitLines = Math.floor((bottomLimit - (bioTop + bioSize * 0.82)) / lineHeight) + 1;
+    const maxBioLines = Math.max(1, Math.min(3, fitLines));
+    const lines = wrapText(bio, { maxWidth: layer.w, fontSize: bioSize, font: "sans", maxLines: maxBioLines });
     const bioMarkup = lines.map(
       (line, index) => `<text x="0" y="${formatNumber(bioTop + index * lineHeight + bioSize * 0.82)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="${bioSize}" fill="${escapeXml(theme.color("muted"))}">${escapeXml(line)}</text>`
     ).join("");
@@ -21456,7 +21514,7 @@ function renderIdentity(layer, context) {
 // packages/core/src/blocks/languageBar.ts
 function renderLanguageBar(layer, context) {
   const { props } = layer;
-  const { theme, prefix } = context;
+  const { theme } = context;
   const raw = (props.languages ?? []).filter((item) => item.pct > 0);
   const parts = [];
   const fallback = [
@@ -21471,41 +21529,53 @@ function renderLanguageBar(layer, context) {
     const name = raw[index]?.name ?? "";
     return LANGUAGE_COLORS[name] ?? fallback[index % fallback.length];
   };
-  const id = `${prefix}-${safeIdPart(layer.id)}-lang`;
-  const barY = props.eyebrow ? 28 : 2;
-  const barHeight = 10;
   if (props.eyebrow) {
+    let titleSize = 28;
+    const maxTitleWidth = layer.w * 0.62;
+    const estimate = estimateTextWidth(props.eyebrow, titleSize, "display");
+    if (estimate > maxTitleWidth) titleSize = Math.max(16, titleSize * (maxTitleWidth / estimate));
     parts.push(
-      `<text x="0" y="12" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10.5" font-weight="500" letter-spacing="1.4" fill="${escapeXml(theme.color("accent"))}">${escapeXml(props.eyebrow.toUpperCase())}</text>`
+      `<text x="0" y="42" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(titleSize)}" font-weight="500" fill="${escapeXml(theme.color("text"))}">${escapeXml(props.eyebrow)}</text>`
     );
   }
+  if (raw.length === 0) return parts.join("");
   const total = raw.reduce((sum, item) => sum + item.pct, 0) || 1;
-  context.addDef(`<clipPath id="${id}-clip"><rect x="0" y="${barY}" width="${formatNumber(layer.w)}" height="${barHeight}" rx="${barHeight / 2}"/></clipPath>`);
-  parts.push(`<rect x="0" y="${barY}" width="${formatNumber(layer.w)}" height="${barHeight}" rx="${barHeight / 2}" fill="${escapeXml(theme.color("surface"))}"/>`);
+  const barY = 58;
+  const barHeight = 14;
+  const gap = 3;
+  const starts = [];
+  const shares = [];
   let cursor = 0;
   raw.forEach((item, index) => {
-    const width = item.pct / total * layer.w;
+    const share = item.pct / total * layer.w;
+    starts.push(cursor);
+    shares.push(share);
+    const width = Math.max(1, share - (index < raw.length - 1 ? gap : 0));
     parts.push(
-      `<rect x="${formatNumber(cursor)}" y="${barY}" width="${formatNumber(Math.max(1, width))}" height="${barHeight}" fill="${escapeXml(colorAt(index))}" clip-path="url(#${id}-clip)"/>`
+      `<rect x="${formatNumber(cursor)}" y="${barY}" width="${formatNumber(width)}" height="${barHeight}" fill="${escapeXml(colorAt(index))}"/>`
     );
-    cursor += width;
+    cursor += share;
   });
-  if (props.showLegend !== false && raw.length > 0) {
-    const columns = Math.max(1, Math.floor(layer.w / 190));
+  const ruleY = 84;
+  parts.push(`<line x1="0" y1="${ruleY}" x2="${formatNumber(layer.w)}" y2="${ruleY}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1"/>`);
+  starts.slice(1).forEach((x) => {
+    parts.push(`<line x1="${formatNumber(x)}" y1="${ruleY}" x2="${formatNumber(x)}" y2="${ruleY + 7}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1"/>`);
+  });
+  if (props.showLegend !== false) {
+    const aligned = raw.length <= 6 && shares.every((share) => share >= 132);
+    const columns = aligned ? raw.length : Math.max(1, Math.min(raw.length, Math.floor(layer.w / 170)));
     const columnWidth = layer.w / columns;
-    const rowHeight = 20;
-    const startY = barY + barHeight + 22;
     raw.forEach((item, index) => {
-      const col = Math.floor(index / Math.ceil(raw.length / columns));
-      const row = index % Math.ceil(raw.length / columns);
-      const x = col * columnWidth;
-      const y = startY + row * rowHeight;
-      parts.push(`<circle cx="${formatNumber(x + 4)}" cy="${formatNumber(y - 4)}" r="4" fill="${escapeXml(colorAt(index))}"/>`);
+      const col = aligned ? index : index % columns;
+      const row = aligned ? 0 : Math.floor(index / columns);
+      const x = aligned ? starts[index] + (index === 0 ? 0 : gap) : col * columnWidth;
+      const yTop = 98 + row * 48;
       parts.push(
-        `<text x="${formatNumber(x + 14)}" y="${formatNumber(y)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="12" fill="${escapeXml(theme.color("text"))}">${escapeXml(item.name)}</text>`
+        `<text x="${formatNumber(x)}" y="${formatNumber(yTop + 22)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="24" font-weight="500" fill="${escapeXml(theme.color("text"))}">${escapeXml(`${Math.round(item.pct)}%`)}</text>`
       );
+      parts.push(`<rect x="${formatNumber(x)}" y="${formatNumber(yTop + 31)}" width="9" height="9" rx="2" fill="${escapeXml(colorAt(index))}"/>`);
       parts.push(
-        `<text x="${formatNumber(x + columnWidth - 12)}" y="${formatNumber(y)}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="11" fill="${escapeXml(theme.color("muted"))}">${escapeXml(`${Math.round(item.pct)}%`)}</text>`
+        `<text x="${formatNumber(x + 15)}" y="${formatNumber(yTop + 40)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="12.5" fill="${escapeXml(theme.color("muted"))}">${escapeXml(item.name)}</text>`
       );
     });
   }
@@ -21757,51 +21827,72 @@ function renderRepoCard(layer, context) {
   const variant = props.variant ?? "soft";
   const accent = resolveColor(theme, props.color, "accent");
   const fill = variant === "outline" ? "none" : theme.color("surface");
-  const stroke = variant === "outline" ? theme.color("rule") : theme.color("border");
-  const padding = 24;
+  const stroke = variant === "outline" ? theme.color("rule") : fill;
+  const padding = 20;
   const parts = [];
   parts.push(
-    `<rect x="0.5" y="0.5" width="${formatNumber(Math.max(0, layer.w - 1))}" height="${formatNumber(Math.max(0, layer.h - 1))}" rx="14" fill="${escapeXml(fill)}" stroke="${escapeXml(stroke)}" stroke-width="1"/>`
+    `<rect x="0.5" y="0.5" width="${formatNumber(Math.max(0, layer.w - 1))}" height="${formatNumber(Math.max(0, layer.h - 1))}" rx="0" fill="${escapeXml(fill)}" stroke="${escapeXml(stroke)}" stroke-width="1"/>`
   );
-  const language = props.language?.trim();
-  const dotColor = languageColor(language, accent);
-  let nameX = padding;
-  if (language) {
-    parts.push(`<rect x="${padding}" y="30" width="8" height="8" rx="2" fill="${escapeXml(dotColor)}"/>`);
-    nameX = padding + 16;
+  parts.push(`<rect x="0" y="0" width="${formatNumber(layer.w)}" height="3" fill="${escapeXml(accent)}"/>`);
+  if (props.updated) {
+    parts.push(
+      `<text x="${formatNumber(layer.w - padding)}" y="18" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="9.5" letter-spacing="0.4" fill="${escapeXml(theme.color("muted"))}">${escapeXml(props.updated)}</text>`
+    );
   }
   const name = props.name?.trim() || "repository";
-  let nameSize = 18;
-  const maxNameWidth = layer.w - nameX - padding;
-  if (estimateTextWidth(name, nameSize, "sans") > maxNameWidth) {
-    nameSize = Math.max(12, nameSize * (maxNameWidth / estimateTextWidth(name, nameSize, "sans")));
-  }
+  let nameSize = 25;
+  const maxNameWidth = layer.w - padding * 2;
+  const nameWidth = estimateTextWidth(name, nameSize, "display");
+  if (nameWidth > maxNameWidth) nameSize = Math.max(14, nameSize * (maxNameWidth / nameWidth));
   parts.push(
-    `<text x="${formatNumber(nameX)}" y="39" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="${formatNumber(nameSize)}" font-weight="600" fill="${escapeXml(theme.color("text"))}">${escapeXml(name)}</text>`
+    `<text x="${padding}" y="48" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(nameSize)}" font-weight="500" fill="${escapeXml(theme.color("text"))}">${escapeXml(name)}</text>`
   );
   const description = props.description?.trim();
   if (description) {
     const size = 13.5;
-    const lineHeight = 20;
-    const lines = wrapText(description, { maxWidth: layer.w - padding * 2, fontSize: size, font: "sans", maxLines: 3 });
+    const lineHeight = 19;
+    const lines = wrapText(description, { maxWidth: layer.w - padding * 2, fontSize: size, font: "sans", maxLines: 2 });
     for (let index = 0; index < lines.length; index += 1) {
       parts.push(
-        `<text x="${padding}" y="${formatNumber(66 + index * lineHeight)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="${size}" fill="${escapeXml(theme.color("muted"))}">${escapeXml(lines[index])}</text>`
+        `<text x="${padding}" y="${formatNumber(70 + index * lineHeight)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="${size}" fill="${escapeXml(theme.color("muted"))}">${escapeXml(lines[index])}</text>`
       );
     }
   }
-  const footer = [];
-  if (language) footer.push(language);
-  if (props.stars !== void 0 && String(props.stars) !== "") footer.push(`\u2605 ${props.stars}`);
-  if (props.forks !== void 0 && String(props.forks) !== "") footer.push(`${props.forks} forks`);
-  if (footer.length > 0) {
+  const footerBaseline = layer.h - 20;
+  parts.push(
+    `<line x1="${padding}" y1="${formatNumber(layer.h - 42)}" x2="${formatNumber(layer.w - padding)}" y2="${formatNumber(layer.h - 42)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1" opacity="0.7"/>`
+  );
+  const language = props.language?.trim();
+  const dotColor = languageColor(language, accent);
+  if (language) {
+    parts.push(`<rect x="${padding}" y="${formatNumber(footerBaseline - 9)}" width="8" height="8" rx="2" fill="${escapeXml(dotColor)}"/>`);
     parts.push(
-      `<text x="${padding}" y="${formatNumber(layer.h - 22)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="11" fill="${escapeXml(theme.color("muted"))}">${escapeXml(footer.join("  \xB7  "))}</text>`
+      `<text x="${padding + 15}" y="${formatNumber(footerBaseline)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="12.5" font-weight="500" fill="${escapeXml(theme.color("text"))}">${escapeXml(language)}</text>`
     );
   }
-  if (props.updated) {
+  const hasStars = props.stars !== void 0 && String(props.stars) !== "";
+  const hasForks = props.forks !== void 0 && String(props.forks) !== "";
+  if (hasStars) {
+    const starsText = String(props.stars);
+    const starSize = 19;
+    const starWidth = estimateTextWidth(starsText, starSize, "display");
+    const numberX = layer.w - padding;
     parts.push(
-      `<text x="${formatNumber(layer.w - padding)}" y="${formatNumber(layer.h - 22)}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" fill="${escapeXml(theme.color("muted"))}">${escapeXml(props.updated)}</text>`
+      `<text x="${formatNumber(numberX)}" y="${formatNumber(footerBaseline + 1)}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${starSize}" font-weight="500" fill="${escapeXml(theme.color("text"))}">${escapeXml(starsText)}</text>`
+    );
+    const starX = numberX - starWidth - 8;
+    parts.push(
+      `<text x="${formatNumber(starX)}" y="${formatNumber(footerBaseline)}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="12" fill="${escapeXml(accent)}">\u2605</text>`
+    );
+    if (hasForks) {
+      const forksX = starX - 15;
+      parts.push(
+        `<text x="${formatNumber(forksX)}" y="${formatNumber(footerBaseline)}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" fill="${escapeXml(theme.color("muted"))}">${escapeXml(`${props.forks} forks`)}</text>`
+      );
+    }
+  } else if (hasForks) {
+    parts.push(
+      `<text x="${formatNumber(layer.w - padding)}" y="${formatNumber(footerBaseline)}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" fill="${escapeXml(theme.color("muted"))}">${escapeXml(`${props.forks} forks`)}</text>`
     );
   }
   return parts.join("");
@@ -21817,32 +21908,48 @@ function renderSectionTitle(layer, context) {
   const accent = props.accent?.trim();
   const subtitle = props.subtitle?.trim();
   const titleColor = context.useCurrentColor ? "currentColor" : resolveColor(theme, props.color, "text");
-  const indexSize = 11;
-  const indexWidth = index ? estimateTextWidth(index, indexSize, "mono") + indexSize * 0.14 * index.length + 14 : 0;
+  const accentColor = context.useCurrentColor ? "currentColor" : theme.color("accent");
   const fullText = accent ? `${title} ${accent}` : title;
-  let size = 34;
-  const available = Math.max(40, layer.w - indexWidth - (subtitle ? estimateTextWidth(subtitle, 11, "mono") + 30 : 0));
-  const estimate = estimateTextWidth(fullText, size, "display");
-  if (estimate > available) size = Math.max(18, size * (available / estimate));
-  const fullWidth = estimateTextWidth(fullText, size, "display") + indexWidth;
+  const titleSize = Math.min(44, Math.max(18, layer.h * 0.69));
+  const metaSize = Math.max(9, Math.min(10.5, layer.h * 0.17));
+  const metaBaseline = Math.max(11, layer.h * 0.21);
+  const titleBaseline = layer.h - Math.max(9, layer.h * 0.17);
+  let size = titleSize;
+  const fullWidthAt = (value) => estimateTextWidth(fullText, value, "display");
+  const estimate = fullWidthAt(size);
+  if (estimate > layer.w) size = Math.max(16, size * (layer.w / estimate));
+  const fullWidth = fullWidthAt(size);
   const startX = align === "center" ? Math.max(0, (layer.w - fullWidth) / 2) : align === "end" ? Math.max(0, layer.w - fullWidth) : 0;
-  const baseline = layer.h / 2 + size * 0.31;
   const parts = [];
-  if (index) {
+  const indexText = index ? index.toUpperCase() : "";
+  const subtitleText = subtitle ? subtitle.toUpperCase() : "";
+  const indexWidth = indexText ? estimateTextWidth(indexText, metaSize, "mono") + indexText.length * 1.4 : 0;
+  const subtitleWidth = subtitleText ? estimateTextWidth(subtitleText, metaSize, "mono") + subtitleText.length * 1.2 : 0;
+  const rowStart = align === "start" ? 0 : startX;
+  const rowEnd = align === "start" ? layer.w : startX + fullWidth;
+  const ruleStart = rowStart + (indexText ? indexWidth + 10 : 0);
+  const ruleEnd = rowEnd - (subtitleText ? subtitleWidth + 10 : 0);
+  if (ruleEnd - ruleStart > 8) {
+    const ruleY = metaBaseline - metaSize * 0.32;
     parts.push(
-      `<text x="${formatNumber(startX)}" y="${formatNumber(baseline - 2)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="${indexSize}" font-weight="500" letter-spacing="1.4" fill="${escapeXml(theme.color("accent"))}">${escapeXml(index.toUpperCase())}</text>`
+      `<line x1="${formatNumber(ruleStart)}" y1="${formatNumber(ruleY)}" x2="${formatNumber(ruleEnd)}" y2="${formatNumber(ruleY)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1"/>`
     );
   }
-  const titleX = startX + indexWidth;
+  if (indexText) {
+    parts.push(
+      `<text x="${formatNumber(rowStart)}" y="${formatNumber(metaBaseline)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="${formatNumber(metaSize)}" font-weight="500" letter-spacing="1.4" fill="${escapeXml(accentColor)}">${escapeXml(indexText)}</text>`
+    );
+  }
+  if (subtitleText) {
+    parts.push(
+      `<text x="${formatNumber(rowEnd)}" y="${formatNumber(metaBaseline)}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="${formatNumber(metaSize)}" letter-spacing="1.2" fill="${escapeXml(theme.color("muted"))}">${escapeXml(subtitleText)}</text>`
+    );
+  }
   const spans = `<tspan>${escapeXml(title)}</tspan>${accent ? ` <tspan font-style="italic" fill="${escapeXml(context.useCurrentColor ? "currentColor" : theme.color("accentBright"))}">${escapeXml(accent)}</tspan>` : ""}`;
   parts.push(
-    `<text x="${formatNumber(titleX)}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(size)}" font-weight="500" fill="${escapeXml(titleColor)}">${spans}</text>`
+    `<text x="${formatNumber(startX)}" y="${formatNumber(titleBaseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(size)}" font-weight="500" fill="${escapeXml(titleColor)}">${spans}</text>`
   );
-  if (subtitle) {
-    parts.push(
-      `<text x="${formatNumber(layer.w)}" y="${formatNumber(baseline - 3)}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10.5" letter-spacing="1.2" fill="${escapeXml(theme.color("muted"))}">${escapeXml(subtitle.toUpperCase())}</text>`
-    );
-  }
+  parts.push(`<rect x="0" y="${formatNumber(layer.h - 2)}" width="${formatNumber(layer.w)}" height="2" fill="${escapeXml(accentColor)}"/>`);
   return parts.join("");
 }
 
@@ -22074,7 +22181,7 @@ function renderProgress(layer, context) {
   const hasHeader = Boolean(label || showValue);
   const headerHeight = hasHeader ? 20 : 2;
   const available = Math.max(2, layer.h - headerHeight);
-  const barHeight = Math.min(14, Math.max(4, available));
+  const barHeight = Math.min(7, Math.max(3, available));
   const barY = hasHeader ? headerHeight : 0;
   const id = `${prefix}-${safeIdPart(layer.id)}-progress`;
   const parts = [];
@@ -22180,14 +22287,14 @@ function renderStat(layer, context) {
     );
     if (suffix) {
       parts.push(
-        `<text x="${formatNumber(numberWidth + 4)}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(theme.color("accentBright"))}">${escapeXml(suffix)}</text>`
+        `<text x="${formatNumber(numberWidth + 4)}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(readableAccent(theme))}">${escapeXml(suffix)}</text>`
       );
     }
   }
   if (italic) {
     const italicX = suffix ? numberWidth + suffixWidth + 18 : numberWidth + 14;
     parts.push(
-      `<text x="${formatNumber(italicX)}" y="${formatNumber(baseline - size * 0.08)}" font-family="${escapeXml(FONT_STACKS.display)}" font-style="italic" font-size="${formatNumber(Math.max(14, size * 0.36))}" fill="${escapeXml(theme.color("accentBright"))}">${escapeXml(italic)}</text>`
+      `<text x="${formatNumber(italicX)}" y="${formatNumber(baseline - size * 0.08)}" font-family="${escapeXml(FONT_STACKS.display)}" font-style="italic" font-size="${formatNumber(Math.max(14, size * 0.36))}" fill="${escapeXml(readableAccent(theme))}">${escapeXml(italic)}</text>`
     );
   }
   if (caption) {
@@ -22211,77 +22318,86 @@ function groupValue(value) {
 }
 function renderStatsPanel(layer, context) {
   const { props } = layer;
-  const { theme, prefix } = context;
+  const { theme } = context;
   const accent = resolveColor(theme, props.color, "accent");
-  const padding = 28;
+  const sx = layer.w / 880;
+  const sy = layer.h / 196;
+  const s = Math.min(1, sx, sy);
+  const px = 44 * sx;
+  const right = layer.w - px;
   const parts = [];
-  const id = `${prefix}-${safeIdPart(layer.id)}-stats`;
-  parts.push(
-    `<rect x="0.5" y="0.5" width="${formatNumber(Math.max(0, layer.w - 1))}" height="${formatNumber(Math.max(0, layer.h - 1))}" rx="14" fill="${escapeXml(theme.color("surface"))}" stroke="${escapeXml(theme.color("border"))}" stroke-width="1"/>`
-  );
-  let cursorY = padding;
   if (props.eyebrow) {
     parts.push(
-      `<text x="${padding}" y="${formatNumber(cursorY + 10)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10.5" font-weight="500" letter-spacing="1.4" fill="${escapeXml(theme.color("accent"))}">${escapeXml(props.eyebrow.toUpperCase())}</text>`
+      `<text x="${formatNumber(px)}" y="${formatNumber(40 * sy)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="${formatNumber(Math.max(8.5, 10.5 * s))}" font-weight="500" letter-spacing="1.4" fill="${escapeXml(accent)}">${escapeXml(props.eyebrow.toUpperCase())}</text>`
     );
-    cursorY += 20;
   }
+  const totalText = groupValue(props.total);
+  const leftZoneWidth = 300 * sx;
+  let totalSize = Math.max(28, 92 * s);
+  const totalWidth = estimateTextWidth(totalText, totalSize, "display");
+  if (totalWidth > leftZoneWidth) totalSize = Math.max(20, totalSize * (leftZoneWidth / totalWidth));
+  parts.push(
+    `<text x="${formatNumber(px)}" y="${formatNumber(134 * sy)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(totalSize)}" font-weight="500" fill="${escapeXml(theme.color("text"))}">${escapeXml(totalText)}</text>`
+  );
   if (props.title) {
     parts.push(
-      `<text x="${padding}" y="${formatNumber(cursorY + 26)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="26" font-weight="500" fill="${escapeXml(theme.color("text"))}">${escapeXml(props.title)}</text>`
+      `<text x="${formatNumber(px)}" y="${formatNumber(166 * sy)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(Math.max(12, 21 * s))}" font-style="italic" fill="${escapeXml(accent)}">${escapeXml(props.title)}</text>`
     );
-    cursorY += 42;
   }
-  const stats = [
-    { label: "Current streak", value: props.streak, suffix: "d" },
-    { label: "Contributions", value: props.total },
-    { label: "Active days", value: props.activeDays },
-    { label: "Best day", value: props.bestDay }
+  const colTop = 30 * sy;
+  const colBottom = 146 * sy;
+  parts.push(
+    `<line x1="${formatNumber(368 * sx)}" y1="${formatNumber(colTop)}" x2="${formatNumber(368 * sx)}" y2="${formatNumber(colBottom)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1"/>`,
+    `<line x1="${formatNumber(540 * sx)}" y1="${formatNumber(colTop)}" x2="${formatNumber(540 * sx)}" y2="${formatNumber(colBottom)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1"/>`,
+    `<line x1="${formatNumber(688 * sx)}" y1="${formatNumber(colTop)}" x2="${formatNumber(688 * sx)}" y2="${formatNumber(colBottom)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1"/>`
+  );
+  const columns = [
+    { label: "Current streak", value: props.streak, x: 392, suffix: "d" },
+    { label: "Active days", value: props.activeDays, x: 562 },
+    { label: "Best day", value: props.bestDay, x: 710 }
   ];
-  const statsY = cursorY + 22;
-  const colWidth = (layer.w - padding * 2) / stats.length;
-  stats.forEach((stat, index) => {
-    const x = padding + index * colWidth;
+  const labelSize = Math.max(8, 10 * s);
+  const valueSize = Math.max(20, 44 * s);
+  for (const column of columns) {
+    const x = column.x * sx;
     parts.push(
-      `<text x="${formatNumber(x)}" y="${formatNumber(statsY)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="30" font-weight="500" fill="${escapeXml(theme.color("text"))}">${escapeXml(groupValue(stat.value))}${stat.suffix ? `<tspan font-size="16" font-style="italic" fill="${escapeXml(theme.color("accentBright"))}">${escapeXml(stat.suffix)}</tspan>` : ""}</text>`
+      `<text x="${formatNumber(x)}" y="${formatNumber(44 * sy)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="${formatNumber(labelSize)}" font-weight="500" letter-spacing="1.1" fill="${escapeXml(theme.color("muted"))}">${escapeXml(column.label.toUpperCase())}</text>`
     );
+    const valueText = groupValue(column.value);
+    const baseline = 114 * sy;
     parts.push(
-      `<text x="${formatNumber(x)}" y="${formatNumber(statsY + 20)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="9.5" letter-spacing="0.9" fill="${escapeXml(theme.color("muted"))}">${escapeXml(stat.label.toUpperCase())}</text>`
+      `<text x="${formatNumber(x)}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(valueSize)}" font-weight="500" fill="${escapeXml(theme.color("text"))}">${escapeXml(valueText)}</text>`
     );
-  });
-  const monthly = props.monthly ?? [];
-  if (monthly.length > 0) {
-    const chartTop = statsY + 44;
-    const chartBottom = layer.h - padding - 14;
-    const chartHeight = Math.max(10, chartBottom - chartTop);
-    const values = monthly.map((item) => Number(item.total ?? item.value ?? 0));
-    const maxValue = Math.max(1, ...values);
-    const column = (layer.w - padding * 2) / values.length;
-    const barWidth = Math.min(22, Math.max(4, column * 0.5));
-    const animate = !context.static;
-    if (animate) {
-      const cls = `${id}-grow`;
-      context.addCss(
-        `@keyframes ${id}-grow-kf { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-.${cls} { transform-box: fill-box; transform-origin: bottom; animation: ${id}-grow-kf 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-@media (prefers-reduced-motion: reduce) { .${cls} { animation: none !important; } }`
+    if (column.suffix) {
+      const valueWidth = estimateTextWidth(valueText, valueSize, "display");
+      parts.push(
+        `<text x="${formatNumber(x + valueWidth + 3)}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(valueSize * 0.42)}" font-style="italic" fill="${escapeXml(readableAccent(theme))}">${escapeXml(column.suffix)}</text>`
       );
     }
+  }
+  parts.push(
+    `<line x1="${formatNumber(px)}" y1="${formatNumber(layer.h - 10 * sy)}" x2="${formatNumber(right)}" y2="${formatNumber(layer.h - 10 * sy)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1" opacity="0.75"/>`
+  );
+  const monthly = props.monthly ?? [];
+  if (monthly.length > 0 && layer.h >= 236) {
+    const values = monthly.map((item) => Number(item.total ?? item.value ?? 0));
+    const maxValue = Math.max(1, ...values);
     const maxIndex = values.indexOf(maxValue);
-    monthly.forEach((item, index) => {
-      const cx = padding + index * column + column / 2;
-      const height = values[index] <= 0 ? 2 : Math.max(2, values[index] / maxValue * chartHeight);
-      const fill = index === maxIndex ? theme.color("accentBright") : accent;
-      const delay = ` style="animation-delay:${(index * 0.04).toFixed(2)}s"`;
+    const stripTop = 212 * sy;
+    const stripBottom = layer.h - 18 * sy;
+    const stripHeight = Math.max(10, stripBottom - stripTop);
+    const startX = px;
+    const width = right - px;
+    const column = width / values.length;
+    const barWidth = Math.min(18, Math.max(4, column * 0.36));
+    const bright = readableAccent(theme);
+    values.forEach((value, index) => {
+      const height = value <= 0 ? 0 : Math.max(2, value / maxValue * stripHeight);
+      if (height <= 0) return;
+      const x = startX + index * column + column / 2 - barWidth / 2;
       parts.push(
-        `<rect${animate ? ` class="${id}-grow"${delay}` : ""} x="${formatNumber(cx - barWidth / 2)}" y="${formatNumber(chartBottom - height)}" width="${formatNumber(barWidth)}" height="${formatNumber(height)}" rx="3" fill="${escapeXml(fill)}" opacity="${index === maxIndex ? 1 : 0.75}"/>`
+        `<rect x="${formatNumber(x)}" y="${formatNumber(stripBottom - height)}" width="${formatNumber(barWidth)}" height="${formatNumber(height)}" fill="${escapeXml(index === maxIndex ? bright : accent)}"${index === maxIndex ? "" : ' opacity="0.72"'}/>`
       );
-      if (index % 2 === 0) {
-        const label = shortMonthLabel(item.month ?? item.label);
-        parts.push(
-          `<text x="${formatNumber(cx)}" y="${formatNumber(chartBottom + 12)}" text-anchor="middle" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="8.5" fill="${escapeXml(theme.color("muted"))}">${escapeXml(label)}</text>`
-        );
-      }
     });
   }
   return parts.join("");
@@ -22321,9 +22437,9 @@ function renderText(layer, context) {
 }
 
 // packages/core/src/blocks/tile.ts
-function groupNumber2(value) {
+function groupNumber2(value, format) {
   if (typeof value === "string") return value;
-  if (!Number.isInteger(value)) return formatNumber(value);
+  if (!Number.isInteger(value)) return format(value);
   return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 function renderTile(layer, context) {
@@ -22331,7 +22447,8 @@ function renderTile(layer, context) {
   const { theme, prefix } = context;
   const variant = props.variant ?? "solid";
   const radius = props.radius ?? 14;
-  const padding = 24;
+  const compact = layer.h < 170 || layer.w < 220;
+  const padding = compact ? 16 : 22;
   const accent = resolveColor(theme, props.color, "accent");
   let fill = accent;
   let stroke = theme.color("border");
@@ -22341,12 +22458,16 @@ function renderTile(layer, context) {
   } else if (variant === "soft") {
     fill = theme.color("surface");
     stroke = theme.color("border");
+  } else {
+    stroke = accent;
   }
   const dark = contrastRatio(fill.startsWith("#") ? fill : "#0B0B12", "#0B0B12");
   const light = contrastRatio(fill.startsWith("#") ? fill : "#ECECF8", "#ECECF8");
   const onFill = variant === "solid" ? dark >= light ? "#0B0B12" : "#ECECF8" : theme.color("text");
-  const quiet = variant === "solid" ? onFill : theme.color("muted");
-  const labelColor = variant === "solid" ? onFill : theme.color("accent");
+  const strong = variant === "solid" ? onFill : theme.color("text");
+  const soft = variant === "solid" ? onFill : theme.color("muted");
+  const markColor = variant === "solid" ? onFill : theme.color("accent");
+  const ruleColor = variant === "solid" ? onFill : theme.color("rule");
   const id = `${prefix}-${safeIdPart(layer.id)}-tile`;
   const parts = [];
   context.addDef(`<clipPath id="${id}-clip"><rect x="0" y="0" width="${formatNumber(layer.w)}" height="${formatNumber(layer.h)}" rx="${formatNumber(radius)}"/></clipPath>`);
@@ -22354,40 +22475,113 @@ function renderTile(layer, context) {
     `<rect x="0.5" y="0.5" width="${formatNumber(Math.max(0, layer.w - 1))}" height="${formatNumber(Math.max(0, layer.h - 1))}" rx="${formatNumber(radius)}" fill="${escapeXml(fill)}" stroke="${escapeXml(stroke)}" stroke-width="1"/>`
   );
   const label = (props.label ?? "").trim();
-  if (label) {
-    parts.push(
-      `<text x="${padding}" y="${padding + 14}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="11" font-weight="500" letter-spacing="1.3" fill="${escapeXml(labelColor)}">${escapeXml(label.toUpperCase())}</text>`
-    );
-  }
-  if (props.arrow !== false) {
-    parts.push(
-      `<path d="M 0 10 L 10 0 M 0 0 H 10 V 10" transform="translate(${formatNumber(layer.w - padding - 10)} ${formatNumber(padding + 8)})" fill="none" stroke="${escapeXml(labelColor)}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`
-    );
-  }
-  const value = props.value ?? 0;
-  const valueSize = Math.min(56, Math.max(34, layer.h * 0.26));
-  const baseline = layer.h * 0.64;
-  const valueText = groupNumber2(value);
-  parts.push(
-    `<text x="${padding}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(valueSize)}" font-weight="500" fill="${escapeXml(onFill)}">${escapeXml(valueText)}</text>`
-  );
-  const suffix = props.suffix?.trim();
-  if (suffix) {
-    const valueWidth = estimateTextWidth(valueText, valueSize, "display");
-    parts.push(
-      `<text x="${formatNumber(padding + valueWidth + 4)}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(valueSize * 0.46)}" font-style="italic" fill="${escapeXml(variant === "solid" ? onFill : theme.color("accentBright"))}">${escapeXml(suffix)}</text>`
-    );
-  }
-  const blurb = props.blurb?.trim();
-  if (blurb) {
-    const blurbSize = 13;
-    const lineHeight = 18.5;
-    const maxLines = Math.max(1, Math.floor((layer.h - baseline - 14) / lineHeight));
-    const lines = wrapText(blurb, { maxWidth: layer.w - padding * 2, fontSize: blurbSize, font: "sans", maxLines: Math.min(3, maxLines) });
-    for (let index = 0; index < lines.length; index += 1) {
+  const suffix = props.suffix?.trim() ?? "";
+  const blurb = props.blurb?.trim() ?? "";
+  const rawValue = props.value ?? 0;
+  const valueText = groupNumber2(rawValue, formatNumber);
+  const maxTextWidth = Math.max(20, layer.w - padding * 2);
+  if (compact) {
+    if (label) {
+      let labelSize = 10.5;
+      const upper = label.toUpperCase();
+      const labelRoom = Math.max(20, maxTextWidth - (props.arrow !== false ? 16 : 0));
+      const labelWidth = estimateTextWidth(upper, labelSize, "mono") + upper.length * 0.12 * labelSize;
+      if (labelWidth > labelRoom) labelSize = Math.max(8, labelSize * (labelRoom / labelWidth));
       parts.push(
-        `<text x="${padding}" y="${formatNumber(baseline + 22 + index * lineHeight)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="${blurbSize}" fill="${escapeXml(quiet)}">${escapeXml(lines[index])}</text>`
+        `<text x="${padding}" y="${formatNumber(padding + 8)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="${formatNumber(labelSize)}" font-weight="500" letter-spacing="1.2" fill="${escapeXml(markColor)}">${escapeXml(upper)}</text>`
       );
+    }
+    if (props.arrow !== false) {
+      const arrow = 10;
+      const ax = layer.w - padding - arrow;
+      const ay = padding - 1;
+      parts.push(
+        `<path d="M 0 ${arrow} L ${arrow} 0 M 0 0 H ${arrow} V ${arrow}" transform="translate(${formatNumber(ax)} ${formatNumber(ay)})" fill="none" stroke="${escapeXml(markColor)}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`
+      );
+    }
+    let valueSize = Math.min(56, Math.max(28, layer.h * 0.32));
+    let suffixSize = valueSize * 0.44;
+    let total = estimateTextWidth(valueText, valueSize, "display") + (suffix ? estimateTextWidth(suffix, suffixSize, "display") + 4 : 0);
+    if (total > maxTextWidth) {
+      const scale = maxTextWidth / total;
+      valueSize = Math.max(18, valueSize * scale);
+      suffixSize = valueSize * 0.44;
+      total = estimateTextWidth(valueText, valueSize, "display") + (suffix ? estimateTextWidth(suffix, suffixSize, "display") + 4 : 0);
+    }
+    const baseline = layer.h - padding - (blurb ? 20 : 2);
+    parts.push(
+      `<text x="${padding}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(valueSize)}" font-weight="500" fill="${escapeXml(strong)}">${escapeXml(valueText)}</text>`
+    );
+    if (suffix) {
+      const valueWidth = estimateTextWidth(valueText, valueSize, "display");
+      parts.push(
+        `<text x="${formatNumber(padding + valueWidth + 4)}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(variant === "solid" ? strong : readableAccent(theme))}">${escapeXml(suffix)}</text>`
+      );
+    }
+    if (blurb) {
+      const blurbSize = 12;
+      const lines = wrapText(blurb, { maxWidth: maxTextWidth, fontSize: blurbSize, font: "sans", maxLines: 1 });
+      parts.push(
+        `<text x="${padding}" y="${formatNumber(layer.h - padding + 1)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="${blurbSize}" fill="${escapeXml(soft)}">${escapeXml(lines[0] ?? "")}</text>`
+      );
+    }
+  } else {
+    const topBaseline = padding + 6;
+    const index = props.index?.trim();
+    if (index) {
+      parts.push(
+        `<text x="${padding}" y="${formatNumber(topBaseline)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" font-weight="500" letter-spacing="1.4" fill="${escapeXml(markColor)}">${escapeXml(index.toUpperCase())}</text>`
+      );
+    }
+    if (props.arrow !== false && layer.w >= padding * 2 + 36) {
+      const arrow = 12;
+      const ax = layer.w - padding - arrow;
+      const ay = padding - 2;
+      parts.push(
+        `<path d="M 0 ${arrow} L ${arrow} 0 M 0 0 H ${arrow} V ${arrow}" transform="translate(${formatNumber(ax)} ${formatNumber(ay)})" fill="none" stroke="${escapeXml(markColor)}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`
+      );
+    }
+    if (label) {
+      let labelSize = 26;
+      const labelRoom = Math.max(20, maxTextWidth - (props.arrow !== false ? 20 : 0));
+      const estimate = estimateTextWidth(label, labelSize, "display");
+      if (estimate > labelRoom) labelSize = Math.max(14, labelSize * (labelRoom / estimate));
+      parts.push(
+        `<text x="${padding}" y="${formatNumber(padding + 40)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(labelSize)}" font-weight="500" fill="${escapeXml(strong)}">${escapeXml(label)}</text>`
+      );
+    }
+    const ruleY = layer.h - padding - 38;
+    let valueSize = Math.min(84, Math.max(36, layer.h * 0.38));
+    let suffixSize = valueSize * 0.42;
+    let total = estimateTextWidth(valueText, valueSize, "display") + (suffix ? estimateTextWidth(suffix, suffixSize, "display") + 4 : 0);
+    if (total > maxTextWidth) {
+      const scale = maxTextWidth / total;
+      valueSize = Math.max(24, valueSize * scale);
+      suffixSize = valueSize * 0.42;
+      total = estimateTextWidth(valueText, valueSize, "display") + (suffix ? estimateTextWidth(suffix, suffixSize, "display") + 4 : 0);
+    }
+    const valueBaseline = blurb ? ruleY - 14 : layer.h - padding - 4;
+    parts.push(
+      `<text x="${padding}" y="${formatNumber(valueBaseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(valueSize)}" font-weight="500" fill="${escapeXml(strong)}">${escapeXml(valueText)}</text>`
+    );
+    if (suffix) {
+      const valueWidth = estimateTextWidth(valueText, valueSize, "display");
+      parts.push(
+        `<text x="${formatNumber(padding + valueWidth + 4)}" y="${formatNumber(valueBaseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(variant === "solid" ? strong : readableAccent(theme))}">${escapeXml(suffix)}</text>`
+      );
+    }
+    if (blurb) {
+      parts.push(
+        `<line x1="${padding}" y1="${formatNumber(ruleY)}" x2="${formatNumber(layer.w - padding)}" y2="${formatNumber(ruleY)}" stroke="${escapeXml(ruleColor)}" stroke-width="1"${variant === "solid" ? ' stroke-opacity="0.4"' : ""}/>`
+      );
+      const blurbSize = 12.5;
+      const lineHeight = 16.5;
+      const lines = wrapText(blurb, { maxWidth: maxTextWidth, fontSize: blurbSize, font: "sans", maxLines: 2 });
+      for (let indexLine = 0; indexLine < lines.length; indexLine += 1) {
+        parts.push(
+          `<text x="${padding}" y="${formatNumber(ruleY + 18 + indexLine * lineHeight)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="${blurbSize}" fill="${escapeXml(soft)}">${escapeXml(lines[indexLine])}</text>`
+        );
+      }
     }
   }
   if (variant === "solid" && !context.static) {

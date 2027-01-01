@@ -33,4 +33,20 @@ describe('theme tokens', () => {
       for (const check of checks) expect(check.passesAA, `${theme} ${check.foreground}/${check.background}`).toBe(true);
     }
   });
+
+  it('resolves onAccent to an AA-safe ink for preset and custom accents', () => {
+    expect(resolveTheme('dusk').color('onAccent')).toBe('#0B0B12');
+    expect(resolveTheme('paper').color('onAccent')).toBe('#ECECF8');
+    for (const config of [
+      'dusk',
+      'paper',
+      { preset: 'dusk' as const, tokens: { accent: '#FF8A8A' } },
+      { preset: 'paper' as const, tokens: { accent: '#1E2A78' } },
+      { preset: 'dusk' as const, tokens: { accent: '#E8D36A' } },
+    ]) {
+      const theme = resolveTheme(config);
+      const ratio = contrastRatio(theme.color('onAccent'), theme.color('accent'));
+      expect(ratio, `${JSON.stringify(config)} ${theme.color('onAccent')} on ${theme.color('accent')}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
 });
