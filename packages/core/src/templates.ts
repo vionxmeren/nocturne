@@ -329,6 +329,8 @@ export function createActivityDoc(): CardDoc {
 }
 
 export function createHeatmapDoc(): CardDoc {
+  // Printed annual plate: header rule, centered square calendar grid with a
+  // minimal weekday axis, a chart baseline and a bottom-right legend.
   return card('heatmap', 880, 232, [
     {
       id: 'calendar',
@@ -337,67 +339,11 @@ export function createHeatmapDoc(): CardDoc {
       y: 0,
       w: 880,
       h: 232,
-      z: 1,
-      props: { weeks: 52, eyebrow: 'Contributions', meta: 'Last 12 months', showLegend: false, showMonths: true },
+      props: { weeks: 52, eyebrow: 'Contributions', meta: 'Last 12 months', showLegend: true, showMonths: true },
       bind: { days: 'github.contributions.days' },
-      motion: fade(0.1, 0.5),
+      motion: fade(0.08, 0.5),
     },
-    {
-      id: 'legend-less',
-      type: 'text',
-      x: 548,
-      y: 8,
-      w: 30,
-      h: 12,
-      z: 2,
-      props: { text: 'Less', variant: 'mono', size: 9.5, color: 'muted' },
-      motion: fade(0.3, 0.4),
-    },
-    {
-      id: 'legend-swatch-low',
-      type: 'shape',
-      x: 580,
-      y: 7,
-      w: 9,
-      h: 9,
-      z: 2,
-      props: { kind: 'rect', fill: 'surface', stroke: 'rule', strokeWidth: 1, radius: 2, filled: true },
-      motion: fade(0.3, 0.4),
-    },
-    {
-      id: 'legend-swatch-mid',
-      type: 'shape',
-      x: 592,
-      y: 7,
-      w: 9,
-      h: 9,
-      z: 2,
-      props: { kind: 'rect', fill: 'accent', stroke: 'accent', strokeWidth: 1, radius: 2, filled: true },
-      motion: fade(0.3, 0.4),
-    },
-    {
-      id: 'legend-swatch-high',
-      type: 'shape',
-      x: 604,
-      y: 7,
-      w: 9,
-      h: 9,
-      z: 2,
-      props: { kind: 'rect', fill: 'text', stroke: 'text', strokeWidth: 1, radius: 2, filled: true },
-      motion: fade(0.3, 0.4),
-    },
-    {
-      id: 'legend-more',
-      type: 'text',
-      x: 618,
-      y: 8,
-      w: 32,
-      h: 12,
-      z: 2,
-      props: { text: 'More', variant: 'mono', size: 9.5, color: 'muted' },
-      motion: fade(0.3, 0.4),
-    },
-  ], { timeline: { duration: 3.2, loop: false } });
+  ], { radius: 0, timeline: { duration: 3.2, loop: false } });
 }
 
 export function createRepoDocs(): CardDoc[] {

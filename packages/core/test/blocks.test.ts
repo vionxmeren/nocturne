@@ -360,7 +360,7 @@ describe('v1 blocks', () => {
       layers: [{ id: 'heat', type: 'heatmap', x: 0, y: 0, w: 880, h: 257, props: { weeks: 10 }, bind: { days: 'github.contributions.days' } }],
     };
     const svg = renderCard(doc, { dataOverride: FIXTURE_DATA });
-    expect(svg.match(/<rect[^>]*rx="3"/g)?.length ?? 0).toBeGreaterThanOrEqual(70);
+    expect(svg.match(/<rect[^>]*rx="1"/g)?.length ?? 0).toBeGreaterThanOrEqual(70);
     expect(FIXTURE_DAYS.length).toBe(365);
   });
 });

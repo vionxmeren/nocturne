@@ -21266,6 +21266,11 @@ function renderDivider(layer, context) {
 
 // packages/core/src/blocks/heatmap.ts
 var MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+var WEEKDAY_TICKS = [
+  { row: 1, label: "M" },
+  { row: 3, label: "W" },
+  { row: 5, label: "F" }
+];
 function emptyDay(index) {
   return { date: `empty-${index}`, count: 0, level: 0 };
 }
@@ -21284,34 +21289,39 @@ function renderHeatmap(layer, context) {
   const cell = 12;
   const gap = 3;
   const gridWidth = weeks * (cell + gap) - gap;
-  const x0 = Math.max(0, Math.min(44, (layer.w - gridWidth) / 2));
-  const y0 = props.eyebrow || props.meta ? 62 : 34;
+  const side = Math.max(8, (layer.w - gridWidth) / 2);
+  const x0 = side;
+  const hasHeader = Boolean(props.eyebrow || props.meta);
+  const y0 = hasHeader ? 58 : 28;
+  const topY = 16;
   const parts = [];
-  const topY = 12;
   if (props.eyebrow) {
     parts.push(
-      `<text x="${formatNumber(x0)}" y="${topY + 4}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10.5" font-weight="500" letter-spacing="1.4" fill="${escapeXml(theme.color("accent"))}">${escapeXml(props.eyebrow.toUpperCase())}</text>`
+      `<text x="${formatNumber(x0)}" y="${topY}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10.5" font-weight="500" letter-spacing="1.4" fill="${escapeXml(theme.color("accent"))}">${escapeXml(props.eyebrow.toUpperCase())}</text>`
     );
   }
   if (props.meta) {
     parts.push(
-      `<text x="${formatNumber(layer.w - x0)}" y="${topY + 4}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10.5" letter-spacing="0.6" fill="${escapeXml(theme.color("muted"))}">${escapeXml(props.meta)}</text>`
+      `<text x="${formatNumber(layer.w - x0)}" y="${topY}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10.5" letter-spacing="0.6" fill="${escapeXml(theme.color("muted"))}">${escapeXml(props.meta)}</text>`
+    );
+  }
+  if (hasHeader && gridWidth > 40) {
+    parts.push(
+      `<line x1="${formatNumber(x0)}" y1="36" x2="${formatNumber(x0 + gridWidth)}" y2="36" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1" opacity="0.6"/>`
     );
   }
   const animate = !context.static;
+  const cellClass = `${id}-cell`;
   if (animate) {
-    const cls = `${id}-cell`;
     context.addCss(
-      `@keyframes ${id}-pop-kf { 0% { opacity: 0; transform: scale(0.3); } 70% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
-.${cls} { transform-box: fill-box; transform-origin: center; animation: ${id}-pop-kf 0.4s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .${cls} { animation: none !important; } }`
+      `@keyframes ${id}-pop-kf { 0% { opacity: 0; transform: scale(0.82); } 100% { opacity: 1; transform: scale(1); } }
+.${cellClass} { transform-box: fill-box; transform-origin: center; animation: ${id}-pop-kf 0.5s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .${cellClass} { animation: none !important; } }`
     );
   }
-  const cellClass = `${id}-cell`;
   const activeColor = props.color ? theme.color(props.color) : void 0;
   let monthCursor = "";
   const monthLabels = [];
-  let maxDelay = 0;
   days.forEach((day, index) => {
     const col = Math.floor(index / 7);
     const row = index % 7;
@@ -21321,8 +21331,7 @@ function renderHeatmap(layer, context) {
     const isEmpty = day.date.startsWith("empty-");
     const fill = isEmpty ? theme.color("surface") : activeColor && level > 0 ? activeColor : ramp[level] ?? ramp[0];
     const opacity = isEmpty ? ' opacity="0.45"' : "";
-    const delay = animate ? ` style="animation-delay:${Math.min(0.9, index * 22e-4).toFixed(3)}s"` : "";
-    maxDelay = index;
+    const delay = animate ? ` style="animation-delay:${Math.min(0.78, col * 0.014).toFixed(3)}s"` : "";
     if (!isEmpty) {
       const date5 = /* @__PURE__ */ new Date(`${day.date}T00:00:00Z`);
       const monthKey = Number.isNaN(date5.getTime()) ? "" : `${date5.getUTCFullYear()}-${date5.getUTCMonth()}`;
@@ -21337,12 +21346,25 @@ function renderHeatmap(layer, context) {
       }
     }
     parts.push(
-      `<rect${animate && !isEmpty ? ` class="${cellClass}"${delay}` : ""} x="${formatNumber(x)}" y="${formatNumber(y)}" width="${cell}" height="${cell}" rx="3" fill="${escapeXml(fill)}"${opacity}><title>${escapeXml(isEmpty ? "" : `${day.date}: ${day.count} contributions`)}</title></rect>`
+      `<rect${animate && !isEmpty ? ` class="${cellClass}"${delay}` : ""} x="${formatNumber(x)}" y="${formatNumber(y)}" width="${cell}" height="${cell}" rx="1" fill="${escapeXml(fill)}"${opacity}><title>${escapeXml(isEmpty ? "" : `${day.date}: ${day.count} contributions`)}</title></rect>`
     );
   });
-  void maxDelay;
+  if (x0 >= 28) {
+    for (const tick of WEEKDAY_TICKS) {
+      const y = y0 + tick.row * (cell + gap) + cell * 0.8;
+      parts.push(
+        `<text x="${formatNumber(x0 - 10)}" y="${formatNumber(y)}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="9.5" fill="${escapeXml(theme.color("muted"))}">${tick.label}</text>`
+      );
+    }
+  }
   const gridBottom = y0 + 7 * (cell + gap) - gap;
-  const labelY = gridBottom + 18;
+  const axisY = gridBottom + 7;
+  if (props.showMonths !== false || props.showLegend !== false) {
+    parts.push(
+      `<line x1="${formatNumber(x0)}" y1="${formatNumber(axisY)}" x2="${formatNumber(x0 + gridWidth)}" y2="${formatNumber(axisY)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1"/>`
+    );
+  }
+  const labelY = axisY + 18;
   if (props.showMonths !== false) {
     for (const item of monthLabels) {
       parts.push(
@@ -21360,15 +21382,15 @@ function renderHeatmap(layer, context) {
     const legendY = props.showMonths !== false ? labelY + 17 : labelY;
     const startX = Math.max(x0, layer.w - x0 - legendWidth - moreWidth - lessWidth - 8);
     parts.push(
-      `<text x="${formatNumber(startX)}" y="${formatNumber(legendY)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="9.5" fill="${escapeXml(theme.color("muted"))}">Less</text>`
+      `<text x="${formatNumber(startX)}" y="${formatNumber(legendY)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" fill="${escapeXml(theme.color("muted"))}">Less</text>`
     );
     legendLevels.forEach((level, index) => {
       parts.push(
-        `<rect x="${formatNumber(startX + lessWidth + index * (swatch + gapSwatch))}" y="${formatNumber(legendY - 9)}" width="${swatch}" height="${swatch}" rx="2.5" fill="${escapeXml(activeColor && level > 0 ? activeColor : ramp[level] ?? ramp[0])}"/>`
+        `<rect x="${formatNumber(startX + lessWidth + index * (swatch + gapSwatch))}" y="${formatNumber(legendY - 9)}" width="${swatch}" height="${swatch}" rx="1" fill="${escapeXml(activeColor && level > 0 ? activeColor : ramp[level] ?? ramp[0])}"/>`
       );
     });
     parts.push(
-      `<text x="${formatNumber(startX + lessWidth + legendWidth + 8)}" y="${formatNumber(legendY)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="9.5" fill="${escapeXml(theme.color("muted"))}">More</text>`
+      `<text x="${formatNumber(startX + lessWidth + legendWidth + 8)}" y="${formatNumber(legendY)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" fill="${escapeXml(theme.color("muted"))}">More</text>`
     );
   }
   return parts.join("");
