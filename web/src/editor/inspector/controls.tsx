@@ -58,7 +58,7 @@ const RESET_ICON =
 const TRACK_CLASS =
   'flex min-w-0 gap-0.5 rounded-[10px] border border-border/80 bg-card/40 p-0.5 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)]';
 const SEGMENT_CLASS =
-  'inline-flex h-7 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-[7px] border border-transparent px-1 text-[11px] font-medium outline-none transition-colors focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring/70 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11';
+  'inline-flex h-8 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-lg border border-transparent px-1 text-[11px] font-medium outline-none transition-colors focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring/70 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11';
 const SEGMENT_ON =
   'border-primary/55 bg-primary/25 text-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.10)]';
 const SEGMENT_OFF = 'text-muted-foreground hover:bg-muted/70 hover:text-foreground';

@@ -143,13 +143,13 @@ export function Inspector({ embedded = false }: { embedded?: boolean }) {
       <nav aria-label={t('beui.breadcrumb.label')} className="shrink-0 border-b border-border bg-card/20 px-4 py-2">
         <ol className="flex min-w-0 items-center gap-1.5 text-[11px] leading-4 text-muted-foreground">
           <li className="shrink-0">{t('topbar.project')}</li>
-          <li aria-hidden="true" className="shrink-0 text-muted-foreground/45">
+          <li aria-hidden="true" className="shrink-0 text-muted-foreground/60">
             /
           </li>
           <li className="min-w-0 truncate" title={card.name}>
             {card.name}
           </li>
-          <li aria-hidden="true" className="shrink-0 text-muted-foreground/45">
+          <li aria-hidden="true" className="shrink-0 text-muted-foreground/60">
             /
           </li>
           <li className="min-w-0 max-w-[58%]" aria-current="page">

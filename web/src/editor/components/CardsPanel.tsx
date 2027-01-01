@@ -291,7 +291,7 @@ export function CardsSection() {
                     <span className="text-[10px] font-medium leading-none text-muted-foreground">
                       {t(layerCount === 1 ? 'left.cardMetaLayersOne' : 'left.cardMetaLayers', { count: layerCount })}
                     </span>
-                    <span className="n-mono text-[9px] leading-none text-muted-foreground/75">
+                    <span className="n-mono text-[9px] leading-none text-muted-foreground">
                       {Math.round(item.canvas.width)}×{Math.round(item.canvas.height)}
                     </span>
                   </span>
@@ -335,7 +335,7 @@ export function CardsSection() {
                   root: 'min-w-0 flex-1',
                   label: 'sr-only',
                   field:
-                    'h-8 rounded-lg border-border bg-card/50 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)] hover:border-primary/45 focus-within:border-primary/70 pointer-coarse:h-11',
+                    'h-[34px] rounded-lg border-border bg-card/50 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)] hover:border-primary/45 focus-within:border-primary/70 pointer-coarse:h-[46px]',
                   input: 'text-xs font-medium',
                 }}
               />
