@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.14.0](https://github.com/vionxmeren/nocturne/compare/v0.13.1...v0.14.0) (2027-01-01)
+
+
+### Features
+
+* **core:** redesign all templates as an editorial system ([#98](https://github.com/vionxmeren/nocturne/issues/98)) ([6e781dc](https://github.com/vionxmeren/nocturne/commit/6e781dca391f71d7bd3d44f8a4b82d917c06ca49))
+* promote development to production ([#99](https://github.com/vionxmeren/nocturne/issues/99)) ([6e781dc](https://github.com/vionxmeren/nocturne/commit/6e781dca391f71d7bd3d44f8a4b82d917c06ca49))
+
 ## [0.13.1](https://github.com/vionxmeren/nocturne/compare/v0.13.0...v0.13.1) (2026-12-31)
 
 
