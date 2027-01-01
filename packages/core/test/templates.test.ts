@@ -97,6 +97,19 @@ describe('templates', () => {
     }
     const project = createStarterProfileProject();
     expect(project.cards).toHaveLength(11);
+    expect(project.cards.map((doc) => doc.name)).toEqual([
+      'hero',
+      'build',
+      'brand',
+      'learn',
+      'stats-panel',
+      'activity',
+      'heatmap',
+      'title-dark',
+      'repo-1',
+      'repo-2',
+      'repo-3',
+    ]);
     for (const doc of project.cards) {
       assertValidSvg(renderCard(doc, { dataOverride: FIXTURE_DATA }));
     }

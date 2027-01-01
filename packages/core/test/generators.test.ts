@@ -73,12 +73,37 @@ describe('starter generator', () => {
       'build',
       'brand',
       'learn',
-      'activity',
       'stats-panel',
+      'activity',
     ]);
     const essential = generateStarterProject(FIXTURE_SNAPSHOT, { ...base, cardSet: 'essential' });
-    expect(essential.cards.map((card) => card.name)).toContain('repo-1');
+    expect(essential.cards.map((card) => card.name)).toEqual([
+      'hero',
+      'build',
+      'brand',
+      'learn',
+      'title-dark',
+      'repo-1',
+      'repo-2',
+      'repo-3',
+      'stats-panel',
+    ]);
     expect(essential.cards.map((card) => card.name)).not.toContain('heatmap');
+    const full = generateStarterProject(FIXTURE_SNAPSHOT, { ...base, cardSet: 'full' });
+    expect(full.cards.map((card) => card.name)).toEqual([
+      'hero',
+      'build',
+      'brand',
+      'learn',
+      'stats-panel',
+      'activity',
+      'heatmap',
+      'title-dark',
+      'repo-1',
+      'repo-2',
+      'repo-3',
+      'languages',
+    ]);
     const compact = generateStarterProject(FIXTURE_SNAPSHOT, { ...base, density: 'compact', cardSet: 'full' });
     const comfortable = generateStarterProject(FIXTURE_SNAPSHOT, { ...base, density: 'comfortable', cardSet: 'full' });
     expect(compact.cards.find((card) => card.name === 'hero')!.canvas.height).toBeLessThan(

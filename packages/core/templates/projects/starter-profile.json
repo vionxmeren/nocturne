@@ -518,32 +518,39 @@
     },
     {
       "version": 1,
-      "name": "title-dark",
+      "name": "stats-panel",
       "canvas": {
         "width": 880,
-        "height": 64,
+        "height": 340,
         "background": "card",
         "radius": 14
       },
       "timeline": {
-        "duration": 2.2,
+        "duration": 3.2,
         "loop": false
       },
       "layers": [
         {
-          "id": "title",
-          "type": "section-title",
-          "x": 44,
-          "y": 0,
-          "w": 792,
-          "h": 64,
+          "id": "stats",
+          "type": "stats-panel",
+          "x": 36,
+          "y": 28,
+          "w": 808,
+          "h": 168,
           "z": 1,
           "props": {
-            "title": "Selected",
-            "accent": "work",
-            "index": "01",
-            "subtitle": "Projects",
-            "align": "start"
+            "eyebrow": "Contributions",
+            "title": "Contribution summary",
+            "streak": 0,
+            "total": 0,
+            "activeDays": 0,
+            "bestDay": 0
+          },
+          "bind": {
+            "streak": "github.contributions.currentStreak",
+            "total": "github.contributions.total",
+            "activeDays": "github.contributions.activeDays",
+            "bestDay": "github.contributions.bestDay.count"
           },
           "motion": {
             "tracks": [
@@ -556,7 +563,7 @@
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.55,
+                    "t": 0.6,
                     "v": 1
                   }
                 ]
@@ -566,22 +573,104 @@
                 "keys": [
                   {
                     "t": 0,
-                    "v": 8,
+                    "v": 12,
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.55,
+                    "t": 0.6,
                     "v": 0
                   }
                 ]
               }
             ]
           }
+        },
+        {
+          "id": "momentum",
+          "type": "sparkline",
+          "x": 36,
+          "y": 226,
+          "w": 384,
+          "h": 76,
+          "z": 1,
+          "props": {
+            "eyebrow": "Monthly momentum",
+            "meta": "Last 12 months",
+            "values": [
+              3,
+              5,
+              4,
+              8,
+              6,
+              9,
+              7,
+              11,
+              9,
+              12,
+              10,
+              14
+            ],
+            "showDot": true
+          },
+          "bind": {
+            "values": "github.contributions.monthly"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.2,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.7,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "active-progress",
+          "type": "progress",
+          "x": 456,
+          "y": 244,
+          "w": 388,
+          "h": 44,
+          "z": 1,
+          "props": {
+            "label": "Active days goal",
+            "value": 0,
+            "max": 365,
+            "showValue": true
+          },
+          "bind": {
+            "value": "github.contributions.activeDays"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.3,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.8,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
         }
-      ],
-      "theme": {
-        "preset": "dusk"
-      }
+      ]
     },
     {
       "version": 1,
@@ -1110,6 +1199,73 @@
     },
     {
       "version": 1,
+      "name": "title-dark",
+      "canvas": {
+        "width": 880,
+        "height": 64,
+        "background": "card",
+        "radius": 14
+      },
+      "timeline": {
+        "duration": 2.2,
+        "loop": false
+      },
+      "layers": [
+        {
+          "id": "title",
+          "type": "section-title",
+          "x": 44,
+          "y": 0,
+          "w": 792,
+          "h": 64,
+          "z": 1,
+          "props": {
+            "title": "Selected",
+            "accent": "work",
+            "index": "01",
+            "subtitle": "Projects",
+            "align": "start"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.55,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 8,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.55,
+                    "v": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "theme": {
+        "preset": "dusk"
+      }
+    },
+    {
+      "version": 1,
       "name": "repo-1",
       "canvas": {
         "width": 293.333,
@@ -1316,162 +1472,6 @@
                   {
                     "t": 0.67,
                     "v": 0
-                  }
-                ]
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "version": 1,
-      "name": "stats-panel",
-      "canvas": {
-        "width": 880,
-        "height": 340,
-        "background": "card",
-        "radius": 14
-      },
-      "timeline": {
-        "duration": 3.2,
-        "loop": false
-      },
-      "layers": [
-        {
-          "id": "stats",
-          "type": "stats-panel",
-          "x": 36,
-          "y": 28,
-          "w": 808,
-          "h": 168,
-          "z": 1,
-          "props": {
-            "eyebrow": "Contributions",
-            "title": "Contribution summary",
-            "streak": 0,
-            "total": 0,
-            "activeDays": 0,
-            "bestDay": 0
-          },
-          "bind": {
-            "streak": "github.contributions.currentStreak",
-            "total": "github.contributions.total",
-            "activeDays": "github.contributions.activeDays",
-            "bestDay": "github.contributions.bestDay.count"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.6,
-                    "v": 1
-                  }
-                ]
-              },
-              {
-                "property": "y",
-                "keys": [
-                  {
-                    "t": 0,
-                    "v": 12,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.6,
-                    "v": 0
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "momentum",
-          "type": "sparkline",
-          "x": 36,
-          "y": 226,
-          "w": 384,
-          "h": 76,
-          "z": 1,
-          "props": {
-            "eyebrow": "Monthly momentum",
-            "meta": "Last 12 months",
-            "values": [
-              3,
-              5,
-              4,
-              8,
-              6,
-              9,
-              7,
-              11,
-              9,
-              12,
-              10,
-              14
-            ],
-            "showDot": true
-          },
-          "bind": {
-            "values": "github.contributions.monthly"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.2,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.7,
-                    "v": 1
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "active-progress",
-          "type": "progress",
-          "x": 456,
-          "y": 244,
-          "w": 388,
-          "h": 44,
-          "z": 1,
-          "props": {
-            "label": "Active days goal",
-            "value": 0,
-            "max": 365,
-            "showValue": true
-          },
-          "bind": {
-            "value": "github.contributions.activeDays"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.3,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.8,
-                    "v": 1
                   }
                 ]
               }

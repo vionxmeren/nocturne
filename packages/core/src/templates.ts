@@ -573,14 +573,16 @@ export function createBlankDoc(): CardDoc {
 export function createStarterProfileCards(): CardDoc[] {
   const [title] = createSectionTitleDocs();
   const repos = createRepoDocs().slice(0, 3);
+  // Narrative order: identity, key metrics, contribution summary, activity
+  // and heatmap, then the selected work divider and repository cards.
   return [
     createHeroDoc(),
     ...createTileDocs(),
-    title!,
+    createStatsPanelDoc(),
     createActivityDoc(),
     createHeatmapDoc(),
+    title!,
     ...repos,
-    createStatsPanelDoc(),
   ];
 }
 
