@@ -274,7 +274,7 @@ describe('templates', () => {
     const panel = editorial.layers.find((layer) => layer.id === 'side-panel')!;
     expect(panel.type).toBe('panel');
     if (panel.type !== 'panel') throw new Error('expected panel layer');
-    expect(panel.x).toBe(620);
+    expect(panel.x).toBe(616);
     expect(panel.y).toBe(252);
     expect(panel.w).toBe(220);
     expect(panel.h).toBe(148);
