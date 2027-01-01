@@ -454,6 +454,12 @@ test.describe('left panel refactor', () => {
     await expect(pageLabel).toHaveText('Page 1 of 4');
     await expect(panel.getByTestId('templates-prev')).toBeDisabled();
     await expect(panel.getByTestId('templates-next')).toBeEnabled();
+    await expect(panel.getByTestId('templates-summary')).toContainText('15 templates');
+    await expect(panel.getByTestId('templates-range')).toHaveText('1-4 of 15');
+    await expect(panel.getByTestId('template-category-all').locator('[aria-hidden="true"]')).toHaveText('15');
+    await expect(items.first().locator('[data-template-meta="cards"]')).toHaveText('11 cards');
+    await expect(items.first().locator('[data-template-meta="layers"]')).toHaveText('9 layers');
+    await expect(items.first().locator('[data-template-meta="size"]')).toHaveText('880 × 432');
 
     const frames = await items.evaluateAll((nodes) =>
       nodes.map((node) => {

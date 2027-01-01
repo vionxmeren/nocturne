@@ -542,6 +542,39 @@ describe('templates browser', () => {
     expect(activeProjectOf(state()).cards).toHaveLength(11);
   });
 
+  it('shows template metadata, category counts, summary and pager detail in the panel', () => {
+    render(<EditorApp />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Templates' }));
+    expect(screen.getByTestId('template-category-all')).toHaveTextContent('15');
+    expect(screen.getByTestId('template-category-profile')).toHaveTextContent('4');
+    expect(screen.getByTestId('template-category-stats')).toHaveTextContent('4');
+    expect(screen.getByTestId('templates-summary')).toHaveTextContent('All');
+    expect(screen.getByTestId('templates-summary')).toHaveTextContent('15 templates');
+    const starter = screen.getByTestId('template-item-starter-profile');
+    expect(starter.querySelector('[data-template-meta="cards"]')).toHaveTextContent('11 cards');
+    expect(starter.querySelector('[data-template-meta="layers"]')).toHaveTextContent('9 layers');
+    expect(starter.querySelector('[data-template-meta="size"]')).toHaveTextContent('880 × 432');
+    expect(screen.getByTestId('templates-range')).toHaveTextContent('1-4 of 15');
+    expect(screen.getByTestId('templates-dots').children).toHaveLength(4);
+
+    fireEvent.click(screen.getByTestId('template-category-stats'));
+    expect(screen.getByTestId('templates-summary')).toHaveTextContent('Stats');
+    expect(screen.getByTestId('templates-summary')).toHaveTextContent('4 templates');
+    expect(screen.getByTestId('templates-page')).toHaveTextContent('Page 1 of 1');
+    expect(screen.getByTestId('templates-range')).toHaveTextContent('1-4 of 4');
+    expect(screen.getByTestId('templates-dots').children).toHaveLength(1);
+    for (const article of Array.from(document.querySelectorAll<HTMLElement>('[data-testid^="template-item-"]'))) {
+      expect(article.querySelector('[data-template-meta="cards"]'), article.dataset.testid).toBeTruthy();
+      expect(article.querySelector('[data-template-meta="layers"]'), article.dataset.testid).toBeTruthy();
+      expect(article.querySelector('[data-template-meta="size"]'), article.dataset.testid).toBeTruthy();
+    }
+
+    fireEvent.change(screen.getByTestId('templates-search'), { target: { value: 'zzzz' } });
+    expect(screen.getByTestId('templates-empty')).toHaveTextContent('Try another word or clear the category filter.');
+    expect(screen.getByTestId('templates-summary')).toHaveTextContent('0 templates');
+    expect(screen.getByTestId('templates-range')).toHaveTextContent('0 of 0');
+  });
+
   it('uses the shared framed preview in the Templates panel and the template picker', async () => {
     render(<EditorApp />);
     fireEvent.click(screen.getByRole('tab', { name: 'Templates' }));

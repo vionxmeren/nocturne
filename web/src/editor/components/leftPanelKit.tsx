@@ -49,6 +49,8 @@ export function PanelSearch({ value, onChange, placeholder, label, clearLabel, t
 export interface FilterChipOption {
   id: string;
   label: string;
+  /** Optional decorative count shown in a small mono pill. */
+  count?: number;
 }
 
 export interface FilterChipsProps {
@@ -59,7 +61,7 @@ export interface FilterChipsProps {
   testIdPrefix: string;
 }
 
-/** Wrapping set of toggle chips with aria-pressed state. */
+/** Wrapping set of toggle chips with aria-pressed state and optional count pills. */
 export function FilterChips({ options, value, onChange, label, testIdPrefix }: FilterChipsProps) {
   return (
     <div role="group" aria-label={label} className="flex min-w-0 flex-wrap gap-1">
@@ -73,13 +75,21 @@ export function FilterChips({ options, value, onChange, label, testIdPrefix }: F
             data-testid={`${testIdPrefix}-${option.id}`}
             onClick={() => onChange(option.id)}
             className={cn(
-              'inline-flex h-7 max-w-full shrink-0 cursor-pointer items-center truncate rounded-full border px-2 text-[11px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 pointer-coarse:px-3',
+              'inline-flex h-7 max-w-full shrink-0 cursor-pointer items-center gap-1 truncate rounded-full border px-2 text-[11px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 pointer-coarse:px-2.5',
               active
-                ? 'border-primary/60 bg-primary/20 text-foreground ring-1 ring-inset ring-primary/30'
+                ? 'border-primary/60 bg-primary/20 text-foreground ring-1 ring-inset ring-primary/30 shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]'
                 : 'border-border bg-card/40 text-muted-foreground hover:border-primary/40 hover:bg-muted hover:text-foreground',
             )}
           >
-            {option.label}
+            <span className="truncate">{option.label}</span>
+            {option.count !== undefined ? (
+              <span
+                aria-hidden="true"
+                className="n-mono rounded-full bg-foreground/10 px-1 text-[10px] font-medium leading-4 opacity-80"
+              >
+                {option.count}
+              </span>
+            ) : null}
           </button>
         );
       })}
