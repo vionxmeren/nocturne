@@ -288,7 +288,7 @@ test.describe('left panel refactor', () => {
     // Row sizing and per-row action visibility.
     const rows = panel.locator('[role="treeitem"]');
     const rowCount = await rows.count();
-    expect(rowCount).toBe(7);
+    expect(rowCount).toBe(9);
     const rowHeights = await rows.evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().height)));
     expect(Math.min(...rowHeights)).toBeGreaterThanOrEqual(mode === 'desktop' ? 32 : 44);
     if (mode === 'desktop') expect(Math.max(...rowHeights)).toBeLessThanOrEqual(38);
@@ -371,7 +371,7 @@ test.describe('left panel refactor', () => {
     await page.getByRole('menuitem', { name: 'Show layer', exact: true }).click();
     await expect(panel.getByTestId(`layer-row-${secondId}`)).not.toHaveAttribute('data-hidden', 'true');
 
-    // Multi-select and group/ungroup. Deleting the second row above leaves 7 rows.
+    // Multi-select and group/ungroup. Deleting the second row above leaves 9 rows.
     await bar.getByRole('button', { name: 'Delete', exact: true }).click();
     await expect(rows).toHaveCount(rowCount - 1);
     const baseRows = rowCount - 1;
