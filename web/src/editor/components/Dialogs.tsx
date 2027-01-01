@@ -257,7 +257,7 @@ function TemplatesContent() {
   const visible = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-h-full flex-col gap-4">
       <Tabs
         value={category}
         onValueChange={(value) => {
@@ -266,7 +266,7 @@ function TemplatesContent() {
           playSound('select');
         }}
         variant="pill"
-        className="min-w-0"
+        className="min-w-0 shrink-0"
       >
         <TabsList className="w-full">
           <TabsTrigger value="all">{t('templates.categoryAll')}</TabsTrigger>
@@ -340,7 +340,7 @@ function TemplatesContent() {
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+      <div className="sticky bottom-0 z-10 -mx-5 -mb-4 mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card px-5 py-3">
         <span className="text-[11px] text-muted-foreground">{t('templates.page', { page: safePage, total: totalPages })}</span>
         <Pagination totalPages={totalPages} page={safePage} onPageChange={(next) => {
           setPage(next);
