@@ -269,9 +269,55 @@ describe('inspector controls', () => {
     expect(insp().getByRole('switch', { name: 'Show months' })).toHaveAttribute('aria-checked', 'true');
   });
 
+  it('presents a shared frame with unit suffix chips, modified dots and reset affordances', () => {
+    const id = setupBlank('text', { text: 'Hi' }).id!;
+    const size = insp().getByLabelText('Size');
+    const unit = within(size.parentElement as HTMLElement).getByTestId('control-unit');
+    expect(unit).toHaveTextContent('px');
+    expect(unit).toHaveAttribute('aria-hidden', 'true');
+    expect(size.closest('[data-modified]')).toBeNull();
+    fireEvent.keyDown(size, { key: 'ArrowUp' });
+    expect(propsOf(id).size).toBe(17);
+    expect(size.closest('[data-modified]')).toHaveAttribute('data-modified', 'true');
+    const label = insp().getAllByText('Size').find((node) => node.tagName === 'LABEL')!;
+    expect(label.textContent).toBe('Size');
+    expect(label.querySelector('span[aria-hidden="true"]')).toBeTruthy();
+    expect(insp().getByLabelText('Size')).toBe(size);
+    expect(insp().getByRole('button', { name: 'Reset Size to default' })).toBeInTheDocument();
+    const segmented = insp().getByRole('group', { name: 'Variant' });
+    expect(within(segmented).getAllByRole('button')).toHaveLength(3);
+    expect(within(segmented).getByRole('button', { name: 'Body' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(segmented).getByRole('button', { name: 'Mono' }).className).toContain('border-transparent');
+    expect(within(segmented).getByRole('button', { name: 'Body' }).className).toContain('bg-primary/25');
+  });
+
+  it('frames the opacity slider with a value chip and keeps keyboard control', () => {
+    const id = setupBlank('text', { text: 'Hi' }).id!;
+    const slider = insp().getByRole('slider', { name: 'Opacity' });
+    expect(insp().getByTestId('opacity-slider')).toContainElement(slider);
+    expect(insp().getByText('100%')).toBeInTheDocument();
+    fireEvent.keyDown(slider, { key: 'ArrowLeft' });
+    expect(layerOf(id).opacity).toBeCloseTo(0.99, 2);
+    expect(insp().getByText('99%')).toBeInTheDocument();
+    expect(insp().getByRole('button', { name: 'Reset Opacity to default' })).toBeInTheDocument();
+  });
+
+  it('wraps validation errors in a titled alert linked from the input', () => {
+    setupBlank('sparkline', { values: [3, 5] });
+    const values = insp().getByLabelText('Values');
+    fireEvent.focus(values);
+    fireEvent.change(values, { target: { value: '1, nope' } });
+    fireEvent.blur(values);
+    const alert = insp().getByRole('alert');
+    expect(alert).toHaveAttribute('id', `${values.id}-error`);
+    expect(values).toHaveAttribute('aria-describedby', alert.getAttribute('id')!);
+    expect(alert.querySelector('svg')).toBeTruthy();
+    expect(alert.querySelector('span.break-words')).toBeTruthy();
+  });
+
   it('shows an asset field with formats, wrapping error, preview, remove and manual input', async () => {
     const id = setupBlank('avatar', { mode: 'image' }).id!;
-    expect(insp().getByRole('button', { name: 'Choose image', exact: true })).toBeVisible();
+    expect(insp().getByRole('button', { name: 'Choose image' })).toBeVisible();
     expect(insp().getByText('PNG, JPG, WebP or GIF · max 200 KB')).toBeVisible();
     expect(insp().getByText('No image selected')).toBeVisible();
     const zone = insp().getByTestId('asset-dropzone');
@@ -290,12 +336,12 @@ describe('inspector controls', () => {
     await waitFor(() => expect(propsOf(id).asset).toMatch(/^data:image\/png;base64,/));
     expect(insp().queryByRole('alert')).toBeNull();
     expect(zone).not.toHaveAttribute('data-invalid', 'true');
-    expect(insp().getByRole('button', { name: 'Replace image', exact: true })).toBeVisible();
+    expect(insp().getByRole('button', { name: 'Replace image' })).toBeVisible();
     expect(zone.querySelector('img')?.getAttribute('src')).toMatch(/^data:image\/png;base64,/);
     expect(insp().getByText('Image attached')).toBeVisible();
-    fireEvent.click(insp().getByRole('button', { name: 'Remove image', exact: true }));
+    fireEvent.click(insp().getByRole('button', { name: 'Remove image' }));
     expect(propsOf(id).asset).toBe('');
-    expect(insp().getByRole('button', { name: 'Choose image', exact: true })).toBeVisible();
+    expect(insp().getByRole('button', { name: 'Choose image' })).toBeVisible();
     expect(insp().getByText('No image selected')).toBeVisible();
 
     const dataUrl = 'data:image/png;base64,iVBORw0KGgo=';
@@ -306,7 +352,7 @@ describe('inspector controls', () => {
     fireEvent.change(insp().getByLabelText('Image asset'), { target: { value: 'missing-asset' } });
     expect(insp().getByText('No preview yet. Choose a file or paste a data URL.')).toBeVisible();
     expect(zone.querySelector('img')).toBeNull();
-    expect(insp().getByRole('button', { name: 'Remove image', exact: true })).toBeVisible();
+    expect(insp().getByRole('button', { name: 'Remove image' })).toBeVisible();
   });
 
   it('accepts a dragged image file on the asset drop zone', async () => {

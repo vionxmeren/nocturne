@@ -49,19 +49,23 @@ import { activeCardOf, activeProjectOf, useEditorStore } from '../store';
 import type { FieldOption } from './registry';
 
 export const CONTROL_CLASS =
-  'h-8 w-full min-w-0 rounded-lg border border-border bg-card/60 px-2.5 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 hover:border-primary/40 focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring/60 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11';
+  'h-8 w-full min-w-0 rounded-lg border border-border bg-card/50 px-2.5 text-xs text-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.04)] outline-none transition-colors placeholder:text-muted-foreground/70 hover:border-primary/45 hover:bg-card/70 focus-visible:border-primary/70 focus-visible:bg-card/80 focus-visible:ring-2 focus-visible:ring-ring/60 disabled:cursor-not-allowed disabled:border-border/60 disabled:bg-card/25 disabled:text-muted-foreground/70 disabled:opacity-70 disabled:shadow-none pointer-coarse:h-11';
 
 const RESET_BUTTON =
-  'grid size-6 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11 pointer-coarse:-my-2.5';
-const CHIP =
-  'inline-flex h-8 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-lg border px-1 text-[11px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11';
-const CHIP_ON = 'border-primary/50 bg-primary/20 text-foreground ring-1 ring-inset ring-primary/30';
-const CHIP_OFF =
-  'border-border bg-card/50 text-muted-foreground hover:border-primary/40 hover:bg-muted/60 hover:text-foreground';
+  'group/reset grid size-6 shrink-0 cursor-pointer place-items-center rounded-md border border-transparent text-muted-foreground/85 outline-none transition-colors hover:border-border hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11 pointer-coarse:-my-2.5';
+const RESET_ICON =
+  'size-3 transition-transform duration-200 group-hover/reset:-rotate-45 motion-reduce:transform-none';
+const TRACK_CLASS =
+  'flex min-w-0 gap-0.5 rounded-[10px] border border-border/80 bg-card/40 p-0.5 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)]';
+const SEGMENT_CLASS =
+  'inline-flex h-7 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-[7px] border border-transparent px-1 text-[11px] font-medium outline-none transition-colors focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring/70 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11';
+const SEGMENT_ON =
+  'border-primary/55 bg-primary/25 text-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.10)]';
+const SEGMENT_OFF = 'text-muted-foreground hover:bg-muted/70 hover:text-foreground';
 export const SECONDARY_BUTTON =
-  'inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-border bg-card/50 px-2 text-[11px] font-medium text-foreground outline-none transition-colors hover:border-primary/40 hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11';
+  'inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-border bg-card/50 px-2 text-[11px] font-medium text-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.04)] outline-none transition-colors hover:border-primary/45 hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11';
 export const DANGER_BUTTON =
-  'inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-border px-2 text-[11px] font-medium text-destructive outline-none transition-colors hover:bg-destructive/15 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11';
+  'inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-border bg-card/30 px-2 text-[11px] font-medium text-destructive outline-none transition-colors hover:border-destructive/40 hover:bg-destructive/15 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11';
 
 export const COLOR_TOKENS = [
   'card',
@@ -125,6 +129,7 @@ export function FieldFrame({
   resetLabel,
   hint,
   error,
+  labelActive = false,
   children,
   className,
   onLabelPointerDown,
@@ -140,6 +145,7 @@ export function FieldFrame({
   resetLabel?: string;
   hint?: ReactNode;
   error?: ReactNode;
+  labelActive?: boolean;
   children: ReactNode;
   className?: string;
   onLabelPointerDown?: (event: PointerEvent<HTMLLabelElement>) => void;
@@ -148,7 +154,7 @@ export function FieldFrame({
   onLabelPointerCancel?: (event: PointerEvent<HTMLLabelElement>) => void;
 }) {
   return (
-    <div className={cn('flex min-w-0 flex-col gap-1', className)}>
+    <div className={cn('flex min-w-0 flex-col gap-1', className)} data-modified={onReset ? 'true' : undefined}>
       <div className="flex min-h-6 min-w-0 items-center justify-between gap-1">
         <label
           id={labelId}
@@ -158,10 +164,14 @@ export function FieldFrame({
           onPointerUp={onLabelPointerUp}
           onPointerCancel={onLabelPointerCancel}
           className={cn(
-            'min-w-0 truncate text-[11px] leading-4 text-muted-foreground',
-            onLabelPointerDown && 'cursor-ew-resize select-none touch-none',
+            'min-w-0 truncate text-[11px] font-medium leading-4 text-muted-foreground transition-colors',
+            onLabelPointerDown && 'cursor-ew-resize select-none touch-none hover:text-foreground',
+            labelActive && 'text-foreground',
           )}
         >
+          {onReset ? (
+            <span className="mr-1.5 inline-block size-1.5 -translate-y-px rounded-full bg-primary align-middle" aria-hidden="true" />
+          ) : null}
           {label}
         </label>
         <div className="flex shrink-0 items-center gap-1">
@@ -174,15 +184,20 @@ export function FieldFrame({
               onClick={onReset}
               className={RESET_BUTTON}
             >
-              <RotateCcw className="size-3" aria-hidden="true" />
+              <RotateCcw className={RESET_ICON} aria-hidden="true" />
             </button>
           ) : null}
         </div>
       </div>
       {children}
       {error ? (
-        <p role="alert" className="text-[11px] leading-4 text-destructive">
-          {error}
+        <p
+          id={htmlFor ? `${htmlFor}-error` : undefined}
+          role="alert"
+          className="flex min-w-0 items-start gap-1.5 rounded-lg border border-destructive/35 bg-destructive/10 px-2 py-1.5 text-[11px] leading-4 text-destructive"
+        >
+          <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 break-words [overflow-wrap:anywhere]">{error}</span>
         </p>
       ) : hint ? (
         <p id={htmlFor ? `${htmlFor}-hint` : undefined} className="text-[11px] leading-4 text-muted-foreground">
@@ -350,6 +365,7 @@ export function NumberControl({
       htmlFor={inputId}
       labelId={labelId}
       label={label}
+      labelActive={dragging}
       onReset={onReset}
       resetLabel={resetLabel}
       hint={hint}
@@ -379,13 +395,20 @@ export function NumberControl({
           onKeyDown={onKeyDown}
           className={cn(
             CONTROL_CLASS,
-            unit ? 'pr-8' : 'pr-2.5',
+            unit ? 'pr-9 tabular-nums' : 'pr-2.5 tabular-nums',
             '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
-            dragging && 'border-primary/60 ring-2 ring-ring/60',
+            dragging && 'border-primary/70 bg-primary/10 ring-2 ring-ring/60',
           )}
         />
         {unit ? (
-          <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground" aria-hidden="true">
+          <span
+            aria-hidden="true"
+            data-testid="control-unit"
+            className={cn(
+              'pointer-events-none absolute right-1 top-1/2 flex h-6 -translate-y-1/2 items-center rounded-md border border-border/60 bg-muted/60 px-1.5 text-[11px] font-medium leading-none text-muted-foreground transition-colors',
+              dragging && 'border-primary/45 bg-primary/20 text-foreground',
+            )}
+          >
             {unit}
           </span>
         ) : null}
@@ -524,7 +547,7 @@ export function SegmentedControl({
   const labelId = useId();
   return (
     <FieldFrame labelId={labelId} label={label} onReset={onReset} resetLabel={resetLabel}>
-      <div role="group" aria-labelledby={labelId} className="flex min-w-0 gap-1">
+      <div role="group" aria-labelledby={labelId} className={TRACK_CLASS}>
         {options.map((option) => {
           const active = option.value === value;
           return (
@@ -534,7 +557,7 @@ export function SegmentedControl({
               aria-pressed={active}
               disabled={disabled}
               onClick={() => onChange(option.value)}
-              className={cn(CHIP, 'truncate', active ? CHIP_ON : CHIP_OFF)}
+              className={cn(SEGMENT_CLASS, 'truncate', active ? SEGMENT_ON : SEGMENT_OFF)}
             >
               <span className="truncate">{t(option.labelKey)}</span>
             </button>
@@ -572,7 +595,7 @@ export function AlignControl({
   const labelId = useId();
   return (
     <FieldFrame labelId={labelId} label={label} onReset={onReset} resetLabel={resetLabel}>
-      <div role="group" aria-labelledby={labelId} className="flex min-w-0 gap-1">
+      <div role="group" aria-labelledby={labelId} className={TRACK_CLASS}>
         {options.map((option) => {
           const active = option.value === value;
           const Icon = ALIGN_ICONS[option.value] ?? TextAlignStart;
@@ -586,7 +609,7 @@ export function AlignControl({
               title={text}
               disabled={disabled}
               onClick={() => onChange(option.value)}
-              className={cn(CHIP, active ? CHIP_ON : CHIP_OFF)}
+              className={cn(SEGMENT_CLASS, active ? SEGMENT_ON : SEGMENT_OFF)}
             >
               <Icon className="size-4" aria-hidden="true" />
             </button>
@@ -615,14 +638,14 @@ export function SwitchRow({
   disabled?: boolean;
 }) {
   return (
-    <div className="flex min-h-8 min-w-0 items-center gap-1 pointer-coarse:min-h-11">
+    <div className="group/switch flex min-h-8 min-w-0 items-center gap-1 rounded-lg pointer-coarse:min-h-11">
       <Switch
         checked={checked}
         indeterminate={indeterminate}
         onCheckedChange={onChange}
         label={label}
         disabled={disabled}
-        className="flex w-full min-w-0 flex-row-reverse items-center justify-between gap-2 [&>label]:min-w-0 [&>label]:truncate [&>label]:text-xs [&>label]:text-muted-foreground"
+        className="flex w-full min-w-0 flex-row-reverse items-center justify-between gap-2 [&>label]:min-w-0 [&>label]:truncate [&>label]:text-[11px] [&>label]:font-medium [&>label]:text-muted-foreground [&>label]:transition-colors hover:[&>label]:text-foreground"
         controlClassName="pointer-coarse:h-11 pointer-coarse:w-14"
       />
       {onReset ? (
@@ -633,7 +656,7 @@ export function SwitchRow({
           onClick={onReset}
           className={RESET_BUTTON}
         >
-          <RotateCcw className="size-3" aria-hidden="true" />
+          <RotateCcw className={RESET_ICON} aria-hidden="true" />
         </button>
       ) : null}
     </div>
@@ -673,23 +696,28 @@ export function OpacityControl({
       onReset={onReset}
       resetLabel={resetLabel}
       aside={
-        <span className="n-mono text-[11px] text-muted-foreground">
+        <span className="n-mono inline-flex h-5 items-center rounded-md border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-none text-foreground">
           {mixed ? t('inspector.mixed') : `${percent}%`}
         </span>
       }
     >
-      <BubbleSlider
-        min={minPercent}
-        max={maxPercent}
-        step={1}
-        value={percent}
-        disabled={disabled}
-        aria-label={label}
-        formatValueText={(next) => `${next}%`}
-        format={(next) => `${next}%`}
-        onValueChange={(next) => onChange(next / 100)}
-        className="h-11 items-center px-2.5 pb-0 pointer-coarse:h-12"
-      />
+      <div
+        data-testid="opacity-slider"
+        className="min-w-0 rounded-xl border border-border/80 bg-card/40 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)] transition-colors focus-within:border-primary/70 focus-within:ring-2 focus-within:ring-ring/60"
+      >
+        <BubbleSlider
+          min={minPercent}
+          max={maxPercent}
+          step={1}
+          value={percent}
+          disabled={disabled}
+          aria-label={label}
+          formatValueText={(next) => `${next}%`}
+          format={(next) => `${next}%`}
+          onValueChange={(next) => onChange(next / 100)}
+          className="h-10 items-center px-3 pb-0 pointer-coarse:h-12"
+        />
+      </div>
     </FieldFrame>
   );
 }
@@ -702,12 +730,15 @@ export function BoundField({ label, path }: { label: string; path: string }) {
       htmlFor={id}
       label={label}
       aside={
-        <span className="rounded-full border border-primary/40 bg-primary/15 px-1.5 py-0.5 text-[10px] leading-none text-foreground">
+        <span className="inline-flex h-5 items-center rounded-full border border-primary/45 bg-primary/15 px-1.5 text-[10px] font-medium leading-none text-foreground">
           {t('inspector.boundTag')}
         </span>
       }
     >
-      <input id={id} type="text" value={path} readOnly disabled className={cn(CONTROL_CLASS, 'n-mono text-[11px]')} />
+      <div className="relative flex min-w-0 items-center">
+        <Link2 className="pointer-events-none absolute left-2.5 size-3.5 text-primary/80" aria-hidden="true" />
+        <input id={id} type="text" value={path} readOnly disabled className={cn(CONTROL_CLASS, 'n-mono pl-8 text-[11px]')} />
+      </div>
     </FieldFrame>
   );
 }
@@ -772,7 +803,7 @@ export function ColorControl({
           <ColorPickerTrigger
             aria-label={t('inspector.pickColor', { field: label })}
             title={t('inspector.pickColor', { field: label })}
-            className="size-8 shrink-0 justify-center gap-0 rounded-lg border-border bg-card/60 p-0 outline-none hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
+            className="size-8 shrink-0 justify-center gap-0 rounded-lg border-border bg-card/50 p-0 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)] outline-none transition-colors hover:border-primary/50 hover:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:size-11"
             onClick={(event) => {
               if (event.currentTarget.getAttribute('aria-expanded') === 'true') return;
               const scroller = event.currentTarget.closest('.n-scroll');
@@ -898,7 +929,7 @@ export function ValuesControl({
           }
           event.stopPropagation();
         }}
-        className={cn(CONTROL_CLASS, invalid && 'border-destructive ring-2 ring-destructive/25')}
+        className={cn(CONTROL_CLASS, invalid && 'border-destructive/60 ring-2 ring-destructive/25')}
       />
     </FieldFrame>
   );
@@ -1159,7 +1190,7 @@ export function IconPicker({
       <div
         role="group"
         aria-labelledby={labelId}
-        className="grid grid-cols-5 gap-1 rounded-lg border border-border bg-card/40 p-1"
+        className="grid grid-cols-5 gap-1 rounded-xl border border-border/80 bg-card/40 p-1 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)]"
       >
         {options.map((option) => {
           const active = option.value === value;
@@ -1174,7 +1205,10 @@ export function IconPicker({
               title={text}
               disabled={disabled}
               onClick={() => onChange(option.value)}
-              className={cn(CHIP, 'rounded-md px-0', active ? CHIP_ON : 'border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground')}
+              className={cn(
+                'inline-flex h-8 min-w-0 cursor-pointer items-center justify-center rounded-lg border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11',
+                active ? SEGMENT_ON : 'border-transparent text-muted-foreground hover:bg-muted/70 hover:text-foreground',
+              )}
             >
               <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d={ICON_PATHS[name]} />
