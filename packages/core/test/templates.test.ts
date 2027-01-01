@@ -414,6 +414,19 @@ describe('templates', () => {
     }
   });
 
+  it('keeps the blank template as a clean empty 880 x 300 canvas', () => {
+    const blank = TEMPLATES.find((entry) => entry.id === 'blank')!.build()[0]!;
+    expect(blank.layers).toEqual([]);
+    expect(blank.canvas).toMatchObject({ width: 880, height: 300 });
+    expect(blank.timeline).toEqual({ duration: 2.0, loop: false });
+    for (const theme of ['dusk', 'paper'] as const) {
+      const svg = renderCard(blank, { themeOverride: theme });
+      assertValidSvg(svg);
+      expect(svg, theme).toContain('width="880" height="300"');
+      expect(svg, theme).not.toContain('data-layer=');
+    }
+  });
+
   it('matches the starter hero snapshot', () => {
     const hero = TEMPLATES.find((entry) => entry.id === 'hero')!.build()[0]!;
     expect(renderCard(hero, { dataOverride: FIXTURE_DATA, themeOverride: 'dusk' })).toMatchSnapshot();
