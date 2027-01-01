@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.14.2](https://github.com/vionxmeren/nocturne/compare/v0.14.1...v0.14.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* promote development to production ([#105](https://github.com/vionxmeren/nocturne/issues/105)) ([3ab09a6](https://github.com/vionxmeren/nocturne/commit/3ab09a6de6ad828aea97dfdf9e91d5d4b6157e35))
+* **web:** separate template picker grid from footer ([#104](https://github.com/vionxmeren/nocturne/issues/104)) ([3ab09a6](https://github.com/vionxmeren/nocturne/commit/3ab09a6de6ad828aea97dfdf9e91d5d4b6157e35))
+
 ## [0.14.1](https://github.com/vionxmeren/nocturne/compare/v0.14.0...v0.14.1) (2027-01-01)
 
 
