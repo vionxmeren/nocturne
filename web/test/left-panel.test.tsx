@@ -595,6 +595,72 @@ describe('templates browser', () => {
       'dusk',
     );
   });
+
+  it('shows card metadata, category counts, search, range and preview theme in the template picker', async () => {
+    render(<EditorApp />);
+    act(() => state().setModal('templates'));
+    const dialog = await screen.findByRole('dialog', { name: 'Template picker' });
+
+    // Every card carries card count, layer count and canvas size metadata.
+    const starter = within(dialog).getByTestId('template-card-starter-profile');
+    expect(starter.querySelector('[data-template-meta="cards"]')).toHaveTextContent('11 cards');
+    expect(starter.querySelector('[data-template-meta="layers"]')).toHaveTextContent('9 layers');
+    expect(starter.querySelector('[data-template-meta="size"]')).toHaveTextContent('880 × 432');
+    const hero = within(dialog).getByTestId('template-card-hero');
+    expect(hero.querySelector('[data-template-meta="cards"]')).toHaveTextContent('1 card');
+    expect(hero.querySelector('[data-template-meta="layers"]')).toHaveTextContent('9 layers');
+    const tile = within(dialog).getByTestId('template-card-build');
+    expect(tile.querySelector('[data-template-meta="layers"]')).toHaveTextContent('1 layer');
+    expect(tile.querySelector('[data-template-meta="size"]')).toHaveTextContent('293.333 × 222');
+    for (const card of Array.from(dialog.querySelectorAll<HTMLElement>('[data-testid^="template-card-"]'))) {
+      expect(card.querySelector('[data-template-meta="cards"]'), card.dataset.testid).toBeTruthy();
+      expect(card.querySelector('[data-template-meta="layers"]'), card.dataset.testid).toBeTruthy();
+      expect(card.querySelector('[data-template-meta="size"]'), card.dataset.testid).toBeTruthy();
+    }
+
+    // Category tabs count templates per filter (decorative for assistive tech).
+    expect(dialog.querySelector('[data-template-tab-count="all"]')).toHaveTextContent('15');
+    expect(dialog.querySelector('[data-template-tab-count="profile"]')).toHaveTextContent('4');
+    expect(dialog.querySelector('[data-template-tab-count="tiles"]')).toHaveTextContent('3');
+    expect(dialog.querySelector('[data-template-tab-count="stats"]')).toHaveTextContent('4');
+    expect(dialog.querySelector('[data-template-tab-count="repos"]')).toHaveTextContent('1');
+    expect(dialog.querySelector('[data-template-tab-count="titles"]')).toHaveTextContent('2');
+    expect(dialog.querySelector('[data-template-tab-count="utility"]')).toHaveTextContent('1');
+
+    // Footer reports page, range and the preview theme used by the thumbnails.
+    expect(within(dialog).getByTestId('template-picker-page')).toHaveTextContent('Page 1 of 3');
+    expect(within(dialog).getByTestId('template-picker-range')).toHaveTextContent('1-6 of 15');
+    expect(within(dialog).getByTestId('template-picker-footer')).toHaveTextContent('Dusk preview');
+    act(() => state().setPreviewTheme('paper'));
+    expect(within(dialog).getByTestId('template-picker-footer')).toHaveTextContent('Paper preview');
+    act(() => state().setPreviewTheme('dusk'));
+
+    // Paging remounts the animated grid and updates the range.
+    const gridBefore = within(dialog).getByTestId('template-picker-grid');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Next page' }));
+    const gridAfter = within(dialog).getByTestId('template-picker-grid');
+    expect(gridAfter).not.toBe(gridBefore);
+    expect(within(dialog).getByTestId('template-picker-page')).toHaveTextContent('Page 2 of 3');
+    expect(within(dialog).getByTestId('template-picker-range')).toHaveTextContent('7-12 of 15');
+
+    // Search matches localized labels, ids and layer content, and resets the page.
+    fireEvent.change(within(dialog).getByTestId('template-picker-search'), { target: { value: 'heat' } });
+    expect(within(dialog).getByTestId('template-picker-page')).toHaveTextContent('Page 1 of 1');
+    expect(within(dialog).getByTestId('template-picker-range')).toHaveTextContent('1-1 of 1');
+    expect(dialog.querySelectorAll('[data-testid^="template-card-"]')).toHaveLength(1);
+    expect(within(dialog).getByTestId('template-card-heatmap')).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByTestId('template-picker-search'), { target: { value: 'chart' } });
+    expect(within(dialog).getByTestId('template-card-activity')).toBeInTheDocument();
+
+    fireEvent.change(within(dialog).getByTestId('template-picker-search'), { target: { value: 'zzzz' } });
+    expect(within(dialog).getByTestId('template-picker-empty')).toBeInTheDocument();
+    expect(within(dialog).getByTestId('template-picker-range')).toHaveTextContent('0 of 0');
+    expect(within(dialog).getByTestId('template-picker-page')).toHaveTextContent('Page 1 of 1');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Clear filters' }));
+    expect(within(dialog).getByTestId('template-picker-search')).toHaveValue('');
+    expect(dialog.querySelectorAll('[data-testid^="template-card-"]')).toHaveLength(6);
+    expect(within(dialog).getByTestId('template-picker-range')).toHaveTextContent('1-6 of 15');
+  });
 });
 
 describe('phone left panel sheet', () => {

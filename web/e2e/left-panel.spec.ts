@@ -637,6 +637,24 @@ test.describe('left panel refactor', () => {
     await expect(dialog).toBeVisible();
     await page.waitForTimeout(500);
 
+    // Richer card metadata, category counters and footer range.
+    const starterCard = dialog.getByTestId('template-card-starter-profile');
+    await expect(starterCard.locator('[data-template-meta="cards"]')).toHaveText('11 cards');
+    await expect(starterCard.locator('[data-template-meta="layers"]')).toHaveText('9 layers');
+    await expect(starterCard.locator('[data-template-meta="size"]')).toHaveText('880 × 432');
+    await expect(dialog.locator('[data-template-tab-count="all"]')).toHaveText('15');
+    await expect(dialog.getByTestId('template-picker-page')).toHaveText('Page 1 of 3');
+    await expect(dialog.getByTestId('template-picker-range')).toHaveText('1-6 of 15');
+    await expect(dialog.getByTestId('template-picker-footer')).toContainText('Dusk preview');
+
+    // Search narrows cards and resets the page before browsing.
+    await dialog.getByTestId('template-picker-search').fill('heat');
+    await expect(dialog.locator('[data-testid^="template-card-"]')).toHaveCount(1);
+    await expect(dialog.getByTestId('template-picker-range')).toHaveText('1-1 of 1');
+    await dialog.getByTestId('template-picker-search').fill('');
+    await expect(dialog.locator('[data-testid^="template-card-"]')).toHaveCount(6);
+    await expect(dialog.getByTestId('template-picker-range')).toHaveText('1-6 of 15');
+
     const viewport = page.viewportSize()!;
     const box = await dialog.boundingBox();
     expect(box).not.toBeNull();
