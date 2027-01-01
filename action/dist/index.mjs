@@ -19857,7 +19857,9 @@ var identityPropsSchema = external_exports.strictObject({
   eyebrow: external_exports.string().max(120).optional(),
   bio: external_exports.string().max(600).optional(),
   handle: external_exports.string().max(80).optional(),
-  website: external_exports.string().max(160).optional()
+  website: external_exports.string().max(160).optional(),
+  layout: external_exports.enum(["inline", "stacked"]).optional(),
+  size: external_exports.number().min(12).max(200).optional()
 });
 var linesPropsSchema = external_exports.strictObject({
   variant: canvasPatternSchema.optional(),
@@ -20250,22 +20252,27 @@ function resolveTheme(config2) {
   }
   const tokens = { ...THEME_PRESETS[preset], ...overrides };
   const aliases = ROLE_ALIASES[preset];
+  const color = (role) => {
+    if (/^(?:#|rgb\(|rgba\(|hsl\(|hsla\(|currentColor$|none$|transparent$|url\()/.test(role)) return role;
+    if (role in tokens) return tokens[role];
+    if (role in aliases) {
+      const target = aliases[role];
+      if (target in tokens) return tokens[target];
+      if (target in THEME_PRESETS[preset]) return THEME_PRESETS[preset][target];
+    }
+    if (role in THEME_PRESETS[preset]) {
+      return THEME_PRESETS[preset][role];
+    }
+    if (role === "onAccent") {
+      const fill = color("accent");
+      return contrastRatio(fill, DUSK.void) >= contrastRatio(fill, PAPER.paper) ? DUSK.void : PAPER.paper;
+    }
+    return tokens.text ?? (preset === "dusk" ? DUSK.mist : PAPER.graphite);
+  };
   return {
     name: Object.keys(overrides).length > 0 ? "custom" : preset,
     tokens,
-    color(role) {
-      if (/^(?:#|rgb\(|rgba\(|hsl\(|hsla\(|currentColor$|none$|transparent$|url\()/.test(role)) return role;
-      if (role in tokens) return tokens[role];
-      if (role in aliases) {
-        const target = aliases[role];
-        if (target in tokens) return tokens[target];
-        if (target in THEME_PRESETS[preset]) return THEME_PRESETS[preset][target];
-      }
-      if (role in THEME_PRESETS[preset]) {
-        return THEME_PRESETS[preset][role];
-      }
-      return tokens.text ?? (preset === "dusk" ? DUSK.mist : PAPER.graphite);
-    },
+    color,
     font(kind) {
       return FONT_STACKS[kind];
     }
@@ -21361,12 +21368,19 @@ function renderIdentity(layer, context) {
   const bio = props.bio?.trim();
   const handle = props.handle?.trim();
   const website = props.website?.trim();
+  const stacked = props.layout === "stacked" && Boolean(last);
   const nameTop = eyebrow ? 34 : 4;
-  let nameSize = 60;
-  const estimate = estimateTextWidth(last ? `${first}  ${last}` : first, nameSize, "display");
-  if (estimate > layer.w) nameSize = Math.max(26, nameSize * (layer.w / estimate));
+  let nameSize = props.size ?? (stacked ? 112 : 60);
+  if (stacked && last) {
+    const widest = Math.max(estimateTextWidth(first, nameSize, "display"), estimateTextWidth(last, nameSize, "display"));
+    if (widest > layer.w) nameSize = Math.max(26, nameSize * (layer.w / widest));
+  } else {
+    const estimate = estimateTextWidth(last ? `${first}  ${last}` : first, nameSize, "display");
+    if (estimate > layer.w) nameSize = Math.max(26, nameSize * (layer.w / estimate));
+  }
   const baseline = nameTop + nameSize * 0.84;
-  const lastX = estimateTextWidth(`${first}  `, nameSize, "display") + nameSize * 0.18;
+  const lastBaseline = stacked ? baseline + nameSize * 0.88 : baseline;
+  const lastX = stacked ? 0 : estimateTextWidth(`${first}  `, nameSize, "display") + nameSize * 0.18;
   const nameColor = context.useCurrentColor ? "currentColor" : theme.color("text");
   const parts = [];
   if (eyebrow) {
@@ -21389,12 +21403,14 @@ function renderIdentity(layer, context) {
   const clipId = `${prefix}-${safeIdPart(layer.id)}-name-clip`;
   const usesGradient = Boolean(last) && !context.useCurrentColor;
   if (usesGradient) {
+    const gradientAttrs = stacked ? ` gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${formatNumber(Math.max(1, estimateTextWidth(last ?? "", nameSize, "display")))}" y2="0"` : ' x1="0" y1="0" x2="1" y2="0"';
     context.addDef(
-      `<linearGradient id="${gradientId}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${escapeXml(theme.color("accentBright"))}"/><stop offset="0.55" stop-color="${escapeXml(theme.color("text"))}"/><stop offset="1" stop-color="${escapeXml(theme.color("accentBright"))}"/></linearGradient>`
+      `<linearGradient id="${gradientId}"${gradientAttrs}><stop offset="0" stop-color="${escapeXml(theme.color("accentBright"))}"/><stop offset="0.55" stop-color="${escapeXml(theme.color("text"))}"/><stop offset="1" stop-color="${escapeXml(theme.color("accentBright"))}"/></linearGradient>`
     );
   }
   const lastFill = usesGradient ? `url(#${gradientId})` : context.useCurrentColor ? "currentColor" : theme.color("accentBright");
-  const nameSpans = last ? `<tspan>${escapeXml(first)}</tspan><tspan dx="${formatNumber(nameSize * 0.18)}" font-style="italic" fill="${escapeXml(lastFill)}">${escapeXml(last)}</tspan>` : `<tspan>${escapeXml(first)}</tspan>`;
+  const lastTspan = last ? stacked ? `<tspan x="0" y="${formatNumber(lastBaseline)}" font-style="italic" fill="${escapeXml(lastFill)}">${escapeXml(last)}</tspan>` : `<tspan dx="${formatNumber(nameSize * 0.18)}" font-style="italic" fill="${escapeXml(lastFill)}">${escapeXml(last)}</tspan>` : "";
+  const nameSpans = `<tspan${stacked ? ` x="0" y="${formatNumber(baseline)}"` : ""}>${escapeXml(first)}</tspan>${lastTspan}`;
   const nameText = `<text x="0" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(nameSize)}" font-weight="500" fill="${escapeXml(nameColor)}">${nameSpans}</text>`;
   parts.push(nameText);
   if (last && !context.static && usesGradient) {
@@ -21407,7 +21423,7 @@ function renderIdentity(layer, context) {
       `<linearGradient id="${sweepId}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${escapeXml(theme.color("accentBright"))}" stop-opacity="0"/><stop offset="0.5" stop-color="${escapeXml(theme.color("mist"))}" stop-opacity="0.85"/><stop offset="1" stop-color="${escapeXml(theme.color("accentBright"))}" stop-opacity="0"/></linearGradient>`
     );
     context.addDef(
-      `<clipPath id="${clipId}"><text x="0" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(nameSize)}" font-weight="500">${nameSpans.replace(/ fill="[^"]*"/, "")}</text></clipPath>`
+      `<clipPath id="${clipId}"><text x="0" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(nameSize)}" font-weight="500">${nameSpans.replace(/ fill="[^"]*"/g, "")}</text></clipPath>`
     );
     context.addCss(
       `@keyframes ${sheenClass}-kf { 0% { transform: translateX(0px); } 60%, 100% { transform: translateX(${formatNumber(travel)}px); } }
@@ -21415,13 +21431,13 @@ function renderIdentity(layer, context) {
 @media (prefers-reduced-motion: reduce) { .${sheenClass} { animation: none !important; visibility: hidden; } }`
     );
     parts.push(
-      `<g clip-path="url(#${clipId})"><rect class="${sheenClass}" x="${formatNumber(lastX - barWidth)}" y="${formatNumber(nameTop)}" width="${formatNumber(barWidth)}" height="${formatNumber(nameSize * 1.2)}" fill="url(#${sweepId})"/></g>`
+      `<g clip-path="url(#${clipId})"><rect class="${sheenClass}" x="${formatNumber(lastX - barWidth)}" y="${formatNumber(stacked ? baseline - nameSize * 0.95 : nameTop)}" width="${formatNumber(barWidth)}" height="${formatNumber(nameSize * (stacked ? 2.1 : 1.2))}" fill="url(#${sweepId})"/></g>`
     );
   }
   if (bio) {
     const bioSize = 15;
     const lineHeight = 23;
-    const bioTop = baseline + 22;
+    const bioTop = lastBaseline + 22;
     const lines = wrapText(bio, { maxWidth: layer.w, fontSize: bioSize, font: "sans", maxLines: 3 });
     const bioMarkup = lines.map(
       (line, index) => `<text x="0" y="${formatNumber(bioTop + index * lineHeight + bioSize * 0.82)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="${bioSize}" fill="${escapeXml(theme.color("muted"))}">${escapeXml(line)}</text>`

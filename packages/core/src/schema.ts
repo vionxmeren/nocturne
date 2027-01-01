@@ -132,6 +132,8 @@ export const identityPropsSchema = z.strictObject({
   bio: z.string().max(600).optional(),
   handle: z.string().max(80).optional(),
   website: z.string().max(160).optional(),
+  layout: z.enum(['inline', 'stacked']).optional(),
+  size: z.number().min(12).max(200).optional(),
 });
 
 export const linesPropsSchema = z.strictObject({

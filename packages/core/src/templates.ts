@@ -54,82 +54,167 @@ function rule(id: string, x: number, y: number, width: number, height: number, m
   };
 }
 
+/** Crisp 1 px hairline drawn as a line shape. `y` is the line center. */
+function hairline(
+  id: string,
+  x: number,
+  y: number,
+  width: number,
+  color = 'rule',
+  motion?: LayerMotion,
+  opacity?: number,
+  parentId?: string,
+): Layer {
+  return {
+    id,
+    type: 'shape',
+    x,
+    y: y - 1,
+    w: width,
+    h: 2,
+    ...(opacity !== undefined ? { opacity } : {}),
+    ...(parentId ? { parentId } : {}),
+    props: { kind: 'line', stroke: color, strokeWidth: 1 },
+    ...(motion ? { motion } : {}),
+  };
+}
+
+/** Vertical 1 px hairline drawn as a filled rect. `x` is the left edge. */
+function vhairline(id: string, x: number, y: number, height: number, color = 'rule', motion?: LayerMotion): Layer {
+  return {
+    id,
+    type: 'shape',
+    x,
+    y,
+    w: 1,
+    h: height,
+    props: { kind: 'rect', fill: color, stroke: color, strokeWidth: 0.5, radius: 0, filled: true },
+    ...(motion ? { motion } : {}),
+  };
+}
+
+/** Flat filled rectangle used for fields, bands and crop marks. */
+function block(
+  id: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  fill: string,
+  options: { radius?: number; opacity?: number; z?: number; motion?: LayerMotion; stroke?: string; strokeWidth?: number; parentId?: string } = {},
+): Layer {
+  return {
+    id,
+    type: 'shape',
+    x,
+    y,
+    w,
+    h,
+    ...(options.z !== undefined ? { z: options.z } : {}),
+    ...(options.opacity !== undefined ? { opacity: options.opacity } : {}),
+    ...(options.parentId ? { parentId: options.parentId } : {}),
+    props: {
+      kind: 'rect',
+      fill,
+      stroke: options.stroke ?? fill,
+      strokeWidth: options.strokeWidth ?? 0.5,
+      radius: options.radius ?? 0,
+      filled: true,
+    },
+    ...(options.motion ? { motion: options.motion } : {}),
+  };
+}
+
 export function createHeroDoc(): CardDoc {
+  // Magazine cover: a stacked serif masthead on the left, a full-bleed accent
+  // field on the right carrying the portrait in type, and one hairline foot.
   return card('hero', 880, 432, [
-    { id: 'backdrop', type: 'lines', x: 552, y: 36, w: 288, h: 360, z: 0, props: { variant: 'dot-grid', count: 110, opacity: 0.22 } },
-    { id: 'portrait-group', type: 'group', x: 548, y: 32, w: 292, h: 304, z: 1, props: { variant: 'frame', radius: 26, color: 'rule' } },
     {
-      id: 'spark',
+      id: 'cover-field',
+      type: 'group',
+      x: 592,
+      y: 0,
+      w: 288,
+      h: 432,
+      props: { variant: 'plain' },
+      motion: {
+        tracks: [
+          { property: 'opacity', keys: [{ t: 0.05, v: 0, ease: EASE_OUT }, { t: 0.45, v: 1 }] },
+          { property: 'x', keys: [{ t: 0.05, v: 30, ease: SPRING }, { t: 0.8, v: 0 }] },
+        ],
+      },
+    },
+    block('field', 592, 0, 288, 432, 'accent', { parentId: 'cover-field' }),
+    {
+      id: 'portrait',
+      type: 'avatar',
+      x: 592,
+      y: 36,
+      w: 288,
+      h: 360,
+      parentId: 'cover-field',
+      props: { mode: 'ascii', ascii: DEMO_ASCII, color: 'onAccent' },
+    },
+    {
+      id: 'field-top',
+      type: 'text',
+      x: 612,
+      y: 16,
+      w: 248,
+      h: 14,
+      parentId: 'cover-field',
+      props: { text: 'PORTRAIT / 01', variant: 'mono', size: 10, color: 'onAccent' },
+    },
+    {
+      id: 'field-mark',
       type: 'icon',
-      x: 798,
-      y: 42,
-      w: 22,
-      h: 22,
-      z: 4,
-      parentId: 'portrait-group',
-      props: { name: 'sparkles', color: 'accentBright', label: 'Sparkles' },
-      motion: fade(0.55, 0.35),
+      x: 832,
+      y: 14,
+      w: 16,
+      h: 16,
+      parentId: 'cover-field',
+      props: { name: 'sparkles', color: 'onAccent' },
     },
     {
       id: 'identity',
       type: 'identity',
       x: 48,
-      y: 92,
-      w: 484,
-      h: 220,
-      z: 2,
+      y: 56,
+      w: 500,
+      h: 324,
       props: {
         first: 'Ada',
         last: 'Lovelace',
         eyebrow: 'Engineer · London',
-        bio: 'Builds small systems with clear edges. Writes about type, layout and cards that compose themselves.',
+        bio: 'Builds small systems with clear edges. Writes about type.',
         handle: 'ada',
         website: 'ada.example',
+        layout: 'stacked',
       },
       bind: { first: 'github.user.name', bio: 'github.user.bio', handle: 'github.user.login' },
-      motion: rise(0, 0.7, 16),
+      motion: rise(0, 0.65, 16),
     },
-    {
-      id: 'portrait',
-      type: 'avatar',
-      x: 560,
-      y: 40,
-      w: 280,
-      h: 288,
-      z: 1,
-      parentId: 'portrait-group',
-      props: { mode: 'ascii', ascii: DEMO_ASCII, color: 'accentBright' },
-      motion: {
-        tracks: [
-          { property: 'opacity', keys: [{ t: 0.15, v: 0, ease: EASE_OUT }, { t: 0.85, v: 1 }] },
-          { property: 'scale', keys: [{ t: 0.15, v: 0.97, ease: EASE_OUT }, { t: 0.85, v: 1 }] },
-        ],
-      },
-    },
+    hairline('rule', 48, 388, 500, 'rule'),
     {
       id: 'tagline',
       type: 'text',
       x: 48,
-      y: 344,
-      w: 470,
-      h: 38,
-      z: 3,
-      props: { text: 'Cards that compose themselves.', variant: 'heading', size: 26, italic: true, color: 'accent', maxLines: 1 },
-      motion: rise(0.35, 0.55, 8),
+      y: 398,
+      w: 330,
+      h: 24,
+      props: { text: 'Cards that compose themselves.', variant: 'heading', size: 22, italic: true, color: 'accent', maxLines: 1 },
     },
     {
       id: 'badge',
       type: 'badge',
-      x: 584,
-      y: 372,
-      w: 240,
-      h: 28,
-      z: 4,
+      x: 388,
+      y: 395,
+      w: 160,
+      h: 30,
       props: { label: 'Open source', dot: true },
       bind: { label: 'github.user.company' },
-      motion: fade(0.55, 0.4),
     },
-  ], { timeline: { duration: 3.6, loop: false } });
+  ], { radius: 0, timeline: { duration: 3.4, loop: false } });
 }
 
 export function createTileDocs(): CardDoc[] {

@@ -94,22 +94,30 @@ export function resolveTheme(config?: ThemeConfig | ThemeName): ResolvedTheme {
   }
   const tokens: TokenMap = { ...THEME_PRESETS[preset], ...overrides };
   const aliases = ROLE_ALIASES[preset];
+  const color = (role: string): string => {
+    if (/^(?:#|rgb\(|rgba\(|hsl\(|hsla\(|currentColor$|none$|transparent$|url\()/.test(role)) return role;
+    if (role in tokens) return tokens[role] as string;
+    if (role in aliases) {
+      const target = aliases[role] as string;
+      if (target in tokens) return tokens[target] as string;
+      if (target in THEME_PRESETS[preset]) return THEME_PRESETS[preset][target as keyof (typeof THEME_PRESETS)[ThemeName]];
+    }
+    if (role in THEME_PRESETS[preset]) {
+      return THEME_PRESETS[preset][role as keyof (typeof THEME_PRESETS)[ThemeName]];
+    }
+    // `onAccent` resolves to whichever of the two card grounds reads better on
+    // the active accent fill, so text and art placed on an accent field keep AA
+    // contrast in Dusk, Paper and custom themes.
+    if (role === 'onAccent') {
+      const fill = color('accent');
+      return contrastRatio(fill, DUSK.void) >= contrastRatio(fill, PAPER.paper) ? DUSK.void : PAPER.paper;
+    }
+    return tokens.text ?? (preset === 'dusk' ? DUSK.mist : PAPER.graphite);
+  };
   return {
     name: Object.keys(overrides).length > 0 ? 'custom' : preset,
     tokens,
-    color(role: string): string {
-      if (/^(?:#|rgb\(|rgba\(|hsl\(|hsla\(|currentColor$|none$|transparent$|url\()/.test(role)) return role;
-      if (role in tokens) return tokens[role] as string;
-      if (role in aliases) {
-        const target = aliases[role] as string;
-        if (target in tokens) return tokens[target] as string;
-        if (target in THEME_PRESETS[preset]) return THEME_PRESETS[preset][target as keyof (typeof THEME_PRESETS)[ThemeName]];
-      }
-      if (role in THEME_PRESETS[preset]) {
-        return THEME_PRESETS[preset][role as keyof (typeof THEME_PRESETS)[ThemeName]];
-      }
-      return tokens.text ?? (preset === 'dusk' ? DUSK.mist : PAPER.graphite);
-    },
+    color,
     font(kind): string {
       return FONT_STACKS[kind];
     },

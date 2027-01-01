@@ -100,6 +100,10 @@ export interface IdentityProps {
   bio?: string;
   handle?: string;
   website?: string;
+  /** Inline keeps the name on one line; stacked sets the surname on a second line. */
+  layout?: 'inline' | 'stacked';
+  /** Optional display-name size in pixels; the renderer shrinks it to fit the layer width. */
+  size?: number;
 }
 
 export interface LinesProps {

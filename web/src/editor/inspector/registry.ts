@@ -97,6 +97,7 @@ const LINE_VARIANTS = options('linesVariant', [...CANVAS_PATTERNS]);
 const PANEL_VARIANTS = options('panelVariant', ['outline', 'soft', 'solid']);
 const TILE_VARIANTS = options('tileVariant', ['solid', 'outline', 'soft']);
 const REPO_VARIANTS = options('repoVariant', ['soft', 'outline']);
+const IDENTITY_LAYOUTS = options('identityLayout', ['inline', 'stacked']);
 const AVATAR_MODES = options('avatarMode', ['image', 'ascii']);
 const AVATAR_SHAPES = options('avatarShape', ['circle', 'squircle', 'square']);
 const GROUP_VARIANTS = options('groupVariant', ['plain', 'frame', 'panel']);
@@ -151,6 +152,15 @@ const SPECS: Record<Layer['type'], BlockSpec> = {
       area('bio', 'bio', 'content', { bindable: true, rows: 3 }),
       text('handle', 'handle', 'content', { bindable: true }),
       text('website', 'website', 'content', { bindable: true }),
+      seg('layout', 'nameLayout', 'content', IDENTITY_LAYOUTS),
+      num('size', 'nameSize', 'content', {
+        min: 12,
+        max: 200,
+        step: 1,
+        unit: 'px',
+        allowAuto: true,
+        placeholderKey: 'inspector.autoFit',
+      }),
     ],
   },
   lines: {

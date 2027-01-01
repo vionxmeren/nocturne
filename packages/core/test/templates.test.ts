@@ -5,9 +5,10 @@ import { DOMParser } from '@xmldom/xmldom';
 import { describe, expect, it } from 'vitest';
 import { parseCardDoc } from '../src/schema.js';
 import { renderCard } from '../src/renderCard.js';
-import { FIXTURE_DATA } from '../src/data/fixtures.js';
+import { FIXTURE_DATA, FIXTURE_SNAPSHOT } from '../src/data/fixtures.js';
+import { generateStarterProject } from '../src/generators.js';
 import { TEMPLATES, createStarterProfileProject } from '../src/templates.js';
-import { resolveTheme } from '../src/tokens.js';
+import { contrastRatio, resolveTheme } from '../src/tokens.js';
 import type { CardDoc } from '../src/types.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -207,6 +208,56 @@ describe('templates', () => {
       expect(svg, theme).not.toContain('Quiet type, lots of air.');
       expect(svg, theme).toContain('rx="16"');
     }
+  });
+
+  it('sets the hero cover with a stacked masthead and a contrast-safe accent field', () => {
+    const hero = TEMPLATES.find((entry) => entry.id === 'hero')!.build()[0]!;
+    expect(hero.canvas.radius).toBe(0);
+    const identity = hero.layers.find((layer) => layer.id === 'identity')!;
+    expect(identity.type).toBe('identity');
+    if (identity.type !== 'identity') throw new Error('expected identity layer');
+    expect(identity.props).toMatchObject({ layout: 'stacked', first: 'Ada', last: 'Lovelace' });
+    expect(identity.props.size).toBeUndefined();
+    const field = hero.layers.find((layer) => layer.id === 'cover-field')!;
+    expect(field.type).toBe('group');
+    expect(field.motion?.tracks.some((track) => track.property === 'x')).toBe(true);
+    for (const theme of ['dusk', 'paper'] as const) {
+      const resolved = resolveTheme(theme);
+      const svg = renderCard(hero, { themeOverride: theme, dataOverride: FIXTURE_DATA });
+      assertValidSvg(svg);
+      const accent = resolved.color('accent');
+      const ink = resolved.color('onAccent');
+      expect(svg, theme).toContain(`fill="${accent}"`);
+      expect(svg, theme).toContain(`fill="${ink}"`);
+      expect(contrastRatio(ink, accent), theme).toBeGreaterThanOrEqual(4.5);
+      expect(svg, theme).toMatch(/<tspan x="0" y="[^"]+" font-style="italic" fill="url\(#[^)]+\)">Lovelace<\/tspan>/);
+      expect(svg, theme).toContain('Cards that compose themselves.');
+    }
+    const staticSvg = renderCard(hero, { themeOverride: 'dusk', dataOverride: FIXTURE_DATA, static: true });
+    expect(staticSvg).not.toContain('@keyframes');
+  });
+
+  it('fits a long stacked identity name inside its layer width', () => {
+    const snapshot = {
+      ...FIXTURE_SNAPSHOT,
+      user: { ...FIXTURE_SNAPSHOT.user, login: 'grace', name: 'Grace Brewster Murray Hopper' },
+    };
+    const project = generateStarterProject(snapshot, {
+      theme: 'dusk',
+      density: 'comfortable',
+      cardSet: 'compact',
+      template: 'starter',
+      seed: 2,
+    });
+    const hero = project.cards[0]!;
+    const svg = renderCard(hero, { themeOverride: 'dusk', dataOverride: { github: snapshot } });
+    assertValidSvg(svg);
+    expect(svg).toContain('>Grace Brewster Murray</tspan>');
+    expect(svg).toContain('>Hopper</tspan>');
+    expect(svg).not.toMatch(/Hopper\s+Hopper/);
+    const nameSize = Number(/<text x="0" y="[^"]+" font-family="Fraunces[^"]*" font-size="([^"]+)" font-weight="500" fill="#DDDDF5"><tspan x="0"/.exec(svg)?.[1]);
+    expect(nameSize).toBeGreaterThan(26);
+    expect(nameSize).toBeLessThan(112);
   });
 
   it('matches the starter hero snapshot', () => {
