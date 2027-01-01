@@ -5,9 +5,9 @@ import { DOMParser } from '@xmldom/xmldom';
 import { describe, expect, it } from 'vitest';
 import { parseCardDoc } from '../src/schema.js';
 import { renderCard } from '../src/renderCard.js';
-import { FIXTURE_DATA, FIXTURE_SNAPSHOT } from '../src/data/fixtures.js';
+import { FIXTURE_DATA, FIXTURE_REPOS, FIXTURE_SNAPSHOT } from '../src/data/fixtures.js';
 import { generateStarterProject } from '../src/generators.js';
-import { TEMPLATES, createStarterProfileProject, createTileDocs } from '../src/templates.js';
+import { TEMPLATES, createRepoDocs, createStarterProfileProject, createTileDocs } from '../src/templates.js';
 import { contrastRatio, resolveTheme } from '../src/tokens.js';
 import type { CardDoc } from '../src/types.js';
 
@@ -203,6 +203,35 @@ describe('templates', () => {
           expect(contrastRatio(match![1]!, fill), `${doc.name}/${theme} ${text}`).toBeGreaterThanOrEqual(4.5);
         }
         expect(svg, `${doc.name}/${theme}`).toContain(`fill="${fill}" stroke="${fill}"`);
+      }
+    });
+  });
+
+  it('renders all six repository cards as flat editorial catalog cards', () => {
+    const docs = createRepoDocs();
+    expect(docs).toHaveLength(6);
+    docs.forEach((doc, index) => {
+      expect(doc.canvas.radius).toBe(0);
+      const layer = doc.layers[0]!;
+      expect(layer.type).toBe('repo-card');
+      if (layer.type !== 'repo-card') throw new Error('expected repo-card layer');
+      expect(layer.bind).toMatchObject({
+        name: `github.repos.${index}.name`,
+        description: `github.repos.${index}.description`,
+        language: `github.repos.${index}.language`,
+        stars: `github.repos.${index}.stars`,
+        forks: `github.repos.${index}.forks`,
+      });
+      const repo = FIXTURE_REPOS[index]!;
+      for (const theme of ['dusk', 'paper'] as const) {
+        const svg = renderCard(doc, { themeOverride: theme, dataOverride: FIXTURE_DATA });
+        assertValidSvg(svg);
+        expect(svg, `${doc.name}/${theme}`).toContain(`>${repo.name}<`);
+        expect(svg, `${doc.name}/${theme}`).toContain(`>${repo.language}<`);
+        expect(svg, `${doc.name}/${theme}`).toContain(`>${repo.stars}<`);
+        expect(svg, `${doc.name}/${theme}`).toContain(`${repo.forks} forks`);
+        expect(svg, `${doc.name}/${theme}`).toContain('height="3"');
+        expect(svg, `${doc.name}/${theme}`).not.toContain('rx="14"');
       }
     });
   });

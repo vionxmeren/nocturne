@@ -21811,51 +21811,72 @@ function renderRepoCard(layer, context) {
   const variant = props.variant ?? "soft";
   const accent = resolveColor(theme, props.color, "accent");
   const fill = variant === "outline" ? "none" : theme.color("surface");
-  const stroke = variant === "outline" ? theme.color("rule") : theme.color("border");
-  const padding = 24;
+  const stroke = variant === "outline" ? theme.color("rule") : fill;
+  const padding = 20;
   const parts = [];
   parts.push(
-    `<rect x="0.5" y="0.5" width="${formatNumber(Math.max(0, layer.w - 1))}" height="${formatNumber(Math.max(0, layer.h - 1))}" rx="14" fill="${escapeXml(fill)}" stroke="${escapeXml(stroke)}" stroke-width="1"/>`
+    `<rect x="0.5" y="0.5" width="${formatNumber(Math.max(0, layer.w - 1))}" height="${formatNumber(Math.max(0, layer.h - 1))}" rx="0" fill="${escapeXml(fill)}" stroke="${escapeXml(stroke)}" stroke-width="1"/>`
   );
-  const language = props.language?.trim();
-  const dotColor = languageColor(language, accent);
-  let nameX = padding;
-  if (language) {
-    parts.push(`<rect x="${padding}" y="30" width="8" height="8" rx="2" fill="${escapeXml(dotColor)}"/>`);
-    nameX = padding + 16;
+  parts.push(`<rect x="0" y="0" width="${formatNumber(layer.w)}" height="3" fill="${escapeXml(accent)}"/>`);
+  if (props.updated) {
+    parts.push(
+      `<text x="${formatNumber(layer.w - padding)}" y="18" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="9.5" letter-spacing="0.4" fill="${escapeXml(theme.color("muted"))}">${escapeXml(props.updated)}</text>`
+    );
   }
   const name = props.name?.trim() || "repository";
-  let nameSize = 18;
-  const maxNameWidth = layer.w - nameX - padding;
-  if (estimateTextWidth(name, nameSize, "sans") > maxNameWidth) {
-    nameSize = Math.max(12, nameSize * (maxNameWidth / estimateTextWidth(name, nameSize, "sans")));
-  }
+  let nameSize = 25;
+  const maxNameWidth = layer.w - padding * 2;
+  const nameWidth = estimateTextWidth(name, nameSize, "display");
+  if (nameWidth > maxNameWidth) nameSize = Math.max(14, nameSize * (maxNameWidth / nameWidth));
   parts.push(
-    `<text x="${formatNumber(nameX)}" y="39" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="${formatNumber(nameSize)}" font-weight="600" fill="${escapeXml(theme.color("text"))}">${escapeXml(name)}</text>`
+    `<text x="${padding}" y="48" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(nameSize)}" font-weight="500" fill="${escapeXml(theme.color("text"))}">${escapeXml(name)}</text>`
   );
   const description = props.description?.trim();
   if (description) {
     const size = 13.5;
-    const lineHeight = 20;
-    const lines = wrapText(description, { maxWidth: layer.w - padding * 2, fontSize: size, font: "sans", maxLines: 3 });
+    const lineHeight = 19;
+    const lines = wrapText(description, { maxWidth: layer.w - padding * 2, fontSize: size, font: "sans", maxLines: 2 });
     for (let index = 0; index < lines.length; index += 1) {
       parts.push(
-        `<text x="${padding}" y="${formatNumber(66 + index * lineHeight)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="${size}" fill="${escapeXml(theme.color("muted"))}">${escapeXml(lines[index])}</text>`
+        `<text x="${padding}" y="${formatNumber(70 + index * lineHeight)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="${size}" fill="${escapeXml(theme.color("muted"))}">${escapeXml(lines[index])}</text>`
       );
     }
   }
-  const footer = [];
-  if (language) footer.push(language);
-  if (props.stars !== void 0 && String(props.stars) !== "") footer.push(`\u2605 ${props.stars}`);
-  if (props.forks !== void 0 && String(props.forks) !== "") footer.push(`${props.forks} forks`);
-  if (footer.length > 0) {
+  const footerBaseline = layer.h - 20;
+  parts.push(
+    `<line x1="${padding}" y1="${formatNumber(layer.h - 42)}" x2="${formatNumber(layer.w - padding)}" y2="${formatNumber(layer.h - 42)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1" opacity="0.7"/>`
+  );
+  const language = props.language?.trim();
+  const dotColor = languageColor(language, accent);
+  if (language) {
+    parts.push(`<rect x="${padding}" y="${formatNumber(footerBaseline - 9)}" width="8" height="8" rx="2" fill="${escapeXml(dotColor)}"/>`);
     parts.push(
-      `<text x="${padding}" y="${formatNumber(layer.h - 22)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="11" fill="${escapeXml(theme.color("muted"))}">${escapeXml(footer.join("  \xB7  "))}</text>`
+      `<text x="${padding + 15}" y="${formatNumber(footerBaseline)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="12.5" font-weight="500" fill="${escapeXml(theme.color("text"))}">${escapeXml(language)}</text>`
     );
   }
-  if (props.updated) {
+  const hasStars = props.stars !== void 0 && String(props.stars) !== "";
+  const hasForks = props.forks !== void 0 && String(props.forks) !== "";
+  if (hasStars) {
+    const starsText = String(props.stars);
+    const starSize = 19;
+    const starWidth = estimateTextWidth(starsText, starSize, "display");
+    const numberX = layer.w - padding;
     parts.push(
-      `<text x="${formatNumber(layer.w - padding)}" y="${formatNumber(layer.h - 22)}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" fill="${escapeXml(theme.color("muted"))}">${escapeXml(props.updated)}</text>`
+      `<text x="${formatNumber(numberX)}" y="${formatNumber(footerBaseline + 1)}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${starSize}" font-weight="500" fill="${escapeXml(theme.color("text"))}">${escapeXml(starsText)}</text>`
+    );
+    const starX = numberX - starWidth - 8;
+    parts.push(
+      `<text x="${formatNumber(starX)}" y="${formatNumber(footerBaseline)}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="12" fill="${escapeXml(accent)}">\u2605</text>`
+    );
+    if (hasForks) {
+      const forksX = starX - 15;
+      parts.push(
+        `<text x="${formatNumber(forksX)}" y="${formatNumber(footerBaseline)}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" fill="${escapeXml(theme.color("muted"))}">${escapeXml(`${props.forks} forks`)}</text>`
+      );
+    }
+  } else if (hasForks) {
+    parts.push(
+      `<text x="${formatNumber(layer.w - padding)}" y="${formatNumber(footerBaseline)}" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" fill="${escapeXml(theme.color("muted"))}">${escapeXml(`${props.forks} forks`)}</text>`
     );
   }
   return parts.join("");

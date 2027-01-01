@@ -1147,7 +1147,7 @@
         "width": 293.333,
         "height": 168,
         "background": "card",
-        "radius": 14
+        "radius": 0
       },
       "timeline": {
         "duration": 3,
@@ -1161,7 +1161,6 @@
           "y": 0,
           "w": 293.333,
           "h": 168,
-          "z": 1,
           "props": {
             "name": "repository",
             "description": "",
@@ -1219,7 +1218,7 @@
         "width": 293.333,
         "height": 168,
         "background": "card",
-        "radius": 14
+        "radius": 0
       },
       "timeline": {
         "duration": 3,
@@ -1233,7 +1232,6 @@
           "y": 0,
           "w": 293.333,
           "h": 168,
-          "z": 1,
           "props": {
             "name": "repository",
             "description": "",
@@ -1291,7 +1289,7 @@
         "width": 293.333,
         "height": 168,
         "background": "card",
-        "radius": 14
+        "radius": 0
       },
       "timeline": {
         "duration": 3,
@@ -1305,7 +1303,6 @@
           "y": 0,
           "w": 293.333,
           "h": 168,
-          "z": 1,
           "props": {
             "name": "repository",
             "description": "",

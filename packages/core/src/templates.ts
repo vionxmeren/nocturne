@@ -357,7 +357,6 @@ export function createRepoDocs(): CardDoc[] {
         y: 0,
         w: 293.333,
         h: 168,
-        z: 1,
         props: { name: 'repository', description: '', language: 'TypeScript', stars: 0, forks: 0, variant: 'soft' },
         bind: {
           name: `github.repos.${index}.name`,
@@ -368,7 +367,7 @@ export function createRepoDocs(): CardDoc[] {
         },
         motion: rise(index * 0.06, 0.55, 12),
       },
-    ], { timeline: { duration: 3.0, loop: false } });
+    ], { radius: 0, timeline: { duration: 3.0, loop: false } });
   });
 }
 
