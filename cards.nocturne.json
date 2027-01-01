@@ -1,7 +1,7 @@
 {
   "kind": "nocturne-project",
   "version": 1,
-  "exportedAt": "2026-12-25T05:24:31.223Z",
+  "exportedAt": "2027-01-01T11:28:47.725Z",
   "project": {
     "version": 1,
     "id": "nocturne-showcase",
@@ -19,54 +19,22 @@
           "width": 880,
           "height": 432,
           "background": "card",
-          "radius": 14
+          "radius": 0
         },
         "timeline": {
-          "duration": 3.6,
+          "duration": 3.4,
           "loop": false
         },
         "layers": [
           {
-            "id": "backdrop",
-            "type": "lines",
-            "x": 552,
-            "y": 36,
-            "w": 288,
-            "h": 360,
-            "z": 0,
-            "props": {
-              "variant": "dot-grid",
-              "count": 110,
-              "opacity": 0.22
-            }
-          },
-          {
-            "id": "portrait-group",
+            "id": "cover-field",
             "type": "group",
-            "x": 548,
-            "y": 32,
-            "w": 292,
-            "h": 304,
-            "z": 1,
+            "x": 592,
+            "y": 0,
+            "w": 288,
+            "h": 432,
             "props": {
-              "variant": "frame",
-              "radius": 26,
-              "color": "rule"
-            }
-          },
-          {
-            "id": "spark",
-            "type": "icon",
-            "x": 798,
-            "y": 42,
-            "w": 22,
-            "h": 22,
-            "z": 4,
-            "parentId": "portrait-group",
-            "props": {
-              "name": "sparkles",
-              "color": "accentBright",
-              "label": "Sparkles"
+              "variant": "plain"
             },
             "motion": {
               "tracks": [
@@ -74,13 +42,27 @@
                   "property": "opacity",
                   "keys": [
                     {
-                      "t": 0.55,
+                      "t": 0.05,
                       "v": 0,
                       "ease": "ease-out"
                     },
                     {
-                      "t": 0.9,
+                      "t": 0.45,
                       "v": 1
+                    }
+                  ]
+                },
+                {
+                  "property": "x",
+                  "keys": [
+                    {
+                      "t": 0.05,
+                      "v": 30,
+                      "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+                    },
+                    {
+                      "t": 0.8,
+                      "v": 0
                     }
                   ]
                 }
@@ -88,19 +70,79 @@
             }
           },
           {
+            "id": "field",
+            "type": "shape",
+            "x": 592,
+            "y": 0,
+            "w": 288,
+            "h": 432,
+            "parentId": "cover-field",
+            "props": {
+              "kind": "rect",
+              "fill": "accent",
+              "stroke": "accent",
+              "strokeWidth": 0.5,
+              "radius": 0,
+              "filled": true
+            }
+          },
+          {
+            "id": "portrait",
+            "type": "avatar",
+            "x": 592,
+            "y": 36,
+            "w": 288,
+            "h": 360,
+            "parentId": "cover-field",
+            "props": {
+              "mode": "ascii",
+              "ascii": "\n\n                   %:\n                %===%-#=\n              ##=#%+=*==@#\n             -%%+@-*+-%#*=%\n             =+-#%%:*=:**@=\n            =-:=%=@*:%*=*++=\n            +==-+=%-*-@%:@:@\n            -#-+:*-+%*%-+#*=\n            #*==-:-@%=:*-+@%\n             -=-%=+*+@*+@%+\n             ++@#=@+:+*:%=-\n             :#@#=*@%-++:+=\n           +-#*+%#+#=*@==-+**\n         -%:-@=@+=*:*=%+##+#@##\n       @=#*%-=+%##*@#*#*==%=*@#+=\n      -%=**-@*##-%*+%*%-+*+=*%+==@\n     *:-+=+-=%%*##*:=+%===*=#::+=-%\n     +**%=**-=*-=%%*@-%%:@:#-=%%%%*\n    =+=:+#-##-#*##%**--+@##%*==#-*%+\n    #:*#%=*+-=%%%%%#%#*-*@##-+**#==*\n   %-*####*##+*%@:*:+#*+#%+=@*==**+%%\n   -+*@**@#%%+=@*--+:%:+%@#*##+##-%-%",
+              "color": "onAccent"
+            }
+          },
+          {
+            "id": "field-top",
+            "type": "text",
+            "x": 612,
+            "y": 16,
+            "w": 248,
+            "h": 14,
+            "parentId": "cover-field",
+            "props": {
+              "text": "PORTRAIT / 01",
+              "variant": "mono",
+              "size": 10,
+              "color": "onAccent"
+            }
+          },
+          {
+            "id": "field-mark",
+            "type": "icon",
+            "x": 832,
+            "y": 14,
+            "w": 16,
+            "h": 16,
+            "parentId": "cover-field",
+            "props": {
+              "name": "sparkles",
+              "color": "onAccent"
+            }
+          },
+          {
             "id": "identity",
             "type": "identity",
             "x": 48,
-            "y": 92,
-            "w": 484,
-            "h": 220,
-            "z": 2,
+            "y": 56,
+            "w": 500,
+            "h": 324,
             "props": {
               "first": "Ada",
+              "last": "Lovelace",
               "eyebrow": "Engineer · London",
-              "bio": "Builds small systems with clear edges. Writes about type, layout and cards that compose themselves.",
+              "bio": "Builds small systems with clear edges. Writes about type.",
               "handle": "ada",
-              "website": "ada.example"
+              "website": "ada.example",
+              "layout": "stacked"
             },
             "bind": {
               "first": "github.user.name",
@@ -118,7 +160,7 @@
                       "ease": "ease-out"
                     },
                     {
-                      "t": 0.7,
+                      "t": 0.65,
                       "v": 1
                     }
                   ]
@@ -132,7 +174,7 @@
                       "ease": "ease-out"
                     },
                     {
-                      "t": 0.7,
+                      "t": 0.65,
                       "v": 0
                     }
                   ]
@@ -141,133 +183,47 @@
             }
           },
           {
-            "id": "portrait",
-            "type": "avatar",
-            "x": 560,
-            "y": 40,
-            "w": 280,
-            "h": 288,
-            "z": 1,
-            "parentId": "portrait-group",
+            "id": "rule",
+            "type": "shape",
+            "x": 48,
+            "y": 387,
+            "w": 500,
+            "h": 2,
             "props": {
-              "mode": "ascii",
-              "ascii": "\n\n                   %:\n                %===%-#=\n              ##=#%+=*==@#\n             -%%+@-*+-%#*=%\n             =+-#%%:*=:**@=\n            =-:=%=@*:%*=*++=\n            +==-+=%-*-@%:@:@\n            -#-+:*-+%*%-+#*=\n            #*==-:-@%=:*-+@%\n             -=-%=+*+@*+@%+\n             ++@#=@+:+*:%=-\n             :#@#=*@%-++:+=\n           +-#*+%#+#=*@==-+**\n         -%:-@=@+=*:*=%+##+#@##\n       @=#*%-=+%##*@#*#*==%=*@#+=\n      -%=**-@*##-%*+%*%-+*+=*%+==@\n     *:-+=+-=%%*##*:=+%===*=#::+=-%\n     +**%=**-=*-=%%*@-%%:@:#-=%%%%*\n    =+=:+#-##-#*##%**--+@##%*==#-*%+\n    #:*#%=*+-=%%%%%#%#*-*@##-+**#==*\n   %-*####*##+*%@:*:+#*+#%+=@*==**+%%\n   -+*@**@#%%+=@*--+:%:+%@#*##+##-%-%",
-              "color": "accentBright"
-            },
-            "motion": {
-              "tracks": [
-                {
-                  "property": "opacity",
-                  "keys": [
-                    {
-                      "t": 0.15,
-                      "v": 0,
-                      "ease": "ease-out"
-                    },
-                    {
-                      "t": 0.85,
-                      "v": 1
-                    }
-                  ]
-                },
-                {
-                  "property": "scale",
-                  "keys": [
-                    {
-                      "t": 0.15,
-                      "v": 0.97,
-                      "ease": "ease-out"
-                    },
-                    {
-                      "t": 0.85,
-                      "v": 1
-                    }
-                  ]
-                }
-              ]
+              "kind": "line",
+              "stroke": "rule",
+              "strokeWidth": 1
             }
           },
           {
             "id": "tagline",
             "type": "text",
             "x": 48,
-            "y": 344,
-            "w": 470,
-            "h": 38,
-            "z": 3,
+            "y": 398,
+            "w": 330,
+            "h": 24,
             "props": {
               "text": "Cards that compose themselves.",
               "variant": "heading",
-              "size": 26,
+              "size": 22,
               "italic": true,
               "color": "accent",
               "maxLines": 1
-            },
-            "motion": {
-              "tracks": [
-                {
-                  "property": "opacity",
-                  "keys": [
-                    {
-                      "t": 0.35,
-                      "v": 0,
-                      "ease": "ease-out"
-                    },
-                    {
-                      "t": 0.9,
-                      "v": 1
-                    }
-                  ]
-                },
-                {
-                  "property": "y",
-                  "keys": [
-                    {
-                      "t": 0.35,
-                      "v": 8,
-                      "ease": "ease-out"
-                    },
-                    {
-                      "t": 0.9,
-                      "v": 0
-                    }
-                  ]
-                }
-              ]
             }
           },
           {
             "id": "badge",
             "type": "badge",
-            "x": 584,
-            "y": 372,
-            "w": 240,
-            "h": 28,
-            "z": 4,
+            "x": 388,
+            "y": 395,
+            "w": 160,
+            "h": 30,
             "props": {
               "label": "Open source",
               "dot": true
             },
             "bind": {
               "label": "github.user.company"
-            },
-            "motion": {
-              "tracks": [
-                {
-                  "property": "opacity",
-                  "keys": [
-                    {
-                      "t": 0.55,
-                      "v": 0,
-                      "ease": "ease-out"
-                    },
-                    {
-                      "t": 0.9500000000000001,
-                      "v": 1
-                    }
-                  ]
-                }
-              ]
             }
           }
         ]
@@ -279,7 +235,7 @@
           "width": 880,
           "height": 340,
           "background": "card",
-          "radius": 14
+          "radius": 0
         },
         "timeline": {
           "duration": 3.2,
@@ -289,11 +245,10 @@
           {
             "id": "stats",
             "type": "stats-panel",
-            "x": 36,
-            "y": 28,
-            "w": 808,
-            "h": 168,
-            "z": 1,
+            "x": 0,
+            "y": 0,
+            "w": 880,
+            "h": 196,
             "props": {
               "eyebrow": "Contributions",
               "title": "Contribution summary",
@@ -319,7 +274,7 @@
                       "ease": "ease-out"
                     },
                     {
-                      "t": 0.6,
+                      "t": 0.55,
                       "v": 1
                     }
                   ]
@@ -333,7 +288,7 @@
                       "ease": "ease-out"
                     },
                     {
-                      "t": 0.6,
+                      "t": 0.55,
                       "v": 0
                     }
                   ]
@@ -344,11 +299,10 @@
           {
             "id": "momentum",
             "type": "sparkline",
-            "x": 36,
-            "y": 226,
-            "w": 384,
-            "h": 76,
-            "z": 1,
+            "x": 44,
+            "y": 218,
+            "w": 436,
+            "h": 92,
             "props": {
               "eyebrow": "Monthly momentum",
               "meta": "Last 12 months",
@@ -391,13 +345,46 @@
             }
           },
           {
+            "id": "tick",
+            "type": "shape",
+            "x": 528,
+            "y": 214,
+            "w": 1,
+            "h": 92,
+            "props": {
+              "kind": "rect",
+              "fill": "rule",
+              "stroke": "rule",
+              "strokeWidth": 0.5,
+              "radius": 0,
+              "filled": true
+            },
+            "motion": {
+              "tracks": [
+                {
+                  "property": "opacity",
+                  "keys": [
+                    {
+                      "t": 0.2,
+                      "v": 0,
+                      "ease": "ease-out"
+                    },
+                    {
+                      "t": 0.65,
+                      "v": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
             "id": "active-progress",
             "type": "progress",
-            "x": 456,
+            "x": 556,
             "y": 244,
-            "w": 388,
-            "h": 44,
-            "z": 1,
+            "w": 280,
+            "h": 40,
             "props": {
               "label": "Active days goal",
               "value": 0,
@@ -425,6 +412,39 @@
                 }
               ]
             }
+          },
+          {
+            "id": "active-note",
+            "type": "text",
+            "x": 556,
+            "y": 292,
+            "w": 280,
+            "h": 34,
+            "props": {
+              "text": "Days with at least one contribution.",
+              "variant": "body",
+              "size": 12.5,
+              "color": "muted",
+              "maxLines": 2
+            },
+            "motion": {
+              "tracks": [
+                {
+                  "property": "opacity",
+                  "keys": [
+                    {
+                      "t": 0.36,
+                      "v": 0,
+                      "ease": "ease-out"
+                    },
+                    {
+                      "t": 0.81,
+                      "v": 1
+                    }
+                  ]
+                }
+              ]
+            }
           }
         ]
       },
@@ -435,7 +455,7 @@
           "width": 880,
           "height": 232,
           "background": "card",
-          "radius": 14
+          "radius": 0
         },
         "timeline": {
           "duration": 3.2,
@@ -449,12 +469,11 @@
             "y": 0,
             "w": 880,
             "h": 232,
-            "z": 1,
             "props": {
               "weeks": 52,
               "eyebrow": "Contributions",
               "meta": "Last 12 months",
-              "showLegend": false,
+              "showLegend": true,
               "showMonths": true
             },
             "bind": {
@@ -466,183 +485,12 @@
                   "property": "opacity",
                   "keys": [
                     {
-                      "t": 0.1,
+                      "t": 0.08,
                       "v": 0,
                       "ease": "ease-out"
                     },
                     {
-                      "t": 0.6,
-                      "v": 1
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "id": "legend-less",
-            "type": "text",
-            "x": 548,
-            "y": 8,
-            "w": 30,
-            "h": 12,
-            "z": 2,
-            "props": {
-              "text": "Less",
-              "variant": "mono",
-              "size": 9.5,
-              "color": "muted"
-            },
-            "motion": {
-              "tracks": [
-                {
-                  "property": "opacity",
-                  "keys": [
-                    {
-                      "t": 0.3,
-                      "v": 0,
-                      "ease": "ease-out"
-                    },
-                    {
-                      "t": 0.7,
-                      "v": 1
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "id": "legend-swatch-low",
-            "type": "shape",
-            "x": 580,
-            "y": 7,
-            "w": 9,
-            "h": 9,
-            "z": 2,
-            "props": {
-              "kind": "rect",
-              "fill": "surface",
-              "stroke": "rule",
-              "strokeWidth": 1,
-              "radius": 2,
-              "filled": true
-            },
-            "motion": {
-              "tracks": [
-                {
-                  "property": "opacity",
-                  "keys": [
-                    {
-                      "t": 0.3,
-                      "v": 0,
-                      "ease": "ease-out"
-                    },
-                    {
-                      "t": 0.7,
-                      "v": 1
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "id": "legend-swatch-mid",
-            "type": "shape",
-            "x": 592,
-            "y": 7,
-            "w": 9,
-            "h": 9,
-            "z": 2,
-            "props": {
-              "kind": "rect",
-              "fill": "accent",
-              "stroke": "accent",
-              "strokeWidth": 1,
-              "radius": 2,
-              "filled": true
-            },
-            "motion": {
-              "tracks": [
-                {
-                  "property": "opacity",
-                  "keys": [
-                    {
-                      "t": 0.3,
-                      "v": 0,
-                      "ease": "ease-out"
-                    },
-                    {
-                      "t": 0.7,
-                      "v": 1
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "id": "legend-swatch-high",
-            "type": "shape",
-            "x": 604,
-            "y": 7,
-            "w": 9,
-            "h": 9,
-            "z": 2,
-            "props": {
-              "kind": "rect",
-              "fill": "text",
-              "stroke": "text",
-              "strokeWidth": 1,
-              "radius": 2,
-              "filled": true
-            },
-            "motion": {
-              "tracks": [
-                {
-                  "property": "opacity",
-                  "keys": [
-                    {
-                      "t": 0.3,
-                      "v": 0,
-                      "ease": "ease-out"
-                    },
-                    {
-                      "t": 0.7,
-                      "v": 1
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "id": "legend-more",
-            "type": "text",
-            "x": 618,
-            "y": 8,
-            "w": 32,
-            "h": 12,
-            "z": 2,
-            "props": {
-              "text": "More",
-              "variant": "mono",
-              "size": 9.5,
-              "color": "muted"
-            },
-            "motion": {
-              "tracks": [
-                {
-                  "property": "opacity",
-                  "keys": [
-                    {
-                      "t": 0.3,
-                      "v": 0,
-                      "ease": "ease-out"
-                    },
-                    {
-                      "t": 0.7,
+                      "t": 0.58,
                       "v": 1
                     }
                   ]
@@ -2628,6 +2476,6 @@
     "layerState": {},
     "remixSeed": 0,
     "createdAt": "2026-12-25T05:10:41.278Z",
-    "updatedAt": "2026-12-29T14:20:50.230Z"
+    "updatedAt": "2027-01-01T11:28:47.725Z"
   }
 }

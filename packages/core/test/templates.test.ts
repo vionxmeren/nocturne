@@ -368,6 +368,24 @@ describe('templates', () => {
     expect(nameSize).toBeLessThan(112);
   });
 
+  it('clamps identity bio lines to the space above the footer', () => {
+    const hero = TEMPLATES.find((entry) => entry.id === 'hero')!.build()[0]!;
+    const longBio = {
+      ...FIXTURE_DATA,
+      github: {
+        ...FIXTURE_DATA.github,
+        user: { ...FIXTURE_DATA.github.user, bio: 'インフラストラクチャと機械学習に取り組む創業者。バイオミメティクス、フォトニクス、量子コンピューティング、バイオフィジックスに関心がある。' },
+      },
+    };
+    const svg = renderCard(hero, { themeOverride: 'dusk', dataOverride: longBio });
+    assertValidSvg(svg);
+    const bioLines = Array.from(svg.matchAll(/<text x="0" y="([^"]+)" font-family="Inter[^"]*" font-size="15" fill="#8E90B8">([^<]*)<\/text>/g));
+    expect(bioLines.length).toBeGreaterThan(0);
+    expect(bioLines.length).toBeLessThanOrEqual(2);
+    expect(bioLines[bioLines.length - 1]![2]).toMatch(/…$/);
+    for (const line of bioLines) expect(Number(line[1])).toBeLessThan(316 - 16);
+  });
+
   it('sets the ascii portrait as a poster plate with stacked name and onAccent halftone', () => {
     const portrait = TEMPLATES.find((entry) => entry.id === 'ascii-portrait')!.build()[0]!;
     expect(portrait.canvas.radius).toBe(0);

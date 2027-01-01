@@ -21476,7 +21476,11 @@ function renderIdentity(layer, context) {
     const bioSize = 15;
     const lineHeight = 23;
     const bioTop = lastBaseline + 22;
-    const lines = wrapText(bio, { maxWidth: layer.w, fontSize: bioSize, font: "sans", maxLines: 3 });
+    const hasFooter = Boolean(handle || website);
+    const bottomLimit = hasFooter ? layer.h - 24 : layer.h - 6;
+    const fitLines = Math.floor((bottomLimit - (bioTop + bioSize * 0.82)) / lineHeight) + 1;
+    const maxBioLines = Math.max(1, Math.min(3, fitLines));
+    const lines = wrapText(bio, { maxWidth: layer.w, fontSize: bioSize, font: "sans", maxLines: maxBioLines });
     const bioMarkup = lines.map(
       (line, index) => `<text x="0" y="${formatNumber(bioTop + index * lineHeight + bioSize * 0.82)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="${bioSize}" fill="${escapeXml(theme.color("muted"))}">${escapeXml(line)}</text>`
     ).join("");

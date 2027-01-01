@@ -89,7 +89,12 @@ export function renderIdentity(layer: IdentityLayer, context: BlockContext): str
     const bioSize = 15;
     const lineHeight = 23;
     const bioTop = lastBaseline + 22;
-    const lines = wrapText(bio, { maxWidth: layer.w, fontSize: bioSize, font: 'sans', maxLines: 3 });
+    // Keep bio lines above the footer so long live bios truncate instead of colliding.
+    const hasFooter = Boolean(handle || website);
+    const bottomLimit = hasFooter ? layer.h - 24 : layer.h - 6;
+    const fitLines = Math.floor((bottomLimit - (bioTop + bioSize * 0.82)) / lineHeight) + 1;
+    const maxBioLines = Math.max(1, Math.min(3, fitLines));
+    const lines = wrapText(bio, { maxWidth: layer.w, fontSize: bioSize, font: 'sans', maxLines: maxBioLines });
     const bioMarkup = lines
       .map(
         (line, index) =>
