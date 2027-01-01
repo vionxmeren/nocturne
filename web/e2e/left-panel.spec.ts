@@ -193,10 +193,18 @@ test.describe('left panel refactor', () => {
         draggable: items.every((item) => item.getAttribute('draggable') === 'true'),
         titled: items.every((item) => Boolean(item.getAttribute('title'))),
         uniqueIcons: new Set(icons).size,
+        described: items.filter((item) => {
+          const desc = item.querySelector('[data-block-desc]') as HTMLElement | null;
+          return !desc || desc.textContent!.trim().length === 0;
+        }).length,
         heights: items.map((item) => Math.round(item.getBoundingClientRect().height)),
         truncated: items.filter((item) => {
           const label = item.querySelector('span:last-of-type') as HTMLElement;
           return label.scrollWidth > label.clientWidth + 0.5;
+        }).length,
+        truncatedDescriptions: items.filter((item) => {
+          const desc = item.querySelector('[data-block-desc]') as HTMLElement | null;
+          return desc ? desc.scrollWidth > desc.clientWidth + 0.5 : false;
         }).length,
       };
     });
@@ -205,7 +213,12 @@ test.describe('left panel refactor', () => {
     expect(analysis.draggable).toBe(true);
     expect(analysis.titled).toBe(true);
     expect(analysis.uniqueIcons).toBe(21);
+    expect(analysis.described).toBe(0);
     expect(analysis.truncated).toBe(0);
+    expect(analysis.truncatedDescriptions).toBe(0);
+    // Category headings carry their member count next to the title.
+    await expect(panel.getByRole('heading', { name: /^Content/ })).toContainText('5');
+    await expect(panel.getByRole('heading', { name: /^Data/ })).toContainText('8');
     expect(Math.min(...analysis.heights)).toBeGreaterThanOrEqual(mode === 'desktop' ? 32 : 44);
     if (mode === 'desktop') expect(Math.max(...analysis.heights)).toBeLessThanOrEqual(40);
 

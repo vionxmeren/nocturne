@@ -91,6 +91,8 @@
     "searchBlocks": "ブロックを検索",
     "blockCategories": "ブロックのカテゴリ",
     "blocksEmpty": "検索に一致するブロックはありません。",
+    "blocksCount": "{count} 個のブロック",
+    "blocksCountOne": "{count} 個のブロック",
     "clearSearch": "検索をクリア",
     "layersHint": "ドラッグで並べ替え。各行のボタンで表示とロックを切り替えられます。レイヤーを選択すると追加の操作が表示されます。",
     "moreActions": "その他の操作",
@@ -157,6 +159,29 @@
       "data": "データ",
       "visuals": "ビジュアル",
       "layout": "レイアウト"
+    },
+    "descriptions": {
+      "text": "見出し・本文・ラベル",
+      "identity": "名前・ハンドル・自己紹介",
+      "section-title": "番号付きの章見出し",
+      "quote": "出典付きの引用",
+      "badge": "小さな大文字のステータス",
+      "stat": "接尾辞付きの単一指標",
+      "bar-chart": "月別の棒グラフ",
+      "heatmap": "貢献カレンダーのグリッド",
+      "repo-card": "リポジトリの概要カード",
+      "language-bar": "言語比率の分割バー",
+      "stats-panel": "プロフィールのまとめ",
+      "sparkline": "小さな推移グラフ",
+      "progress": "割合付きの目標バー",
+      "avatar": "写真または ASCII ポートレート",
+      "icon": "シンプルな SVG シンボル",
+      "shape": "矩形・楕円・直線",
+      "tile": "番号付きの特徴タイル",
+      "panel": "枠線や塗りの面",
+      "group": "レイヤーをまとめる入れ物",
+      "divider": "細い水平の区切り線",
+      "lines": "シード付きのテクスチャ模様"
     }
   },
   "inspector": {

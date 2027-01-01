@@ -16,6 +16,7 @@ import {
   PanelTop,
   Plus,
   Quote,
+  SearchX,
   Shapes,
   Star,
   Tag,
@@ -99,6 +100,12 @@ export const BLOCK_SEARCH_TERMS: Record<Layer['type'], string[]> = {
 
 type CategoryFilter = 'all' | BlockCategory;
 
+const CATEGORY_HEADING_CLASS =
+  'flex items-center gap-1.5 px-2.5 pb-1.5 pt-3 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground';
+
+const ICON_CHIP_CLASS =
+  'grid size-8 shrink-0 place-items-center rounded-[10px] border border-primary/25 bg-primary/12 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.10)] transition-colors group-hover:border-primary/45 group-hover:bg-primary/20 group-hover:text-foreground group-focus-visible:border-primary/50 group-focus-visible:bg-primary/20 group-focus-visible:text-foreground';
+
 export function BlocksPanel() {
   const { t } = useI18n();
   const addLayer = useEditorStore((state) => state.addLayer);
@@ -110,7 +117,14 @@ export function BlocksPanel() {
     const haystack = new Map<Layer['type'], string>(
       LAYER_TYPES.map((type) => [
         type,
-        [t(`blocks.${type}`), type, ...BLOCK_SEARCH_TERMS[type]].join(' ').toLowerCase(),
+        [
+          t(`blocks.${type}`),
+          t(`blocks.descriptions.${type}`),
+          type,
+          ...BLOCK_SEARCH_TERMS[type],
+        ]
+          .join(' ')
+          .toLowerCase(),
       ]),
     );
     return (type: Layer['type']) =>
@@ -137,13 +151,14 @@ export function BlocksPanel() {
   const renderRow = (type: Layer['type']) => {
     const Icon = BLOCK_ICONS[type];
     const label = t(`blocks.${type}`);
+    const description = t(`blocks.descriptions.${type}`);
     return (
       <li key={type} className="list-none">
         <button
           type="button"
           data-testid={`block-item-${type}`}
           draggable
-          title={label}
+          title={`${label}: ${description}`}
           onDragStart={(event) => {
             event.dataTransfer.setData('application/x-nocturne-block', type);
             event.dataTransfer.setData('text/plain', type);
@@ -152,22 +167,35 @@ export function BlocksPanel() {
           }}
           onClick={() => onAdd(type)}
           className={cn(
-            'group flex min-h-9 w-full cursor-grab items-center gap-2 rounded-lg border border-transparent px-2 py-1.5 text-left text-xs font-medium text-foreground outline-none transition-colors',
-            'hover:border-border hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing pointer-coarse:min-h-11',
+            'group relative flex min-h-10 w-full cursor-grab items-center gap-1.5 rounded-xl border border-transparent px-2 py-0.5 text-left outline-none transition-colors',
+            'hover:border-primary/25 hover:bg-card/80 focus-visible:border-primary/50 focus-visible:bg-card/80 focus-visible:ring-2 focus-visible:ring-ring/70 active:cursor-grabbing',
+            'pointer-coarse:min-h-11 pointer-coarse:gap-2 pointer-coarse:px-2.5',
           )}
         >
           <GripVertical
-            className="size-3.5 shrink-0 text-muted-foreground/40 transition-colors group-hover:text-muted-foreground"
+            className="size-3.5 shrink-0 text-muted-foreground/35 transition-colors group-hover:text-muted-foreground/80 group-focus-visible:text-muted-foreground/80"
             aria-hidden="true"
           />
-          <span className="grid size-5 shrink-0 place-items-center rounded-md bg-muted text-primary">
-            <Icon className="size-3.5" aria-hidden="true" />
+          <span className={ICON_CHIP_CLASS} data-block-icon={type}>
+            <Icon className="size-4" aria-hidden="true" />
           </span>
-          <span className="min-w-0 flex-1 leading-tight">{label}</span>
-          <Plus
-            className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100"
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-xs font-medium leading-4 text-foreground">{label}</span>
+            <span data-block-desc={type} className="truncate text-[11px] leading-[14px] text-muted-foreground">
+              {description}
+            </span>
+          </span>
+          <span
             aria-hidden="true"
-          />
+            className={cn(
+              'grid size-6 shrink-0 place-items-center rounded-lg border border-border/70 bg-card/60 text-muted-foreground transition-colors',
+              'group-hover:border-primary/50 group-hover:bg-primary/20 group-hover:text-foreground',
+              'group-focus-visible:border-primary/50 group-focus-visible:bg-primary/20 group-focus-visible:text-foreground',
+              'pointer-coarse:size-8',
+            )}
+          >
+            <Plus className="size-3.5" />
+          </span>
         </button>
       </li>
     );
@@ -177,10 +205,12 @@ export function BlocksPanel() {
     { id: 'all', label: t('blocks.categories.all') },
     ...BLOCK_CATEGORY_ORDER.map((id) => ({ id, label: t(`blocks.categories.${id}`) })),
   ];
+  const activeCategoryLabel =
+    category === 'all' ? t('blocks.categories.all') : t(`blocks.categories.${category}`);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 flex-col gap-2 px-3 pb-2 pt-2.5">
+      <div className="flex shrink-0 flex-col gap-2 border-b border-border/60 px-3 pb-2.5 pt-2.5">
         <PanelSearch
           value={query}
           onChange={setQuery}
@@ -202,44 +232,69 @@ export function BlocksPanel() {
       </div>
       <div
         data-testid="blocks-scroll"
-        className="n-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3"
+        className="n-scroll min-h-0 flex-1 overflow-y-auto px-2 pb-4"
         aria-describedby="blocks-hint"
       >
         {isEmpty ? (
           <div
             role="status"
             data-testid="blocks-empty"
-            className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border px-4 py-6 text-center"
+            className="mt-3 flex flex-col items-center gap-2.5 rounded-xl border border-dashed border-border bg-card/30 px-4 py-7 text-center"
           >
-            <p className="text-xs text-muted-foreground">{t('left.blocksEmpty')}</p>
+            <span
+              className="grid size-9 place-items-center rounded-xl border border-primary/25 bg-primary/10 text-[color:var(--nocturne-lilac)]"
+              aria-hidden="true"
+            >
+              <SearchX className="size-4" />
+            </span>
+            <p className="max-w-[15rem] text-xs leading-relaxed text-muted-foreground">{t('left.blocksEmpty')}</p>
             <Button
               size="sm"
               variant="secondary"
-              className="h-7 px-2 text-[11px] pointer-coarse:h-11"
+              className="h-7 rounded-lg px-2.5 text-[11px] pointer-coarse:h-11"
               onClick={clearSearch}
             >
               {t('left.clearSearch')}
             </Button>
           </div>
         ) : grouped ? (
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col">
             {visibleByCategory.map((group) => (
-              <section key={group.id} aria-labelledby={`blocks-cat-${group.id}`}>
-                <h4
-                  id={`blocks-cat-${group.id}`}
-                  className="flex items-center gap-1.5 px-1 pb-1 pt-2 text-[11px] font-semibold text-muted-foreground"
-                >
-                  <span>{t(`blocks.categories.${group.id}`)}</span>
-                  <span className="n-mono text-[10px] font-normal text-muted-foreground/80">{group.types.length}</span>
+              <section
+                key={group.id}
+                aria-labelledby={`blocks-cat-${group.id}`}
+                className="flex flex-col first:[&>h4]:pt-2"
+              >
+                <h4 id={`blocks-cat-${group.id}`} className={CATEGORY_HEADING_CLASS}>
+                  <span className="size-1 shrink-0 rounded-full bg-primary/80" aria-hidden="true" />
+                  <span className="shrink-0">{t(`blocks.categories.${group.id}`)}</span>
+                  <span className="n-mono shrink-0 rounded-full border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-4 normal-case tracking-normal text-muted-foreground">
+                    {group.types.length}
+                  </span>
+                  <span className="ml-1 h-px min-w-2 flex-1 bg-border/60" aria-hidden="true" />
                 </h4>
                 <ul className="flex flex-col gap-0.5">{group.types.map(renderRow)}</ul>
               </section>
             ))}
           </div>
         ) : (
-          <ul aria-label={t('left.blocks')} className="flex flex-col gap-0.5">
-            {visibleTypes.map(renderRow)}
-          </ul>
+          <div className="flex flex-col">
+            <p
+              role="status"
+              className="flex items-center justify-between gap-2 px-2.5 pb-1.5 pt-2.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground"
+            >
+              <span className="flex min-w-0 items-center gap-1.5">
+                <span className="size-1 shrink-0 rounded-full bg-primary/80" aria-hidden="true" />
+                <span className="truncate">{activeCategoryLabel}</span>
+              </span>
+              <span className="n-mono shrink-0 rounded-full border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-4 normal-case tracking-normal text-muted-foreground">
+                {t(visibleTypes.length === 1 ? 'left.blocksCountOne' : 'left.blocksCount', { count: visibleTypes.length })}
+              </span>
+            </p>
+            <ul aria-label={t('left.blocks')} className="flex flex-col gap-0.5">
+              {visibleTypes.map(renderRow)}
+            </ul>
+          </div>
         )}
       </div>
     </div>

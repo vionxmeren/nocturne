@@ -91,6 +91,8 @@
     "searchBlocks": "Search blocks",
     "blockCategories": "Block categories",
     "blocksEmpty": "No blocks match your search.",
+    "blocksCount": "{count} blocks",
+    "blocksCountOne": "{count} block",
     "clearSearch": "Clear search",
     "layersHint": "Drag to reorder. Each row has hide and lock buttons. Select a layer for more actions.",
     "moreActions": "More actions",
@@ -157,6 +159,29 @@
       "data": "Data",
       "visuals": "Visuals",
       "layout": "Layout"
+    },
+    "descriptions": {
+      "text": "Headings, body and labels",
+      "identity": "Name, handle, bio and links",
+      "section-title": "Numbered chapter heading",
+      "quote": "Pull quote with attribution",
+      "badge": "Small uppercase status pill",
+      "stat": "Single metric with suffix",
+      "bar-chart": "Monthly activity columns",
+      "heatmap": "Contribution calendar grid",
+      "repo-card": "Repository summary card",
+      "language-bar": "Stack share segmented bar",
+      "stats-panel": "Combined profile summary",
+      "sparkline": "Compact trend line",
+      "progress": "Goal bar with percentage",
+      "avatar": "Photo or ASCII portrait",
+      "icon": "Simple SVG symbol",
+      "shape": "Rectangle, ellipse or line",
+      "tile": "Indexed feature tile",
+      "panel": "Surface with border or fill",
+      "group": "Nested container for layers",
+      "divider": "Thin horizontal rule",
+      "lines": "Seeded texture pattern"
     }
   },
   "inspector": {

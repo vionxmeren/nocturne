@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import EditorApp from '../src/editor/EditorApp';
 import { BLOCK_CATEGORIES, BLOCK_ICONS } from '../src/editor/components/BlocksPanel';
+import { translate } from '../src/i18n/catalog';
 import { LAYER_TYPES } from '../src/editor/layerDefaults';
 import { activeCardOf, activeProjectOf, resetEditorForTests, useEditorStore } from '../src/editor/store';
 
@@ -137,6 +138,46 @@ describe('blocks library', () => {
     expect(categoryTypes).toEqual([...LAYER_TYPES].sort());
     const iconMarkup = items.map((item) => item.querySelector('span svg')?.outerHTML ?? '');
     expect(new Set(iconMarkup).size).toBe(21);
+  });
+
+  it('shows an icon chip, localized description and count metadata for every block and category', () => {
+    render(<EditorApp />);
+    for (const type of LAYER_TYPES) {
+      const row = screen.getByTestId(`block-item-${type}`);
+      expect(row.querySelector(`[data-block-icon="${type}"]`)).toBeTruthy();
+      const description = translate('en', `blocks.descriptions.${type}`);
+      expect(description, type).not.toBe(`blocks.descriptions.${type}`);
+      expect(row.textContent, type).toContain(description);
+      expect(row).toHaveAttribute('title', expect.stringContaining(description));
+    }
+    for (const [category, count] of [
+      ['content', 5],
+      ['data', 8],
+      ['visuals', 4],
+      ['layout', 4],
+    ] as const) {
+      expect(screen.getByRole('heading', { name: new RegExp(`^${category}`, 'i') })).toHaveTextContent(String(count));
+    }
+    fireEvent.click(screen.getByTestId('block-category-data'));
+    expect(screen.queryByRole('heading', { name: /^Data/i })).toBeNull();
+    expect(screen.getByTestId('blocks-scroll').textContent).toContain('8 blocks');
+    fireEvent.click(screen.getByTestId('block-category-visuals'));
+    expect(screen.getByTestId('blocks-scroll').textContent).toContain('4 blocks');
+    fireEvent.change(screen.getByTestId('blocks-search'), { target: { value: 'portrait' } });
+    expect(screen.getByTestId('blocks-scroll').textContent).toContain('1 block');
+    expect(screen.getByTestId('block-item-avatar')).toHaveTextContent(translate('en', 'blocks.descriptions.avatar'));
+  });
+
+  it('searches localized descriptions without breaking existing synonyms', () => {
+    render(<EditorApp />);
+    fireEvent.change(screen.getByTestId('blocks-search'), { target: { value: 'calendar' } });
+    expect(screen.getAllByTestId(/^block-item-/).map((item) => item.getAttribute('data-testid'))).toEqual([
+      'block-item-heatmap',
+    ]);
+    fireEvent.change(screen.getByTestId('blocks-search'), { target: { value: 'trend' } });
+    const trendIds = screen.getAllByTestId(/^block-item-/).map((item) => item.getAttribute('data-testid'));
+    expect(trendIds).toContain('block-item-sparkline');
+    expect(trendIds).not.toContain('block-item-text');
   });
 
   it('filters by search and category, shows an empty state, adds and drags blocks', () => {

@@ -91,6 +91,8 @@
     "searchBlocks": "搜索区块",
     "blockCategories": "区块分类",
     "blocksEmpty": "没有匹配的区块。",
+    "blocksCount": "{count} 个区块",
+    "blocksCountOne": "{count} 个区块",
     "clearSearch": "清除搜索",
     "layersHint": "拖动可调整顺序。每行都有显示和锁定按钮。选择图层后会显示更多操作。",
     "moreActions": "更多操作",
@@ -157,6 +159,29 @@
       "data": "数据",
       "visuals": "视觉",
       "layout": "布局"
+    },
+    "descriptions": {
+      "text": "标题、正文与标签",
+      "identity": "姓名、账号、简介与链接",
+      "section-title": "带编号的章节标题",
+      "quote": "带署名的引用",
+      "badge": "小号大写状态标签",
+      "stat": "带后缀的单个指标",
+      "bar-chart": "每月活跃度柱状图",
+      "heatmap": "贡献日历网格",
+      "repo-card": "仓库摘要卡片",
+      "language-bar": "技术栈占比分段条",
+      "stats-panel": "综合档案摘要",
+      "sparkline": "紧凑趋势线",
+      "progress": "带百分比的目标条",
+      "avatar": "照片或 ASCII 肖像",
+      "icon": "简洁的 SVG 符号",
+      "shape": "矩形、椭圆或直线",
+      "tile": "带编号的特色数据块",
+      "panel": "带边框或填充的面板",
+      "group": "嵌套图层容器",
+      "divider": "细水平分隔线",
+      "lines": "带种子的纹理图案"
     }
   },
   "inspector": {
