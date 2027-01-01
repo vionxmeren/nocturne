@@ -616,7 +616,7 @@ test.describe('left panel refactor', () => {
     expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width + 1);
     expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height + 1);
 
-    const scroll = dialog.getByTestId('modal-scroll');
+    const scroll = dialog.getByTestId('template-picker-scroll');
     const metrics = await scroll.evaluate((el) => ({
       scrollHeight: el.scrollHeight,
       clientHeight: el.clientHeight,
@@ -626,17 +626,26 @@ test.describe('left panel refactor', () => {
     expect(metrics.overflowY).toBe('auto');
     expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
 
+    const footer = dialog.getByTestId('template-picker-footer');
     const pagination = dialog.getByRole('navigation', { name: 'Pagination' });
+    await expect(footer).toBeVisible();
     await expect(pagination).toBeVisible();
-    const footerBox = await pagination.boundingBox();
+    const footerBox = await footer.boundingBox();
+    const scrollBox = await scroll.boundingBox();
     expect(footerBox).not.toBeNull();
+    expect(scrollBox).not.toBeNull();
     expect(footerBox!.y + footerBox!.height).toBeLessThanOrEqual(box!.y + box!.height + 1);
+    expect(scrollBox!.y + scrollBox!.height).toBeLessThanOrEqual(footerBox!.y + 1);
 
     await scroll.evaluate((el) => {
       el.scrollTop = el.scrollHeight;
     });
     expect(await scroll.evaluate((el) => el.scrollTop)).toBeGreaterThan(metrics.scrollTop);
     await expect(dialog.getByTestId('template-card-activity')).toBeVisible();
+    const bottomCard = dialog.locator('[data-testid^="template-card-"]').last();
+    const bottomCardBox = await bottomCard.boundingBox();
+    expect(bottomCardBox).not.toBeNull();
+    expect(bottomCardBox!.y + bottomCardBox!.height).toBeLessThanOrEqual(footerBox!.y + 1);
     await expect(pagination).toBeVisible();
 
     await pagination.getByRole('button', { name: 'Next page' }).click();
