@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.14.1](https://github.com/vionxmeren/nocturne/compare/v0.14.0...v0.14.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* promote development to production ([#102](https://github.com/vionxmeren/nocturne/issues/102)) ([6f63c95](https://github.com/vionxmeren/nocturne/commit/6f63c957308f4384cf2b3b15530074aaff5b4e2e))
+* **web:** allow modal content to scroll within viewport ([#101](https://github.com/vionxmeren/nocturne/issues/101)) ([6f63c95](https://github.com/vionxmeren/nocturne/commit/6f63c957308f4384cf2b3b15530074aaff5b4e2e))
+
 ## [0.14.0](https://github.com/vionxmeren/nocturne/compare/v0.13.1...v0.14.0) (2027-01-01)
 
 
