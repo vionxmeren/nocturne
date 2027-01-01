@@ -131,10 +131,9 @@ function readCacheFile(): CacheFile {
   }
 }
 
-function writeCacheFile(file: CacheFile): void {
+function writeCacheFile(file: CacheFile, now = Date.now()): void {
   try {
     if (typeof localStorage === 'undefined') return;
-    const now = Date.now();
     for (const [key, entry] of Object.entries(file.entries)) {
       if (now - entry.cachedAt > 7 * 24 * 60 * 60 * 1000) delete file.entries[key];
     }
@@ -167,7 +166,7 @@ function cacheSnapshot(username: string, snapshot: GitHubSnapshot, contributions
     cachedAt: now,
     contributionsAreSample,
   };
-  writeCacheFile(file);
+  writeCacheFile(file, now);
 }
 
 function errorFromUnknown(error: unknown): GitHubFetchError {

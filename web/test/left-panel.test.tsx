@@ -339,14 +339,14 @@ describe('layers panel', () => {
     seedStarter();
     render(<EditorApp />);
     openLayersTab();
-    expect(screen.getAllByRole('treeitem')).toHaveLength(7);
+    expect(screen.getAllByRole('treeitem')).toHaveLength(9);
     const toggle = screen.getByTestId('layers-toggle-groups');
     expect(toggle).toHaveAttribute('aria-label', 'Collapse all groups');
     fireEvent.click(toggle);
     expect(screen.getAllByRole('treeitem')).toHaveLength(5);
     expect(toggle).toHaveAttribute('aria-label', 'Expand all groups');
     fireEvent.click(toggle);
-    expect(screen.getAllByRole('treeitem')).toHaveLength(7);
+    expect(screen.getAllByRole('treeitem')).toHaveLength(9);
 
     const tree = screen.getByRole('tree', { name: 'Layers' });
     expect(tree).toHaveAttribute('aria-multiselectable', 'true');
@@ -363,7 +363,7 @@ describe('layers panel', () => {
     expect(screen.getAllByRole('treeitem')).toHaveLength(5);
     expect(group).toHaveAttribute('aria-expanded', 'false');
     fireEvent.keyDown(group, { key: 'ArrowRight' });
-    expect(screen.getAllByRole('treeitem')).toHaveLength(7);
+    expect(screen.getAllByRole('treeitem')).toHaveLength(9);
     expect(group).toHaveAttribute('aria-expanded', 'true');
     const leaf = screen.getAllByRole('treeitem').find((row) => row.getAttribute('aria-expanded') === null)!;
     leaf.focus();

@@ -12,14 +12,14 @@ Every card is a stack of layers. Each layer has one block type, a rectangle on t
 | `text` | Heading, body or mono text with wrapping | Any text field |
 | `avatar` | Photo frame or ASCII portrait | Avatar asset |
 | `stat` | Single big number with optional count-up | `github.contributions.currentStreak` |
-| `tile` | Soft or outline tile with label, value and blurb | Any metric |
+| `tile` | Poster-style metric tile with optional index, serif label, large value, hairline and blurb | Any metric |
 | `panel` | Surface panel with eyebrow, title and caption | Any text |
 | `bar-chart` | Monthly contribution bars | `github.contributions.monthly` |
 | `heatmap` | Contribution heatmap with tooltips and an optional legend | `github.contributions.days` |
 | `repo-card` | Repository card with language, stars and forks | `github.repos.0.name` |
-| `language-bar` | Stacked language bar and legend colored by repository language | `github.languages` |
-| `stats-panel` | Grid of summary stats | `github.totals` |
-| `section-title` | Indexed section heading with italic accent | Text fields |
+| `language-bar` | Flat segmented language bar with serif title and percent-first legend colored by repository language | `github.languages` |
+| `stats-panel` | Magazine infographic with a dominant total and hairline stat columns | `github.totals` |
+| `section-title` | Bold typographic divider with index, hairline rule, subtitle and accent baseline | Text fields |
 | `badge` | Small mono pill that truncates long labels to its width | Text fields |
 | `group` | Container that groups child layers with inherited transforms and optional frame or panel | Text fields |
 | `shape` | Rectangle, ellipse, line or arrow with fill and stroke | Style fields |
@@ -38,7 +38,14 @@ Every card is a stack of layers. Each layer has one block type, a rectangle on t
 - `quote`: wrapped italic quotation with a decorative mark, author and source. The quote scales its line count to the layer height.
 - `sparkline`: numeric series drawn as a line and soft area fill with an end dot. Edit Values as comma or space separated numbers in the inspector; the draft commits on blur or Enter. Bind `values` to a numeric array, or to an array of objects with a numeric `total` or `value` such as `github.contributions.monthly`, for live data.
 - `progress`: label, value, maximum and suffix with a rounded track and animated fill. Values clamp between 0 and the maximum; bind `value` to `github.contributions.activeDays` for live data.
-- `heatmap`: month labels and the Less/More legend never share a row. When both are shown, the legend moves to its own row under the month labels.
+- `identity`: set Name layout to Stacked to place the surname on a second line, and Name size to scale the display name; the renderer shrinks long names to fit the layer width. The `onAccent` color role returns a WCAG AA ink for the active accent fill in Dusk, Paper and custom themes, which keeps art and labels placed on accent fields readable.
+- `tile`: the poster layout shows an optional index, serif label, oversized serif value, hairline rule and one or two lines of blurb. Solid tiles pick a contrast-safe ink for their fill and stay flat with no outer border; small tiles switch to a compact layout with a mono label.
+- `bar-chart`: bars sit on a hairline baseline with three quiet gridlines and no background track. The peak bar uses the highlight color; dense charts label only the peak value, while wide charts with few bars label every value and month.
+- `repo-card`: flat catalog card with a square panel, accent header rule, serif repository name, two-line description and a hairline footer that puts the language on the left and forks and stars on the right. An optional updated date sits above the name at the top right.
+- `section-title`: bold divider with a running head (index, hairline rule and right-aligned subtitle) above a large serif title with an italic accent word, closed by a 2 px accent rule that frames the cards below. Long titles shrink to fit the layer width.
+- `stats-panel`: flat magazine infographic with a small eyebrow, one dominant serif total with an italic title beneath it, and three hairline-separated columns for current streak, active days and best day. It scales down for smaller layers and draws an optional flat monthly strip when the layer is at least 236 px tall. The progress bar uses a thin 7 px track.
+- `heatmap`: month labels and the Less/More legend never share a row. When both are shown, the legend moves to its own row under the month labels. The calendar is laid out as a printed plate with square cells, a centered grid, a header rule, a minimal weekday axis and a hairline baseline; cells enter week by week.
+- `language-bar`: flat bar segments separated by small gaps sit on a hairline rule with ticks at segment boundaries. The legend puts a large serif percentage above each language name and swatch, aligned under each segment start when every segment is wide enough, otherwise in an even grid.
 - `lines` and canvas patterns: lines layers and card canvases share seven deterministic patterns: `staff`, `dot-grid`, `grain`, `grid`, `diagonal`, `crosshatch` and `waves`. A lines layer draws the chosen pattern inside its own bounds. A card canvas can set `canvas.pattern` and an optional `canvas.patternOpacity` from 0.05 to 1 to draw a subtle pattern behind every layer inside the frame clip, with per-pattern defaults for opacity. Pattern colors resolve from theme tokens (`rule` for staff and `dot` for the other patterns), so they follow Dusk, Paper and custom themes.
 
 ## Layers and geometry

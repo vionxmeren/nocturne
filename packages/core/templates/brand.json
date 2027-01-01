@@ -5,7 +5,7 @@
     "width": 293.333,
     "height": 222,
     "background": "surfaceRaised",
-    "radius": 14
+    "radius": 0
   },
   "timeline": {
     "duration": 3,
@@ -22,13 +22,14 @@
       "z": 1,
       "props": {
         "variant": "solid",
+        "index": "02",
         "label": "Stars",
         "value": 0,
         "suffix": "+",
         "blurb": "Across public repositories.",
         "color": "surfaceRaised",
         "arrow": true,
-        "radius": 14
+        "radius": 0
       },
       "bind": {
         "value": "github.totals.stars"

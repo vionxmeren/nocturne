@@ -5,9 +5,10 @@ import { DOMParser } from '@xmldom/xmldom';
 import { describe, expect, it } from 'vitest';
 import { parseCardDoc } from '../src/schema.js';
 import { renderCard } from '../src/renderCard.js';
-import { FIXTURE_DATA } from '../src/data/fixtures.js';
-import { TEMPLATES, createStarterProfileProject } from '../src/templates.js';
-import { resolveTheme } from '../src/tokens.js';
+import { FIXTURE_DATA, FIXTURE_REPOS, FIXTURE_SNAPSHOT } from '../src/data/fixtures.js';
+import { generateStarterProject } from '../src/generators.js';
+import { TEMPLATES, createRepoDocs, createSectionTitleDocs, createStarterProfileProject, createTileDocs } from '../src/templates.js';
+import { contrastRatio, resolveTheme } from '../src/tokens.js';
 import type { CardDoc } from '../src/types.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -97,6 +98,19 @@ describe('templates', () => {
     }
     const project = createStarterProfileProject();
     expect(project.cards).toHaveLength(11);
+    expect(project.cards.map((doc) => doc.name)).toEqual([
+      'hero',
+      'build',
+      'brand',
+      'learn',
+      'stats-panel',
+      'activity',
+      'heatmap',
+      'title-dark',
+      'repo-1',
+      'repo-2',
+      'repo-3',
+    ]);
     for (const doc of project.cards) {
       assertValidSvg(renderCard(doc, { dataOverride: FIXTURE_DATA }));
     }
@@ -146,7 +160,7 @@ describe('templates', () => {
       expect(doc.layers.every((layer) => layer.motion?.tracks.length === 3), id).toBe(true);
       for (const theme of ['dusk', 'paper'] as const) {
         const fill = resolveTheme(theme).color(String(tile.props.color));
-        const backgroundRect = new RegExp(`<rect x="0" y="0" width="[^"]+" height="222" rx="14" fill="${fill}"/>`);
+        const backgroundRect = new RegExp(`<rect x="0" y="0" width="[^"]+" height="222" rx="0" fill="${fill}"/>`);
         const svg = renderCard(doc, { themeOverride: theme, dataOverride: FIXTURE_DATA });
         assertValidSvg(svg);
         expect(svg, `${id}/${theme}`).toMatch(backgroundRect);
@@ -169,12 +183,120 @@ describe('templates', () => {
     }
   });
 
+  it('renders the metric triptych with poster indexes, serif labels and AA copy in both themes', () => {
+    const indexes = ['01', '02', '03'];
+    const labels = ['Repositories', 'Stars', 'Followers'];
+    createTileDocs().forEach((doc, index) => {
+      const tile = doc.layers[0]!;
+      if (tile.type !== 'tile') throw new Error('expected tile layer');
+      expect(tile.props).toMatchObject({ variant: 'solid', index: indexes[index], label: labels[index], radius: 0 });
+      expect(tile.props.arrow).toBe(true);
+      for (const theme of ['dusk', 'paper'] as const) {
+        const svg = renderCard(doc, { themeOverride: theme, dataOverride: FIXTURE_DATA });
+        assertValidSvg(svg);
+        expect(svg, `${doc.name}/${theme}`).toContain(`>${indexes[index]}<`);
+        expect(svg, `${doc.name}/${theme}`).toContain(`>${labels[index]}<`);
+        const fill = resolveTheme(theme).color(String(tile.props.color));
+        for (const text of [labels[index]!, tile.props.blurb!]) {
+          const match = new RegExp(`<text[^>]*fill="(#[0-9A-F]{6})"[^>]*>${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<`).exec(svg);
+          expect(match, `${doc.name}/${theme} ${text}`).not.toBeNull();
+          expect(contrastRatio(match![1]!, fill), `${doc.name}/${theme} ${text}`).toBeGreaterThanOrEqual(4.5);
+        }
+        expect(svg, `${doc.name}/${theme}`).toContain(`fill="${fill}" stroke="${fill}"`);
+      }
+    });
+  });
+
+  it('renders all six repository cards as flat editorial catalog cards', () => {
+    const docs = createRepoDocs();
+    expect(docs).toHaveLength(6);
+    docs.forEach((doc, index) => {
+      expect(doc.canvas.radius).toBe(0);
+      const layer = doc.layers[0]!;
+      expect(layer.type).toBe('repo-card');
+      if (layer.type !== 'repo-card') throw new Error('expected repo-card layer');
+      expect(layer.bind).toMatchObject({
+        name: `github.repos.${index}.name`,
+        description: `github.repos.${index}.description`,
+        language: `github.repos.${index}.language`,
+        stars: `github.repos.${index}.stars`,
+        forks: `github.repos.${index}.forks`,
+      });
+      const repo = FIXTURE_REPOS[index]!;
+      for (const theme of ['dusk', 'paper'] as const) {
+        const svg = renderCard(doc, { themeOverride: theme, dataOverride: FIXTURE_DATA });
+        assertValidSvg(svg);
+        expect(svg, `${doc.name}/${theme}`).toContain(`>${repo.name}<`);
+        expect(svg, `${doc.name}/${theme}`).toContain(`>${repo.language}<`);
+        expect(svg, `${doc.name}/${theme}`).toContain(`>${repo.stars}<`);
+        expect(svg, `${doc.name}/${theme}`).toContain(`${repo.forks} forks`);
+        expect(svg, `${doc.name}/${theme}`).toContain('height="3"');
+        expect(svg, `${doc.name}/${theme}`).not.toContain('rx="14"');
+      }
+    });
+  });
+
+  it('renders the stats panel as a magazine infographic without boxed panels', () => {
+    const statsDoc = TEMPLATES.find((entry) => entry.id === 'stats-panel')!.build()[0]!;
+    expect(statsDoc.canvas.radius).toBe(0);
+    const stats = statsDoc.layers.find((layer) => layer.id === 'stats')!;
+    expect(stats.type).toBe('stats-panel');
+    expect(stats).toMatchObject({ x: 0, y: 0, w: 880, h: 196 });
+    for (const theme of ['dusk', 'paper'] as const) {
+      const svg = renderCard(statsDoc, { themeOverride: theme, dataOverride: FIXTURE_DATA });
+      assertValidSvg(svg);
+      expect(svg, theme).toContain('>936<');
+      expect(svg, theme).toContain('font-size="92"');
+      expect(svg, theme).toContain('>CURRENT STREAK<');
+      expect(svg, theme).toContain('>ACTIVE DAYS<');
+      expect(svg, theme).toContain('>BEST DAY<');
+      expect(svg, theme).toContain('>Contribution summary<');
+      expect(svg, theme).toContain('>Active days goal<');
+      expect(svg, theme).toContain('Days with at least one contribution.');
+      expect(svg, theme).not.toContain('rx="14"');
+      expect(svg, theme).not.toContain('NaN');
+    }
+  });
+
+  it('renders bold typographic section dividers with running head and accent baseline', () => {
+    const [dark, light] = createSectionTitleDocs();
+    expect(dark!.canvas.radius).toBe(0);
+    expect(light!.canvas.radius).toBe(0);
+    for (const [doc, ground] of [
+      [dark!, '#13131E'],
+      [light!, '#ECECF8'],
+    ] as const) {
+      const own = renderCard(doc);
+      assertValidSvg(own);
+      expect(own, doc.name).toContain(`fill="${ground}"`);
+      for (const theme of ['dusk', 'paper'] as const) {
+        const svg = renderCard(doc, { themeOverride: theme });
+        assertValidSvg(svg);
+        expect(svg, `${doc.name}/${theme}`).toContain('>01<');
+        expect(svg, `${doc.name}/${theme}`).toContain('>PROJECTS<');
+        expect(svg, `${doc.name}/${theme}`).toContain('>Selected</tspan>');
+        expect(svg, `${doc.name}/${theme}`).toContain('font-size="44"');
+        expect(svg, `${doc.name}/${theme}`).toContain('y="62" width="792" height="2"');
+        expect(svg, `${doc.name}/${theme}`).toContain('stroke-width="1"');
+      }
+    }
+    const longTitle = {
+      ...dark!,
+      layers: [{ ...dark!.layers[0]!, props: { title: 'Selected work and long-form field notes from the studio', accent: 'archive', index: '07', subtitle: 'Projects' } }],
+    } as CardDoc;
+    const longSvg = renderCard(longTitle);
+    assertValidSvg(longSvg);
+    const size = Number(/<text x="[^"]+" y="[^"]+" font-family="Fraunces[^"]*" font-size="([^"]+)" font-weight="500"/.exec(longSvg)?.[1]);
+    expect(size).toBeGreaterThanOrEqual(16);
+    expect(size).toBeLessThan(44);
+  });
+
   it('renders the editorial version panel in both themes', () => {
     const editorial = TEMPLATES.find((entry) => entry.id === 'editorial')!.build()[0]!;
     const panel = editorial.layers.find((layer) => layer.id === 'side-panel')!;
     expect(panel.type).toBe('panel');
     if (panel.type !== 'panel') throw new Error('expected panel layer');
-    expect(panel.x).toBe(620);
+    expect(panel.x).toBe(616);
     expect(panel.y).toBe(252);
     expect(panel.w).toBe(220);
     expect(panel.h).toBe(148);
@@ -193,6 +315,133 @@ describe('templates', () => {
       expect(svg, theme).toContain('>Nocturne field notes<');
       expect(svg, theme).not.toContain('Quiet type, lots of air.');
       expect(svg, theme).toContain('rx="16"');
+    }
+  });
+
+  it('sets the hero cover with a stacked masthead and a contrast-safe accent field', () => {
+    const hero = TEMPLATES.find((entry) => entry.id === 'hero')!.build()[0]!;
+    expect(hero.canvas.radius).toBe(0);
+    const identity = hero.layers.find((layer) => layer.id === 'identity')!;
+    expect(identity.type).toBe('identity');
+    if (identity.type !== 'identity') throw new Error('expected identity layer');
+    expect(identity.props).toMatchObject({ layout: 'stacked', first: 'Ada', last: 'Lovelace' });
+    expect(identity.props.size).toBeUndefined();
+    const field = hero.layers.find((layer) => layer.id === 'cover-field')!;
+    expect(field.type).toBe('group');
+    expect(field.motion?.tracks.some((track) => track.property === 'x')).toBe(true);
+    for (const theme of ['dusk', 'paper'] as const) {
+      const resolved = resolveTheme(theme);
+      const svg = renderCard(hero, { themeOverride: theme, dataOverride: FIXTURE_DATA });
+      assertValidSvg(svg);
+      const accent = resolved.color('accent');
+      const ink = resolved.color('onAccent');
+      expect(svg, theme).toContain(`fill="${accent}"`);
+      expect(svg, theme).toContain(`fill="${ink}"`);
+      expect(contrastRatio(ink, accent), theme).toBeGreaterThanOrEqual(4.5);
+      expect(svg, theme).toMatch(/<tspan x="0" y="[^"]+" font-style="italic" fill="url\(#[^)]+\)">Lovelace<\/tspan>/);
+      expect(svg, theme).toContain('Cards that compose themselves.');
+    }
+    const staticSvg = renderCard(hero, { themeOverride: 'dusk', dataOverride: FIXTURE_DATA, static: true });
+    expect(staticSvg).not.toContain('@keyframes');
+  });
+
+  it('fits a long stacked identity name inside its layer width', () => {
+    const snapshot = {
+      ...FIXTURE_SNAPSHOT,
+      user: { ...FIXTURE_SNAPSHOT.user, login: 'grace', name: 'Grace Brewster Murray Hopper' },
+    };
+    const project = generateStarterProject(snapshot, {
+      theme: 'dusk',
+      density: 'comfortable',
+      cardSet: 'compact',
+      template: 'starter',
+      seed: 2,
+    });
+    const hero = project.cards[0]!;
+    const svg = renderCard(hero, { themeOverride: 'dusk', dataOverride: { github: snapshot } });
+    assertValidSvg(svg);
+    expect(svg).toContain('>Grace Brewster Murray</tspan>');
+    expect(svg).toContain('>Hopper</tspan>');
+    expect(svg).not.toMatch(/Hopper\s+Hopper/);
+    const nameSize = Number(/<text x="0" y="[^"]+" font-family="Fraunces[^"]*" font-size="([^"]+)" font-weight="500" fill="#DDDDF5"><tspan x="0"/.exec(svg)?.[1]);
+    expect(nameSize).toBeGreaterThan(26);
+    expect(nameSize).toBeLessThan(112);
+  });
+
+  it('clamps identity bio lines to the space above the footer', () => {
+    const hero = TEMPLATES.find((entry) => entry.id === 'hero')!.build()[0]!;
+    const longBio = {
+      ...FIXTURE_DATA,
+      github: {
+        ...FIXTURE_DATA.github,
+        user: { ...FIXTURE_DATA.github.user, bio: 'インフラストラクチャと機械学習に取り組む創業者。バイオミメティクス、フォトニクス、量子コンピューティング、バイオフィジックスに関心がある。' },
+      },
+    };
+    const svg = renderCard(hero, { themeOverride: 'dusk', dataOverride: longBio });
+    assertValidSvg(svg);
+    const bioLines = Array.from(svg.matchAll(/<text x="0" y="([^"]+)" font-family="Inter[^"]*" font-size="15" fill="#8E90B8">([^<]*)<\/text>/g));
+    expect(bioLines.length).toBeGreaterThan(0);
+    expect(bioLines.length).toBeLessThanOrEqual(2);
+    expect(bioLines[bioLines.length - 1]![2]).toMatch(/…$/);
+    for (const line of bioLines) expect(Number(line[1])).toBeLessThan(316 - 16);
+  });
+
+  it('sets the ascii portrait as a poster plate with stacked name and onAccent halftone', () => {
+    const portrait = TEMPLATES.find((entry) => entry.id === 'ascii-portrait')!.build()[0]!;
+    expect(portrait.canvas.radius).toBe(0);
+    expect(portrait.layers.some((layer) => layer.type === 'badge')).toBe(false);
+    const panel = portrait.layers.find((layer) => layer.id === 'portrait-panel')!;
+    expect(panel.type).toBe('group');
+    expect(panel.motion?.tracks.some((track) => track.property === 'x')).toBe(true);
+    const identity = portrait.layers.find((layer) => layer.id === 'identity')!;
+    expect(identity.type === 'identity' && identity.props).toMatchObject({ layout: 'stacked', size: 96, first: 'Ada', last: 'Lovelace' });
+    for (const theme of ['dusk', 'paper'] as const) {
+      const resolved = resolveTheme(theme);
+      const svg = renderCard(portrait, { themeOverride: theme, dataOverride: FIXTURE_DATA });
+      assertValidSvg(svg);
+      const accent = resolved.color('accent');
+      const ink = resolved.color('onAccent');
+      expect(svg, theme).toContain(`fill="${accent}"`);
+      expect(svg, theme).toContain(`fill="${ink}"`);
+      expect(contrastRatio(ink, accent), theme).toBeGreaterThanOrEqual(4.5);
+      expect(svg, theme).toContain('>FIG. 01<');
+      expect(svg, theme).toContain('>HALFTONE IN MONOSPACE<');
+      expect(svg, theme).toMatch(/<tspan x="0" y="[^"]+" font-style="italic" fill="url\(#[^)]+\)">Lovelace<\/tspan>/);
+      expect(svg, theme).toContain('>PROFILE IN TYPE<');
+    }
+  });
+
+  it('renders the language mix as a designed data line with a percent-first aligned legend', () => {
+    const doc = TEMPLATES.find((entry) => entry.id === 'languages')!.build()[0]!;
+    expect(doc.canvas.radius).toBe(0);
+    const bar = doc.layers.find((layer) => layer.id === 'bar')!;
+    expect(bar).toMatchObject({ type: 'language-bar', x: 44, y: 0, w: 792, h: 168 });
+    expect(bar.bind).toEqual({ languages: 'github.languages' });
+    for (const theme of ['dusk', 'paper'] as const) {
+      const svg = renderCard(doc, { themeOverride: theme, dataOverride: FIXTURE_DATA });
+      assertValidSvg(svg);
+      expect(svg, theme).toContain('>Language mix<');
+      expect(svg, theme).toContain('>LANGUAGES BY SHARE<');
+      expect(svg, theme).toContain('>33%<');
+      expect(svg, theme).toContain('>17%<');
+      for (const name of ['TypeScript', 'Python', 'Rust', 'JavaScript']) expect(svg, `${theme} ${name}`).toContain(`>${name}<`);
+      expect((svg.match(/<rect x="[^"]+" y="58" width="[^"]+" height="14"/g) ?? []).length, theme).toBe(4);
+      expect(svg, theme).toContain('<line x1="0" y1="84"');
+      // The first legend entry starts at the left edge and the third under the third segment start.
+      expect(svg, theme).toMatch(/<text x="0" y="120" font-family="Fraunces[^"]*" font-size="24" font-weight="500" fill="#[0-9A-F]{6}">33%<\/text>/);
+    }
+  });
+
+  it('keeps the blank template as a clean empty 880 x 300 canvas', () => {
+    const blank = TEMPLATES.find((entry) => entry.id === 'blank')!.build()[0]!;
+    expect(blank.layers).toEqual([]);
+    expect(blank.canvas).toMatchObject({ width: 880, height: 300 });
+    expect(blank.timeline).toEqual({ duration: 2.0, loop: false });
+    for (const theme of ['dusk', 'paper'] as const) {
+      const svg = renderCard(blank, { themeOverride: theme });
+      assertValidSvg(svg);
+      expect(svg, theme).toContain('width="880" height="300"');
+      expect(svg, theme).not.toContain('data-layer=');
     }
   });
 

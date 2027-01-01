@@ -56,6 +56,7 @@ export const COLOR_TOKENS = [
   'muted',
   'accent',
   'accentBright',
+  'onAccent',
   'border',
   'rule',
   'dot',

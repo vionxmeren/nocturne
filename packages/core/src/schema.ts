@@ -132,6 +132,8 @@ export const identityPropsSchema = z.strictObject({
   bio: z.string().max(600).optional(),
   handle: z.string().max(80).optional(),
   website: z.string().max(160).optional(),
+  layout: z.enum(['inline', 'stacked']).optional(),
+  size: z.number().min(12).max(200).optional(),
 });
 
 export const linesPropsSchema = z.strictObject({
@@ -181,6 +183,7 @@ export const statPropsSchema = z.strictObject({
 
 export const tilePropsSchema = z.strictObject({
   variant: z.enum(['solid', 'outline', 'soft']).optional(),
+  index: z.string().max(12).optional(),
   label: z.string().max(80).optional(),
   value: z.union([z.number().finite(), z.string().max(60)]).optional(),
   suffix: z.string().max(20).optional(),

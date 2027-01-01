@@ -10,54 +10,22 @@
         "width": 880,
         "height": 432,
         "background": "card",
-        "radius": 14
+        "radius": 0
       },
       "timeline": {
-        "duration": 3.6,
+        "duration": 3.4,
         "loop": false
       },
       "layers": [
         {
-          "id": "backdrop",
-          "type": "lines",
-          "x": 552,
-          "y": 36,
-          "w": 288,
-          "h": 360,
-          "z": 0,
-          "props": {
-            "variant": "dot-grid",
-            "count": 110,
-            "opacity": 0.22
-          }
-        },
-        {
-          "id": "portrait-group",
+          "id": "cover-field",
           "type": "group",
-          "x": 548,
-          "y": 32,
-          "w": 292,
-          "h": 304,
-          "z": 1,
+          "x": 592,
+          "y": 0,
+          "w": 288,
+          "h": 432,
           "props": {
-            "variant": "frame",
-            "radius": 26,
-            "color": "rule"
-          }
-        },
-        {
-          "id": "spark",
-          "type": "icon",
-          "x": 798,
-          "y": 42,
-          "w": 22,
-          "h": 22,
-          "z": 4,
-          "parentId": "portrait-group",
-          "props": {
-            "name": "sparkles",
-            "color": "accentBright",
-            "label": "Sparkles"
+            "variant": "plain"
           },
           "motion": {
             "tracks": [
@@ -65,13 +33,27 @@
                 "property": "opacity",
                 "keys": [
                   {
-                    "t": 0.55,
+                    "t": 0.05,
                     "v": 0,
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.9,
+                    "t": 0.45,
                     "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "x",
+                "keys": [
+                  {
+                    "t": 0.05,
+                    "v": 30,
+                    "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)"
+                  },
+                  {
+                    "t": 0.8,
+                    "v": 0
                   }
                 ]
               }
@@ -79,20 +61,79 @@
           }
         },
         {
+          "id": "field",
+          "type": "shape",
+          "x": 592,
+          "y": 0,
+          "w": 288,
+          "h": 432,
+          "parentId": "cover-field",
+          "props": {
+            "kind": "rect",
+            "fill": "accent",
+            "stroke": "accent",
+            "strokeWidth": 0.5,
+            "radius": 0,
+            "filled": true
+          }
+        },
+        {
+          "id": "portrait",
+          "type": "avatar",
+          "x": 592,
+          "y": 36,
+          "w": 288,
+          "h": 360,
+          "parentId": "cover-field",
+          "props": {
+            "mode": "ascii",
+            "ascii": "\n\n                   %:\n                %===%-#=\n              ##=#%+=*==@#\n             -%%+@-*+-%#*=%\n             =+-#%%:*=:**@=\n            =-:=%=@*:%*=*++=\n            +==-+=%-*-@%:@:@\n            -#-+:*-+%*%-+#*=\n            #*==-:-@%=:*-+@%\n             -=-%=+*+@*+@%+\n             ++@#=@+:+*:%=-\n             :#@#=*@%-++:+=\n           +-#*+%#+#=*@==-+**\n         -%:-@=@+=*:*=%+##+#@##\n       @=#*%-=+%##*@#*#*==%=*@#+=\n      -%=**-@*##-%*+%*%-+*+=*%+==@\n     *:-+=+-=%%*##*:=+%===*=#::+=-%\n     +**%=**-=*-=%%*@-%%:@:#-=%%%%*\n    =+=:+#-##-#*##%**--+@##%*==#-*%+\n    #:*#%=*+-=%%%%%#%#*-*@##-+**#==*\n   %-*####*##+*%@:*:+#*+#%+=@*==**+%%\n   -+*@**@#%%+=@*--+:%:+%@#*##+##-%-%",
+            "color": "onAccent"
+          }
+        },
+        {
+          "id": "field-top",
+          "type": "text",
+          "x": 612,
+          "y": 16,
+          "w": 248,
+          "h": 14,
+          "parentId": "cover-field",
+          "props": {
+            "text": "PORTRAIT / 01",
+            "variant": "mono",
+            "size": 10,
+            "color": "onAccent"
+          }
+        },
+        {
+          "id": "field-mark",
+          "type": "icon",
+          "x": 832,
+          "y": 14,
+          "w": 16,
+          "h": 16,
+          "parentId": "cover-field",
+          "props": {
+            "name": "sparkles",
+            "color": "onAccent"
+          }
+        },
+        {
           "id": "identity",
           "type": "identity",
           "x": 48,
-          "y": 92,
-          "w": 484,
-          "h": 220,
-          "z": 2,
+          "y": 56,
+          "w": 500,
+          "h": 324,
           "props": {
             "first": "Ada",
             "last": "Lovelace",
             "eyebrow": "Engineer · London",
-            "bio": "Builds small systems with clear edges. Writes about type, layout and cards that compose themselves.",
+            "bio": "Builds small systems with clear edges. Writes about type.",
             "handle": "ada",
-            "website": "ada.example"
+            "website": "ada.example",
+            "layout": "stacked"
           },
           "bind": {
             "first": "github.user.name",
@@ -110,7 +151,7 @@
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.7,
+                    "t": 0.65,
                     "v": 1
                   }
                 ]
@@ -124,7 +165,7 @@
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.7,
+                    "t": 0.65,
                     "v": 0
                   }
                 ]
@@ -133,133 +174,47 @@
           }
         },
         {
-          "id": "portrait",
-          "type": "avatar",
-          "x": 560,
-          "y": 40,
-          "w": 280,
-          "h": 288,
-          "z": 1,
-          "parentId": "portrait-group",
+          "id": "rule",
+          "type": "shape",
+          "x": 48,
+          "y": 387,
+          "w": 500,
+          "h": 2,
           "props": {
-            "mode": "ascii",
-            "ascii": "\n\n                   %:\n                %===%-#=\n              ##=#%+=*==@#\n             -%%+@-*+-%#*=%\n             =+-#%%:*=:**@=\n            =-:=%=@*:%*=*++=\n            +==-+=%-*-@%:@:@\n            -#-+:*-+%*%-+#*=\n            #*==-:-@%=:*-+@%\n             -=-%=+*+@*+@%+\n             ++@#=@+:+*:%=-\n             :#@#=*@%-++:+=\n           +-#*+%#+#=*@==-+**\n         -%:-@=@+=*:*=%+##+#@##\n       @=#*%-=+%##*@#*#*==%=*@#+=\n      -%=**-@*##-%*+%*%-+*+=*%+==@\n     *:-+=+-=%%*##*:=+%===*=#::+=-%\n     +**%=**-=*-=%%*@-%%:@:#-=%%%%*\n    =+=:+#-##-#*##%**--+@##%*==#-*%+\n    #:*#%=*+-=%%%%%#%#*-*@##-+**#==*\n   %-*####*##+*%@:*:+#*+#%+=@*==**+%%\n   -+*@**@#%%+=@*--+:%:+%@#*##+##-%-%",
-            "color": "accentBright"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.15,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.85,
-                    "v": 1
-                  }
-                ]
-              },
-              {
-                "property": "scale",
-                "keys": [
-                  {
-                    "t": 0.15,
-                    "v": 0.97,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.85,
-                    "v": 1
-                  }
-                ]
-              }
-            ]
+            "kind": "line",
+            "stroke": "rule",
+            "strokeWidth": 1
           }
         },
         {
           "id": "tagline",
           "type": "text",
           "x": 48,
-          "y": 344,
-          "w": 470,
-          "h": 38,
-          "z": 3,
+          "y": 398,
+          "w": 330,
+          "h": 24,
           "props": {
             "text": "Cards that compose themselves.",
             "variant": "heading",
-            "size": 26,
+            "size": 22,
             "italic": true,
             "color": "accent",
             "maxLines": 1
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.35,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.9,
-                    "v": 1
-                  }
-                ]
-              },
-              {
-                "property": "y",
-                "keys": [
-                  {
-                    "t": 0.35,
-                    "v": 8,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.9,
-                    "v": 0
-                  }
-                ]
-              }
-            ]
           }
         },
         {
           "id": "badge",
           "type": "badge",
-          "x": 584,
-          "y": 372,
-          "w": 240,
-          "h": 28,
-          "z": 4,
+          "x": 388,
+          "y": 395,
+          "w": 160,
+          "h": 30,
           "props": {
             "label": "Open source",
             "dot": true
           },
           "bind": {
             "label": "github.user.company"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.55,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.9500000000000001,
-                    "v": 1
-                  }
-                ]
-              }
-            ]
           }
         }
       ]
@@ -271,7 +226,7 @@
         "width": 293.333,
         "height": 222,
         "background": "accent",
-        "radius": 14
+        "radius": 0
       },
       "timeline": {
         "duration": 3,
@@ -288,13 +243,14 @@
           "z": 1,
           "props": {
             "variant": "solid",
+            "index": "01",
             "label": "Repositories",
             "value": 0,
             "suffix": "",
             "blurb": "Public repositories maintained.",
             "color": "accent",
             "arrow": true,
-            "radius": 14
+            "radius": 0
           },
           "bind": {
             "value": "github.totals.publicRepos"
@@ -355,7 +311,7 @@
         "width": 293.333,
         "height": 222,
         "background": "surfaceRaised",
-        "radius": 14
+        "radius": 0
       },
       "timeline": {
         "duration": 3,
@@ -372,13 +328,14 @@
           "z": 1,
           "props": {
             "variant": "solid",
+            "index": "02",
             "label": "Stars",
             "value": 0,
             "suffix": "+",
             "blurb": "Across public repositories.",
             "color": "surfaceRaised",
             "arrow": true,
-            "radius": 14
+            "radius": 0
           },
           "bind": {
             "value": "github.totals.stars"
@@ -439,7 +396,7 @@
         "width": 293.333,
         "height": 222,
         "background": "quiet",
-        "radius": 14
+        "radius": 0
       },
       "timeline": {
         "duration": 3,
@@ -456,13 +413,14 @@
           "z": 1,
           "props": {
             "variant": "solid",
+            "index": "03",
             "label": "Followers",
             "value": 0,
             "suffix": "",
             "blurb": "People following the work.",
             "color": "quiet",
             "arrow": true,
-            "radius": 14
+            "radius": 0
           },
           "bind": {
             "value": "github.totals.followers"
@@ -518,12 +476,675 @@
     },
     {
       "version": 1,
+      "name": "stats-panel",
+      "canvas": {
+        "width": 880,
+        "height": 340,
+        "background": "card",
+        "radius": 0
+      },
+      "timeline": {
+        "duration": 3.2,
+        "loop": false
+      },
+      "layers": [
+        {
+          "id": "stats",
+          "type": "stats-panel",
+          "x": 0,
+          "y": 0,
+          "w": 880,
+          "h": 196,
+          "props": {
+            "eyebrow": "Contributions",
+            "title": "Contribution summary",
+            "streak": 0,
+            "total": 0,
+            "activeDays": 0,
+            "bestDay": 0
+          },
+          "bind": {
+            "streak": "github.contributions.currentStreak",
+            "total": "github.contributions.total",
+            "activeDays": "github.contributions.activeDays",
+            "bestDay": "github.contributions.bestDay.count"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.55,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 12,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.55,
+                    "v": 0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "momentum",
+          "type": "sparkline",
+          "x": 44,
+          "y": 218,
+          "w": 436,
+          "h": 92,
+          "props": {
+            "eyebrow": "Monthly momentum",
+            "meta": "Last 12 months",
+            "values": [
+              3,
+              5,
+              4,
+              8,
+              6,
+              9,
+              7,
+              11,
+              9,
+              12,
+              10,
+              14
+            ],
+            "showDot": true
+          },
+          "bind": {
+            "values": "github.contributions.monthly"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.2,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.7,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "tick",
+          "type": "shape",
+          "x": 528,
+          "y": 214,
+          "w": 1,
+          "h": 92,
+          "props": {
+            "kind": "rect",
+            "fill": "rule",
+            "stroke": "rule",
+            "strokeWidth": 0.5,
+            "radius": 0,
+            "filled": true
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.2,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.65,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "active-progress",
+          "type": "progress",
+          "x": 556,
+          "y": 244,
+          "w": 280,
+          "h": 40,
+          "props": {
+            "label": "Active days goal",
+            "value": 0,
+            "max": 365,
+            "showValue": true
+          },
+          "bind": {
+            "value": "github.contributions.activeDays"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.3,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.8,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "active-note",
+          "type": "text",
+          "x": 556,
+          "y": 292,
+          "w": 280,
+          "h": 34,
+          "props": {
+            "text": "Days with at least one contribution.",
+            "variant": "body",
+            "size": 12.5,
+            "color": "muted",
+            "maxLines": 2
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.36,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.81,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "name": "activity",
+      "canvas": {
+        "width": 880,
+        "height": 352,
+        "background": "card",
+        "radius": 0
+      },
+      "timeline": {
+        "duration": 3.2,
+        "loop": false
+      },
+      "layers": [
+        {
+          "id": "spine",
+          "type": "shape",
+          "x": 0,
+          "y": 0,
+          "w": 10,
+          "h": 352,
+          "props": {
+            "kind": "rect",
+            "fill": "accent",
+            "stroke": "accent",
+            "strokeWidth": 0.5,
+            "radius": 0,
+            "filled": true
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.45,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "eyebrow",
+          "type": "text",
+          "x": 44,
+          "y": 36,
+          "w": 240,
+          "h": 16,
+          "props": {
+            "text": "CONTRIBUTION ACTIVITY",
+            "variant": "mono",
+            "size": 10,
+            "color": "accent"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.4,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "total",
+          "type": "stat",
+          "x": 44,
+          "y": 68,
+          "w": 240,
+          "h": 100,
+          "props": {
+            "value": 0,
+            "size": 96,
+            "color": "text"
+          },
+          "bind": {
+            "value": "github.contributions.total"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.05,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.6000000000000001,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0.05,
+                    "v": 14,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.6000000000000001,
+                    "v": 0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "total-label",
+          "type": "text",
+          "x": 44,
+          "y": 166,
+          "w": 240,
+          "h": 28,
+          "props": {
+            "text": "Contributions",
+            "variant": "heading",
+            "size": 22,
+            "italic": true,
+            "color": "accent"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.2,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.6000000000000001,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "rule",
+          "type": "shape",
+          "x": 44,
+          "y": 207,
+          "w": 240,
+          "h": 2,
+          "props": {
+            "kind": "line",
+            "stroke": "rule",
+            "strokeWidth": 1
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.2,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.65,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "streak",
+          "type": "stat",
+          "x": 44,
+          "y": 222,
+          "w": 108,
+          "h": 86,
+          "props": {
+            "eyebrow": "Current streak",
+            "value": 0,
+            "suffix": "d",
+            "size": 36
+          },
+          "bind": {
+            "value": "github.contributions.currentStreak"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.25,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.75,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0.25,
+                    "v": 8,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.75,
+                    "v": 0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "tick",
+          "type": "shape",
+          "x": 172,
+          "y": 228,
+          "w": 1,
+          "h": 70,
+          "props": {
+            "kind": "rect",
+            "fill": "rule",
+            "stroke": "rule",
+            "strokeWidth": 0.5,
+            "radius": 0,
+            "filled": true
+          }
+        },
+        {
+          "id": "best",
+          "type": "stat",
+          "x": 190,
+          "y": 222,
+          "w": 106,
+          "h": 86,
+          "props": {
+            "eyebrow": "Best day",
+            "value": 0,
+            "size": 36,
+            "caption": ""
+          },
+          "bind": {
+            "value": "github.contributions.bestDay.count",
+            "caption": "github.contributions.bestDay.date"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.32,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.8200000000000001,
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0.32,
+                    "v": 8,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.8200000000000001,
+                    "v": 0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "divider",
+          "type": "shape",
+          "x": 312,
+          "y": 36,
+          "w": 1,
+          "h": 280,
+          "props": {
+            "kind": "rect",
+            "fill": "rule",
+            "stroke": "rule",
+            "strokeWidth": 0.5,
+            "radius": 0,
+            "filled": true
+          }
+        },
+        {
+          "id": "chart-label",
+          "type": "text",
+          "x": 340,
+          "y": 36,
+          "w": 240,
+          "h": 16,
+          "props": {
+            "text": "MONTHLY TOTAL",
+            "variant": "mono",
+            "size": 10,
+            "color": "muted"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.12,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.52,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "bars",
+          "type": "bar-chart",
+          "x": 340,
+          "y": 58,
+          "w": 496,
+          "h": 268,
+          "props": {
+            "showValues": true,
+            "color": "accent",
+            "highlightColor": "accentBright"
+          },
+          "bind": {
+            "data": "github.contributions.monthly"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.12,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.62,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
+      "name": "heatmap",
+      "canvas": {
+        "width": 880,
+        "height": 232,
+        "background": "card",
+        "radius": 0
+      },
+      "timeline": {
+        "duration": 3.2,
+        "loop": false
+      },
+      "layers": [
+        {
+          "id": "calendar",
+          "type": "heatmap",
+          "x": 0,
+          "y": 0,
+          "w": 880,
+          "h": 232,
+          "props": {
+            "weeks": 52,
+            "eyebrow": "Contributions",
+            "meta": "Last 12 months",
+            "showLegend": true,
+            "showMonths": true
+          },
+          "bind": {
+            "days": "github.contributions.days"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.08,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.58,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "version": 1,
       "name": "title-dark",
       "canvas": {
         "width": 880,
         "height": 64,
         "background": "card",
-        "radius": 14
+        "radius": 0
       },
       "timeline": {
         "duration": 2.2,
@@ -537,7 +1158,6 @@
           "y": 0,
           "w": 792,
           "h": 64,
-          "z": 1,
           "props": {
             "title": "Selected",
             "accent": "work",
@@ -585,537 +1205,12 @@
     },
     {
       "version": 1,
-      "name": "activity",
-      "canvas": {
-        "width": 880,
-        "height": 352,
-        "background": "card",
-        "radius": 14
-      },
-      "timeline": {
-        "duration": 3.2,
-        "loop": false
-      },
-      "layers": [
-        {
-          "id": "eyebrow",
-          "type": "text",
-          "x": 44,
-          "y": 34,
-          "w": 420,
-          "h": 22,
-          "z": 3,
-          "props": {
-            "text": "Contribution activity",
-            "variant": "mono",
-            "color": "accent"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.4,
-                    "v": 1
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "meta",
-          "type": "text",
-          "x": 560,
-          "y": 34,
-          "w": 280,
-          "h": 22,
-          "z": 3,
-          "props": {
-            "text": "Last 12 months",
-            "variant": "mono",
-            "align": "end",
-            "color": "muted"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.4,
-                    "v": 1
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "bars",
-          "type": "bar-chart",
-          "x": 44,
-          "y": 56,
-          "w": 520,
-          "h": 268,
-          "z": 2,
-          "props": {
-            "showValues": true,
-            "color": "accent",
-            "highlightColor": "text"
-          },
-          "bind": {
-            "data": "github.contributions.monthly"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.1,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.6,
-                    "v": 1
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "rule",
-          "type": "shape",
-          "x": 587,
-          "y": 64,
-          "w": 2,
-          "h": 240,
-          "z": 1,
-          "props": {
-            "kind": "rect",
-            "fill": "rule",
-            "stroke": "rule",
-            "strokeWidth": 1,
-            "radius": 1,
-            "filled": true
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.1,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.6,
-                    "v": 1
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "streak",
-          "type": "stat",
-          "x": 616,
-          "y": 64,
-          "w": 224,
-          "h": 78,
-          "z": 2,
-          "props": {
-            "eyebrow": "Current streak",
-            "value": 0,
-            "suffix": "d",
-            "size": 40
-          },
-          "bind": {
-            "value": "github.contributions.currentStreak"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.15,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.65,
-                    "v": 1
-                  }
-                ]
-              },
-              {
-                "property": "y",
-                "keys": [
-                  {
-                    "t": 0.15,
-                    "v": 10,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.65,
-                    "v": 0
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "active",
-          "type": "stat",
-          "x": 616,
-          "y": 152,
-          "w": 224,
-          "h": 78,
-          "z": 2,
-          "props": {
-            "eyebrow": "Active days",
-            "value": 0,
-            "size": 40
-          },
-          "bind": {
-            "value": "github.contributions.activeDays"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.25,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.75,
-                    "v": 1
-                  }
-                ]
-              },
-              {
-                "property": "y",
-                "keys": [
-                  {
-                    "t": 0.25,
-                    "v": 10,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.75,
-                    "v": 0
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "best",
-          "type": "stat",
-          "x": 616,
-          "y": 240,
-          "w": 224,
-          "h": 72,
-          "z": 2,
-          "props": {
-            "eyebrow": "Best day",
-            "value": 0,
-            "size": 34,
-            "caption": ""
-          },
-          "bind": {
-            "value": "github.contributions.bestDay.count",
-            "caption": "github.contributions.bestDay.date"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.35,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.85,
-                    "v": 1
-                  }
-                ]
-              },
-              {
-                "property": "y",
-                "keys": [
-                  {
-                    "t": 0.35,
-                    "v": 10,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.85,
-                    "v": 0
-                  }
-                ]
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "version": 1,
-      "name": "heatmap",
-      "canvas": {
-        "width": 880,
-        "height": 232,
-        "background": "card",
-        "radius": 14
-      },
-      "timeline": {
-        "duration": 3.2,
-        "loop": false
-      },
-      "layers": [
-        {
-          "id": "calendar",
-          "type": "heatmap",
-          "x": 0,
-          "y": 0,
-          "w": 880,
-          "h": 232,
-          "z": 1,
-          "props": {
-            "weeks": 52,
-            "eyebrow": "Contributions",
-            "meta": "Last 12 months",
-            "showLegend": false,
-            "showMonths": true
-          },
-          "bind": {
-            "days": "github.contributions.days"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.1,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.6,
-                    "v": 1
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "legend-less",
-          "type": "text",
-          "x": 548,
-          "y": 8,
-          "w": 30,
-          "h": 12,
-          "z": 2,
-          "props": {
-            "text": "Less",
-            "variant": "mono",
-            "size": 9.5,
-            "color": "muted"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.3,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.7,
-                    "v": 1
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "legend-swatch-low",
-          "type": "shape",
-          "x": 580,
-          "y": 7,
-          "w": 9,
-          "h": 9,
-          "z": 2,
-          "props": {
-            "kind": "rect",
-            "fill": "surface",
-            "stroke": "rule",
-            "strokeWidth": 1,
-            "radius": 2,
-            "filled": true
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.3,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.7,
-                    "v": 1
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "legend-swatch-mid",
-          "type": "shape",
-          "x": 592,
-          "y": 7,
-          "w": 9,
-          "h": 9,
-          "z": 2,
-          "props": {
-            "kind": "rect",
-            "fill": "accent",
-            "stroke": "accent",
-            "strokeWidth": 1,
-            "radius": 2,
-            "filled": true
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.3,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.7,
-                    "v": 1
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "legend-swatch-high",
-          "type": "shape",
-          "x": 604,
-          "y": 7,
-          "w": 9,
-          "h": 9,
-          "z": 2,
-          "props": {
-            "kind": "rect",
-            "fill": "text",
-            "stroke": "text",
-            "strokeWidth": 1,
-            "radius": 2,
-            "filled": true
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.3,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.7,
-                    "v": 1
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "legend-more",
-          "type": "text",
-          "x": 618,
-          "y": 8,
-          "w": 32,
-          "h": 12,
-          "z": 2,
-          "props": {
-            "text": "More",
-            "variant": "mono",
-            "size": 9.5,
-            "color": "muted"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.3,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.7,
-                    "v": 1
-                  }
-                ]
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "version": 1,
       "name": "repo-1",
       "canvas": {
         "width": 293.333,
         "height": 168,
         "background": "card",
-        "radius": 14
+        "radius": 0
       },
       "timeline": {
         "duration": 3,
@@ -1129,7 +1224,6 @@
           "y": 0,
           "w": 293.333,
           "h": 168,
-          "z": 1,
           "props": {
             "name": "repository",
             "description": "",
@@ -1187,7 +1281,7 @@
         "width": 293.333,
         "height": 168,
         "background": "card",
-        "radius": 14
+        "radius": 0
       },
       "timeline": {
         "duration": 3,
@@ -1201,7 +1295,6 @@
           "y": 0,
           "w": 293.333,
           "h": 168,
-          "z": 1,
           "props": {
             "name": "repository",
             "description": "",
@@ -1259,7 +1352,7 @@
         "width": 293.333,
         "height": 168,
         "background": "card",
-        "radius": 14
+        "radius": 0
       },
       "timeline": {
         "duration": 3,
@@ -1273,7 +1366,6 @@
           "y": 0,
           "w": 293.333,
           "h": 168,
-          "z": 1,
           "props": {
             "name": "repository",
             "description": "",
@@ -1316,162 +1408,6 @@
                   {
                     "t": 0.67,
                     "v": 0
-                  }
-                ]
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "version": 1,
-      "name": "stats-panel",
-      "canvas": {
-        "width": 880,
-        "height": 340,
-        "background": "card",
-        "radius": 14
-      },
-      "timeline": {
-        "duration": 3.2,
-        "loop": false
-      },
-      "layers": [
-        {
-          "id": "stats",
-          "type": "stats-panel",
-          "x": 36,
-          "y": 28,
-          "w": 808,
-          "h": 168,
-          "z": 1,
-          "props": {
-            "eyebrow": "Contributions",
-            "title": "Contribution summary",
-            "streak": 0,
-            "total": 0,
-            "activeDays": 0,
-            "bestDay": 0
-          },
-          "bind": {
-            "streak": "github.contributions.currentStreak",
-            "total": "github.contributions.total",
-            "activeDays": "github.contributions.activeDays",
-            "bestDay": "github.contributions.bestDay.count"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.6,
-                    "v": 1
-                  }
-                ]
-              },
-              {
-                "property": "y",
-                "keys": [
-                  {
-                    "t": 0,
-                    "v": 12,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.6,
-                    "v": 0
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "momentum",
-          "type": "sparkline",
-          "x": 36,
-          "y": 226,
-          "w": 384,
-          "h": 76,
-          "z": 1,
-          "props": {
-            "eyebrow": "Monthly momentum",
-            "meta": "Last 12 months",
-            "values": [
-              3,
-              5,
-              4,
-              8,
-              6,
-              9,
-              7,
-              11,
-              9,
-              12,
-              10,
-              14
-            ],
-            "showDot": true
-          },
-          "bind": {
-            "values": "github.contributions.monthly"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.2,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.7,
-                    "v": 1
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "active-progress",
-          "type": "progress",
-          "x": 456,
-          "y": 244,
-          "w": 388,
-          "h": 44,
-          "z": 1,
-          "props": {
-            "label": "Active days goal",
-            "value": 0,
-            "max": 365,
-            "showValue": true
-          },
-          "bind": {
-            "value": "github.contributions.activeDays"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.3,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.8,
-                    "v": 1
                   }
                 ]
               }

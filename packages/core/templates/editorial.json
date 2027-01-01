@@ -5,7 +5,7 @@
     "width": 880,
     "height": 432,
     "background": "card",
-    "radius": 14
+    "radius": 0
   },
   "timeline": {
     "duration": 3.6,
@@ -15,29 +15,49 @@
     {
       "id": "grain",
       "type": "lines",
-      "x": 604,
-      "y": 36,
-      "w": 236,
-      "h": 360,
+      "x": 596,
+      "y": 0,
+      "w": 284,
+      "h": 432,
       "z": 0,
       "props": {
         "variant": "grain",
-        "count": 90,
-        "opacity": 0.25,
+        "count": 170,
+        "opacity": 0.34,
+        "color": "dot",
         "seed": "editorial"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.7,
+                "v": 1
+              }
+            ]
+          }
+        ]
       }
     },
     {
       "id": "eyebrow",
       "type": "text",
-      "x": 56,
-      "y": 46,
-      "w": 360,
-      "h": 22,
+      "x": 48,
+      "y": 40,
+      "w": 420,
+      "h": 18,
       "z": 2,
       "props": {
-        "text": "Field notes",
+        "text": "FIELD NOTES",
         "variant": "mono",
+        "size": 10.5,
         "color": "accent"
       },
       "motion": {
@@ -62,17 +82,17 @@
     {
       "id": "statement",
       "type": "text",
-      "x": 56,
-      "y": 78,
-      "w": 536,
-      "h": 164,
+      "x": 48,
+      "y": 66,
+      "w": 516,
+      "h": 70,
       "z": 2,
       "props": {
-        "text": "Quiet systems, composed with care.",
+        "text": "Quiet systems,",
         "variant": "heading",
-        "size": 56,
-        "lineHeight": 1.06,
-        "maxLines": 3
+        "size": 68,
+        "lineHeight": 1.02,
+        "maxLines": 1
       },
       "motion": {
         "tracks": [
@@ -85,7 +105,7 @@
                 "ease": "ease-out"
               },
               {
-                "t": 0.65,
+                "t": 0.7000000000000001,
                 "v": 1
               }
             ]
@@ -95,11 +115,11 @@
             "keys": [
               {
                 "t": 0.05,
-                "v": 14,
+                "v": 16,
                 "ease": "ease-out"
               },
               {
-                "t": 0.65,
+                "t": 0.7000000000000001,
                 "v": 0
               }
             ]
@@ -108,22 +128,21 @@
       }
     },
     {
-      "id": "pull-quote",
-      "type": "quote",
-      "x": 620,
-      "y": 50,
-      "w": 220,
-      "h": 176,
+      "id": "statement-accent",
+      "type": "text",
+      "x": 48,
+      "y": 134,
+      "w": 516,
+      "h": 142,
       "z": 2,
       "props": {
-        "text": "Type, spacing and motion in one document.",
-        "author": "Nocturne",
-        "source": "Field notes",
-        "size": 18
-      },
-      "bind": {
-        "author": "github.user.name",
-        "source": "github.user.login"
+        "text": "composed with care.",
+        "variant": "heading",
+        "size": 68,
+        "lineHeight": 1.02,
+        "italic": true,
+        "color": "accent",
+        "maxLines": 2
       },
       "motion": {
         "tracks": [
@@ -131,13 +150,27 @@
             "property": "opacity",
             "keys": [
               {
-                "t": 0.2,
+                "t": 0.18,
                 "v": 0,
                 "ease": "ease-out"
               },
               {
-                "t": 0.7,
+                "t": 0.8300000000000001,
                 "v": 1
+              }
+            ]
+          },
+          {
+            "property": "y",
+            "keys": [
+              {
+                "t": 0.18,
+                "v": 12,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.8300000000000001,
+                "v": 0
               }
             ]
           }
@@ -147,26 +180,24 @@
     {
       "id": "divider",
       "type": "divider",
-      "x": 56,
-      "y": 262,
-      "w": 520,
-      "h": 22,
+      "x": 48,
+      "y": 286,
+      "w": 516,
+      "h": 2,
       "z": 2,
-      "props": {
-        "label": "Nocturne"
-      },
+      "props": {},
       "motion": {
         "tracks": [
           {
             "property": "opacity",
             "keys": [
               {
-                "t": 0.3,
+                "t": 0.32,
                 "v": 0,
                 "ease": "ease-out"
               },
               {
-                "t": 0.7,
+                "t": 0.77,
                 "v": 1
               }
             ]
@@ -177,10 +208,10 @@
     {
       "id": "body",
       "type": "text",
-      "x": 56,
-      "y": 298,
-      "w": 528,
-      "h": 54,
+      "x": 48,
+      "y": 300,
+      "w": 516,
+      "h": 50,
       "z": 2,
       "props": {
         "text": "A small engine that keeps type, spacing and motion in one document. Write it once, render it anywhere.",
@@ -225,10 +256,10 @@
     {
       "id": "badge",
       "type": "badge",
-      "x": 56,
-      "y": 370,
+      "x": 48,
+      "y": 372,
       "w": 132,
-      "h": 28,
+      "h": 30,
       "z": 2,
       "props": {
         "label": "Editorial",
@@ -240,12 +271,83 @@
             "property": "opacity",
             "keys": [
               {
-                "t": 0.6,
+                "t": 0.55,
                 "v": 0,
                 "ease": "ease-out"
               },
               {
-                "t": 0.95,
+                "t": 0.9,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "column-rule",
+      "type": "shape",
+      "x": 592,
+      "y": 40,
+      "w": 1,
+      "h": 352,
+      "props": {
+        "kind": "rect",
+        "fill": "rule",
+        "stroke": "rule",
+        "strokeWidth": 0.5,
+        "radius": 0,
+        "filled": true
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.2,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.7,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pull-quote",
+      "type": "quote",
+      "x": 616,
+      "y": 44,
+      "w": 220,
+      "h": 184,
+      "z": 2,
+      "props": {
+        "text": "Type, spacing and motion in one document.",
+        "author": "Nocturne",
+        "source": "Field notes",
+        "size": 21
+      },
+      "bind": {
+        "author": "github.user.name",
+        "source": "github.user.login"
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.22,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.77,
                 "v": 1
               }
             ]
@@ -256,7 +358,7 @@
     {
       "id": "side-panel",
       "type": "panel",
-      "x": 620,
+      "x": 616,
       "y": 252,
       "w": 220,
       "h": 148,

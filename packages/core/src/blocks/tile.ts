@@ -1,11 +1,11 @@
 import { escapeXml, estimateTextWidth, formatNumber, wrapText } from '../text.js';
 import { contrastRatio, FONT_STACKS } from '../tokens.js';
 import type { TileLayer } from '../types.js';
-import { resolveColor, safeIdPart, type BlockContext } from './context.js';
+import { readableAccent, resolveColor, safeIdPart, type BlockContext } from './context.js';
 
-function groupNumber(value: number | string): string {
+function groupNumber(value: number | string, format: (value: number) => string): string {
   if (typeof value === 'string') return value;
-  if (!Number.isInteger(value)) return formatNumber(value);
+  if (!Number.isInteger(value)) return format(value);
   return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
@@ -14,7 +14,8 @@ export function renderTile(layer: TileLayer, context: BlockContext): string {
   const { theme, prefix } = context;
   const variant = props.variant ?? 'solid';
   const radius = props.radius ?? 14;
-  const padding = 24;
+  const compact = layer.h < 170 || layer.w < 220;
+  const padding = compact ? 16 : 22;
   const accent = resolveColor(theme, props.color, 'accent');
   let fill = accent;
   let stroke = theme.color('border');
@@ -24,12 +25,18 @@ export function renderTile(layer: TileLayer, context: BlockContext): string {
   } else if (variant === 'soft') {
     fill = theme.color('surface');
     stroke = theme.color('border');
+  } else {
+    // Solid tiles are flat poster fields: the edge matches the fill instead of
+    // adding a second border tone around the canvas.
+    stroke = accent;
   }
   const dark = contrastRatio(fill.startsWith('#') ? fill : '#0B0B12', '#0B0B12');
   const light = contrastRatio(fill.startsWith('#') ? fill : '#ECECF8', '#ECECF8');
   const onFill = variant === 'solid' ? (dark >= light ? '#0B0B12' : '#ECECF8') : theme.color('text');
-  const quiet = variant === 'solid' ? onFill : theme.color('muted');
-  const labelColor = variant === 'solid' ? onFill : theme.color('accent');
+  const strong = variant === 'solid' ? onFill : theme.color('text');
+  const soft = variant === 'solid' ? onFill : theme.color('muted');
+  const markColor = variant === 'solid' ? onFill : theme.color('accent');
+  const ruleColor = variant === 'solid' ? onFill : theme.color('rule');
   const id = `${prefix}-${safeIdPart(layer.id)}-tile`;
   const parts: string[] = [];
   context.addDef(`<clipPath id="${id}-clip"><rect x="0" y="0" width="${formatNumber(layer.w)}" height="${formatNumber(layer.h)}" rx="${formatNumber(radius)}"/></clipPath>`);
@@ -38,40 +45,116 @@ export function renderTile(layer: TileLayer, context: BlockContext): string {
   );
 
   const label = (props.label ?? '').trim();
-  if (label) {
-    parts.push(
-      `<text x="${padding}" y="${padding + 14}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="11" font-weight="500" letter-spacing="1.3" fill="${escapeXml(labelColor)}">${escapeXml(label.toUpperCase())}</text>`,
-    );
-  }
-  if (props.arrow !== false) {
-    parts.push(
-      `<path d="M 0 10 L 10 0 M 0 0 H 10 V 10" transform="translate(${formatNumber(layer.w - padding - 10)} ${formatNumber(padding + 8)})" fill="none" stroke="${escapeXml(labelColor)}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
-    );
-  }
-  const value = props.value ?? 0;
-  const valueSize = Math.min(56, Math.max(34, layer.h * 0.26));
-  const baseline = layer.h * 0.64;
-  const valueText = groupNumber(value);
-  parts.push(
-    `<text x="${padding}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(valueSize)}" font-weight="500" fill="${escapeXml(onFill)}">${escapeXml(valueText)}</text>`,
-  );
-  const suffix = props.suffix?.trim();
-  if (suffix) {
-    const valueWidth = estimateTextWidth(valueText, valueSize, 'display');
-    parts.push(
-      `<text x="${formatNumber(padding + valueWidth + 4)}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(valueSize * 0.46)}" font-style="italic" fill="${escapeXml(variant === 'solid' ? onFill : theme.color('accentBright'))}">${escapeXml(suffix)}</text>`,
-    );
-  }
-  const blurb = props.blurb?.trim();
-  if (blurb) {
-    const blurbSize = 13;
-    const lineHeight = 18.5;
-    const maxLines = Math.max(1, Math.floor((layer.h - baseline - 14) / lineHeight));
-    const lines = wrapText(blurb, { maxWidth: layer.w - padding * 2, fontSize: blurbSize, font: 'sans', maxLines: Math.min(3, maxLines) });
-    for (let index = 0; index < lines.length; index += 1) {
+  const suffix = props.suffix?.trim() ?? '';
+  const blurb = props.blurb?.trim() ?? '';
+  const rawValue = props.value ?? 0;
+  const valueText = groupNumber(rawValue, formatNumber);
+  const maxTextWidth = Math.max(20, layer.w - padding * 2);
+
+  if (compact) {
+    if (label) {
+      let labelSize = 10.5;
+      const upper = label.toUpperCase();
+      const labelRoom = Math.max(20, maxTextWidth - (props.arrow !== false ? 16 : 0));
+      const labelWidth = estimateTextWidth(upper, labelSize, 'mono') + upper.length * 0.12 * labelSize;
+      if (labelWidth > labelRoom) labelSize = Math.max(8, labelSize * (labelRoom / labelWidth));
       parts.push(
-        `<text x="${padding}" y="${formatNumber(baseline + 22 + index * lineHeight)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="${blurbSize}" fill="${escapeXml(quiet)}">${escapeXml(lines[index]!)}</text>`,
+        `<text x="${padding}" y="${formatNumber(padding + 8)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="${formatNumber(labelSize)}" font-weight="500" letter-spacing="1.2" fill="${escapeXml(markColor)}">${escapeXml(upper)}</text>`,
       );
+    }
+    if (props.arrow !== false) {
+      const arrow = 10;
+      const ax = layer.w - padding - arrow;
+      const ay = padding - 1;
+      parts.push(
+        `<path d="M 0 ${arrow} L ${arrow} 0 M 0 0 H ${arrow} V ${arrow}" transform="translate(${formatNumber(ax)} ${formatNumber(ay)})" fill="none" stroke="${escapeXml(markColor)}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+      );
+    }
+    let valueSize = Math.min(56, Math.max(28, layer.h * 0.32));
+    let suffixSize = valueSize * 0.44;
+    let total = estimateTextWidth(valueText, valueSize, 'display') + (suffix ? estimateTextWidth(suffix, suffixSize, 'display') + 4 : 0);
+    if (total > maxTextWidth) {
+      const scale = maxTextWidth / total;
+      valueSize = Math.max(18, valueSize * scale);
+      suffixSize = valueSize * 0.44;
+      total = estimateTextWidth(valueText, valueSize, 'display') + (suffix ? estimateTextWidth(suffix, suffixSize, 'display') + 4 : 0);
+    }
+    const baseline = layer.h - padding - (blurb ? 20 : 2);
+    parts.push(
+      `<text x="${padding}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(valueSize)}" font-weight="500" fill="${escapeXml(strong)}">${escapeXml(valueText)}</text>`,
+    );
+    if (suffix) {
+      const valueWidth = estimateTextWidth(valueText, valueSize, 'display');
+      parts.push(
+        `<text x="${formatNumber(padding + valueWidth + 4)}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(variant === 'solid' ? strong : readableAccent(theme))}">${escapeXml(suffix)}</text>`,
+      );
+    }
+    if (blurb) {
+      const blurbSize = 12;
+      const lines = wrapText(blurb, { maxWidth: maxTextWidth, fontSize: blurbSize, font: 'sans', maxLines: 1 });
+      parts.push(
+        `<text x="${padding}" y="${formatNumber(layer.h - padding + 1)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="${blurbSize}" fill="${escapeXml(soft)}">${escapeXml(lines[0] ?? '')}</text>`,
+      );
+    }
+  } else {
+    // Poster layout: index and arrow above, serif label, oversized serif value,
+    // then a hairline and one or two lines of copy anchored to the bottom.
+    const topBaseline = padding + 6;
+    const index = props.index?.trim();
+    if (index) {
+      parts.push(
+        `<text x="${padding}" y="${formatNumber(topBaseline)}" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" font-weight="500" letter-spacing="1.4" fill="${escapeXml(markColor)}">${escapeXml(index.toUpperCase())}</text>`,
+      );
+    }
+    if (props.arrow !== false && layer.w >= padding * 2 + 36) {
+      const arrow = 12;
+      const ax = layer.w - padding - arrow;
+      const ay = padding - 2;
+      parts.push(
+        `<path d="M 0 ${arrow} L ${arrow} 0 M 0 0 H ${arrow} V ${arrow}" transform="translate(${formatNumber(ax)} ${formatNumber(ay)})" fill="none" stroke="${escapeXml(markColor)}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+      );
+    }
+    if (label) {
+      let labelSize = 26;
+      const labelRoom = Math.max(20, maxTextWidth - (props.arrow !== false ? 20 : 0));
+      const estimate = estimateTextWidth(label, labelSize, 'display');
+      if (estimate > labelRoom) labelSize = Math.max(14, labelSize * (labelRoom / estimate));
+      parts.push(
+        `<text x="${padding}" y="${formatNumber(padding + 40)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(labelSize)}" font-weight="500" fill="${escapeXml(strong)}">${escapeXml(label)}</text>`,
+      );
+    }
+    const ruleY = layer.h - padding - 38;
+    let valueSize = Math.min(84, Math.max(36, layer.h * 0.38));
+    let suffixSize = valueSize * 0.42;
+    let total = estimateTextWidth(valueText, valueSize, 'display') + (suffix ? estimateTextWidth(suffix, suffixSize, 'display') + 4 : 0);
+    if (total > maxTextWidth) {
+      const scale = maxTextWidth / total;
+      valueSize = Math.max(24, valueSize * scale);
+      suffixSize = valueSize * 0.42;
+      total = estimateTextWidth(valueText, valueSize, 'display') + (suffix ? estimateTextWidth(suffix, suffixSize, 'display') + 4 : 0);
+    }
+    const valueBaseline = blurb ? ruleY - 14 : layer.h - padding - 4;
+    parts.push(
+      `<text x="${padding}" y="${formatNumber(valueBaseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(valueSize)}" font-weight="500" fill="${escapeXml(strong)}">${escapeXml(valueText)}</text>`,
+    );
+    if (suffix) {
+      const valueWidth = estimateTextWidth(valueText, valueSize, 'display');
+      parts.push(
+        `<text x="${formatNumber(padding + valueWidth + 4)}" y="${formatNumber(valueBaseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(variant === 'solid' ? strong : readableAccent(theme))}">${escapeXml(suffix)}</text>`,
+      );
+    }
+    if (blurb) {
+      parts.push(
+        `<line x1="${padding}" y1="${formatNumber(ruleY)}" x2="${formatNumber(layer.w - padding)}" y2="${formatNumber(ruleY)}" stroke="${escapeXml(ruleColor)}" stroke-width="1"${variant === 'solid' ? ' stroke-opacity="0.4"' : ''}/>`,
+      );
+      const blurbSize = 12.5;
+      const lineHeight = 16.5;
+      const lines = wrapText(blurb, { maxWidth: maxTextWidth, fontSize: blurbSize, font: 'sans', maxLines: 2 });
+      for (let indexLine = 0; indexLine < lines.length; indexLine += 1) {
+        parts.push(
+          `<text x="${padding}" y="${formatNumber(ruleY + 18 + indexLine * lineHeight)}" font-family="${escapeXml(FONT_STACKS.sans)}" font-size="${blurbSize}" fill="${escapeXml(soft)}">${escapeXml(lines[indexLine]!)}</text>`,
+        );
+      }
     }
   }
 

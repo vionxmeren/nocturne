@@ -100,6 +100,10 @@ export interface IdentityProps {
   bio?: string;
   handle?: string;
   website?: string;
+  /** Inline keeps the name on one line; stacked sets the surname on a second line. */
+  layout?: 'inline' | 'stacked';
+  /** Optional display-name size in pixels; the renderer shrinks it to fit the layer width. */
+  size?: number;
 }
 
 export interface LinesProps {
@@ -149,6 +153,8 @@ export interface StatProps {
 
 export interface TileProps {
   variant?: 'solid' | 'outline' | 'soft';
+  /** Optional small index marker such as 01 shown in the poster header. */
+  index?: string;
   label?: string;
   value?: number | string;
   suffix?: string;

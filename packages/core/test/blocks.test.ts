@@ -304,7 +304,7 @@ describe('v1 blocks', () => {
       ],
     });
     const swatchesOf = (svg: string) =>
-      Array.from(svg.matchAll(/<circle cx="[^"]+" cy="[^"]+" r="4" fill="(#[0-9A-F]{6})"\/>/g)).map((match) => match[1]);
+      Array.from(svg.matchAll(/<rect x="[^"]+" y="[^"]+" width="9" height="9" rx="2" fill="(#[0-9A-F]{6})"\/>/g)).map((match) => match[1]);
     for (const theme of ['dusk', 'paper'] as const) {
       const known = renderCard(make(undefined, true), { themeOverride: theme, dataOverride: FIXTURE_DATA });
       expect(swatchesOf(known), theme).toEqual(['#7A82D6', '#8E90B8', '#B08070', '#C7B46A']);
@@ -360,7 +360,7 @@ describe('v1 blocks', () => {
       layers: [{ id: 'heat', type: 'heatmap', x: 0, y: 0, w: 880, h: 257, props: { weeks: 10 }, bind: { days: 'github.contributions.days' } }],
     };
     const svg = renderCard(doc, { dataOverride: FIXTURE_DATA });
-    expect(svg.match(/<rect[^>]*rx="3"/g)?.length ?? 0).toBeGreaterThanOrEqual(70);
+    expect(svg.match(/<rect[^>]*rx="1"/g)?.length ?? 0).toBeGreaterThanOrEqual(70);
     expect(FIXTURE_DAYS.length).toBe(365);
   });
 });

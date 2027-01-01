@@ -47,9 +47,11 @@ function cardSetDocs(cardSet: StarterCardSet, template: StarterTemplate, theme: 
   const stats = createStatsPanelDoc();
   const languages = createLanguagesDoc();
 
-  if (cardSet === 'compact') return [hero, ...tiles, activity, stats];
+  // Card sets keep the same story as the starter profile: identity, key
+  // metrics, contribution summary, activity, heatmap, then selected work.
+  if (cardSet === 'compact') return [hero, ...tiles, stats, activity];
   if (cardSet === 'essential') return [hero, ...tiles, title, ...repos, stats];
-  return [hero, ...tiles, title, activity, heatmap, ...repos, stats, languages];
+  return [hero, ...tiles, stats, activity, heatmap, title, ...repos, languages];
 }
 
 function cleanLayerProps(layer: Layer, updater: (props: Record<string, unknown>) => Record<string, unknown> | void): void {

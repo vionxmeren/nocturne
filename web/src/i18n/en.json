@@ -199,6 +199,8 @@
     "index": "Index",
     "first": "First name",
     "last": "Last name",
+    "nameLayout": "Name layout",
+    "nameSize": "Name size",
     "bio": "Bio",
     "handle": "Handle",
     "website": "Website",
@@ -342,6 +344,10 @@
       "repoVariant": {
         "soft": "Soft",
         "outline": "Outline"
+      },
+      "identityLayout": {
+        "inline": "Inline",
+        "stacked": "Stacked"
       },
       "avatarMode": {
         "image": "Image",

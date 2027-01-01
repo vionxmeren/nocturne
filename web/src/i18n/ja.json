@@ -199,6 +199,8 @@
     "index": "番号",
     "first": "名",
     "last": "姓",
+    "nameLayout": "名前のレイアウト",
+    "nameSize": "名前のサイズ",
     "bio": "自己紹介",
     "handle": "ハンドル",
     "website": "ウェブサイト",
@@ -342,6 +344,10 @@
       "repoVariant": {
         "soft": "ソフト",
         "outline": "アウトライン"
+      },
+      "identityLayout": {
+        "inline": "1 行",
+        "stacked": "2 行"
       },
       "avatarMode": {
         "image": "画像",

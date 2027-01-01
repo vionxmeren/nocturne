@@ -5,7 +5,7 @@
     "width": 880,
     "height": 340,
     "background": "card",
-    "radius": 14
+    "radius": 0
   },
   "timeline": {
     "duration": 3.2,
@@ -15,11 +15,10 @@
     {
       "id": "stats",
       "type": "stats-panel",
-      "x": 36,
-      "y": 28,
-      "w": 808,
-      "h": 168,
-      "z": 1,
+      "x": 0,
+      "y": 0,
+      "w": 880,
+      "h": 196,
       "props": {
         "eyebrow": "Contributions",
         "title": "Contribution summary",
@@ -45,7 +44,7 @@
                 "ease": "ease-out"
               },
               {
-                "t": 0.6,
+                "t": 0.55,
                 "v": 1
               }
             ]
@@ -59,7 +58,7 @@
                 "ease": "ease-out"
               },
               {
-                "t": 0.6,
+                "t": 0.55,
                 "v": 0
               }
             ]
@@ -70,11 +69,10 @@
     {
       "id": "momentum",
       "type": "sparkline",
-      "x": 36,
-      "y": 226,
-      "w": 384,
-      "h": 76,
-      "z": 1,
+      "x": 44,
+      "y": 218,
+      "w": 436,
+      "h": 92,
       "props": {
         "eyebrow": "Monthly momentum",
         "meta": "Last 12 months",
@@ -117,13 +115,46 @@
       }
     },
     {
+      "id": "tick",
+      "type": "shape",
+      "x": 528,
+      "y": 214,
+      "w": 1,
+      "h": 92,
+      "props": {
+        "kind": "rect",
+        "fill": "rule",
+        "stroke": "rule",
+        "strokeWidth": 0.5,
+        "radius": 0,
+        "filled": true
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.2,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.65,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "active-progress",
       "type": "progress",
-      "x": 456,
+      "x": 556,
       "y": 244,
-      "w": 388,
-      "h": 44,
-      "z": 1,
+      "w": 280,
+      "h": 40,
       "props": {
         "label": "Active days goal",
         "value": 0,
@@ -145,6 +176,39 @@
               },
               {
                 "t": 0.8,
+                "v": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "active-note",
+      "type": "text",
+      "x": 556,
+      "y": 292,
+      "w": 280,
+      "h": 34,
+      "props": {
+        "text": "Days with at least one contribution.",
+        "variant": "body",
+        "size": 12.5,
+        "color": "muted",
+        "maxLines": 2
+      },
+      "motion": {
+        "tracks": [
+          {
+            "property": "opacity",
+            "keys": [
+              {
+                "t": 0.36,
+                "v": 0,
+                "ease": "ease-out"
+              },
+              {
+                "t": 0.81,
                 "v": 1
               }
             ]
