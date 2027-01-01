@@ -47,6 +47,8 @@ export interface MorphingModalProps {
   className?: string;
   /** Override any built-in string. */
   labels?: Partial<MorphingModalMessages>;
+  /** Keep the default p-5 body padding. Set false when the content owns its padding. */
+  padded?: boolean;
 }
 
 export function MorphingModal({
@@ -57,6 +59,7 @@ export function MorphingModal({
   ariaLabel,
   className,
   labels,
+  padded = true,
 }: MorphingModalProps) {
   const t = useMessages("morphingModal", morphingModalMessages, labels);
   const open = viewId !== null;
@@ -170,7 +173,10 @@ export function MorphingModal({
                   className,
                 )}
               >
-                <motion.div layout="position" className="p-5">
+                <motion.div
+                  layout="position"
+                  className={cn("flex min-h-0 flex-1 flex-col", padded && "p-5")}
+                >
                   <AnimatePresence mode="popLayout" initial={false}>
                     {/* The motion element is the direct child so popLayout can
                         take its ref and lift the outgoing view out of flow;
@@ -179,6 +185,7 @@ export function MorphingModal({
                     <motion.div
                       key={viewId}
                       data-view={viewId}
+                      className="flex min-h-0 flex-1 flex-col"
                       initial={
                         reduce
                           ? { opacity: 0 }
@@ -227,7 +234,9 @@ export function MorphingModal({
                         {({ isPresent: viewPresent }) => (
                           // The outgoing view stays for its exit; inert keeps
                           // the trap and assistive technology on the incoming one.
-                          <div inert={!viewPresent}>{children}</div>
+                          <div inert={!viewPresent} className="flex min-h-0 flex-1 flex-col">
+                            {children}
+                          </div>
                         )}
                       </PresenceGate>
                     </motion.div>

@@ -10,9 +10,16 @@ async function openInspector(page: Page, testInfo: TestInfo): Promise<Locator> {
   }
   if (mode === 'tablet') {
     const drawer = page.getByTestId('tablet-drawer-right');
+    // Let the breakpoint effect settle before reading the initial drawer state.
+    await page.waitForTimeout(120);
     if (!(await drawer.isVisible().catch(() => false))) {
       await page.getByTestId('topbar').getByRole('button', { name: 'View', exact: true }).click();
-      await page.getByRole('menuitemcheckbox', { name: /Right panel/ }).click();
+      const rightPanel = page.getByRole('menuitemcheckbox', { name: /Right panel/ });
+      if ((await rightPanel.getAttribute('aria-checked')) === 'true') {
+        await page.keyboard.press('Escape');
+      } else {
+        await rightPanel.click();
+      }
     }
     await expect(drawer).toBeVisible();
     await page.waitForTimeout(420);
