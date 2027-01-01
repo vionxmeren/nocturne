@@ -419,7 +419,10 @@
     },
     "bindingFor": "{label} binding path",
     "multiLockedNotice": "All selected layers are locked. Unlock them in the header to edit.",
-    "cardContext": "Card"
+    "cardContext": "Card",
+    "layerPosition": "Layer {index} of {count}",
+    "stateHidden": "Hidden",
+    "stateLocked": "Locked"
   },
   "timeline": {
     "title": "Timeline",

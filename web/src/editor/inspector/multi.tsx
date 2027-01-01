@@ -1,4 +1,4 @@
-import { Bin as Trash, Copy, Layers } from '@keyline-icons/react';
+import { Bin as Trash, Copy, EyeOff, Layers, Lock } from '@keyline-icons/react';
 import { useMemo } from 'react';
 import type { Layer } from '@nocturne/core';
 import { useI18n } from '@/i18n/provider';
@@ -28,14 +28,72 @@ function allEqual(values: number[], epsilon = 0.01): boolean {
   return values.every((value) => Math.abs(value - first) <= epsilon);
 }
 
-export function MultiSelectionHeader({ count }: { count: number }) {
+export function MultiSelectionHeader({ count, layers = [] }: { count: number; layers?: Layer[] }) {
   const { t } = useI18n();
+  const project = useEditorStore(activeProjectOf);
+  const card = useEditorStore(activeCardOf);
+  const ui = project.layerState[card.name] ?? {};
+  const lockedCount = layers.filter((layer) => ui[layer.id]?.locked === true).length;
+  const hiddenCount = layers.filter((layer) => ui[layer.id]?.hidden === true).length;
+  const chips: Array<{ key: string; label: string; value: number; className: string; icon: typeof Lock }> = [];
+  if (lockedCount > 0) {
+    chips.push({
+      key: 'locked',
+      label: t('inspector.stateLocked'),
+      value: lockedCount,
+      className: 'border-primary/35 bg-primary/12 text-foreground',
+      icon: Lock,
+    });
+  }
+  if (hiddenCount > 0) {
+    chips.push({
+      key: 'hidden',
+      label: t('inspector.stateHidden'),
+      value: hiddenCount,
+      className: 'border-border bg-card/60 text-muted-foreground',
+      icon: EyeOff,
+    });
+  }
   return (
-    <div className="flex shrink-0 items-center gap-1.5 border-b border-border px-4 py-2.5">
-      <Layers className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
-      <span className="min-w-0 truncate text-[13px] font-semibold text-foreground">
-        {t('inspector.multiHeader', { count })}
-      </span>
+    <div className="flex shrink-0 flex-col gap-2 border-b border-border/80 bg-card/20 px-4 py-3">
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span
+            className="grid size-8 shrink-0 place-items-center rounded-[10px] border border-primary/30 bg-primary/12 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.10)]"
+            aria-hidden="true"
+          >
+            <Layers className="size-4" />
+          </span>
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <span className="min-w-0 truncate text-[13px] font-semibold leading-5 text-foreground">
+              {t('inspector.multiHeader', { count })}
+            </span>
+            <span className="n-mono truncate text-[10px] leading-3 text-muted-foreground">
+              {count} / {card.layers.length}
+            </span>
+          </div>
+        </div>
+      </div>
+      {chips.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5" data-testid="inspector-state-chips">
+          {chips.map((chip) => {
+            const ChipIcon = chip.icon;
+            return (
+              <span
+                key={chip.key}
+                className={cn(
+                  'inline-flex h-5 items-center gap-1 rounded-full border px-2 text-[10px] font-medium leading-none',
+                  chip.className,
+                )}
+              >
+                <ChipIcon className="size-3" aria-hidden="true" />
+                {chip.label}
+                <span className="n-mono">{chip.value}</span>
+              </span>
+            );
+          })}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -79,9 +137,15 @@ export function MultiSelectionPanel({ layers }: { layers: Layer[] }) {
       {allLocked ? (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-lg border border-border bg-card/50 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground"
+          className="flex items-start gap-2.5 rounded-xl border border-primary/35 bg-primary/10 px-3 py-2.5 text-[11px] leading-relaxed text-foreground/85"
         >
-          <span>{t('inspector.multiLockedNotice')}</span>
+          <span
+            className="mt-px grid size-5 shrink-0 place-items-center rounded-md border border-primary/40 bg-primary/20 text-foreground"
+            aria-hidden="true"
+          >
+            <Lock className="size-3" />
+          </span>
+          <span className="min-w-0">{t('inspector.multiLockedNotice')}</span>
         </div>
       ) : null}
       <div className="grid grid-cols-2 gap-2">
@@ -175,12 +239,12 @@ export function MultiSelectionPanel({ layers }: { layers: Layer[] }) {
           playSound(next ? 'toggleOn' : 'toggleOff');
         }}
       />
-      <div className="flex flex-col gap-1.5">
-        <span className="text-[11px] leading-4 text-muted-foreground">{t('stage.toolbar')}</span>
+      <div className="flex flex-col gap-1">
+        <span className="text-[11px] font-medium leading-4 text-muted-foreground">{t('stage.toolbar')}</span>
         <div
           role="group"
           aria-label={t('stage.toolbar')}
-          className="flex flex-nowrap gap-0.5 overflow-x-auto rounded-lg border border-border bg-card/40 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex flex-nowrap gap-0.5 overflow-x-auto rounded-xl border border-border/80 bg-card/40 p-1 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {ALIGN_BUTTONS.map((item) => (
             <IconButton

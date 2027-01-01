@@ -419,7 +419,10 @@
     },
     "bindingFor": "{label} 绑定路径",
     "multiLockedNotice": "所有选中的图层均已锁定。请在顶部取消锁定后再编辑。",
-    "cardContext": "卡片"
+    "cardContext": "卡片",
+    "layerPosition": "第 {index} 个图层，共 {count} 个",
+    "stateHidden": "已隐藏",
+    "stateLocked": "已锁定"
   },
   "timeline": {
     "title": "时间轴",

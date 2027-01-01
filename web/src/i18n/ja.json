@@ -419,7 +419,10 @@
     },
     "bindingFor": "{label} のバインドパス",
     "multiLockedNotice": "選択したレイヤーはすべてロックされています。編集するにはヘッダーでロックを解除してください。",
-    "cardContext": "カード"
+    "cardContext": "カード",
+    "layerPosition": "レイヤー {index} / {count}",
+    "stateHidden": "非表示",
+    "stateLocked": "ロック中"
   },
   "timeline": {
     "title": "タイムライン",

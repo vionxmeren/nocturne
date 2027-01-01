@@ -388,6 +388,25 @@ describe('inspector card settings and chrome', () => {
     expect(insp().getByTestId('inspector-footer')).toHaveTextContent(`${card().layers.length} layers · ${card().canvas.width} × ${card().canvas.height}`);
   });
 
+  it('shows a header count chip, context pill breadcrumb and section state rails', () => {
+    render(<EditorApp />);
+    expect(insp().getByTestId('inspector-count')).toHaveTextContent(String(card().layers.length));
+    expect(insp().getByRole('heading', { name: 'Inspector' })).toBeInTheDocument();
+    const nav = insp().getByRole('navigation', { name: 'Breadcrumb' });
+    expect(nav).toHaveTextContent(`Project/${card().name}/Card`);
+    const current = nav.querySelector('[aria-current="page"]') as HTMLElement;
+    expect(current).toHaveTextContent('Card');
+    expect(current.querySelector('span')?.className).toContain('rounded-full');
+    const canvas = insp().getByRole('button', { name: /^Canvas/ });
+    expect(canvas).toHaveAttribute('data-state', 'open');
+    expect(canvas.className).toContain('data-[state=open]:border-primary/60');
+    fireEvent.click(canvas);
+    expect(insp().getByRole('button', { name: /^Canvas/ })).toHaveAttribute('data-state', 'closed');
+    const snapshot = screen.getByTestId('inspector-section-snapshot');
+    expect(snapshot.querySelector('dl')?.className).toContain('rounded-xl');
+    expect(insp().getByRole('switch', { name: 'Loop' })).toBeInTheDocument();
+  });
+
   it('updates canvas, playback, export and snapshot settings', () => {
     act(() => {
       state().updateCardSettings({ canvas: { radius: 20 } });
@@ -702,5 +721,64 @@ describe('inspector multi-selection and footer', () => {
     render(<EditorApp />);
     expect(insp().getByTestId('inspector-footer')).toHaveTextContent('Badge · 2 / 2 · 140 × 28');
     expect(insp().getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Project/card/Badge');
+  });
+
+  it('shows layer position, state chips and icon-only footer indicators', () => {
+    setViewportWidth(1440);
+    act(() => {
+      state().createBlankProjectAction('Footer');
+    });
+    let ids: string[] = [];
+    act(() => {
+      ids = [state().addLayer('text').id, state().addLayer('badge').id];
+      state().selectLayer(ids[1]!);
+    });
+    render(<EditorApp />);
+    expect(insp().getByTestId('inspector-count')).toHaveTextContent('2 / 2');
+    expect(insp().getByTestId('inspector-count')).toHaveAttribute('title', 'Layer 2 of 2');
+    expect(insp().getAllByText('Layer 2 of 2').length).toBeGreaterThan(0);
+    expect(insp().queryByTestId('inspector-state-chips')).toBeNull();
+    const footer = insp().getByTestId('inspector-footer');
+    expect(footer.textContent).toBe('Badge · 2 / 2 · 140 × 28');
+    fireEvent.click(insp().getByRole('button', { name: 'Locked' }));
+    const chips = screen.getByTestId('inspector-state-chips');
+    expect(chips).toHaveTextContent('Locked');
+    expect(chips).not.toHaveTextContent('Hidden');
+    expect(chips.querySelectorAll('svg')).toHaveLength(1);
+    expect(footer.textContent).toBe('Badge · 2 / 2 · 140 × 28');
+    const indicators = within(insp().getByTestId('inspector-footer-chips')).getAllByRole('img');
+    expect(indicators.map((chip) => chip.getAttribute('aria-label'))).toEqual(['Locked']);
+    fireEvent.click(insp().getByRole('button', { name: 'Locked' }));
+    expect(insp().queryByTestId('inspector-state-chips')).toBeNull();
+    expect(insp().queryByTestId('inspector-footer-chips')).toBeNull();
+  });
+
+  it('labels the multi header with a count chip and an icon in the locked notice', () => {
+    setViewportWidth(1440);
+    act(() => {
+      state().createBlankProjectAction('Multi');
+    });
+    let ids: string[] = [];
+    act(() => {
+      const a = state().addLayer('text');
+      const b = state().addLayer('badge');
+      ids = [a.id, b.id];
+      state().setSelection(ids);
+      state().toggleLayersLock(ids);
+      state().setLayersHidden([ids[0]!], true);
+      state().setSelection(ids);
+    });
+    render(<EditorApp />);
+    expect(insp().getByTestId('inspector-count')).toHaveTextContent('2 / 2');
+    expect(insp().getByText('2 layers selected', { exact: true })).toBeInTheDocument();
+    const chips = insp().getByTestId('inspector-state-chips');
+    expect(chips).toHaveTextContent('Locked');
+    expect(chips).toHaveTextContent('Hidden');
+    const status = insp().getByRole('status');
+    expect(status).toHaveTextContent('All selected layers are locked');
+    expect(status.querySelector('svg')).toBeTruthy();
+    expect(insp().getByTestId('inspector-footer').textContent).toMatch(/^2 layers selected · \d+ × \d+$/);
+    const indicators = within(insp().getByTestId('inspector-footer-chips')).getAllByRole('img');
+    expect(indicators.map((chip) => chip.getAttribute('aria-label')).sort()).toEqual(['Hidden', 'Locked']);
   });
 });
