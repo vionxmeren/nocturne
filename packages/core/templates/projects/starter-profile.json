@@ -1080,7 +1080,7 @@
         "width": 880,
         "height": 64,
         "background": "card",
-        "radius": 14
+        "radius": 0
       },
       "timeline": {
         "duration": 2.2,
@@ -1094,7 +1094,6 @@
           "y": 0,
           "w": 792,
           "h": 64,
-          "z": 1,
           "props": {
             "title": "Selected",
             "accent": "work",

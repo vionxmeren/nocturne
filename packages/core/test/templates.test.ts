@@ -7,7 +7,7 @@ import { parseCardDoc } from '../src/schema.js';
 import { renderCard } from '../src/renderCard.js';
 import { FIXTURE_DATA, FIXTURE_REPOS, FIXTURE_SNAPSHOT } from '../src/data/fixtures.js';
 import { generateStarterProject } from '../src/generators.js';
-import { TEMPLATES, createRepoDocs, createStarterProfileProject, createTileDocs } from '../src/templates.js';
+import { TEMPLATES, createRepoDocs, createSectionTitleDocs, createStarterProfileProject, createTileDocs } from '../src/templates.js';
 import { contrastRatio, resolveTheme } from '../src/tokens.js';
 import type { CardDoc } from '../src/types.js';
 
@@ -234,6 +234,39 @@ describe('templates', () => {
         expect(svg, `${doc.name}/${theme}`).not.toContain('rx="14"');
       }
     });
+  });
+
+  it('renders bold typographic section dividers with running head and accent baseline', () => {
+    const [dark, light] = createSectionTitleDocs();
+    expect(dark!.canvas.radius).toBe(0);
+    expect(light!.canvas.radius).toBe(0);
+    for (const [doc, ground] of [
+      [dark!, '#13131E'],
+      [light!, '#ECECF8'],
+    ] as const) {
+      const own = renderCard(doc);
+      assertValidSvg(own);
+      expect(own, doc.name).toContain(`fill="${ground}"`);
+      for (const theme of ['dusk', 'paper'] as const) {
+        const svg = renderCard(doc, { themeOverride: theme });
+        assertValidSvg(svg);
+        expect(svg, `${doc.name}/${theme}`).toContain('>01<');
+        expect(svg, `${doc.name}/${theme}`).toContain('>PROJECTS<');
+        expect(svg, `${doc.name}/${theme}`).toContain('>Selected</tspan>');
+        expect(svg, `${doc.name}/${theme}`).toContain('font-size="44"');
+        expect(svg, `${doc.name}/${theme}`).toContain('y="62" width="792" height="2"');
+        expect(svg, `${doc.name}/${theme}`).toContain('stroke-width="1"');
+      }
+    }
+    const longTitle = {
+      ...dark!,
+      layers: [{ ...dark!.layers[0]!, props: { title: 'Selected work and long-form field notes from the studio', accent: 'archive', index: '07', subtitle: 'Projects' } }],
+    } as CardDoc;
+    const longSvg = renderCard(longTitle);
+    assertValidSvg(longSvg);
+    const size = Number(/<text x="[^"]+" y="[^"]+" font-family="Fraunces[^"]*" font-size="([^"]+)" font-weight="500"/.exec(longSvg)?.[1]);
+    expect(size).toBeGreaterThanOrEqual(16);
+    expect(size).toBeLessThan(44);
   });
 
   it('renders the editorial version panel in both themes', () => {

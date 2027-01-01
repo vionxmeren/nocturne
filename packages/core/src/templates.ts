@@ -381,11 +381,10 @@ export function createSectionTitleDocs(): CardDoc[] {
         y: 0,
         w: 792,
         h: 64,
-        z: 1,
         props: { title: 'Selected', accent: 'work', index: '01', subtitle: 'Projects', align: 'start' },
         motion: rise(0, 0.55, 8),
       },
-    ], { theme: { preset: theme }, timeline: { duration: 2.2, loop: false } });
+    ], { radius: 0, theme: { preset: theme }, timeline: { duration: 2.2, loop: false } });
   return [make('dusk', 'title-dark'), make('paper', 'title-light')];
 }
 
