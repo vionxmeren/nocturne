@@ -492,15 +492,16 @@ export function createEditorialDoc(): CardDoc {
 }
 
 export function createStatsPanelDoc(): CardDoc {
+  // Magazine infographic: one dominant total over hairline stat columns, then
+  // a monthly momentum sparkline and an active days goal bar under a tick rule.
   return card('stats-panel', 880, 340, [
     {
       id: 'stats',
       type: 'stats-panel',
-      x: 36,
-      y: 28,
-      w: 808,
-      h: 168,
-      z: 1,
+      x: 0,
+      y: 0,
+      w: 880,
+      h: 196,
       props: { eyebrow: 'Contributions', title: 'Contribution summary', streak: 0, total: 0, activeDays: 0, bestDay: 0 },
       bind: {
         streak: 'github.contributions.currentStreak',
@@ -508,16 +509,15 @@ export function createStatsPanelDoc(): CardDoc {
         activeDays: 'github.contributions.activeDays',
         bestDay: 'github.contributions.bestDay.count',
       },
-      motion: rise(0, 0.6, 12),
+      motion: rise(0, 0.55, 12),
     },
     {
       id: 'momentum',
       type: 'sparkline',
-      x: 36,
-      y: 226,
-      w: 384,
-      h: 76,
-      z: 1,
+      x: 44,
+      y: 218,
+      w: 436,
+      h: 92,
       props: {
         eyebrow: 'Monthly momentum',
         meta: 'Last 12 months',
@@ -527,19 +527,29 @@ export function createStatsPanelDoc(): CardDoc {
       bind: { values: 'github.contributions.monthly' },
       motion: fade(0.2, 0.5),
     },
+    vhairline('tick', 528, 214, 92, 'rule', fade(0.2, 0.45)),
     {
       id: 'active-progress',
       type: 'progress',
-      x: 456,
+      x: 556,
       y: 244,
-      w: 388,
-      h: 44,
-      z: 1,
+      w: 280,
+      h: 40,
       props: { label: 'Active days goal', value: 0, max: 365, showValue: true },
       bind: { value: 'github.contributions.activeDays' },
       motion: fade(0.3, 0.5),
     },
-  ], { timeline: { duration: 3.2, loop: false } });
+    {
+      id: 'active-note',
+      type: 'text',
+      x: 556,
+      y: 292,
+      w: 280,
+      h: 34,
+      props: { text: 'Days with at least one contribution.', variant: 'body', size: 12.5, color: 'muted', maxLines: 2 },
+      motion: fade(0.36, 0.45),
+    },
+  ], { radius: 0, timeline: { duration: 3.2, loop: false } });
 }
 
 export function createAsciiPortraitDoc(): CardDoc {

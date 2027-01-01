@@ -14,7 +14,7 @@
     {
       "slug": "stats-momentum",
       "title": "Stats and momentum",
-      "description": "Contribution summary with a live monthly momentum sparkline and an active days goal bar.",
+      "description": "Magazine infographic with one dominant contribution total, hairline stat columns, a monthly momentum sparkline and an active days goal bar.",
       "author": "Nocturne",
       "authorUrl": "https://github.com/vionxmeren/nocturne",
       "license": "MIT",

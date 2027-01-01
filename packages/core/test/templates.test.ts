@@ -236,6 +236,28 @@ describe('templates', () => {
     });
   });
 
+  it('renders the stats panel as a magazine infographic without boxed panels', () => {
+    const statsDoc = TEMPLATES.find((entry) => entry.id === 'stats-panel')!.build()[0]!;
+    expect(statsDoc.canvas.radius).toBe(0);
+    const stats = statsDoc.layers.find((layer) => layer.id === 'stats')!;
+    expect(stats.type).toBe('stats-panel');
+    expect(stats).toMatchObject({ x: 0, y: 0, w: 880, h: 196 });
+    for (const theme of ['dusk', 'paper'] as const) {
+      const svg = renderCard(statsDoc, { themeOverride: theme, dataOverride: FIXTURE_DATA });
+      assertValidSvg(svg);
+      expect(svg, theme).toContain('>936<');
+      expect(svg, theme).toContain('font-size="92"');
+      expect(svg, theme).toContain('>CURRENT STREAK<');
+      expect(svg, theme).toContain('>ACTIVE DAYS<');
+      expect(svg, theme).toContain('>BEST DAY<');
+      expect(svg, theme).toContain('>Contribution summary<');
+      expect(svg, theme).toContain('>Active days goal<');
+      expect(svg, theme).toContain('Days with at least one contribution.');
+      expect(svg, theme).not.toContain('rx="14"');
+      expect(svg, theme).not.toContain('NaN');
+    }
+  });
+
   it('renders bold typographic section dividers with running head and accent baseline', () => {
     const [dark, light] = createSectionTitleDocs();
     expect(dark!.canvas.radius).toBe(0);
