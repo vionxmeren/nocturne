@@ -600,6 +600,61 @@ test.describe('left panel refactor', () => {
     await expect(dialog).toBeHidden();
   });
 
+  test('template picker scrolls inside the viewport and keeps pagination reachable', async ({ page }) => {
+    await gotoEditor(page);
+    await page.getByTestId('project-menu-trigger').click();
+    await page.getByRole('menuitem', { name: /^From template/ }).click();
+    const dialog = page.getByRole('dialog', { name: 'Template picker' });
+    await expect(dialog).toBeVisible();
+    await page.waitForTimeout(500);
+
+    const viewport = page.viewportSize()!;
+    const box = await dialog.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.x).toBeGreaterThanOrEqual(-1);
+    expect(box!.y).toBeGreaterThanOrEqual(-1);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width + 1);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height + 1);
+
+    const scroll = dialog.getByTestId('modal-scroll');
+    const metrics = await scroll.evaluate((el) => ({
+      scrollHeight: el.scrollHeight,
+      clientHeight: el.clientHeight,
+      overflowY: getComputedStyle(el).overflowY,
+      scrollTop: el.scrollTop,
+    }));
+    expect(metrics.overflowY).toBe('auto');
+    expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
+
+    const pagination = dialog.getByRole('navigation', { name: 'Pagination' });
+    await expect(pagination).toBeVisible();
+    const footerBox = await pagination.boundingBox();
+    expect(footerBox).not.toBeNull();
+    expect(footerBox!.y + footerBox!.height).toBeLessThanOrEqual(box!.y + box!.height + 1);
+
+    await scroll.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    expect(await scroll.evaluate((el) => el.scrollTop)).toBeGreaterThan(metrics.scrollTop);
+    await expect(dialog.getByTestId('template-card-activity')).toBeVisible();
+    await expect(pagination).toBeVisible();
+
+    await pagination.getByRole('button', { name: 'Next page' }).click();
+    await expect(dialog.locator('[data-testid^="template-card-"]')).toHaveCount(6);
+    await expect(dialog.getByTestId('template-card-heatmap')).toBeVisible();
+    await expect(dialog.locator('[aria-current="page"]')).toHaveText('2');
+
+    await pagination.getByRole('button', { name: 'Page 3' }).click();
+    await expect(dialog.locator('[data-testid^="template-card-"]')).toHaveCount(3);
+    const blank = dialog.getByTestId('template-card-blank');
+    await expect(blank).toBeVisible();
+    await blank.scrollIntoViewIfNeeded();
+    await expect(blank.getByRole('button', { name: 'Open as new project' })).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  });
+
   test('phone dock sheets expose Templates from both Blocks and Layers', async ({ page }, testInfo) => {
     test.skip(projectName(testInfo) !== 'phone', 'Phone dock contract');
     await gotoEditor(page);
