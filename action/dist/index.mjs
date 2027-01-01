@@ -20995,6 +20995,10 @@ function safeIdPart(value) {
 function resolveColor(theme, value, fallbackRole) {
   return value ? theme.color(value) : theme.color(fallbackRole);
 }
+function readableAccent(theme) {
+  const bright = theme.color("accentBright");
+  return contrastRatio(bright, theme.color("card")) >= 4.5 ? bright : theme.color("accent");
+}
 var LANGUAGE_COLORS = {
   TypeScript: "#7A82D6",
   JavaScript: "#C7B46A",
@@ -21163,7 +21167,8 @@ function renderBarChart(layer, context) {
   }));
   const id = `${prefix}-${safeIdPart(layer.id)}-bars`;
   const parts = [];
-  const top = 34;
+  const hasHeader = Boolean(props.eyebrow || props.meta);
+  const top = hasHeader ? 34 : 20;
   const bottom = 24;
   const areaHeight = Math.max(10, layer.h - top - bottom);
   if (props.eyebrow) {
@@ -21176,15 +21181,24 @@ function renderBarChart(layer, context) {
       `<text x="${formatNumber(layer.w)}" y="12" text-anchor="end" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10.5" letter-spacing="0.6" fill="${escapeXml(theme.color("muted"))}">${escapeXml(props.meta)}</text>`
     );
   }
+  const baseline = top + areaHeight;
   if (items.length === 0) {
-    parts.push(`<line x1="0" y1="${formatNumber(top + areaHeight)}" x2="${formatNumber(layer.w)}" y2="${formatNumber(top + areaHeight)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1"/>`);
+    parts.push(`<line x1="0" y1="${formatNumber(baseline)}" x2="${formatNumber(layer.w)}" y2="${formatNumber(baseline)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1"/>`);
     return parts.join("");
   }
   const maxValue = Math.max(1, ...items.map((item) => item.value));
   const maxIndex = items.findIndex((item) => item.value === maxValue);
   const column = layer.w / items.length;
-  const barWidth = Math.min(28, Math.max(6, column * 0.5));
-  const baseline = top + areaHeight;
+  const barWidth = Math.min(20, Math.max(5, column * 0.36));
+  for (const ratio of [0.25, 0.5, 0.75]) {
+    const y = baseline - areaHeight * ratio;
+    parts.push(
+      `<line x1="0" y1="${formatNumber(y)}" x2="${formatNumber(layer.w)}" y2="${formatNumber(y)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1" opacity="0.55"/>`
+    );
+  }
+  parts.push(
+    `<line x1="0" y1="${formatNumber(baseline)}" x2="${formatNumber(layer.w)}" y2="${formatNumber(baseline)}" stroke="${escapeXml(theme.color("rule"))}" stroke-width="1"/>`
+  );
   const animate = !context.static;
   if (animate) {
     const cls = `${id}-grow`;
@@ -21194,29 +21208,30 @@ function renderBarChart(layer, context) {
 @media (prefers-reduced-motion: reduce) { .${cls} { animation: none !important; } }`
     );
   }
+  const showAllValues = column >= 60;
+  const showLabelEvery = column >= 26 ? 1 : 2;
   items.forEach((item, index) => {
     const cx = column * index + column / 2;
-    const barHeight = item.value <= 0 ? 2 : Math.max(2, item.value / maxValue * areaHeight);
+    const barHeight = item.value <= 0 ? 0 : Math.max(2, item.value / maxValue * areaHeight);
     const x = cx - barWidth / 2;
     const y = baseline - barHeight;
     const isMax = index === maxIndex && item.value > 0;
-    parts.push(
-      `<rect x="${formatNumber(x)}" y="${formatNumber(top)}" width="${formatNumber(barWidth)}" height="${formatNumber(areaHeight)}" rx="4" fill="${escapeXml(theme.color("surface"))}" opacity="0.55"/>`
-    );
     const fill = isMax ? highlight : color;
-    const opacityAttr = item.partial ? ' opacity="0.45"' : "";
+    const opacityAttr = item.partial ? ' opacity="0.45"' : isMax ? "" : ' opacity="0.72"';
     const delay = ` style="animation-delay:${(index * 0.045).toFixed(2)}s"`;
-    parts.push(
-      `<rect${animate ? ` class="${id}-grow"` : ""}${animate ? delay : ""} x="${formatNumber(x)}" y="${formatNumber(y)}" width="${formatNumber(barWidth)}" height="${formatNumber(barHeight)}" rx="4" fill="${escapeXml(fill)}"${opacityAttr}/>`
-    );
-    if (props.showValues && (isMax || item.value > 0)) {
+    if (barHeight > 0) {
       parts.push(
-        `<text x="${formatNumber(cx)}" y="${formatNumber(y - 6)}" text-anchor="middle" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" fill="${escapeXml(isMax ? highlight : theme.color("muted"))}">${escapeXml(String(item.value))}</text>`
+        `<rect${animate ? ` class="${id}-grow"` : ""}${animate ? delay : ""} x="${formatNumber(x)}" y="${formatNumber(y)}" width="${formatNumber(barWidth)}" height="${formatNumber(barHeight)}" fill="${escapeXml(fill)}"${opacityAttr}/>`
       );
     }
-    if (item.label) {
+    if (props.showValues && item.value > 0 && (isMax || showAllValues)) {
       parts.push(
-        `<text x="${formatNumber(cx)}" y="${formatNumber(baseline + 17)}" text-anchor="middle" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" fill="${escapeXml(isMax ? theme.color("text") : theme.color("muted"))}">${escapeXml(item.label)}</text>`
+        `<text x="${formatNumber(cx)}" y="${formatNumber(y - 7)}" text-anchor="middle" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="${isMax ? 11 : 10}" font-weight="${isMax ? 600 : 400}" fill="${escapeXml(isMax ? theme.color("text") : theme.color("muted"))}">${escapeXml(String(item.value))}</text>`
+      );
+    }
+    if (item.label && (index % showLabelEvery === 0 || isMax)) {
+      parts.push(
+        `<text x="${formatNumber(cx)}" y="${formatNumber(baseline + 17)}" text-anchor="middle" font-family="${escapeXml(FONT_STACKS.mono)}" font-size="10" font-weight="${isMax ? 600 : 400}" fill="${escapeXml(isMax ? theme.color("text") : theme.color("muted"))}">${escapeXml(item.label)}</text>`
       );
     }
   });
@@ -22197,14 +22212,14 @@ function renderStat(layer, context) {
     );
     if (suffix) {
       parts.push(
-        `<text x="${formatNumber(numberWidth + 4)}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(theme.color("accentBright"))}">${escapeXml(suffix)}</text>`
+        `<text x="${formatNumber(numberWidth + 4)}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(readableAccent(theme))}">${escapeXml(suffix)}</text>`
       );
     }
   }
   if (italic) {
     const italicX = suffix ? numberWidth + suffixWidth + 18 : numberWidth + 14;
     parts.push(
-      `<text x="${formatNumber(italicX)}" y="${formatNumber(baseline - size * 0.08)}" font-family="${escapeXml(FONT_STACKS.display)}" font-style="italic" font-size="${formatNumber(Math.max(14, size * 0.36))}" fill="${escapeXml(theme.color("accentBright"))}">${escapeXml(italic)}</text>`
+      `<text x="${formatNumber(italicX)}" y="${formatNumber(baseline - size * 0.08)}" font-family="${escapeXml(FONT_STACKS.display)}" font-style="italic" font-size="${formatNumber(Math.max(14, size * 0.36))}" fill="${escapeXml(readableAccent(theme))}">${escapeXml(italic)}</text>`
     );
   }
   if (caption) {
@@ -22416,7 +22431,7 @@ function renderTile(layer, context) {
     if (suffix) {
       const valueWidth = estimateTextWidth(valueText, valueSize, "display");
       parts.push(
-        `<text x="${formatNumber(padding + valueWidth + 4)}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(variant === "solid" ? strong : theme.color("accentBright"))}">${escapeXml(suffix)}</text>`
+        `<text x="${formatNumber(padding + valueWidth + 4)}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(variant === "solid" ? strong : readableAccent(theme))}">${escapeXml(suffix)}</text>`
       );
     }
     if (blurb) {
@@ -22468,7 +22483,7 @@ function renderTile(layer, context) {
     if (suffix) {
       const valueWidth = estimateTextWidth(valueText, valueSize, "display");
       parts.push(
-        `<text x="${formatNumber(padding + valueWidth + 4)}" y="${formatNumber(valueBaseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(variant === "solid" ? strong : theme.color("accentBright"))}">${escapeXml(suffix)}</text>`
+        `<text x="${formatNumber(padding + valueWidth + 4)}" y="${formatNumber(valueBaseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(variant === "solid" ? strong : readableAccent(theme))}">${escapeXml(suffix)}</text>`
       );
     }
     if (blurb) {

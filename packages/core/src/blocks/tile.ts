@@ -1,7 +1,7 @@
 import { escapeXml, estimateTextWidth, formatNumber, wrapText } from '../text.js';
 import { contrastRatio, FONT_STACKS } from '../tokens.js';
 import type { TileLayer } from '../types.js';
-import { resolveColor, safeIdPart, type BlockContext } from './context.js';
+import { readableAccent, resolveColor, safeIdPart, type BlockContext } from './context.js';
 
 function groupNumber(value: number | string, format: (value: number) => string): string {
   if (typeof value === 'string') return value;
@@ -86,7 +86,7 @@ export function renderTile(layer: TileLayer, context: BlockContext): string {
     if (suffix) {
       const valueWidth = estimateTextWidth(valueText, valueSize, 'display');
       parts.push(
-        `<text x="${formatNumber(padding + valueWidth + 4)}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(variant === 'solid' ? strong : theme.color('accentBright'))}">${escapeXml(suffix)}</text>`,
+        `<text x="${formatNumber(padding + valueWidth + 4)}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(variant === 'solid' ? strong : readableAccent(theme))}">${escapeXml(suffix)}</text>`,
       );
     }
     if (blurb) {
@@ -140,7 +140,7 @@ export function renderTile(layer: TileLayer, context: BlockContext): string {
     if (suffix) {
       const valueWidth = estimateTextWidth(valueText, valueSize, 'display');
       parts.push(
-        `<text x="${formatNumber(padding + valueWidth + 4)}" y="${formatNumber(valueBaseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(variant === 'solid' ? strong : theme.color('accentBright'))}">${escapeXml(suffix)}</text>`,
+        `<text x="${formatNumber(padding + valueWidth + 4)}" y="${formatNumber(valueBaseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(variant === 'solid' ? strong : readableAccent(theme))}">${escapeXml(suffix)}</text>`,
       );
     }
     if (blurb) {

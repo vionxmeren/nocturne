@@ -637,7 +637,7 @@
         "width": 880,
         "height": 352,
         "background": "card",
-        "radius": 14
+        "radius": 0
       },
       "timeline": {
         "duration": 3.2,
@@ -645,16 +645,50 @@
       },
       "layers": [
         {
+          "id": "spine",
+          "type": "shape",
+          "x": 0,
+          "y": 0,
+          "w": 10,
+          "h": 352,
+          "props": {
+            "kind": "rect",
+            "fill": "accent",
+            "stroke": "accent",
+            "strokeWidth": 0.5,
+            "radius": 0,
+            "filled": true
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.45,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
           "id": "eyebrow",
           "type": "text",
           "x": 44,
-          "y": 34,
-          "w": 420,
-          "h": 22,
-          "z": 3,
+          "y": 36,
+          "w": 240,
+          "h": 16,
           "props": {
-            "text": "Contribution activity",
+            "text": "CONTRIBUTION ACTIVITY",
             "variant": "mono",
+            "size": 10,
             "color": "accent"
           },
           "motion": {
@@ -677,18 +711,19 @@
           }
         },
         {
-          "id": "meta",
-          "type": "text",
-          "x": 560,
-          "y": 34,
-          "w": 280,
-          "h": 22,
-          "z": 3,
+          "id": "total",
+          "type": "stat",
+          "x": 44,
+          "y": 68,
+          "w": 240,
+          "h": 100,
           "props": {
-            "text": "Last 12 months",
-            "variant": "mono",
-            "align": "end",
-            "color": "muted"
+            "value": 0,
+            "size": 96,
+            "color": "text"
+          },
+          "bind": {
+            "value": "github.contributions.total"
           },
           "motion": {
             "tracks": [
@@ -696,13 +731,27 @@
                 "property": "opacity",
                 "keys": [
                   {
-                    "t": 0,
+                    "t": 0.05,
                     "v": 0,
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.4,
+                    "t": 0.6000000000000001,
                     "v": 1
+                  }
+                ]
+              },
+              {
+                "property": "y",
+                "keys": [
+                  {
+                    "t": 0.05,
+                    "v": 14,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.6000000000000001,
+                    "v": 0
                   }
                 ]
               }
@@ -710,20 +759,18 @@
           }
         },
         {
-          "id": "bars",
-          "type": "bar-chart",
+          "id": "total-label",
+          "type": "text",
           "x": 44,
-          "y": 56,
-          "w": 520,
-          "h": 268,
-          "z": 2,
+          "y": 166,
+          "w": 240,
+          "h": 28,
           "props": {
-            "showValues": true,
-            "color": "accent",
-            "highlightColor": "text"
-          },
-          "bind": {
-            "data": "github.contributions.monthly"
+            "text": "Contributions",
+            "variant": "heading",
+            "size": 22,
+            "italic": true,
+            "color": "accent"
           },
           "motion": {
             "tracks": [
@@ -731,12 +778,12 @@
                 "property": "opacity",
                 "keys": [
                   {
-                    "t": 0.1,
+                    "t": 0.2,
                     "v": 0,
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.6,
+                    "t": 0.6000000000000001,
                     "v": 1
                   }
                 ]
@@ -747,18 +794,14 @@
         {
           "id": "rule",
           "type": "shape",
-          "x": 587,
-          "y": 64,
-          "w": 2,
-          "h": 240,
-          "z": 1,
+          "x": 44,
+          "y": 207,
+          "w": 240,
+          "h": 2,
           "props": {
-            "kind": "rect",
-            "fill": "rule",
+            "kind": "line",
             "stroke": "rule",
-            "strokeWidth": 1,
-            "radius": 1,
-            "filled": true
+            "strokeWidth": 1
           },
           "motion": {
             "tracks": [
@@ -766,12 +809,12 @@
                 "property": "opacity",
                 "keys": [
                   {
-                    "t": 0.1,
+                    "t": 0.2,
                     "v": 0,
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.6,
+                    "t": 0.65,
                     "v": 1
                   }
                 ]
@@ -782,16 +825,15 @@
         {
           "id": "streak",
           "type": "stat",
-          "x": 616,
-          "y": 64,
-          "w": 224,
-          "h": 78,
-          "z": 2,
+          "x": 44,
+          "y": 222,
+          "w": 108,
+          "h": 86,
           "props": {
             "eyebrow": "Current streak",
             "value": 0,
             "suffix": "d",
-            "size": 40
+            "size": 36
           },
           "bind": {
             "value": "github.contributions.currentStreak"
@@ -802,12 +844,12 @@
                 "property": "opacity",
                 "keys": [
                   {
-                    "t": 0.15,
+                    "t": 0.25,
                     "v": 0,
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.65,
+                    "t": 0.75,
                     "v": 1
                   }
                 ]
@@ -816,12 +858,12 @@
                 "property": "y",
                 "keys": [
                   {
-                    "t": 0.15,
-                    "v": 10,
+                    "t": 0.25,
+                    "v": 8,
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.65,
+                    "t": 0.75,
                     "v": 0
                   }
                 ]
@@ -830,66 +872,32 @@
           }
         },
         {
-          "id": "active",
-          "type": "stat",
-          "x": 616,
-          "y": 152,
-          "w": 224,
-          "h": 78,
-          "z": 2,
+          "id": "tick",
+          "type": "shape",
+          "x": 172,
+          "y": 228,
+          "w": 1,
+          "h": 70,
           "props": {
-            "eyebrow": "Active days",
-            "value": 0,
-            "size": 40
-          },
-          "bind": {
-            "value": "github.contributions.activeDays"
-          },
-          "motion": {
-            "tracks": [
-              {
-                "property": "opacity",
-                "keys": [
-                  {
-                    "t": 0.25,
-                    "v": 0,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.75,
-                    "v": 1
-                  }
-                ]
-              },
-              {
-                "property": "y",
-                "keys": [
-                  {
-                    "t": 0.25,
-                    "v": 10,
-                    "ease": "ease-out"
-                  },
-                  {
-                    "t": 0.75,
-                    "v": 0
-                  }
-                ]
-              }
-            ]
+            "kind": "rect",
+            "fill": "rule",
+            "stroke": "rule",
+            "strokeWidth": 0.5,
+            "radius": 0,
+            "filled": true
           }
         },
         {
           "id": "best",
           "type": "stat",
-          "x": 616,
-          "y": 240,
-          "w": 224,
-          "h": 72,
-          "z": 2,
+          "x": 190,
+          "y": 222,
+          "w": 106,
+          "h": 86,
           "props": {
             "eyebrow": "Best day",
             "value": 0,
-            "size": 34,
+            "size": 36,
             "caption": ""
           },
           "bind": {
@@ -902,12 +910,12 @@
                 "property": "opacity",
                 "keys": [
                   {
-                    "t": 0.35,
+                    "t": 0.32,
                     "v": 0,
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.85,
+                    "t": 0.8200000000000001,
                     "v": 1
                   }
                 ]
@@ -916,13 +924,95 @@
                 "property": "y",
                 "keys": [
                   {
-                    "t": 0.35,
-                    "v": 10,
+                    "t": 0.32,
+                    "v": 8,
                     "ease": "ease-out"
                   },
                   {
-                    "t": 0.85,
+                    "t": 0.8200000000000001,
                     "v": 0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "divider",
+          "type": "shape",
+          "x": 312,
+          "y": 36,
+          "w": 1,
+          "h": 280,
+          "props": {
+            "kind": "rect",
+            "fill": "rule",
+            "stroke": "rule",
+            "strokeWidth": 0.5,
+            "radius": 0,
+            "filled": true
+          }
+        },
+        {
+          "id": "chart-label",
+          "type": "text",
+          "x": 340,
+          "y": 36,
+          "w": 240,
+          "h": 16,
+          "props": {
+            "text": "MONTHLY TOTAL",
+            "variant": "mono",
+            "size": 10,
+            "color": "muted"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.12,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.52,
+                    "v": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "bars",
+          "type": "bar-chart",
+          "x": 340,
+          "y": 58,
+          "w": 496,
+          "h": 268,
+          "props": {
+            "showValues": true,
+            "color": "accent",
+            "highlightColor": "accentBright"
+          },
+          "bind": {
+            "data": "github.contributions.monthly"
+          },
+          "motion": {
+            "tracks": [
+              {
+                "property": "opacity",
+                "keys": [
+                  {
+                    "t": 0.12,
+                    "v": 0,
+                    "ease": "ease-out"
+                  },
+                  {
+                    "t": 0.62,
+                    "v": 1
                   }
                 ]
               }

@@ -1,7 +1,7 @@
 import { escapeXml, estimateTextWidth, formatNumber, wrapText } from '../text.js';
 import { FONT_STACKS } from '../tokens.js';
 import type { StatLayer } from '../types.js';
-import { resolveColor, type BlockContext } from './context.js';
+import { readableAccent, resolveColor, type BlockContext } from './context.js';
 
 function groupNumber(value: number | string): string {
   if (typeof value === 'string') return value;
@@ -54,14 +54,14 @@ export function renderStat(layer: StatLayer, context: BlockContext): string {
     );
     if (suffix) {
       parts.push(
-        `<text x="${formatNumber(numberWidth + 4)}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(theme.color('accentBright'))}">${escapeXml(suffix)}</text>`,
+        `<text x="${formatNumber(numberWidth + 4)}" y="${formatNumber(baseline)}" font-family="${escapeXml(FONT_STACKS.display)}" font-size="${formatNumber(suffixSize)}" font-style="italic" fill="${escapeXml(readableAccent(theme))}">${escapeXml(suffix)}</text>`,
       );
     }
   }
   if (italic) {
     const italicX = suffix ? numberWidth + suffixWidth + 18 : numberWidth + 14;
     parts.push(
-      `<text x="${formatNumber(italicX)}" y="${formatNumber(baseline - size * 0.08)}" font-family="${escapeXml(FONT_STACKS.display)}" font-style="italic" font-size="${formatNumber(Math.max(14, size * 0.36))}" fill="${escapeXml(theme.color('accentBright'))}">${escapeXml(italic)}</text>`,
+      `<text x="${formatNumber(italicX)}" y="${formatNumber(baseline - size * 0.08)}" font-family="${escapeXml(FONT_STACKS.display)}" font-style="italic" font-size="${formatNumber(Math.max(14, size * 0.36))}" fill="${escapeXml(readableAccent(theme))}">${escapeXml(italic)}</text>`,
     );
   }
   if (caption) {
