@@ -48,6 +48,12 @@ test.describe('timeline redesign', () => {
     const metrics = await expectHeaderFits(page, mode);
     if (mode === 'phone') expect(metrics.height).toBeLessThanOrEqual(100);
     const header = page.getByTestId('timeline-header');
+    if (mode !== 'phone') {
+      // The resize strip lives above the dock border and never overlaps header labels or controls.
+      const handleBox = (await page.getByTestId('timeline-resize-handle').boundingBox())!;
+      const headerBox = (await header.boundingBox())!;
+      expect(handleBox.y + handleBox.height).toBeLessThanOrEqual(headerBox.y + 0.5);
+    }
 
     // Collapse and expand stay pinned in the header on desktop and tablet.
     if (mode !== 'phone') {
