@@ -44,9 +44,8 @@ export function StageToolRail({ handTool, onSelectTool, onHandTool }: StageToolR
     >
       <span
         aria-hidden="true"
-        className="hidden items-center gap-1.5 pl-2 pr-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-muted-foreground sm:inline-flex"
+        className="hidden items-center pl-2 pr-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-muted-foreground sm:inline-flex"
       >
-        <span className="size-1 shrink-0 rounded-full bg-primary/80" />
         {t('stage.toolsLabel')}
       </span>
       <span aria-hidden="true" className="mx-0.5 hidden h-5 w-px shrink-0 bg-border/80 sm:block" />
@@ -65,7 +64,6 @@ export function StageToolRail({ handTool, onSelectTool, onHandTool }: StageToolR
           <span aria-hidden="true" className="hidden sm:inline">
             {t('stage.toolSelect')}
           </span>
-          {!handTool ? <span aria-hidden="true" className="hidden size-1.5 shrink-0 rounded-full bg-primary sm:block" /> : null}
         </button>
       </Tooltip>
       <Tooltip
@@ -92,7 +90,6 @@ export function StageToolRail({ handTool, onSelectTool, onHandTool }: StageToolR
           <span aria-hidden="true" className="hidden sm:inline">
             {t('stage.toolHand')}
           </span>
-          {handTool ? <span aria-hidden="true" className="hidden size-1.5 shrink-0 rounded-full bg-primary sm:block" /> : null}
         </button>
       </Tooltip>
     </div>

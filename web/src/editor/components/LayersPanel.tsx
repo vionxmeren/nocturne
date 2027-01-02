@@ -451,7 +451,6 @@ export function LayersPanel() {
       <section className="flex min-h-0 flex-1 flex-col" aria-labelledby="layers-heading">
         <header className="flex shrink-0 items-center justify-between gap-2 px-3 pb-1.5 pt-2.5">
           <h3 id="layers-heading" className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-foreground">
-            <span className="size-1.5 shrink-0 rounded-full bg-primary/80" aria-hidden="true" />
             <span className="truncate">{t('left.layers')}</span>
             <span className="n-mono inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-none text-muted-foreground">
               {card.layers.length}

@@ -275,7 +275,6 @@ function CurvePopover({
 
       <div className="flex flex-col gap-1.5">
         <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
-          <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-primary/80" />
           {t('timeline.curvePresets')}
         </span>
         <div role="group" aria-label={t('timeline.curvePresets')} className="grid grid-cols-4 gap-1">

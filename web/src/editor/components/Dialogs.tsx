@@ -106,7 +106,6 @@ function DialogIconChip({
 function DialogEyebrow({ children, hint }: { children: ReactNode; hint?: ReactNode }) {
   return (
     <div className={DIALOG_EYEBROW}>
-      <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-primary/80" />
       <span className="min-w-0 truncate">{children}</span>
       {hint ? <span className="ml-auto shrink-0">{hint}</span> : null}
     </div>
@@ -247,7 +246,6 @@ function ProjectsContent() {
             <DialogIconChip icon={GalleryVertical} />
             <div className="min-w-0">
               <div className={DIALOG_EYEBROW}>
-                <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-primary/80" />
                 <span id="projects-active-heading" className="truncate">
                   {t('projects.activeProject')}
                 </span>
@@ -584,7 +582,6 @@ function TemplatesContent() {
                   <div className="mt-3 flex min-w-0 flex-1 flex-col px-0.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex min-w-0 items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
-                        <span className="size-1.5 shrink-0 rounded-full bg-primary/80" aria-hidden="true" />
                         <span className="truncate">{t(meta.categoryKey)}</span>
                       </span>
                       <span
@@ -669,7 +666,6 @@ function TemplatesContent() {
               data-testid="template-picker-page"
               className="inline-flex items-center gap-1.5 font-medium text-foreground/90"
             >
-              <span className="size-1.5 shrink-0 rounded-full bg-primary/80" aria-hidden="true" />
               {t('templates.page', { page: safePage, total: totalPages })}
             </span>
             <span className="h-3 w-px shrink-0 bg-border" aria-hidden="true" />
@@ -754,7 +750,6 @@ function SettingsContent() {
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
               <span className={fieldCaption}>
-                <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-primary/70" />
                 {t('settings.volume')}
               </span>
               <span className="n-mono inline-flex h-5 items-center rounded-md border border-border/70 bg-card/70 px-1.5 text-[10px] font-medium tabular-nums text-foreground/90">

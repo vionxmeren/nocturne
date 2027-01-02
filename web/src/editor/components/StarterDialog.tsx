@@ -58,7 +58,7 @@ const STARTER_PANEL =
 const STARTER_FIELD_LABEL = 'px-0.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground';
 const STARTER_FIELD = 'h-10 rounded-xl border-border/80 bg-card/50 pointer-coarse:h-12';
 const STARTER_EYEBROW =
-  'flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground before:block before:size-1 before:shrink-0 before:rounded-full before:bg-primary/80';
+  'flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground';
 
 const CARD_SET_META: Record<StarterCardSet, { labelKey: string; hintKey: string }> = {
   compact: { labelKey: 'starter.setCompact', hintKey: 'starter.setCompactHint' },
@@ -408,7 +408,7 @@ export function StarterDialogContent() {
                   : 'border-primary/45 bg-primary/12 text-foreground',
               )}
               data-testid="starter-contributions-badge"
-            ><span aria-hidden="true" className={cn('block size-1.5 rounded-full', result.contributionsAreSample ? 'bg-muted-foreground' : 'bg-primary')} />{result.contributionsAreSample ? t('starter.sampleBadge') : t('starter.liveBadge')}</span>
+            >{result.contributionsAreSample ? t('starter.sampleBadge') : t('starter.liveBadge')}</span>
           </div>
 
           {result.fromCache ? (

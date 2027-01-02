@@ -266,7 +266,6 @@ export function BlocksPanel() {
                 className="flex flex-col first:[&>h4]:pt-2"
               >
                 <h4 id={`blocks-cat-${group.id}`} className={CATEGORY_HEADING_CLASS}>
-                  <span className="size-1 shrink-0 rounded-full bg-primary/80" aria-hidden="true" />
                   <span className="shrink-0">{t(`blocks.categories.${group.id}`)}</span>
                   <span className="n-mono shrink-0 rounded-full border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-4 normal-case tracking-normal text-muted-foreground">
                     {group.types.length}
@@ -284,7 +283,6 @@ export function BlocksPanel() {
               className="flex items-center justify-between gap-2 px-2.5 pb-1.5 pt-2.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground"
             >
               <span className="flex min-w-0 items-center gap-1.5">
-                <span className="size-1 shrink-0 rounded-full bg-primary/80" aria-hidden="true" />
                 <span className="truncate">{activeCategoryLabel}</span>
               </span>
               <span className="n-mono shrink-0 rounded-full border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-4 normal-case tracking-normal text-muted-foreground">

@@ -317,7 +317,6 @@ export function CardsSection() {
                 aria-hidden="true"
                 className="flex min-w-0 items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground"
               >
-                <span className="size-1 shrink-0 rounded-full bg-primary/80" />
                 <span className="truncate">{t('left.cardName')}</span>
               </span>
               <span className="n-mono shrink-0 text-[10px] leading-none text-muted-foreground">

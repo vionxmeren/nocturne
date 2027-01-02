@@ -669,7 +669,7 @@ describe('timeline lane detail', () => {
     expect(keySpanPercent([0, 1], 0)).toBeNull();
   });
 
-  it('adds ruler progress, tick metadata and a ringed playhead knob', () => {
+  it('adds ruler progress, tick metadata and a clean playhead knob', () => {
     render(<EditorApp />);
     act(() => {
       state().addLayer('badge');
@@ -683,8 +683,8 @@ describe('timeline lane detail', () => {
     expect(ticks.length).toBeGreaterThan(2);
     expect(ruler.querySelectorAll('[data-ruler-tick="major"]').length).toBeGreaterThan(1);
     const knob = within(ruler).getByTestId('timeline-playhead-knob');
-    expect(knob.className).toContain('size-3.5');
-    expect(knob.firstElementChild?.className).toContain('bg-primary');
+    expect(knob.className).toContain('size-3');
+    expect(knob.children).toHaveLength(0);
     expect(screen.getByTestId('timeline-playhead').className).toContain('shadow-');
   });
 

@@ -54,7 +54,6 @@ function ThemeEyebrow({ children, hint }: { children: ReactNode; hint?: ReactNod
   return (
     <div className="flex min-w-0 items-center justify-between gap-2">
       <span className={THEME_EYEBROW}>
-        <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-primary/80" />
         <span className="truncate">{children}</span>
       </span>
       {hint ? <span className="shrink-0">{hint}</span> : null}
@@ -99,7 +98,6 @@ function TokenRow({
         />
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 truncate text-xs font-medium text-foreground">
-            {overridden ? <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-primary" /> : null}
             <span className="truncate">{label}</span>
           </p>
           <p className={cn('n-mono truncate text-[10px]', overridden ? 'text-[color:var(--nocturne-lilac)]' : 'text-muted-foreground')}>

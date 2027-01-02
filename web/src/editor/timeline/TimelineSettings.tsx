@@ -39,7 +39,6 @@ function SettingsSectionLabel({ children, hint }: { children: ReactNode; hint?: 
   return (
     <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
       <span className="flex min-w-0 items-center gap-1.5">
-        <span className="size-1 shrink-0 rounded-full bg-primary/80" aria-hidden="true" />
         <span className="truncate">{children}</span>
       </span>
       {hint ? (

@@ -77,19 +77,19 @@ export function InspectorSection({
     >
       <CollapsibleTrigger
         className={cn(
-          'group/section flex min-h-10 w-full items-center justify-between gap-2 border-l-2 border-transparent py-2 pl-3.5 pr-4 text-left text-[13px] font-semibold text-foreground outline-none transition-colors',
-          'hover:bg-muted/40 data-[state=open]:border-primary/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11',
+          'group/section flex min-h-10 w-full items-center justify-between gap-2 rounded-none px-4 py-2 text-left text-[13px] font-semibold text-foreground outline-none transition-colors',
+          'hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11',
         )}
       >
         <span className="min-w-0 truncate text-[13px] font-semibold leading-5">{title}</span>
         <span className="flex shrink-0 items-center gap-1.5">
           {badge ? (
-            <span className="inline-flex h-5 items-center rounded-full border border-border/70 bg-card/60 px-2 text-[10px] font-medium leading-none text-muted-foreground">
+            <span className="inline-flex h-5 items-center rounded-md border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-none text-muted-foreground">
               {badge}
             </span>
           ) : null}
-          <CollapsibleIndicator className="grid size-5 place-items-center rounded-md border border-border/60 bg-card/40 text-muted-foreground transition-colors group-hover/section:border-primary/40 group-hover/section:text-foreground">
-            <ChevronDown className="size-3" aria-hidden="true" />
+          <CollapsibleIndicator className="text-muted-foreground transition-colors group-hover/section:text-foreground">
+            <ChevronDown className="size-3.5" aria-hidden="true" />
           </CollapsibleIndicator>
         </span>
       </CollapsibleTrigger>
