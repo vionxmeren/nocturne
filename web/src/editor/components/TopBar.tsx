@@ -15,6 +15,7 @@ import {
   Search,
   Settings,
   Shuffle,
+  Sparkles,
   Undo,
   Upload,
 } from '@keyline-icons/react';
@@ -42,6 +43,7 @@ import { useIsCoarsePointer, useToolbarTier } from '../hooks/useMediaQuery';
 import { resolveToolbarLayout } from '../toolbarLayout';
 import { activeCardOf, activeProjectOf, useEditorStore } from '../store';
 import {
+  MenuShortcut,
   SaveStatusIndicator,
   SHORTCUTS,
   ToolbarButton,
@@ -49,6 +51,14 @@ import {
   ToolbarDivider,
   TooltipHint,
 } from './toolbar/ToolbarKit';
+import {
+  MENU_PANEL_CLASS,
+  MENU_ROW_CLASS,
+  MenuItemIcon,
+  MenuItemText,
+  MenuSectionLabel,
+  MenuValueChip,
+} from './toolbar/MenuKit';
 import { MoreMenuContent } from './toolbar/MoreMenuContent';
 import { ThemePill } from './toolbar/ThemePill';
 import { ViewMenuItems } from './toolbar/ViewMenuItems';
@@ -272,95 +282,132 @@ export function TopBar() {
               flex={layout.projectFlex}
             />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-64">
-            <DropdownMenuLabel>
-              {t('topbar.project')} · {project.name}
+          <DropdownMenuContent align="start" className={cn(MENU_PANEL_CLASS, 'w-[min(22rem,calc(100vw-1rem))]')}>
+            <DropdownMenuLabel className="p-0 pb-1.5">
+              <div className="flex items-center gap-2.5 rounded-xl border border-border/70 bg-card/70 p-2 shadow-[inset_0_1px_0_rgba(221,221,245,0.05)]">
+                <span
+                  aria-hidden="true"
+                  className="grid size-9 shrink-0 place-items-center rounded-lg border border-primary/35 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.10)]"
+                >
+                  <GalleryVertical className="size-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="truncate text-[13px] font-semibold leading-4 text-foreground">{project.name}</span>
+                    <span className="inline-flex h-4 shrink-0 items-center rounded-full border border-primary/30 bg-primary/15 px-1.5 text-[9px] font-semibold uppercase tracking-[0.08em] text-[color:var(--nocturne-lilac)]">
+                      {t('projects.current')}
+                    </span>
+                  </div>
+                  <p className="n-mono mt-1 truncate text-[10px] text-muted-foreground">
+                    {t(project.cards.length === 1 ? 'projects.cardCountOne' : 'projects.cardCount', {
+                      count: project.cards.length,
+                    })}{' '}
+                    · @{project.github.username}
+                  </p>
+                </div>
+              </div>
             </DropdownMenuLabel>
+            <MenuSectionLabel>{t('commands.groupProjects')}</MenuSectionLabel>
             <DropdownMenuItem
+              className={MENU_ROW_CLASS}
               onSelect={() => {
                 setModal('projects');
                 playSound('open');
               }}
             >
-              <FolderOpen className="size-4" aria-hidden="true" />
-              {t('topbar.projects')}
+              <MenuItemIcon icon={FolderOpen} tone="primary" />
+              <MenuItemText label={t('topbar.projects')} description={t('menu.descProjects')} />
             </DropdownMenuItem>
             <DropdownMenuItem
+              className={MENU_ROW_CLASS}
               onSelect={() => {
                 setModal('starter');
                 playSound('open');
               }}
             >
-              <Plus className="size-4" aria-hidden="true" />
-              {t('topbar.newStarter')}
+              <MenuItemIcon icon={Sparkles} />
+              <MenuItemText label={t('topbar.newStarter')} description={t('menu.descStarter')} />
             </DropdownMenuItem>
             <DropdownMenuItem
+              className={MENU_ROW_CLASS}
               onSelect={() => {
                 createBlankProjectAction();
                 playSound('open');
               }}
             >
-              <Plus className="size-4" aria-hidden="true" />
-              {t('topbar.newBlank')}
+              <MenuItemIcon icon={Plus} />
+              <MenuItemText label={t('topbar.newBlank')} description={t('menu.descBlank')} />
             </DropdownMenuItem>
             <DropdownMenuItem
+              className={MENU_ROW_CLASS}
               onSelect={() => {
                 setModal('templates');
                 playSound('open');
               }}
             >
-              <Layout className="size-4" aria-hidden="true" />
-              {t('topbar.newFromTemplate')}
+              <MenuItemIcon icon={Layout} />
+              <MenuItemText label={t('topbar.newFromTemplate')} description={t('menu.descTemplate')} />
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator className="my-1.5 bg-border/80" />
+            <MenuSectionLabel>{t('menu.groupStudio')}</MenuSectionLabel>
             <DropdownMenuItem
+              className={MENU_ROW_CLASS}
               onSelect={() => {
                 setModal('theme');
                 playSound('open');
               }}
             >
-              <Paintbrush className="size-4" aria-hidden="true" />
-              {t('topbar.themeStudio')}
+              <MenuItemIcon icon={Paintbrush} />
+              <MenuItemText label={t('topbar.themeStudio')} description={t('menu.descTheme')} />
             </DropdownMenuItem>
             <DropdownMenuItem
+              className={MENU_ROW_CLASS}
               onSelect={() => {
                 const seed = remixProject();
                 showToast(t('toast.remixed', { seed }), 'success');
                 playSound('drop');
               }}
             >
-              <Shuffle className="size-4" aria-hidden="true" />
-              {t('topbar.remix')}
+              <MenuItemIcon icon={Shuffle} />
+              <MenuItemText label={t('topbar.remix')} description={t('menu.descRemix')} />
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={openExport}>
-              <Download className="size-4" aria-hidden="true" />
-              {t('topbar.export')}...
+            <DropdownMenuSeparator className="my-1.5 bg-border/80" />
+            <MenuSectionLabel>{t('commands.groupShare')}</MenuSectionLabel>
+            <DropdownMenuItem className={MENU_ROW_CLASS} onSelect={openExport}>
+              <MenuItemIcon icon={Download} tone="primary" />
+              <MenuItemText label={`${t('topbar.export')}...`} description={t('menu.descExportDialog')} />
+              <MenuShortcut keys={SHORTCUTS.export} />
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={openPublish}>
-              <Upload className="size-4" aria-hidden="true" />
-              {t('topbar.publish')}...
+            <DropdownMenuItem className={MENU_ROW_CLASS} onSelect={openPublish}>
+              <MenuItemIcon icon={Upload} tone="primary" />
+              <MenuItemText label={`${t('topbar.publish')}...`} description={t('menu.descPublish')} />
+              <MenuShortcut keys={SHORTCUTS.publish} />
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={handleExport}>
-              <Download className="size-4" aria-hidden="true" />
-              {t('topbar.exportProject')}
+            <DropdownMenuItem className={MENU_ROW_CLASS} onSelect={handleExport}>
+              <MenuItemIcon icon={Download} />
+              <MenuItemText label={t('topbar.exportProject')} />
             </DropdownMenuItem>
             <DropdownMenuItem
+              className={MENU_ROW_CLASS}
               onSelect={() => {
                 fileInputRef.current?.click();
                 playSound('open');
               }}
             >
-              <Upload className="size-4" aria-hidden="true" />
-              {t('topbar.importProject')}
+              <MenuItemIcon icon={Upload} />
+              <MenuItemText label={t('topbar.importProject')} />
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator className="my-1.5 bg-border/80" />
+            <MenuSectionLabel>{t('menu.groupPreferences')}</MenuSectionLabel>
             <DropdownMenuSub>
-              <DropdownMenuSubTrigger>
-                <Language className="size-4" aria-hidden="true" />
-                {t('topbar.language')}
+              <DropdownMenuSubTrigger className={MENU_ROW_CLASS} textValue={t('topbar.language')}>
+                <MenuItemIcon icon={Language} />
+                <MenuItemText label={t('topbar.language')} />
+                <MenuValueChip>
+                  {locale === 'ja' ? '日本語' : locale === 'zh-CN' ? '简体中文' : 'English'}
+                </MenuValueChip>
               </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
+              <DropdownMenuSubContent className={cn(MENU_PANEL_CLASS, 'min-w-44')}>
                 <DropdownMenuRadioGroup
                   value={locale}
                   onValueChange={(value) => {
@@ -370,26 +417,36 @@ export function TopBar() {
                     }
                   }}
                 >
-                  <DropdownMenuRadioItem value="en" closeOnSelect>
+                  <DropdownMenuRadioItem value="en" closeOnSelect className={MENU_ROW_CLASS}>
+                    <span aria-hidden="true" className="n-mono w-5 shrink-0 text-[10px] font-medium text-muted-foreground">
+                      EN
+                    </span>
                     English
                   </DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="ja" closeOnSelect>
+                  <DropdownMenuRadioItem value="ja" closeOnSelect className={MENU_ROW_CLASS}>
+                    <span aria-hidden="true" className="n-mono w-5 shrink-0 text-[10px] font-medium text-muted-foreground">
+                      JA
+                    </span>
                     日本語
                   </DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="zh-CN" closeOnSelect>
+                  <DropdownMenuRadioItem value="zh-CN" closeOnSelect className={MENU_ROW_CLASS}>
+                    <span aria-hidden="true" className="n-mono w-5 shrink-0 text-[10px] font-medium text-muted-foreground">
+                      ZH
+                    </span>
                     简体中文
                   </DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
               </DropdownMenuSubContent>
             </DropdownMenuSub>
             <DropdownMenuItem
+              className={MENU_ROW_CLASS}
               onSelect={() => {
                 setModal('settings');
                 playSound('open');
               }}
             >
-              <Settings className="size-4" aria-hidden="true" />
-              {t('topbar.settings')}
+              <MenuItemIcon icon={Settings} />
+              <MenuItemText label={t('topbar.settings')} />
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -414,7 +471,7 @@ export function TopBar() {
                     icon={<LayoutDashboard className="size-4" aria-hidden="true" />}
                   />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-72">
+                <DropdownMenuContent align="start" className={cn(MENU_PANEL_CLASS, 'w-[min(21rem,calc(100vw-1rem))]')}>
                   <ViewMenuItems />
                 </DropdownMenuContent>
               </DropdownMenu>

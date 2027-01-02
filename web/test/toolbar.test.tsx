@@ -233,6 +233,67 @@ describe('toolbar rendering by tier', () => {
     expect(topbar.querySelector('[data-toolbar-group="utility"]')?.className).not.toContain('rounded-xl');
   });
 
+  it('renders the project menu as a sectioned command surface with a current project summary', async () => {
+    setViewportWidth(1440);
+    renderBar();
+    fireEvent.click(screen.getByTestId('project-menu-trigger'));
+    const menu = await screen.findByRole('menu');
+    const sections = Array.from(menu.querySelectorAll('[data-menu-section]')).map((node) => node.textContent?.trim());
+    expect(sections).toEqual(['Projects', 'Studio', 'Share and publish', 'Preferences']);
+    expect(menu).toHaveTextContent('Untitled project');
+    expect(menu).toHaveTextContent('Current');
+    expect(menu).toHaveTextContent('1 card · @');
+    expect(menu.querySelectorAll('[data-menu-icon]').length).toBeGreaterThanOrEqual(10);
+
+    // Descriptions are supplementary: the exposed row names stay unchanged.
+    const themed = within(menu).getByRole('menuitem', { name: 'Theme studio' });
+    expect(themed).toHaveAccessibleName('Theme studio');
+    expect(themed.querySelector('[data-menu-description]')).toHaveTextContent(
+      'Tune Dusk and Paper colors with contrast checks',
+    );
+    expect(themed.querySelector('[data-menu-icon="default"]')).toBeTruthy();
+    const exportItem = within(menu).getByRole('menuitem', { name: 'Export...' });
+    expect(exportItem.querySelector('[data-menu-icon="primary"]')).toBeTruthy();
+    expect(exportItem).toHaveTextContent('Ctrl/⌘');
+    const language = within(menu).getByRole('menuitem', { name: 'Language' });
+    expect(language).toHaveTextContent('English');
+    expect(language.querySelector('[data-menu-icon]')).toBeTruthy();
+  });
+
+  it('groups the phone More menu into labeled sections with icon chips and current state', async () => {
+    setViewportWidth(390);
+    renderBar();
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    const menu = await screen.findByRole('menu');
+    const sections = Array.from(menu.querySelectorAll('[data-menu-section]')).map((node) => node.textContent?.trim());
+    expect(sections).toEqual(['Actions', 'View', 'Preview theme', 'Playback', 'Preferences']);
+    const exportItem = within(menu).getByRole('menuitem', { name: 'Export' });
+    expect(exportItem.querySelector('[data-menu-icon="primary"]')).toBeTruthy();
+    expect(exportItem).toHaveTextContent('Shift');
+    const dusk = within(menu).getByRole('menuitemradio', { name: 'Dusk' });
+    expect(dusk).toHaveAttribute('aria-checked', 'true');
+    expect(dusk.querySelector('[data-menu-icon="primary"]')).toBeTruthy();
+    const paper = within(menu).getByRole('menuitemradio', { name: 'Paper' });
+    expect(paper.querySelector('[data-menu-icon="default"]')).toBeTruthy();
+    const left = within(menu).getByRole('menuitemcheckbox', { name: /^Left panel/ });
+    expect(left).toHaveAttribute('aria-checked', 'false');
+    expect(left.querySelector('[data-menu-icon="default"]')).toBeTruthy();
+  });
+
+  it('labels the desktop More menu as Preferences with sound state and shortcut hints', async () => {
+    setViewportWidth(1440);
+    renderBar();
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    const menu = await screen.findByRole('menu');
+    const sections = Array.from(menu.querySelectorAll('[data-menu-section]')).map((node) => node.textContent?.trim());
+    expect(sections).toEqual(['Preferences']);
+    const sound = within(menu).getByRole('menuitemcheckbox', { name: 'Interface sound' });
+    expect(sound.querySelector('[data-menu-icon="default"]')).toBeTruthy();
+    expect(sound.querySelector('[data-menu-description]')).toHaveTextContent('Soft Studio cues, off by default');
+    const shortcuts = within(menu).getByRole('menuitem', { name: /Keyboard shortcuts/ });
+    expect(shortcuts).toHaveTextContent('?');
+  });
+
   it('keeps every desktop control visible at 1024 to 1279 with icon-only theme tabs', () => {
     setViewportWidth(1100);
     renderBar();
