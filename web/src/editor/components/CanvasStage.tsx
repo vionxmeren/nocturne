@@ -37,7 +37,11 @@ import { SelectionOverlay } from './SelectionOverlay';
 import { PAN_HINT_DURATION_MS, StagePanHint, StageToolRail, StageZoomHud } from '../stage/StageChrome';
 import { SelectionToolbar } from '../stage/SelectionToolbar';
 import { InlineTextEditor } from '../stage/InlineTextEditor';
-import { StageContextMenuItems, type StageReorderAction } from '../stage/StageContextMenu';
+import {
+  STAGE_CONTEXT_MENU_CLASS,
+  StageContextMenuItems,
+  type StageReorderAction,
+} from '../stage/StageContextMenu';
 import { clamp, contextMenuRegion, panForResizedStage, type Bounds } from '../stage/layout';
 
 const BLOCK_MIME = 'application/x-nocturne-block';
@@ -1210,7 +1214,7 @@ export function CanvasStage() {
         </div>
       </ContextMenuTrigger>
 
-      <ContextMenuContent ariaLabel={t('context.menuLabel')}>
+      <ContextMenuContent ariaLabel={t('context.menuLabel')} className={STAGE_CONTEXT_MENU_CLASS}>
         <StageContextMenuItems
           selectedLayers={selectedLayers}
           contextLayer={contextLayer}

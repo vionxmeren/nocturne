@@ -88,15 +88,25 @@ export function MenuItemText({
   label,
   description,
   badge,
+  tone = 'default',
 }: {
   label: ReactNode;
   description?: ReactNode;
   badge?: ReactNode;
+  tone?: 'default' | 'destructive';
 }) {
   return (
     <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left">
       <span className="flex min-w-0 items-center gap-1.5">
-        <span className="whitespace-nowrap text-[13px] font-medium leading-4 text-foreground">{label}</span>
+        <span
+          data-menu-label=""
+          className={cn(
+            'whitespace-nowrap text-[13px] font-medium leading-4',
+            tone === 'destructive' ? 'text-destructive' : 'text-foreground',
+          )}
+        >
+          {label}
+        </span>
         {badge ? (
           <span
             aria-hidden="true"

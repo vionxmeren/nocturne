@@ -26,6 +26,13 @@ export const SHORTCUTS = {
   zoomReset: ['Ctrl/⌘', '0'],
   zoomIn: ['Ctrl/⌘', '+'],
   zoomOut: ['Ctrl/⌘', '-'],
+  duplicate: ['Ctrl/⌘', 'D'],
+  deleteSelection: ['Delete'],
+  selectAll: ['Ctrl/⌘', 'A'],
+  forward: ['Ctrl/⌘', ']'],
+  backward: ['Ctrl/⌘', '['],
+  front: ['Ctrl/⌘', 'Shift', ']'],
+  back: ['Ctrl/⌘', 'Shift', '['],
 } as const;
 
 export function Kbd({ children, className }: { children: ReactNode; className?: string }) {

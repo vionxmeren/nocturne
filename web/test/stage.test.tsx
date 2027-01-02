@@ -11,7 +11,12 @@ import {
   phoneFocusExitBox,
   placeSelectionToolbar,
 } from '../src/editor/stage/layout';
+import { I18nProvider } from '@/i18n/provider';
 import { PAN_HINT_DURATION_MS } from '../src/editor/stage/StageChrome';
+import {
+  STAGE_CONTEXT_MENU_CLASS,
+  StageContextMenuItems,
+} from '../src/editor/stage/StageContextMenu';
 import {
   ContextMenu,
   ContextMenuContent,
@@ -531,10 +536,15 @@ describe('selection toolbar and overlay', () => {
     expect(arrange).toHaveAccessibleName('Arrange');
     fireEvent.click(arrange);
     const menu = await screen.findByRole('menu');
-    const items = within(menu).getAllByRole('menuitem').map((item) => item.textContent?.trim());
+    // Rows carry icon chips and aria-hidden shortcut keycaps, so read the label span itself.
+    const items = within(menu)
+      .getAllByRole('menuitem')
+      .map((item) => item.querySelector('[data-menu-label]')?.textContent?.trim() ?? item.textContent?.trim());
     expect(items).toEqual(expect.arrayContaining(['Bring forward', 'Send backward', 'Align']));
     expect(items).not.toContain('Align left');
     expect(items).not.toContain('Distribute');
+    expect(menu.querySelectorAll('[data-menu-section]').length).toBeGreaterThanOrEqual(1);
+    expect(menu.querySelectorAll('[data-menu-icon]').length).toBeGreaterThanOrEqual(3);
 
     const xs = card().layers.map((layer) => layer.x);
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'Align' }));
@@ -563,6 +573,129 @@ describe('selection toolbar and overlay', () => {
 
     act(() => state().selectLayer(card().layers.find((layer) => layer.type === 'text')!.id, 'replace'));
     await waitFor(() => expect(within(screen.getByTestId('selection-toolbar')).getByRole('button', { name: 'Edit text' })).toBeInTheDocument());
+  });
+
+  it('adds a selection count readout, grouped wells and shortcut tooltips on the full toolbar', async () => {
+    render(<EditorApp />);
+    fireEvent.click(screen.getByTestId('block-item-text'));
+    fireEvent.click(screen.getByTestId('block-item-badge'));
+    act(() => state().selectAllLayers());
+    const toolbar = await screen.findByTestId('selection-toolbar');
+    expect(toolbar.className).toContain('rounded-2xl');
+    expect(toolbar).toHaveAttribute('data-compact', 'false');
+    expect(within(toolbar).getByTestId('selection-count')).toHaveTextContent('2 selected');
+    expect(toolbar.querySelectorAll('[data-selection-group]')).toHaveLength(3);
+    expect(toolbar.querySelector('[data-selection-group="layer"]')).toBeTruthy();
+    expect(toolbar.querySelector('[data-selection-group="arrange"]')).toBeTruthy();
+    expect(toolbar.querySelector('[data-selection-group="danger"]')).toBeTruthy();
+
+    const duplicate = within(toolbar).getByRole('button', { name: 'Duplicate' });
+    fireEvent.pointerEnter(duplicate);
+    await waitFor(() => {
+      const texts = screen.queryAllByRole('tooltip').map((node) => node.textContent ?? '');
+      expect(texts.some((text) => text.includes('Duplicate') && text.includes('Ctrl/⌘') && text.includes('D'))).toBe(true);
+    });
+
+    fireEvent.click(within(toolbar).getByRole('button', { name: 'Lock' }));
+    const unlock = within(toolbar).getByRole('button', { name: 'Unlock' });
+    expect(unlock).toHaveAttribute('aria-pressed', 'true');
+    expect(unlock.className).toContain('ring-primary/50');
+    fireEvent.pointerEnter(unlock);
+    await waitFor(() => {
+      const texts = screen.queryAllByRole('tooltip').map((node) => node.textContent ?? '');
+      expect(texts.some((text) => text.includes('Unlock'))).toBe(true);
+    });
+
+    // The danger group keeps Delete last with its keycap hint.
+    const deleteButton = within(toolbar).getByRole('button', { name: 'Delete' });
+    fireEvent.pointerEnter(deleteButton);
+    await waitFor(() => {
+      const texts = screen.queryAllByRole('tooltip').map((node) => node.textContent ?? '');
+      expect(texts.some((text) => text.includes('Delete') && text.includes('Delete'))).toBe(true);
+    });
+  });
+
+  it('folds ungroup into Arrange on compact toolbars and keeps rows labelled', async () => {
+    render(<EditorApp />);
+    fireEvent.click(screen.getByTestId('block-item-text'));
+    fireEvent.click(screen.getByTestId('block-item-badge'));
+    act(() => state().selectAllLayers());
+    act(() => state().groupLayers());
+    act(() => state().selectAllLayers());
+    act(() => state().setStageViewport(390, 724));
+    const toolbar = screen.getByTestId('selection-toolbar');
+    expect(toolbar).toHaveAttribute('data-compact', 'true');
+    expect(within(toolbar).queryByTestId('selection-count')).toBeNull();
+    expect(within(toolbar).queryByRole('button', { name: 'Ungroup selection' })).toBeNull();
+    fireEvent.click(within(toolbar).getByTestId('selection-arrange'));
+    const menu = await screen.findByRole('menu');
+    expect(menu.querySelector('[data-menu-section]')).toHaveTextContent('Order');
+    expect(within(menu).getByRole('menuitem', { name: 'Ungroup selection' })).toBeInTheDocument();
+    expect(menu.querySelectorAll('[data-menu-icon]').length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('renders the stage context menu with a layer header, sections, chips and shortcut hints', async () => {
+    render(<EditorApp />);
+    const first = state().addLayer('text', { x: 100, y: 100 });
+    const second = state().addLayer('badge', { x: 300, y: 100 });
+    const noop = () => undefined;
+    const menuFor = (selected: typeof first[], context: typeof first | null) => (
+      <I18nProvider>
+      <ContextMenu boundary={() => ({ left: 0, top: 0, right: 1024, bottom: 720 })}>
+        <ContextMenuTrigger>
+          <div data-testid="ctx-stage">canvas</div>
+        </ContextMenuTrigger>
+        <ContextMenuContent className={STAGE_CONTEXT_MENU_CLASS}>
+          <StageContextMenuItems
+            selectedLayers={selected}
+            contextLayer={context}
+            contextAllLocked={false}
+            contextHidden={false}
+            stageLabel="Card canvas"
+            onEditText={noop}
+            onDuplicate={noop}
+            onToggleLock={noop}
+            onToggleHidden={noop}
+            onReorder={noop}
+            onDelete={noop}
+            onSelectAll={noop}
+          />
+        </ContextMenuContent>
+      </ContextMenu>
+      </I18nProvider>
+    );
+
+    const firstRender = render(menuFor([first], first));
+    fireEvent.contextMenu(screen.getByTestId('ctx-stage'), { clientX: 200, clientY: 200 });
+    const menu = await screen.findByRole('menu');
+    expect(Array.from(menu.querySelectorAll('[data-menu-section]')).map((node) => node.textContent?.trim())).toEqual([
+      'Layer',
+      'Order',
+    ]);
+    expect(menu).toHaveTextContent('Text');
+    expect(menu.querySelectorAll('[data-menu-icon]').length).toBeGreaterThanOrEqual(9);
+    const duplicate = within(menu).getByRole('menuitem', { name: 'Duplicate' });
+    expect(duplicate).toHaveTextContent('Ctrl/⌘');
+    expect(duplicate).toHaveTextContent('D');
+    const forward = within(menu).getByRole('menuitem', { name: 'Bring forward' });
+    expect(forward).toHaveTextContent(']');
+    const remove = within(menu).getByRole('menuitem', { name: 'Delete' });
+    expect(remove.querySelector('[data-menu-icon="destructive"]')).toBeTruthy();
+    expect(remove.className).toContain('text-destructive');
+    fireEvent.keyDown(menu, { key: 'Escape' });
+    firstRender.unmount();
+
+    const emptyRender = render(menuFor([], null));
+    fireEvent.contextMenu(screen.getByTestId('ctx-stage'), { clientX: 220, clientY: 220 });
+    const emptyMenu = await screen.findByRole('menu');
+    expect(Array.from(emptyMenu.querySelectorAll('[data-menu-section]')).map((node) => node.textContent?.trim())).toEqual([
+      'Selection',
+    ]);
+    const selectAll = within(emptyMenu).getByRole('menuitem', { name: 'Select all' });
+    expect(selectAll).toHaveTextContent('Ctrl/⌘');
+    expect(selectAll).toHaveTextContent('A');
+    emptyRender.unmount();
+    void second;
   });
 
   it('removes pointer-only handles from the tab order, localizes labels and announces bounds at gesture end', async () => {
