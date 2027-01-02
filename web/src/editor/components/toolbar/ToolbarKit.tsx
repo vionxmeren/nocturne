@@ -86,8 +86,9 @@ export function toolbarButtonClass({
   className?: string;
 }): string {
   return cn(
-    'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg font-medium outline-none transition-colors',
+    'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg font-medium outline-none transition-[color,background-color,border-color,box-shadow,transform] duration-150',
     'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    'motion-safe:active:scale-[0.96] motion-reduce:active:scale-100',
     'aria-disabled:cursor-not-allowed aria-disabled:opacity-40',
     compact
       ? labeled
@@ -97,13 +98,16 @@ export function toolbarButtonClass({
         ? 'h-11 gap-2 px-3.5 text-[13px]'
         : 'h-11 w-11',
     variant === 'ghost' && [
-      'text-muted-foreground hover:bg-muted hover:text-foreground',
+      'text-muted-foreground hover:bg-muted/85 hover:text-foreground active:bg-muted',
       'aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground',
-      pressed && 'bg-primary/15 text-foreground ring-1 ring-inset ring-primary/45 hover:bg-primary/20 hover:text-foreground',
+      'data-[state=open]:bg-muted data-[state=open]:text-foreground',
+      pressed &&
+        'bg-primary/20 text-foreground ring-1 ring-inset ring-primary/50 shadow-[inset_0_1px_0_rgba(221,221,245,0.10)] hover:bg-primary/25 hover:text-foreground',
     ],
     variant === 'secondary' &&
-      'border border-border bg-card text-foreground hover:border-primary/50 hover:bg-muted aria-disabled:hover:border-border aria-disabled:hover:bg-card',
-    variant === 'primary' && 'bg-primary font-semibold text-primary-foreground hover:bg-primary/90',
+      'border border-border bg-card text-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.05)] hover:border-primary/50 hover:bg-muted aria-disabled:hover:border-border aria-disabled:hover:bg-card',
+    variant === 'primary' &&
+      'bg-primary font-semibold text-primary-foreground shadow-[0_6px_18px_-10px_rgba(169,173,224,0.85),inset_0_1px_0_rgba(255,255,255,0.14)] hover:bg-primary/90',
     className,
   );
 }
@@ -185,7 +189,10 @@ export function ToolbarDivider({ compact }: { compact: boolean }) {
     <span
       aria-hidden="true"
       data-testid="toolbar-divider"
-      className={cn('mx-0.5 h-4 w-px shrink-0 bg-border', compact ? 'h-4' : 'h-5')}
+      className={cn(
+        'mx-0.5 w-px shrink-0 bg-gradient-to-b from-transparent via-border to-transparent',
+        compact ? 'h-5' : 'h-6',
+      )}
     />
   );
 }
@@ -195,11 +202,13 @@ export function SaveStatusIndicator({
   status,
   label,
   title,
+  compact = true,
 }: {
   mode: 'full' | 'dot';
   status: SaveStatus;
   label: string;
   title: string;
+  compact?: boolean;
 }) {
   const dot = (
     <span
@@ -223,11 +232,20 @@ export function SaveStatusIndicator({
           data-testid="save-status"
           data-status={status}
           className={cn(
-            'inline-flex h-11 w-6 shrink-0 items-center justify-center rounded-md',
+            'inline-flex h-11 w-7 shrink-0 items-center justify-center rounded-full',
             status === 'error' && 'text-destructive',
           )}
         >
-          {dot}
+          <span
+            className={cn(
+              'grid size-6 place-items-center rounded-full border bg-background/50',
+              status === 'saved' && 'border-emerald-400/25',
+              status === 'saving' && 'border-primary/35',
+              status === 'error' && 'border-destructive/40',
+            )}
+          >
+            {dot}
+          </span>
           <span className="sr-only">{label}</span>
         </span>
       </span>
@@ -243,11 +261,22 @@ export function SaveStatusIndicator({
         data-testid="save-status"
         data-status={status}
         className={cn(
-          'inline-flex shrink-0 items-center gap-1.5 rounded-full px-1.5 text-xs font-medium text-muted-foreground',
-          status === 'error' && 'text-destructive',
+          'inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-background/40 font-medium text-muted-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.04)]',
+          compact ? 'h-8 pl-2 pr-2.5 text-[11px]' : 'h-10 pl-2.5 pr-3 text-xs',
+          status === 'saved' && 'border-emerald-400/25',
+          status === 'saving' && 'border-primary/35',
+          status === 'error' && 'border-destructive/40 text-destructive',
         )}
       >
-        {dot}
+        <span
+          aria-hidden="true"
+          className={cn(
+            'grid shrink-0 place-items-center rounded-full border border-border/70 bg-card/70',
+            compact ? 'size-4' : 'size-5',
+          )}
+        >
+          {dot}
+        </span>
         <span>{label}</span>
       </span>
     </span>

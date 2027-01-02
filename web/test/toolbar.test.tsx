@@ -177,6 +177,62 @@ describe('toolbar rendering by tier', () => {
     expect(within(menu).queryByRole('menuitem', { name: /Command palette/ })).toBeNull();
   });
 
+  it('groups command bar clusters, project glyph detail and the save status pill', () => {
+    setViewportWidth(1440);
+    const wide = renderBar();
+    const topbar = screen.getByTestId('topbar');
+    for (const group of ['identity', 'view', 'utility', 'status', 'actions']) {
+      expect(topbar.querySelector(`[data-toolbar-group="${group}"]`), group).toBeTruthy();
+    }
+    const project = within(topbar).getByTestId('project-menu-trigger');
+    expect(project.className).toContain('rounded-xl');
+    expect(project.className).toContain('h-8');
+    expect(project.querySelectorAll('svg')).toHaveLength(2);
+    expect(project).not.toHaveTextContent('Project');
+    expect(project).toHaveTextContent('Untitled project');
+
+    const utility = topbar.querySelector('[data-toolbar-group="utility"]')!;
+    expect(utility.className).toContain('rounded-xl');
+    expect(topbar.querySelectorAll('[data-toolbar-separator="utility"]')).toHaveLength(2);
+    // The View trigger and the More trigger expose open state for their menus.
+    expect(within(topbar).getByTestId('view-menu-trigger').className).toContain('data-[state=open]:bg-muted');
+
+    const status = within(topbar).getByTestId('save-status');
+    expect(status.className).toContain('rounded-full');
+    expect(status.className).toContain('border-emerald-400/25');
+    expect(status.className).toContain('h-8');
+    expect(status).toHaveTextContent('Saved');
+
+    // Wide desktop shows both theme labels inside the segmented track.
+    const pill = within(topbar).getByTestId('theme-pill');
+    expect(pill).toHaveTextContent('Dusk');
+    expect(pill).toHaveTextContent('Paper');
+
+    // Tablet drops the utility capsule and its inner separators.
+    wide.unmount();
+    setViewportWidth(800);
+    const tablet = renderBar();
+    expect(within(tablet.getByTestId('topbar')).getAllByTestId('toolbar-divider')).toHaveLength(4);
+    expect(tablet.getByTestId('topbar').querySelectorAll('[data-toolbar-separator="utility"]')).toHaveLength(0);
+    expect(tablet.getByTestId('topbar').querySelector('[data-toolbar-group="utility"]')?.className).toContain('rounded-xl');
+    tablet.unmount();
+  });
+
+  it('shows a stacked project caption on phone and keeps the coarse save dot', () => {
+    setViewportWidth(390);
+    renderBar();
+    const topbar = screen.getByTestId('topbar');
+    const project = within(topbar).getByTestId('project-menu-trigger');
+    expect(project).toHaveTextContent('Project');
+    expect(project).toHaveTextContent('Untitled project');
+    expect(project.className).toContain('h-11');
+    const status = within(topbar).getByTestId('save-status');
+    expect(status.className).toContain('h-11');
+    expect(status.querySelector('.sr-only')).toHaveTextContent('Saved');
+    expect(topbar.querySelectorAll('[data-toolbar-separator="utility"]')).toHaveLength(0);
+    expect(topbar.querySelector('[data-toolbar-group="utility"]')?.className).not.toContain('rounded-xl');
+  });
+
   it('keeps every desktop control visible at 1024 to 1279 with icon-only theme tabs', () => {
     setViewportWidth(1100);
     renderBar();

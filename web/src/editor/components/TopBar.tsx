@@ -2,6 +2,7 @@ import {
   ChevronDown,
   Download,
   FolderOpen,
+  GalleryVertical,
   Language,
   LayoutDashboard,
   MoreHorizontal,
@@ -54,14 +55,18 @@ import { ViewMenuItems } from './toolbar/ViewMenuItems';
 
 interface ProjectTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   projectName: string;
+  /** Micro caption shown above the name on the phone tier. */
+  caption: string;
   label: string;
   compact: boolean;
+  /** Phone keeps a two-line name without the leading glyph chip to fit 320px bars. */
+  stacked: boolean;
   maxWidthClass: string;
   flex: boolean;
 }
 
 const ProjectTrigger = forwardRef<HTMLButtonElement, ProjectTriggerProps>(function ProjectTrigger(
-  { projectName, label, compact, maxWidthClass, flex, ...rest },
+  { projectName, caption, label, compact, stacked, maxWidthClass, flex, ...rest },
   ref,
 ) {
   return (
@@ -73,14 +78,53 @@ const ProjectTrigger = forwardRef<HTMLButtonElement, ProjectTriggerProps>(functi
         data-testid="project-menu-trigger"
         aria-label={label}
         className={cn(
-          'inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card/70 px-3 text-xs font-medium text-foreground outline-none transition-colors hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring',
-          compact ? 'h-8' : 'h-11',
+          'group inline-flex min-w-0 cursor-pointer items-center rounded-xl border border-border bg-card/70 text-left text-xs font-medium text-foreground outline-none transition-[color,background-color,border-color,box-shadow] duration-150',
+          'shadow-[inset_0_1px_0_rgba(221,221,245,0.05)] hover:border-primary/45 hover:bg-card focus-visible:ring-2 focus-visible:ring-ring',
+          'data-[state=open]:border-primary/55 data-[state=open]:bg-primary/10',
+          compact ? 'h-8 gap-1.5 px-2' : 'h-11 gap-2 px-2.5',
+          stacked && 'gap-1.5 px-2.5 max-[359px]:gap-1 max-[359px]:px-2',
           maxWidthClass,
           flex ? 'shrink' : 'shrink-0',
         )}
       >
-        <span className="truncate">{projectName}</span>
-        <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        {stacked ? null : (
+          <span
+            aria-hidden="true"
+            className={cn(
+              'grid shrink-0 place-items-center rounded-md border border-primary/25 bg-primary/12 text-[color:var(--nocturne-lilac)]',
+              compact ? 'size-5' : 'size-7',
+            )}
+          >
+            <GalleryVertical className={compact ? 'size-3' : 'size-3.5'} />
+          </span>
+        )}
+        {stacked ? (
+          <span className="flex min-w-0 flex-col items-start gap-1 leading-none">
+            <span
+              aria-hidden="true"
+              className="w-full truncate text-[9px] font-semibold uppercase leading-none tracking-[0.1em] text-muted-foreground max-[359px]:hidden"
+            >
+              {caption}
+            </span>
+            <span className="w-full truncate text-xs font-medium leading-none text-foreground">{projectName}</span>
+          </span>
+        ) : (
+          <span className="truncate">{projectName}</span>
+        )}
+        <span
+          aria-hidden="true"
+          className={cn(
+            'grid shrink-0 place-items-center rounded-md text-muted-foreground transition-colors group-hover:text-foreground',
+            compact || stacked ? 'size-4' : 'size-6',
+          )}
+        >
+          <ChevronDown
+            className={cn(
+              'transition-transform duration-150 group-data-[state=open]:rotate-180',
+              compact ? 'size-3.5' : 'size-4',
+            )}
+          />
+        </span>
       </button>
     </Tooltip>
   );
@@ -177,7 +221,7 @@ export function TopBar() {
       data-density={compact ? 'compact' : 'touch'}
       aria-label={t('topbar.region')}
       className={cn(
-        'flex shrink-0 items-center border-b border-border bg-card/80 backdrop-blur',
+        'relative flex shrink-0 items-center border-b border-border bg-card/85 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)] backdrop-blur-md',
         layout.barClass,
         tier === 'phone' ? 'gap-1 px-2' : 'gap-1 px-2.5 sm:px-3',
       )}
@@ -196,13 +240,16 @@ export function TopBar() {
       />
 
       {/* Group 1: identity */}
-      <div className={cn('flex min-w-0 items-center gap-1.5', layout.projectFlex && 'flex-1')}>
+      <div
+        data-toolbar-group="identity"
+        className={cn('flex min-w-0 items-center gap-1.5', layout.projectFlex && 'flex-1')}
+      >
         {layout.mark ? (
           <a
             href="../"
             aria-label={t('app.name')}
             className={cn(
-              'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring',
               compact ? 'h-8 min-w-8 px-1' : 'h-11 min-w-11 px-1.5',
             )}
           >
@@ -217,8 +264,10 @@ export function TopBar() {
           <DropdownMenuTrigger>
             <ProjectTrigger
               projectName={project.name}
+              caption={t('topbar.project')}
               label={`${t('topbar.project')}: ${project.name}`}
               compact={compact}
+              stacked={tier === 'phone'}
               maxWidthClass={layout.projectMaxWidthClass}
               flex={layout.projectFlex}
             />
@@ -350,7 +399,10 @@ export function TopBar() {
       {showViewGroup ? (
         <>
           {showDividers ? <ToolbarDivider compact={compact} /> : null}
-          <div className={cn('flex shrink-0 items-center', compact ? 'gap-0.5' : 'gap-1')}>
+          <div
+            data-toolbar-group="view"
+            className={cn('flex shrink-0 items-center', compact ? 'gap-1' : 'gap-1.5')}
+          >
             {layout.view ? (
               <DropdownMenu>
                 <DropdownMenuTrigger>
@@ -376,7 +428,14 @@ export function TopBar() {
       {showUtilityGroup ? (
         <>
           {showDividers ? <ToolbarDivider compact={compact} /> : null}
-          <div className={cn('flex shrink-0 items-center', compact ? 'gap-0.5' : 'gap-1')}>
+          <div
+            data-toolbar-group="utility"
+            className={cn(
+              'flex shrink-0 items-center gap-0.5',
+              tier !== 'phone' &&
+                'rounded-xl border border-border/60 bg-background/40 p-0.5 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)]',
+            )}
+          >
             {layout.undo ? (
               <ToolbarButton
                 label={t('topbar.undo')}
@@ -395,6 +454,13 @@ export function TopBar() {
                 tooltip={<TooltipHint label={futureCount === 0 ? t('topbar.redoNothing') : t('topbar.redo')} keys={SHORTCUTS.redo} />}
                 onClick={() => redo()}
                 icon={<Redo className="size-4" aria-hidden="true" />}
+              />
+            ) : null}
+            {(layout.replay || layout.loop || layout.search) && tier !== 'phone' ? (
+              <span
+                aria-hidden="true"
+                data-toolbar-separator="utility"
+                className="mx-0.5 h-4 w-px shrink-0 bg-border/80"
               />
             ) : null}
             {layout.replay ? (
@@ -416,6 +482,13 @@ export function TopBar() {
                 icon={<Repeat className="size-4" aria-hidden="true" />}
               />
             ) : null}
+            {layout.search && (layout.replay || layout.loop) ? (
+              <span
+                aria-hidden="true"
+                data-toolbar-separator="utility"
+                className="mx-0.5 h-4 w-px shrink-0 bg-border/80"
+              />
+            ) : null}
             {layout.search ? (
               <ToolbarButton
                 label={t('topbar.command')}
@@ -433,11 +506,19 @@ export function TopBar() {
 
       {/* Group 4: save status */}
       {showDividers ? <ToolbarDivider compact={compact} /> : null}
-      <SaveStatusIndicator mode={layout.save} status={saveStatus} label={statusLabel} title={snapshotTitle} />
+      <div data-toolbar-group="status" className="flex shrink-0 items-center">
+        <SaveStatusIndicator
+          mode={layout.save}
+          status={saveStatus}
+          label={statusLabel}
+          title={snapshotTitle}
+          compact={compact}
+        />
+      </div>
 
       {/* Group 5: actions */}
       {showDividers ? <ToolbarDivider compact={compact} /> : null}
-      <div className={cn('flex shrink-0 items-center', compact ? 'gap-1' : 'gap-1.5')}>
+      <div data-toolbar-group="actions" className={cn('flex shrink-0 items-center', compact ? 'gap-1' : 'gap-1.5')}>
         {layout.export ? (
           <ToolbarButton
             label={t('topbar.export')}
