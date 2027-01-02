@@ -592,7 +592,11 @@
     "deleteConfirm": "Delete “{name}”? This cannot be undone.",
     "justNow": "just now",
     "minutesAgo": "{count} min ago",
-    "hoursAgo": "{count} h ago"
+    "hoursAgo": "{count} h ago",
+    "activeProject": "Active project",
+    "yourProjects": "Your projects",
+    "createLabel": "New project",
+    "backupLabel": "Backup and import"
   },
   "templates": {
     "modalTitle": "Template picker",
@@ -652,8 +656,11 @@
     "feel": "Feel",
     "preview": "Preview sound",
     "language": "Language",
+    "languageHint": "Choose the language used across the editor.",
     "reducedMotion": "Reduced motion follows your system setting.",
-    "close": "Close settings"
+    "close": "Close settings",
+    "on": "On",
+    "off": "Off"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -697,7 +704,9 @@
     "selectKeys": "Select all keyframes (timeline focused)",
     "nudgeKeys": "Nudge selected keyframes (timeline focused)",
     "nudgeKeysBig": "Nudge selected keyframes by 0.25 s",
-    "disableSnap": "Disable snapping while dragging"
+    "disableSnap": "Disable snapping while dragging",
+    "summary": "{count} shortcuts · {groups} groups",
+    "reopenHint": "Press ? anywhere in the editor to reopen this sheet"
   },
   "context": {
     "menuLabel": "Layer actions",

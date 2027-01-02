@@ -592,7 +592,11 @@
     "deleteConfirm": "「{name}」を削除しますか？この操作は元に戻せません。",
     "justNow": "たった今",
     "minutesAgo": "{count} 分前",
-    "hoursAgo": "{count} 時間前"
+    "hoursAgo": "{count} 時間前",
+    "activeProject": "現在のプロジェクト",
+    "yourProjects": "プロジェクト一覧",
+    "createLabel": "新規プロジェクト",
+    "backupLabel": "バックアップと読み込み"
   },
   "templates": {
     "modalTitle": "テンプレートピッカー",
@@ -652,8 +656,11 @@
     "feel": "サウンド感",
     "preview": "音を試す",
     "language": "言語",
+    "languageHint": "エディター全体で使用する言語を選択します。",
     "reducedMotion": "視差効果の抑制はシステム設定に従います。",
-    "close": "設定を閉じる"
+    "close": "設定を閉じる",
+    "on": "オン",
+    "off": "オフ"
   },
   "shortcuts": {
     "title": "キーボードショートカット",
@@ -697,7 +704,9 @@
     "selectKeys": "すべてのキーフレームを選択（タイムラインにフォーカス）",
     "nudgeKeys": "選択したキーフレームを移動（タイムラインにフォーカス）",
     "nudgeKeysBig": "選択したキーフレームを 0.25 秒移動",
-    "disableSnap": "ドラッグ中にスナップを無効化"
+    "disableSnap": "ドラッグ中にスナップを無効化",
+    "summary": "{groups} グループ · {count} 件",
+    "reopenHint": "エディター内で ? を押すとこのシートを再度開けます"
   },
   "context": {
     "menuLabel": "レイヤー操作",

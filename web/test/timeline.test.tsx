@@ -819,7 +819,7 @@ describe('timeline key editor and curve popover', () => {
     const easing = within(bar).getByRole('button', { name: 'Easing' });
     expect(easing).toHaveTextContent('Mixed');
     fireEvent.click(easing);
-    fireEvent.click(await screen.findByRole('option', { name: 'Ease out', exact: true }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Ease out' }));
     expect(card().layers[0]!.motion!.tracks[0]!.keys.map((key) => key.ease)).toEqual(['ease-out', 'ease-out']);
     const freshBar = screen.getByTestId('keyframe-bar');
     expect(within(freshBar).getByText('Ease out')).toBeInTheDocument();

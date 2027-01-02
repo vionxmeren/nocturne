@@ -592,7 +592,11 @@
     "deleteConfirm": "删除“{name}”？此操作无法撤销。",
     "justNow": "刚刚",
     "minutesAgo": "{count} 分钟前",
-    "hoursAgo": "{count} 小时前"
+    "hoursAgo": "{count} 小时前",
+    "activeProject": "当前项目",
+    "yourProjects": "项目列表",
+    "createLabel": "新建项目",
+    "backupLabel": "备份与导入"
   },
   "templates": {
     "modalTitle": "模板选择",
@@ -652,8 +656,11 @@
     "feel": "风格",
     "preview": "试听",
     "language": "语言",
+    "languageHint": "选择编辑器界面使用的语言。",
     "reducedMotion": "减少动态效果遵循系统设置。",
-    "close": "关闭设置"
+    "close": "关闭设置",
+    "on": "开",
+    "off": "关"
   },
   "shortcuts": {
     "title": "键盘快捷键",
@@ -697,7 +704,9 @@
     "selectKeys": "选择所有关键帧（时间轴聚焦时）",
     "nudgeKeys": "微调所选关键帧（时间轴聚焦时）",
     "nudgeKeysBig": "以 0.25 秒微调所选关键帧",
-    "disableSnap": "拖动时临时关闭吸附"
+    "disableSnap": "拖动时临时关闭吸附",
+    "summary": "{groups} 组 · {count} 个快捷键",
+    "reopenHint": "在编辑器中按 ? 可再次打开此表"
   },
   "context": {
     "menuLabel": "图层操作",
