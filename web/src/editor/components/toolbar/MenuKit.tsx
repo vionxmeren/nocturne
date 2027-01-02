@@ -2,9 +2,13 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import type { IconComponent } from '@/lib/icons';
 
-/** Framed, elevated surface shared by the project, view and more dropdown panels. */
+/**
+ * Framed, elevated surface shared by the project, view and more dropdown panels.
+ * The 8px padding matches the base dropdown separator -mx-2 bleed, and
+ * overflow-x-hidden plus n-scroll keep tall menus on a quiet vertical scroll.
+ */
 export const MENU_PANEL_CLASS =
-  'rounded-2xl border border-border bg-card/95 p-1.5 text-foreground shadow-[0_22px_54px_-22px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(221,221,245,0.06)] backdrop-blur-md';
+  'n-scroll overflow-x-hidden rounded-2xl border border-border bg-card/95 p-2 text-foreground shadow-[0_22px_54px_-22px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(221,221,245,0.06)] backdrop-blur-md';
 
 /** Row rhythm shared by every upgraded menu row. */
 export const MENU_ROW_CLASS =

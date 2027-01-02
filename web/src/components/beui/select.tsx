@@ -707,7 +707,7 @@ export function SelectContent({ className, children }: SelectContentProps) {
           initial={false}
           animate={open ? "show" : "hidden"}
           // 2px for the panel's own border.
-          className="max-h-[calc(var(--select-available-height)-2px)] min-h-0 overflow-y-auto overscroll-contain p-2"
+          className="n-scroll max-h-[calc(var(--select-available-height)-2px)] min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain p-2"
         >
           {children}
         </motion.div>

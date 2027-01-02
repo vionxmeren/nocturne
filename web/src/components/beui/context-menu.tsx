@@ -578,7 +578,7 @@ function ContextMenuPanel({
         onContextMenu={(event) => event.preventDefault()}
         style={{ maxHeight, overflowY: "auto", overflowX: "hidden" }}
         className={cn(
-          "min-w-56 overscroll-contain rounded-2xl border border-border bg-background p-2 text-foreground outline-none",
+          "n-scroll min-w-56 overflow-x-hidden overscroll-contain rounded-2xl border border-border bg-background p-2 text-foreground outline-none",
           className,
         )}
       >
