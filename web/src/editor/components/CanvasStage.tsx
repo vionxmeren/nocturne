@@ -1,4 +1,4 @@
-import { Plus } from '@keyline-icons/react';
+import { Plus, Sparkles } from '@keyline-icons/react';
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent as ReactDragEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { renderCard, type CardDoc, type Layer } from '@nocturne/core';
 import { useI18n } from '@/i18n/provider';
@@ -1146,13 +1146,22 @@ export function CanvasStage() {
 
           {card.layers.length === 0 ? (
             <div data-testid="stage-empty-state" className="pointer-events-none absolute inset-0 z-10 grid place-items-center p-6">
-              <div className="pointer-events-auto flex max-w-xs flex-col items-center gap-3 rounded-2xl border border-border bg-card/90 px-6 py-5 text-center shadow-xl backdrop-blur">
-                <p className="text-sm text-muted-foreground">{t('stage.emptyStage')}</p>
+              <div className="pointer-events-auto flex w-full max-w-xs flex-col items-center gap-3 rounded-3xl border border-dashed border-primary/35 bg-card/90 px-6 py-6 text-center shadow-[0_28px_60px_-30px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(221,221,245,0.06)] backdrop-blur-md">
+                <span
+                  aria-hidden="true"
+                  className="grid size-11 shrink-0 place-items-center rounded-2xl border border-primary/30 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.12)]"
+                >
+                  <Sparkles className="size-5" />
+                </span>
+                <div className="flex flex-col gap-1">
+                  <p className="text-sm font-medium leading-5 text-foreground">{t('stage.emptyStage')}</p>
+                  <p className="text-[11px] leading-relaxed text-muted-foreground">{t('stage.emptyHint')}</p>
+                </div>
                 <button
                   type="button"
                   data-testid="stage-empty-action"
                   onClick={openBlocksPanel}
-                  className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground outline-none transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
+                  className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-[0_8px_22px_-12px_rgba(169,173,224,0.9),inset_0_1px_0_rgba(255,255,255,0.14)] outline-none transition-[background-color,transform] duration-150 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-[0.97] motion-reduce:active:scale-100 pointer-coarse:min-h-11"
                 >
                   <Plus className="size-4" aria-hidden="true" />
                   {t('stage.emptyAction')}

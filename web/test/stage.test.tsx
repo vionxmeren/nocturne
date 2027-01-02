@@ -257,6 +257,33 @@ describe('stage chrome', () => {
     expect(hud).toHaveAttribute('aria-label', 'Zoom controls');
   });
 
+  it('labels the tool rail and groups the zoom HUD into readout and view wells', () => {
+    render(<EditorApp />);
+    const rail = screen.getByRole('toolbar', { name: 'Canvas tools' });
+    expect(rail).toHaveTextContent('Tools');
+    expect(within(rail).getByRole('button', { name: 'Select tool' })).toHaveTextContent('Select');
+    expect(within(rail).getByRole('button', { name: 'Hand tool' })).toHaveTextContent('Hand');
+    expect(rail.className).toContain('rounded-2xl');
+
+    const hud = screen.getByTestId('zoom-hud');
+    expect(hud.className).toContain('rounded-2xl');
+    const stepper = hud.querySelector('[data-hud-group="stepper"]') as HTMLElement;
+    const view = hud.querySelector('[data-hud-group="view"]') as HTMLElement;
+    expect(stepper).toBeTruthy();
+    expect(view).toBeTruthy();
+    expect(within(stepper).getByTestId('zoom-reset')).toHaveTextContent('100%');
+    expect(within(stepper).getByRole('button', { name: 'Zoom out' })).toBeInTheDocument();
+    expect(within(stepper).getByRole('button', { name: 'Zoom in' })).toBeInTheDocument();
+    expect(within(view).getByTestId('zoom-fit')).toHaveTextContent('Fit');
+    expect(within(view).getByRole('button', { name: 'Zoom to selection' })).toBeInTheDocument();
+    expect(within(hud).getAllByRole('button')).toHaveLength(5);
+
+    const hint = screen.getByTestId('stage-pan-hint');
+    expect(hint.querySelector('svg')).toBeTruthy();
+    expect(hint.className).toContain('min-[1360px]:bottom-3');
+    expect(hint.textContent).not.toContain('%');
+  });
+
   it('toggles the hand tool with H and returns to Select with V, ignoring text fields', () => {
     render(<EditorApp />);
     fireEvent.keyDown(window, { key: 'h' });
@@ -746,7 +773,11 @@ describe('empty stage action', () => {
   async function clickEmptyAction() {
     const action = await screen.findByTestId('stage-empty-action');
     expect(action).toHaveAccessibleName('Add your first block');
-    expect(screen.getByTestId('stage-empty-state')).toHaveClass('pointer-events-none');
+    const empty = screen.getByTestId('stage-empty-state');
+    expect(empty).toHaveClass('pointer-events-none');
+    expect(empty).toHaveTextContent('Drop a block here to get started.');
+    expect(empty).toHaveTextContent('Drag a block from the Blocks panel, or add your first block below.');
+    expect(empty.querySelector('svg')).toBeTruthy();
     fireEvent.click(action);
   }
 
@@ -794,6 +825,9 @@ describe('focus mode placement', () => {
     render(<EditorApp />);
     act(() => state().setFocusMode(true));
     const exit = await screen.findByTestId('focus-exit');
+    expect(exit).toHaveTextContent('Exit focus mode');
+    expect(exit.querySelector('kbd')).toHaveTextContent('F');
+    expect(exit.querySelector('[aria-hidden="true"] svg')).toBeTruthy();
     expect(exit.parentElement).toHaveClass('left-[128px]', 'right-3', 'top-16');
     expect(exit.parentElement?.className).not.toContain('bottom-4');
     act(() => state().setFocusMode(false));
