@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.15.0](https://github.com/vionxmeren/nocturne/compare/v0.14.2...v0.15.0) (2027-01-02)
+
+
+### Features
+
+* promote development to production ([#108](https://github.com/vionxmeren/nocturne/issues/108)) ([043767f](https://github.com/vionxmeren/nocturne/commit/043767f5f2f8ba35dccea8de9402ffd6e4c007ae))
+* **web:** polish editor UI and UX across 18 passes ([#107](https://github.com/vionxmeren/nocturne/issues/107)) ([043767f](https://github.com/vionxmeren/nocturne/commit/043767f5f2f8ba35dccea8de9402ffd6e4c007ae))
+
 ## [0.14.2](https://github.com/vionxmeren/nocturne/compare/v0.14.1...v0.14.2) (2027-01-01)
 
 
