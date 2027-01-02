@@ -60,10 +60,9 @@ export function TooltipSurface({
       exit="closed"
       style={{ transformOrigin: "var(--tooltip-origin, center)", ...style }}
       className={cn(
-        // 13px is half a one-line tooltip's height (16px line, 8px padding,
-        // 2px border): one line reads as a pill, and taller content such as a
-        // chart readout gets rounded corners instead of round ends.
-        "block whitespace-nowrap rounded-[13px] border border-border bg-background px-3 py-1 text-xs font-medium text-foreground shadow-[0_8px_24px_-8px_rgb(0_0_0/0.16)]",
+        // Tooltips share the 10px control radius so they read as part of the
+        // same surface family instead of a separate pill.
+        "block whitespace-nowrap rounded-lg border border-border bg-background px-3 py-1 text-xs font-medium text-foreground shadow-[0_8px_24px_-8px_rgb(0_0_0/0.16)]",
         className,
       )}
       {...props}

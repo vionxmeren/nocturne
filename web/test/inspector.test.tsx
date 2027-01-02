@@ -396,7 +396,7 @@ describe('inspector card settings and chrome', () => {
     expect(nav).toHaveTextContent(`Project/${card().name}/Card`);
     const current = nav.querySelector('[aria-current="page"]') as HTMLElement;
     expect(current).toHaveTextContent('Card');
-    expect(current.querySelector('span')?.className).toContain('rounded-md');
+    expect(current.querySelector('span')?.className).toContain('rounded-sm');
     const canvas = insp().getByRole('button', { name: /^Canvas/ });
     expect(canvas).toHaveAttribute('data-state', 'open');
     expect(canvas.className).toContain('rounded-none');

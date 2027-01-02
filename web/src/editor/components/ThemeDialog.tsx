@@ -250,11 +250,11 @@ export function ThemeDialogContent() {
     <div className="flex flex-col gap-4" data-testid="theme-dialog">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <Tabs value={editing} onValueChange={(value) => onSelectTheme(value === 'paper' ? 'paper' : 'dusk')} variant="segment">
-          <TabsList className="h-10 pointer-coarse:h-11">
-            <TabsTrigger value="dusk" className="gap-1.5 px-3 text-xs pointer-coarse:min-h-11" icon={<Moon className="size-3.5" aria-hidden="true" />}>
+          <TabsList className="h-10 p-0.5 pointer-coarse:h-12">
+            <TabsTrigger value="dusk" className="h-full gap-1.5 px-3 text-xs pointer-coarse:min-h-11" icon={<Moon className="size-3.5" aria-hidden="true" />}>
               {t('topbar.themeDusk')}
             </TabsTrigger>
-            <TabsTrigger value="paper" className="gap-1.5 px-3 text-xs pointer-coarse:min-h-11" icon={<Sun className="size-3.5" aria-hidden="true" />}>
+            <TabsTrigger value="paper" className="h-full gap-1.5 px-3 text-xs pointer-coarse:min-h-11" icon={<Sun className="size-3.5" aria-hidden="true" />}>
               {t('topbar.themePaper')}
             </TabsTrigger>
           </TabsList>
@@ -297,7 +297,7 @@ export function ThemeDialogContent() {
           <div className="flex min-w-0 flex-1 items-start gap-2.5">
             <span
               aria-hidden="true"
-              className="grid size-8 shrink-0 place-items-center rounded-xl border border-primary/30 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]"
+              className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/30 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]"
             >
               <ImageIcon className="size-4" />
             </span>
@@ -350,7 +350,7 @@ export function ThemeDialogContent() {
               <span
                 aria-hidden="true"
                 className={cn(
-                  'grid size-8 shrink-0 place-items-center rounded-xl border shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]',
+                  'grid size-8 shrink-0 place-items-center rounded-lg border shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]',
                   failing > 0
                     ? 'border-destructive/40 bg-destructive/10 text-destructive'
                     : 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
@@ -424,7 +424,7 @@ export function ThemeDialogContent() {
             hint={
               <span
                 className={cn(
-                  'n-mono inline-flex h-5 items-center rounded-full border px-1.5 text-[10px] font-medium',
+                  'n-mono inline-flex h-5 items-center rounded-sm border px-1.5 text-[10px] font-medium',
                   overriddenCount > 0
                     ? 'border-primary/35 bg-primary/12 text-[color:var(--nocturne-lilac)]'
                     : 'border-border/70 bg-card/70 text-muted-foreground',
@@ -486,7 +486,7 @@ export function ThemeDialogContent() {
                   </span>
                   <span className="text-foreground/90">{t(theme === 'dusk' ? 'topbar.themeDusk' : 'topbar.themePaper')}</span>
                   {editing === theme ? (
-                    <span className="ml-auto inline-flex h-5 items-center rounded-full border border-primary/35 bg-primary/15 px-1.5 text-[9px] font-semibold uppercase tracking-[0.08em] text-[color:var(--nocturne-lilac)]">
+                    <span className="ml-auto inline-flex h-5 items-center rounded-sm border border-primary/35 bg-primary/15 px-1.5 text-[9px] font-semibold uppercase tracking-[0.08em] text-[color:var(--nocturne-lilac)]">
                       {t('theme.editing')}
                     </span>
                   ) : null}

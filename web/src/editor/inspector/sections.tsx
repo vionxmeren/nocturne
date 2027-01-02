@@ -84,7 +84,7 @@ export function InspectorSection({
         <span className="min-w-0 truncate text-[13px] font-semibold leading-5">{title}</span>
         <span className="flex shrink-0 items-center gap-1.5">
           {badge ? (
-            <span className="inline-flex h-5 items-center rounded-md border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-none text-muted-foreground">
+            <span className="inline-flex h-5 items-center rounded-sm border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-none text-muted-foreground">
               {badge}
             </span>
           ) : null}

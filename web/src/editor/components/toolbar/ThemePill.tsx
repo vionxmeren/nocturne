@@ -11,8 +11,8 @@ export function ThemePill({ compact, labels }: { compact: boolean; labels: boole
   const previewTheme = useEditorStore((state) => state.previewTheme);
   const setPreviewTheme = useEditorStore((state) => state.setPreviewTheme);
   const triggerClass = compact
-    ? 'h-8 gap-1.5 rounded-full px-2.5 text-xs'
-    : 'h-11 min-w-11 gap-1.5 rounded-full px-3 text-[13px]';
+    ? 'h-8 gap-1.5 rounded-lg px-2.5 text-xs'
+    : 'h-11 min-w-11 gap-1.5 rounded-lg px-3 text-[13px]';
   const iconClass = compact ? 'size-4' : 'size-[18px]';
 
   return (
@@ -30,7 +30,7 @@ export function ThemePill({ compact, labels }: { compact: boolean; labels: boole
       >
         <TabsList
           className={cn(
-            'rounded-full bg-background/55 ring-1 ring-inset ring-border shadow-[inset_0_2px_5px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(221,221,245,0.04)]',
+            'rounded-xl bg-background/55 ring-1 ring-inset ring-border shadow-[inset_0_2px_5px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(221,221,245,0.04)]',
             compact ? 'h-8 p-0' : 'h-12 p-0.5',
           )}
         >

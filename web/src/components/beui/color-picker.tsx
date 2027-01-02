@@ -681,7 +681,7 @@ export function ColorPickerSwatch({ className, style, ...props }: ColorPickerSwa
 // ---------------------------------------------------------------------------
 
 const FIELD_CLASS =
-  "h-9 w-full min-w-0 rounded-full border border-border bg-background text-sm text-foreground tabular-nums outline-none transition-colors focus-visible:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed";
+  "h-9 w-full min-w-0 rounded-lg border border-border bg-background text-sm text-foreground tabular-nums outline-none transition-colors focus-visible:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed";
 
 /** A horizontal shake for rejected input; dropped under reduced motion. */
 function useRejectShake() {
@@ -897,7 +897,7 @@ export function ColorPickerEyeDropper({
         }
       }}
       className={cn(
-        "inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-background text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
+        "inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
         className,
       )}
     >
@@ -1065,7 +1065,7 @@ export function ColorPickerTrigger({ className, children, onClick, ...props }: C
         if (!event.defaultPrevented) setOpen(!open);
       }}
       className={cn(
-        "inline-flex h-10 w-fit items-center gap-2.5 rounded-full border border-border bg-background pr-4 pl-2 text-sm text-foreground outline-none transition-colors hover:border-foreground/20 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
+        "inline-flex h-10 w-fit items-center gap-2.5 rounded-lg border border-border bg-background pr-4 pl-2 text-sm text-foreground outline-none transition-colors hover:border-foreground/20 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
         className,
       )}
     >

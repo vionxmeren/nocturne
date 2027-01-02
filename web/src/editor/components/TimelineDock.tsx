@@ -141,7 +141,7 @@ function commonEaseOf(card: CardDoc, refs: KeyframeRef[]): string {
 const TIMELINE_HEIGHT_STEP = 12;
 
 const CONTEXT_ROW =
-  'flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 text-left text-xs outline-none transition-colors hover:bg-muted/70 focus-visible:bg-muted/70 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:h-11';
+  'flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-xs outline-none transition-colors hover:bg-muted/70 focus-visible:bg-muted/70 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:h-11';
 
 function ContextMenuIcon({ icon: Icon, tone = 'default' }: { icon: IconComponent; tone?: 'default' | 'primary' | 'destructive' }) {
   return (

@@ -72,7 +72,7 @@ export function TimelineTracksHeaderCell({
         <span
           aria-hidden="true"
           data-testid="timeline-tracks-count"
-          className="n-mono shrink-0 rounded-full border border-border/70 bg-card/70 px-1.5 text-[10px] font-medium leading-4 text-muted-foreground"
+          className="n-mono shrink-0 rounded-sm border border-border/70 bg-card/70 px-1.5 text-[10px] font-medium leading-4 text-muted-foreground"
         >
           {count}
         </span>
@@ -311,7 +311,7 @@ export function TimelineTracks({
                     <span
                       aria-hidden="true"
                       data-testid={`timeline-layer-keys-${layer.id}`}
-                      className="n-mono inline-flex h-4 shrink-0 items-center rounded-full border border-primary/25 bg-primary/10 px-1.5 text-[10px] font-medium leading-none text-[color:var(--nocturne-lilac)]"
+                      className="n-mono inline-flex h-4 shrink-0 items-center rounded-sm border border-primary/25 bg-primary/10 px-1.5 text-[10px] font-medium leading-none text-[color:var(--nocturne-lilac)]"
                     >
                       {summary.keys}
                     </span>

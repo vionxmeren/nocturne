@@ -29,7 +29,7 @@ const PAGER_BUTTON_CLASS = cn(
 );
 
 const META_CHIP_CLASS =
-  'inline-flex h-5 items-center gap-1 rounded-md border border-border/70 bg-background/40 px-1.5 text-[10px] font-medium text-muted-foreground';
+  'inline-flex h-5 items-center gap-1 rounded-sm border border-border/70 bg-background/40 px-1.5 text-[10px] font-medium text-muted-foreground';
 
 export function TemplatesPanel() {
   const { t } = useI18n();
@@ -137,7 +137,7 @@ export function TemplatesPanel() {
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="truncate">{t(TEMPLATE_CATEGORY_LABEL_KEYS[category])}</span>
           </span>
-          <span className="n-mono shrink-0 rounded-full border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-4 normal-case tracking-normal text-muted-foreground">
+          <span className="n-mono shrink-0 rounded-sm border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-4 normal-case tracking-normal text-muted-foreground">
             {t(filtered.length === 1 ? 'left.templatesCountOne' : 'left.templatesCount', {
               count: filtered.length,
             })}
@@ -157,7 +157,7 @@ export function TemplatesPanel() {
             className="flex flex-col items-center gap-2.5 rounded-xl border border-dashed border-border bg-card/30 px-4 py-7 text-center"
           >
             <span
-              className="grid size-9 place-items-center rounded-xl border border-primary/25 bg-primary/10 text-[color:var(--nocturne-lilac)]"
+              className="grid size-9 place-items-center rounded-lg border border-primary/25 bg-primary/10 text-[color:var(--nocturne-lilac)]"
               aria-hidden="true"
             >
               <SearchX className="size-4" />
@@ -208,7 +208,7 @@ export function TemplatesPanel() {
                       </span>
                       <span
                         data-template-meta="cards"
-                        className="n-mono shrink-0 rounded-full border border-border/70 bg-background/40 px-1.5 text-[10px] font-medium leading-4 text-muted-foreground"
+                        className="n-mono shrink-0 rounded-sm border border-border/70 bg-background/40 px-1.5 text-[10px] font-medium leading-4 text-muted-foreground"
                       >
                         {cardCount === 1 ? t('templates.countOne') : t('templates.count', { count: cardCount })}
                       </span>
@@ -230,7 +230,7 @@ export function TemplatesPanel() {
                       <Button
                         size="sm"
                         variant="secondary"
-                        className="h-8 min-w-0 flex-1 rounded-xl border-border/80 bg-background/40 px-2 text-[11px] hover:border-primary/40 hover:bg-muted/70 pointer-coarse:h-11"
+                        className="h-8 min-w-0 flex-1 rounded-lg border-border/80 bg-background/40 px-2 text-[11px] hover:border-primary/40 hover:bg-muted/70 pointer-coarse:h-11"
                         title={t('left.openTemplate')}
                         onClick={() => onOpen(meta.id, label)}
                       >
@@ -240,7 +240,7 @@ export function TemplatesPanel() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-8 min-w-0 flex-1 rounded-xl border border-transparent px-2 text-[11px] text-muted-foreground hover:border-border/70 hover:bg-muted/60 hover:text-foreground pointer-coarse:h-11"
+                        className="h-8 min-w-0 flex-1 rounded-lg border border-transparent px-2 text-[11px] text-muted-foreground hover:border-border/70 hover:bg-muted/60 hover:text-foreground pointer-coarse:h-11"
                         title={t('left.appendTemplate')}
                         onClick={() => onAppend(meta.id, label)}
                       >

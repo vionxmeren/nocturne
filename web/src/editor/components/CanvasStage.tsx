@@ -1165,7 +1165,7 @@ export function CanvasStage() {
                   type="button"
                   data-testid="stage-empty-action"
                   onClick={openBlocksPanel}
-                  className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-[0_8px_22px_-12px_rgba(169,173,224,0.9),inset_0_1px_0_rgba(255,255,255,0.14)] outline-none transition-[background-color,transform] duration-150 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-[0.97] motion-reduce:active:scale-100 pointer-coarse:min-h-11"
+                  className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-[0_8px_22px_-12px_rgba(169,173,224,0.9),inset_0_1px_0_rgba(255,255,255,0.14)] outline-none transition-[background-color,transform] duration-150 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-[0.97] motion-reduce:active:scale-100 pointer-coarse:min-h-11"
                 >
                   <Plus className="size-4" aria-hidden="true" />
                   {t('stage.emptyAction')}
