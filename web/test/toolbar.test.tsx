@@ -185,7 +185,7 @@ describe('toolbar rendering by tier', () => {
       expect(topbar.querySelector(`[data-toolbar-group="${group}"]`), group).toBeTruthy();
     }
     const project = within(topbar).getByTestId('project-menu-trigger');
-    expect(project.className).toContain('rounded-xl');
+    expect(project.className).toContain('rounded-lg');
     expect(project.className).toContain('h-8');
     expect(project.querySelectorAll('svg')).toHaveLength(2);
     expect(project).not.toHaveTextContent('Project');
@@ -198,7 +198,7 @@ describe('toolbar rendering by tier', () => {
     expect(within(topbar).getByTestId('view-menu-trigger').className).toContain('data-[state=open]:bg-muted');
 
     const status = within(topbar).getByTestId('save-status');
-    expect(status.className).toContain('rounded-full');
+    expect(status.className).toContain('rounded-lg');
     expect(status.className).toContain('border-emerald-400/25');
     expect(status.className).toContain('h-8');
     expect(status).toHaveTextContent('Saved');
@@ -238,6 +238,8 @@ describe('toolbar rendering by tier', () => {
     renderBar();
     fireEvent.click(screen.getByTestId('project-menu-trigger'));
     const menu = await screen.findByRole('menu');
+    expect(menu.className).toContain('n-scroll');
+    expect(menu.className).toContain('overflow-x-hidden');
     const sections = Array.from(menu.querySelectorAll('[data-menu-section]')).map((node) => node.textContent?.trim());
     expect(sections).toEqual(['Projects', 'Studio', 'Share and publish', 'Preferences']);
     expect(menu).toHaveTextContent('Untitled project');

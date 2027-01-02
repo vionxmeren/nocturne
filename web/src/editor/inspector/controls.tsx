@@ -56,7 +56,7 @@ const RESET_BUTTON =
 const RESET_ICON =
   'size-3 transition-transform duration-200 group-hover/reset:-rotate-45 motion-reduce:transform-none';
 const TRACK_CLASS =
-  'flex min-w-0 gap-0.5 rounded-[10px] border border-border/80 bg-card/40 p-0.5 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)]';
+  'flex min-w-0 gap-0.5 rounded-xl border border-border/80 bg-card/40 p-0.5 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)]';
 const SEGMENT_CLASS =
   'inline-flex h-8 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-lg border border-transparent px-1 text-[11px] font-medium outline-none transition-colors focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring/70 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11';
 const SEGMENT_ON =
@@ -169,9 +169,6 @@ export function FieldFrame({
             labelActive && 'text-foreground',
           )}
         >
-          {onReset ? (
-            <span className="mr-1.5 inline-block size-1.5 -translate-y-px rounded-full bg-primary align-middle" aria-hidden="true" />
-          ) : null}
           {label}
         </label>
         <div className="flex shrink-0 items-center gap-1">
@@ -405,7 +402,7 @@ export function NumberControl({
             aria-hidden="true"
             data-testid="control-unit"
             className={cn(
-              'pointer-events-none absolute right-1 top-1/2 flex h-6 -translate-y-1/2 items-center rounded-md border border-border/60 bg-muted/60 px-1.5 text-[11px] font-medium leading-none text-muted-foreground transition-colors',
+              'pointer-events-none absolute right-1 top-1/2 flex h-6 -translate-y-1/2 items-center rounded-sm border border-border/60 bg-muted/60 px-1.5 text-[11px] font-medium leading-none text-muted-foreground transition-colors',
               dragging && 'border-primary/45 bg-primary/20 text-foreground',
             )}
           >
@@ -696,7 +693,7 @@ export function OpacityControl({
       onReset={onReset}
       resetLabel={resetLabel}
       aside={
-        <span className="n-mono inline-flex h-5 items-center rounded-md border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-none text-foreground">
+        <span className="n-mono inline-flex h-5 items-center rounded-sm border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-none text-foreground">
           {mixed ? t('inspector.mixed') : `${percent}%`}
         </span>
       }
@@ -730,7 +727,7 @@ export function BoundField({ label, path }: { label: string; path: string }) {
       htmlFor={id}
       label={label}
       aside={
-        <span className="inline-flex h-5 items-center rounded-full border border-primary/45 bg-primary/15 px-1.5 text-[10px] font-medium leading-none text-foreground">
+        <span className="inline-flex h-5 items-center rounded-sm border border-primary/45 bg-primary/15 px-1.5 text-[10px] font-medium leading-none text-foreground">
           {t('inspector.boundTag')}
         </span>
       }
@@ -1206,7 +1203,7 @@ export function IconPicker({
               disabled={disabled}
               onClick={() => onChange(option.value)}
               className={cn(
-                'inline-flex h-8 min-w-0 cursor-pointer items-center justify-center rounded-lg border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11',
+                'inline-flex h-8 min-w-0 cursor-pointer items-center justify-center rounded-md border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11',
                 active ? SEGMENT_ON : 'border-transparent text-muted-foreground hover:bg-muted/70 hover:text-foreground',
               )}
             >

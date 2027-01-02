@@ -91,7 +91,7 @@ function DialogIconChip({
     <span
       aria-hidden="true"
       className={cn(
-        'grid size-8 shrink-0 place-items-center rounded-xl border shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]',
+        'grid size-8 shrink-0 place-items-center rounded-lg border shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]',
         tone === 'primary'
           ? 'border-primary/30 bg-primary/15 text-[color:var(--nocturne-lilac)]'
           : 'border-border/70 bg-card/70 text-muted-foreground',
@@ -106,7 +106,6 @@ function DialogIconChip({
 function DialogEyebrow({ children, hint }: { children: ReactNode; hint?: ReactNode }) {
   return (
     <div className={DIALOG_EYEBROW}>
-      <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-primary/80" />
       <span className="min-w-0 truncate">{children}</span>
       {hint ? <span className="ml-auto shrink-0">{hint}</span> : null}
     </div>
@@ -186,7 +185,7 @@ function ProjectNameInput({ project }: { project: NocturneProject }) {
       classNames={{
         root: 'gap-1',
         label: 'px-0.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground',
-        field: 'h-10 rounded-xl border-border/80 bg-card/60 shadow-[inset_0_1px_2px_rgba(0,0,0,0.2)] pointer-coarse:h-11',
+        field: 'h-10 rounded-lg border-border/80 bg-card/60 shadow-[inset_0_1px_2px_rgba(0,0,0,0.2)] pointer-coarse:h-11',
         input: 'text-sm font-semibold',
       }}
     />
@@ -247,7 +246,6 @@ function ProjectsContent() {
             <DialogIconChip icon={GalleryVertical} />
             <div className="min-w-0">
               <div className={DIALOG_EYEBROW}>
-                <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-primary/80" />
                 <span id="projects-active-heading" className="truncate">
                   {t('projects.activeProject')}
                 </span>
@@ -257,7 +255,7 @@ function ProjectsContent() {
               </p>
             </div>
           </div>
-          <AnimatedBadge status="info" size="sm">
+          <AnimatedBadge status="info" size="sm" className="rounded-sm">
             {t('projects.current')}
           </AnimatedBadge>
         </div>
@@ -271,7 +269,7 @@ function ProjectsContent() {
             <Button
               variant="primary"
               size="sm"
-              className="h-9 justify-start gap-2 rounded-xl px-3 text-xs shadow-[0_8px_20px_-12px_rgba(169,173,224,0.8)] pointer-coarse:h-11"
+              className="h-9 justify-start gap-2 rounded-lg px-3 text-xs shadow-[0_8px_20px_-12px_rgba(169,173,224,0.8)] pointer-coarse:h-11"
               onClick={() => {
                 useEditorStore.getState().setModal('starter');
                 playSound('open');
@@ -283,7 +281,7 @@ function ProjectsContent() {
             <Button
               variant="secondary"
               size="sm"
-              className="h-9 justify-start gap-2 rounded-xl border-border/80 bg-card/60 px-3 text-xs hover:border-primary/40 hover:bg-muted/60 pointer-coarse:h-11"
+              className="h-9 justify-start gap-2 rounded-lg border-border/80 bg-card/60 px-3 text-xs hover:border-primary/40 hover:bg-muted/60 pointer-coarse:h-11"
               onClick={() => {
                 createBlankProjectAction();
                 playSound('open');
@@ -300,7 +298,7 @@ function ProjectsContent() {
             <Button
               variant="outline"
               size="sm"
-              className="h-9 justify-start gap-2 rounded-xl border-border/80 bg-card/40 px-3 text-xs hover:border-primary/40 hover:bg-muted/50 pointer-coarse:h-11"
+              className="h-9 justify-start gap-2 rounded-lg border-border/80 bg-card/40 px-3 text-xs hover:border-primary/40 hover:bg-muted/50 pointer-coarse:h-11"
               onClick={() => {
                 const json = exportProjectJson();
                 if (json && downloadTextFile(`${slugifyFilePart(activeProject.name)}.nocturne.json`, json)) {
@@ -315,7 +313,7 @@ function ProjectsContent() {
             <Button
               variant="outline"
               size="sm"
-              className="h-9 justify-start gap-2 rounded-xl border-border/80 bg-card/40 px-3 text-xs hover:border-primary/40 hover:bg-muted/50 pointer-coarse:h-11"
+              className="h-9 justify-start gap-2 rounded-lg border-border/80 bg-card/40 px-3 text-xs hover:border-primary/40 hover:bg-muted/50 pointer-coarse:h-11"
               onClick={() => fileRef.current?.click()}
             >
               <Upload className="size-4 shrink-0" aria-hidden="true" />
@@ -328,7 +326,7 @@ function ProjectsContent() {
       <section className="flex flex-col gap-2.5" aria-labelledby="projects-list-heading">
         <DialogEyebrow
           hint={
-            <span className="n-mono rounded-full border border-border/70 bg-card/70 px-1.5 text-[10px] font-medium normal-case leading-4 tracking-normal text-muted-foreground">
+            <span className="n-mono rounded-sm border border-border/70 bg-card/70 px-1.5 text-[10px] font-medium normal-case leading-4 tracking-normal text-muted-foreground">
               {projects.length}
             </span>
           }
@@ -356,7 +354,7 @@ function ProjectsContent() {
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'grid size-9 shrink-0 place-items-center rounded-xl border shadow-[inset_0_1px_0_rgba(221,221,245,0.06)]',
+                        'grid size-9 shrink-0 place-items-center rounded-lg border shadow-[inset_0_1px_0_rgba(221,221,245,0.06)]',
                         active
                           ? 'border-primary/35 bg-primary/15 text-[color:var(--nocturne-lilac)]'
                           : 'border-border/70 bg-background/50 text-muted-foreground',
@@ -370,7 +368,7 @@ function ProjectsContent() {
                           {project.name}
                         </h3>
                         {active ? (
-                          <AnimatedBadge status="info" size="sm">
+                          <AnimatedBadge status="info" size="sm" className="rounded-sm">
                             {t('projects.current')}
                           </AnimatedBadge>
                         ) : null}
@@ -502,7 +500,7 @@ function TemplatesContent() {
                 <span
                   aria-hidden="true"
                   data-template-tab-count={id}
-                  className="n-mono rounded-full bg-foreground/10 px-1.5 text-[10px] font-medium leading-4 opacity-80"
+                  className="n-mono rounded-sm bg-foreground/10 px-1.5 text-[10px] font-medium leading-4 opacity-80"
                 >
                   {templateCategoryCount(id)}
                 </span>
@@ -537,7 +535,7 @@ function TemplatesContent() {
             className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card/30 px-5 py-10 text-center"
           >
             <span
-              className="grid size-10 place-items-center rounded-xl border border-primary/25 bg-primary/10 text-[color:var(--nocturne-lilac)]"
+              className="grid size-10 place-items-center rounded-lg border border-primary/25 bg-primary/10 text-[color:var(--nocturne-lilac)]"
               aria-hidden="true"
             >
               <SearchX className="size-4" />
@@ -584,12 +582,11 @@ function TemplatesContent() {
                   <div className="mt-3 flex min-w-0 flex-1 flex-col px-0.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex min-w-0 items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
-                        <span className="size-1.5 shrink-0 rounded-full bg-primary/80" aria-hidden="true" />
                         <span className="truncate">{t(meta.categoryKey)}</span>
                       </span>
                       <span
                         data-template-meta="cards"
-                        className="n-mono shrink-0 rounded-full border border-border/70 bg-background/40 px-1.5 text-[10px] font-medium leading-4 text-muted-foreground"
+                        className="n-mono shrink-0 rounded-sm border border-border/70 bg-background/40 px-1.5 text-[10px] font-medium leading-4 text-muted-foreground"
                       >
                         {cardCount === 1 ? t('templates.countOne') : t('templates.count', { count: cardCount })}
                       </span>
@@ -617,7 +614,7 @@ function TemplatesContent() {
                       <Button
                         variant="primary"
                         size="sm"
-                        className="h-8 flex-1 whitespace-nowrap rounded-xl px-2.5 text-[11px] shadow-[0_6px_18px_-10px_rgba(169,173,224,0.7)] pointer-coarse:h-11"
+                        className="h-8 flex-1 whitespace-nowrap rounded-lg px-2.5 text-[11px] shadow-[0_6px_18px_-10px_rgba(169,173,224,0.7)] pointer-coarse:h-11"
                         onClick={() => {
                           const opened = openTemplateAsNewProject(meta.id, label);
                           if (opened) {
@@ -633,7 +630,7 @@ function TemplatesContent() {
                       <Button
                         variant="secondary"
                         size="sm"
-                        className="h-8 flex-1 whitespace-nowrap rounded-xl border-border/80 bg-background/40 px-2.5 text-[11px] hover:bg-muted/70 pointer-coarse:h-11"
+                        className="h-8 flex-1 whitespace-nowrap rounded-lg border-border/80 bg-background/40 px-2.5 text-[11px] hover:bg-muted/70 pointer-coarse:h-11"
                         onClick={() => {
                           const added = appendTemplate(meta.id);
                           if (added > 0) {
@@ -669,7 +666,6 @@ function TemplatesContent() {
               data-testid="template-picker-page"
               className="inline-flex items-center gap-1.5 font-medium text-foreground/90"
             >
-              <span className="size-1.5 shrink-0 rounded-full bg-primary/80" aria-hidden="true" />
               {t('templates.page', { page: safePage, total: totalPages })}
             </span>
             <span className="h-3 w-px shrink-0 bg-border" aria-hidden="true" />
@@ -678,7 +674,7 @@ function TemplatesContent() {
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
-            <span className="inline-flex h-4 items-center rounded-full border border-primary/25 bg-primary/10 px-1.5 font-medium text-[color:var(--nocturne-lilac)]">
+            <span className="inline-flex h-4 items-center rounded-sm border border-primary/25 bg-primary/10 px-1.5 font-medium text-[color:var(--nocturne-lilac)]">
               {t(TEMPLATE_CATEGORY_LABEL_KEYS[category])}
             </span>
             <span aria-hidden="true">·</span>
@@ -730,7 +726,7 @@ function SettingsContent() {
                 aria-hidden="true"
                 data-testid="settings-sound-state"
                 className={cn(
-                  'inline-flex h-5 items-center rounded-full border px-2 text-[10px] font-semibold uppercase tracking-[0.08em]',
+                  'inline-flex h-5 items-center rounded-sm border px-2 text-[10px] font-semibold uppercase tracking-[0.08em]',
                   sound.enabled
                     ? 'border-primary/40 bg-primary/15 text-[color:var(--nocturne-lilac)]'
                     : 'border-border/70 bg-background/50 text-muted-foreground',
@@ -754,7 +750,6 @@ function SettingsContent() {
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
               <span className={fieldCaption}>
-                <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-primary/70" />
                 {t('settings.volume')}
               </span>
               <span className="n-mono inline-flex h-5 items-center rounded-md border border-border/70 bg-card/70 px-1.5 text-[10px] font-medium tabular-nums text-foreground/90">
@@ -840,7 +835,7 @@ function SettingsContent() {
               key={language.value}
               value={language.value}
               label={language.label}
-              className="min-h-10 w-full rounded-xl border border-border/70 bg-background/40 px-3 py-2 text-xs transition-colors hover:border-primary/45 hover:bg-muted/40 pointer-coarse:min-h-11"
+              className="min-h-10 w-full rounded-lg border border-border/70 bg-background/40 px-3 py-2 text-xs transition-colors hover:border-primary/45 hover:bg-muted/40 pointer-coarse:min-h-11"
             />
           ))}
         </RadioGroup>
@@ -977,7 +972,7 @@ function ShortcutsContent() {
                 </h3>
                 <span
                   aria-hidden="true"
-                  className="n-mono shrink-0 rounded-full border border-border/70 bg-card/70 px-1.5 text-[10px] font-medium leading-4 text-muted-foreground"
+                  className="n-mono shrink-0 rounded-sm border border-border/70 bg-card/70 px-1.5 text-[10px] font-medium leading-4 text-muted-foreground"
                 >
                   {group.items.length}
                 </span>

@@ -136,7 +136,7 @@ type Entry =
   | { kind: "row"; key: string; item: CommandItem; index: number; size: number };
 
 const KEY =
-  "inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-border px-1 font-sans text-[11px] text-muted-foreground";
+  "inline-flex h-5 min-w-5 items-center justify-center rounded-sm border border-border px-1 font-sans text-[11px] text-muted-foreground";
 
 export function CommandPalette({
   items,
@@ -470,7 +470,7 @@ export function CommandPalette({
                     <div className="flex h-full flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
                       <span
                         aria-hidden="true"
-                        className="flex size-10 items-center justify-center rounded-full border border-border"
+                        className="flex size-10 items-center justify-center rounded-xl border border-border"
                       >
                         <Search className="size-4" />
                       </span>
@@ -583,7 +583,7 @@ export function CommandPalette({
                         <button
                           type="button"
                           onClick={clearRecent}
-                          className="-mx-2 rounded-full px-2 py-1 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                          className="-mx-2 rounded-lg px-2 py-1 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           {t("clearRecent")}
                         </button>

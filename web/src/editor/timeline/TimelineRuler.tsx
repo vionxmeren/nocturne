@@ -84,7 +84,7 @@ export const TimelineRuler = forwardRef<HTMLDivElement, TimelineRulerProps>(func
       <span
         aria-hidden="true"
         data-testid="timeline-playhead-knob"
-        className="pointer-events-none absolute bottom-[-7px] z-20 grid size-3.5 place-items-center rounded-full border-2 border-primary bg-background shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_22%,transparent),0_4px_10px_-2px_rgba(0,0,0,0.55)]"
+        className="pointer-events-none absolute bottom-[-6px] z-20 block size-3 rounded-full border-2 border-primary bg-background shadow-[0_2px_6px_-1px_rgba(0,0,0,0.55)]"
         style={{
           left: `${percent}%`,
           transform:
@@ -94,9 +94,7 @@ export const TimelineRuler = forwardRef<HTMLDivElement, TimelineRulerProps>(func
                 ? 'translateX(-100%)'
                 : 'translateX(-50%)',
         }}
-      >
-        <span className="block size-1 rounded-full bg-primary" />
-      </span>
+      />
 
       {scrubTime !== null ? (
         <span

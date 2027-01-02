@@ -141,7 +141,7 @@ function commonEaseOf(card: CardDoc, refs: KeyframeRef[]): string {
 const TIMELINE_HEIGHT_STEP = 12;
 
 const CONTEXT_ROW =
-  'flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 text-left text-xs outline-none transition-colors hover:bg-muted/70 focus-visible:bg-muted/70 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:h-11';
+  'flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-xs outline-none transition-colors hover:bg-muted/70 focus-visible:bg-muted/70 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:h-11';
 
 function ContextMenuIcon({ icon: Icon, tone = 'default' }: { icon: IconComponent; tone?: 'default' | 'primary' | 'destructive' }) {
   return (
@@ -1098,7 +1098,7 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
           onPointerDown={startResize}
           onDoubleClick={() => setTimelineHeight(TIMELINE_DEFAULT_HEIGHT)}
           onKeyDown={onResizeKeyDown}
-          className="group/handle absolute inset-x-0 top-0 z-30 h-1.5 cursor-ns-resize touch-none rounded-t outline-none hover:bg-primary/30 focus-visible:bg-primary/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="group/handle absolute inset-x-0 -top-1.5 z-30 h-1.5 cursor-ns-resize touch-none rounded-t outline-none hover:bg-primary/30 focus-visible:bg-primary/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           <span
             aria-hidden="true"
@@ -1290,7 +1290,6 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
             top: Math.max(8, dragTip.y - 38),
           }}
         >
-          <span aria-hidden="true" className="block size-1.5 shrink-0 rounded-full bg-primary" />
           <span className="text-muted-foreground">{dragTip.label}</span> {formatTime(dragTip.time)} · {dragTip.value}
         </div>
       ) : null}

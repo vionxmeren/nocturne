@@ -612,6 +612,8 @@ describe('timeline height, empty state and phone sheet', () => {
     expect(handle).toHaveAttribute('aria-valuemin', '140');
     expect(handle).toHaveAttribute('aria-valuemax', '480');
     expect(handle).toHaveAttribute('tabindex', '0');
+    // The resize strip sits above the timeline border so it never overlaps the header controls.
+    expect(handle.className).toContain('-top-1.5');
 
     fireEvent.keyDown(handle, { key: 'ArrowUp' });
     expect(state().timelineHeight).toBe(236);
@@ -669,7 +671,7 @@ describe('timeline lane detail', () => {
     expect(keySpanPercent([0, 1], 0)).toBeNull();
   });
 
-  it('adds ruler progress, tick metadata and a ringed playhead knob', () => {
+  it('adds ruler progress, tick metadata and a clean playhead knob', () => {
     render(<EditorApp />);
     act(() => {
       state().addLayer('badge');
@@ -683,8 +685,8 @@ describe('timeline lane detail', () => {
     expect(ticks.length).toBeGreaterThan(2);
     expect(ruler.querySelectorAll('[data-ruler-tick="major"]').length).toBeGreaterThan(1);
     const knob = within(ruler).getByTestId('timeline-playhead-knob');
-    expect(knob.className).toContain('size-3.5');
-    expect(knob.firstElementChild?.className).toContain('bg-primary');
+    expect(knob.className).toContain('size-3');
+    expect(knob.children).toHaveLength(0);
     expect(screen.getByTestId('timeline-playhead').className).toContain('shadow-');
   });
 

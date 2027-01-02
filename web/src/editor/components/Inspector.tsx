@@ -127,13 +127,12 @@ export function Inspector({ embedded = false }: { embedded?: boolean }) {
       {embedded ? null : (
         <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border px-4">
           <h2 className="flex min-w-0 items-center gap-2 text-[13px] font-semibold leading-5 text-foreground">
-            <span className="h-3.5 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
             <span className="truncate">{t('inspector.title')}</span>
           </h2>
           <span
             data-testid="inspector-count"
             title={countTitle}
-            className="n-mono inline-flex h-6 shrink-0 items-center gap-1.5 rounded-lg border border-border/70 bg-card/50 px-2 text-[10px] font-medium leading-none text-muted-foreground"
+            className="n-mono inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md border border-border/70 bg-card/50 px-2 text-[10px] font-medium leading-none text-muted-foreground"
           >
             <Layers className="size-3 text-primary/80" aria-hidden="true" />
             {countLabel}
@@ -154,7 +153,7 @@ export function Inspector({ embedded = false }: { embedded?: boolean }) {
           </li>
           <li className="min-w-0 max-w-[58%]" aria-current="page">
             <span
-              className="inline-flex h-5 max-w-full items-center rounded-full border border-primary/35 bg-primary/15 px-2 text-[10px] font-medium leading-none text-foreground"
+              className="inline-flex h-5 max-w-full items-center rounded-sm border border-border/70 bg-card/50 px-1.5 text-[10px] font-medium leading-none text-muted-foreground"
               title={contextLabel}
             >
               <span className="truncate">{contextLabel}</span>
@@ -198,7 +197,6 @@ export function Inspector({ embedded = false }: { embedded?: boolean }) {
         data-testid="inspector-footer"
       >
         <span className="flex min-w-0 items-center gap-2">
-          <span className="size-1.5 shrink-0 rounded-full bg-primary/80" aria-hidden="true" />
           <span className="min-w-0 truncate" title={footerText}>
             {footerText}
           </span>
@@ -211,7 +209,7 @@ export function Inspector({ embedded = false }: { embedded?: boolean }) {
                 role="img"
                 aria-label={chip.label}
                 title={chip.label}
-                className="grid size-5 place-items-center rounded-md border border-border/70 bg-card/60 text-muted-foreground"
+                className="grid size-5 place-items-center rounded-sm border border-border/70 bg-card/70 text-muted-foreground"
               >
                 {chip.icon}
               </span>

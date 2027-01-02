@@ -242,7 +242,7 @@ export function SelectionToolbar({ stageRef, coarsePointer }: SelectionToolbarPr
       {!compact ? (
         <span
           data-testid="selection-count"
-          className="n-mono inline-flex h-6 shrink-0 items-center rounded-md border border-primary/30 bg-primary/15 px-1.5 text-[10px] font-semibold text-[color:var(--nocturne-lilac)]"
+          className="n-mono inline-flex h-6 shrink-0 items-center rounded-sm border border-primary/30 bg-primary/15 px-1.5 text-[10px] font-semibold text-[color:var(--nocturne-lilac)]"
         >
           {t('stage.selectedCount', { count: selected.length })}
         </span>

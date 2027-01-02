@@ -374,11 +374,11 @@ function FocusExit() {
           setFocusMode(false);
           playSound('expand');
         }}
-        className="pointer-events-auto group inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-primary/45 bg-card/95 py-1 pl-1.5 pr-2 text-xs font-semibold text-foreground shadow-[0_18px_44px_-20px_rgba(0,0,0,0.95),0_0_0_1px_rgba(221,221,245,0.06)] ring-1 ring-inset ring-primary/15 outline-none backdrop-blur-md transition-[color,background-color,border-color,box-shadow] hover:border-primary/80 hover:bg-card hover:ring-primary/30 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-12"
+        className="pointer-events-auto group inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-2xl border border-primary/45 bg-card/95 py-1 pl-1.5 pr-2 text-xs font-semibold text-foreground shadow-[0_18px_44px_-20px_rgba(0,0,0,0.95),0_0_0_1px_rgba(221,221,245,0.06)] ring-1 ring-inset ring-primary/15 outline-none backdrop-blur-md transition-[color,background-color,border-color,box-shadow] hover:border-primary/80 hover:bg-card hover:ring-primary/30 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-12"
       >
         <span
           aria-hidden="true"
-          className="grid size-7 shrink-0 place-items-center rounded-full border border-primary/35 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.10)] transition-colors group-hover:bg-primary/25"
+          className="grid size-7 shrink-0 place-items-center rounded-lg border border-primary/35 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.10)] transition-colors group-hover:bg-primary/25"
         >
           <Minimize className="size-3.5" />
         </span>

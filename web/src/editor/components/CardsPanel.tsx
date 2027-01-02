@@ -180,7 +180,7 @@ export function CardsSection() {
           className="group/cards inline-flex min-h-8 min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-lg px-1 text-left text-xs font-semibold text-foreground outline-none transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
         >
           <span
-            className="grid size-4 shrink-0 place-items-center rounded-[4px] border border-border/70 bg-card/50 text-muted-foreground transition-colors group-hover/cards:border-primary/40 group-hover/cards:text-foreground"
+            className="grid size-4 shrink-0 place-items-center rounded-xs border border-border/70 bg-card/50 text-muted-foreground transition-colors group-hover/cards:border-primary/40 group-hover/cards:text-foreground"
             aria-hidden="true"
           >
             <ChevronRight
@@ -188,7 +188,7 @@ export function CardsSection() {
             />
           </span>
           <span className="truncate">{t('left.cards')}</span>
-          <span className="n-mono inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-none text-muted-foreground">
+          <span className="n-mono inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-none text-muted-foreground">
             {project.cards.length}
           </span>
         </button>
@@ -269,7 +269,7 @@ export function CardsSection() {
                   >
                     <span
                       className={cn(
-                        'n-mono inline-flex h-5 w-6 shrink-0 items-center justify-center rounded-md border text-[10px] font-medium leading-none transition-colors',
+                        'n-mono inline-flex h-5 w-6 shrink-0 items-center justify-center rounded-sm border text-[10px] font-medium leading-none transition-colors',
                         active
                           ? 'border-primary/45 bg-primary/20 text-foreground'
                           : 'border-border/60 bg-card/50 text-muted-foreground group-hover:border-primary/30 group-hover:text-foreground',
@@ -299,7 +299,7 @@ export function CardsSection() {
                     aria-hidden="true"
                     data-card-preview-frame={index}
                     className={cn(
-                      'shrink-0 rounded-[10px] border p-0.5 shadow-[inset_0_1px_0_rgba(221,221,245,0.05)] transition-colors',
+                      'shrink-0 rounded-md border p-0.5 shadow-[inset_0_1px_0_rgba(221,221,245,0.05)] transition-colors',
                       active
                         ? 'border-primary/40 bg-primary/10'
                         : 'border-border/70 bg-card/50 group-hover:border-primary/30',
@@ -317,7 +317,6 @@ export function CardsSection() {
                 aria-hidden="true"
                 className="flex min-w-0 items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground"
               >
-                <span className="size-1 shrink-0 rounded-full bg-primary/80" />
                 <span className="truncate">{t('left.cardName')}</span>
               </span>
               <span className="n-mono shrink-0 text-[10px] leading-none text-muted-foreground">

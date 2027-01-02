@@ -77,7 +77,7 @@ function PublishPanelHeader({
       <div className="flex min-w-0 items-start gap-2.5">
         <span
           aria-hidden="true"
-          className="grid size-8 shrink-0 place-items-center rounded-xl border border-primary/30 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]"
+          className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/30 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]"
         >
           <Icon className="size-4" />
         </span>
@@ -147,7 +147,7 @@ function StepIndicator({ step }: { step: Step }) {
           >
             <span
               className={cn(
-                'inline-flex min-w-0 shrink-0 items-center gap-1.5 rounded-xl px-1.5 py-1 transition-colors',
+                'inline-flex min-w-0 shrink-0 items-center gap-1.5 rounded-lg px-1.5 py-1 transition-colors',
                 state === 'current' && 'bg-primary/15 ring-1 ring-inset ring-primary/40',
               )}
             >
@@ -196,23 +196,13 @@ function StatusBadge({ status }: { status: PublishFileReport['status'] }) {
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-medium',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10px] font-medium',
         status === 'failed' && 'border-destructive/50 bg-destructive/10 text-destructive',
         status === 'created' && 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
         status === 'updated' && 'border-primary/40 bg-primary/10 text-foreground',
         status === 'unchanged' && 'border-border/80 bg-background/60 text-muted-foreground',
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          'block size-1.5 shrink-0 rounded-full',
-          status === 'failed' && 'bg-destructive',
-          status === 'created' && 'bg-emerald-500 dark:bg-emerald-300',
-          status === 'updated' && 'bg-primary',
-          status === 'unchanged' && 'bg-muted-foreground',
-        )}
-      />
       {labels[status]}
     </span>
   );
@@ -470,7 +460,7 @@ export function PublishDialogContent() {
                 leftIcon={<FileText className="size-4" aria-hidden="true" />}
                 disabled={verifying}
                 data-testid="publish-repo"
-                classNames={{ root: 'gap-1.5', label: fieldLabelClass, field: 'h-10 rounded-xl border-border/80 bg-card/50 pointer-coarse:h-12', input: 'text-sm' }}
+                classNames={{ root: 'gap-1.5', label: fieldLabelClass, field: 'h-10 rounded-lg border-border/80 bg-card/50 pointer-coarse:h-12', input: 'text-sm' }}
               />
               <p className={sectionHint}>{t('publish.repoHint')}</p>
             </div>
@@ -489,7 +479,7 @@ export function PublishDialogContent() {
                 leftIcon={<ShieldCheck className="size-4" aria-hidden="true" />}
                 disabled={verifying}
                 data-testid="publish-token"
-                classNames={{ root: 'gap-1.5', label: fieldLabelClass, field: 'h-10 rounded-xl border-border/80 bg-card/50 pointer-coarse:h-12', input: 'n-mono text-xs' }}
+                classNames={{ root: 'gap-1.5', label: fieldLabelClass, field: 'h-10 rounded-lg border-border/80 bg-card/50 pointer-coarse:h-12', input: 'n-mono text-xs' }}
               />
               <div className={infoNoteClass}>
                 <span
@@ -565,7 +555,7 @@ export function PublishDialogContent() {
             <div className="flex min-w-0 items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="grid size-8 shrink-0 place-items-center rounded-xl border border-primary/35 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]"
+                className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/35 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]"
               >
                 <User className="size-4" />
               </span>
@@ -579,16 +569,15 @@ export function PublishDialogContent() {
             <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
               <span
                 className={cn(
-                  'inline-flex h-5 items-center gap-1 rounded-full border px-2 font-medium',
+                  'inline-flex h-5 items-center gap-1 rounded-md border px-2 font-medium',
                   verification.repo.private
                     ? 'border-border/80 bg-background/60 text-muted-foreground'
                     : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
                 )}
               >
-                <span aria-hidden="true" className="block size-1.5 rounded-full bg-current" />
                 {verification.repo.private ? t('publish.privateBadge') : t('publish.publicBadge')}
               </span>
-              <span className="n-mono inline-flex h-5 items-center gap-1 rounded-full border border-border/70 bg-background/60 px-2 text-muted-foreground">
+              <span className="n-mono inline-flex h-5 items-center gap-1 rounded-sm border border-border/70 bg-background/60 px-2 text-muted-foreground">
                 <GitBranch className="size-3" aria-hidden="true" />
                 {t('publish.defaultBranch', { branch: verification.repo.defaultBranch })}
               </span>
@@ -698,7 +687,6 @@ export function PublishDialogContent() {
                 {cardSvgFiles.length > 0 ? (
                   <div className="flex flex-col gap-0.5">
                     <span className="flex items-center gap-1.5 px-1.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
-                      <span aria-hidden="true" className="size-1 rounded-full bg-primary/80" />
                       {t('publish.groupCards')}
                     </span>
                     {cardSvgFiles.map((file) => {
@@ -722,7 +710,6 @@ export function PublishDialogContent() {
                 {otherFiles.length > 0 ? (
                   <div className="flex flex-col gap-0.5">
                     <span className="flex items-center gap-1.5 px-1.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
-                      <span aria-hidden="true" className="size-1 rounded-full bg-primary/80" />
                       {t('publish.groupProject')}
                     </span>
                     {otherFiles.map((file) => {
@@ -747,13 +734,13 @@ export function PublishDialogContent() {
             )}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5">
               <span
-                className="n-mono inline-flex h-6 items-center rounded-full border border-primary/25 bg-primary/10 px-2 text-[10px] font-medium text-[color:var(--nocturne-lilac)]"
+                className="n-mono inline-flex h-6 items-center rounded-sm border border-primary/25 bg-primary/10 px-2 text-[10px] font-medium text-[color:var(--nocturne-lilac)]"
                 data-testid="publish-files-count"
               >
                 {t('publish.filesCount', { selected: selectedFiles.length, total: projectFiles.length })}
               </span>
               <span
-                className="n-mono inline-flex h-6 items-center rounded-md border border-border/70 bg-card/70 px-2 text-[10px] font-medium text-muted-foreground"
+                className="n-mono inline-flex h-6 items-center rounded-sm border border-border/70 bg-card/70 px-2 text-[10px] font-medium text-muted-foreground"
                 data-testid="publish-total-size"
               >
                 {t('export.fileCount', { count: selectedFiles.length, size: formatBytes(totalBytes) })}
@@ -827,7 +814,7 @@ export function PublishDialogContent() {
             <span
               aria-hidden="true"
               className={cn(
-                'grid size-8 shrink-0 place-items-center rounded-xl border',
+                'grid size-8 shrink-0 place-items-center rounded-lg border',
                 failedCount > 0 || report.error
                   ? 'border-amber-500/40 bg-amber-500/10'
                   : 'border-emerald-500/40 bg-emerald-500/10',
@@ -870,7 +857,7 @@ export function PublishDialogContent() {
               target="_blank"
               rel="noopener noreferrer"
               data-testid="publish-pr-link"
-              className="inline-flex h-9 w-fit items-center gap-1.5 rounded-xl border border-primary/35 bg-primary/10 px-3 text-xs font-medium text-foreground outline-none transition-colors hover:border-primary/55 hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
+              className="inline-flex h-9 w-fit items-center gap-1.5 rounded-lg border border-primary/35 bg-primary/10 px-3 text-xs font-medium text-foreground outline-none transition-colors hover:border-primary/55 hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
             >
               {t('publish.resultPrLink')} #{report.pr.number}
               <ArrowRight className="size-3.5 text-[color:var(--nocturne-lilac)]" aria-hidden="true" />

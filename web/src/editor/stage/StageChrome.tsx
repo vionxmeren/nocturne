@@ -44,9 +44,8 @@ export function StageToolRail({ handTool, onSelectTool, onHandTool }: StageToolR
     >
       <span
         aria-hidden="true"
-        className="hidden items-center gap-1.5 pl-2 pr-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-muted-foreground sm:inline-flex"
+        className="hidden items-center pl-2 pr-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-muted-foreground sm:inline-flex"
       >
-        <span className="size-1 shrink-0 rounded-full bg-primary/80" />
         {t('stage.toolsLabel')}
       </span>
       <span aria-hidden="true" className="mx-0.5 hidden h-5 w-px shrink-0 bg-border/80 sm:block" />
@@ -65,7 +64,6 @@ export function StageToolRail({ handTool, onSelectTool, onHandTool }: StageToolR
           <span aria-hidden="true" className="hidden sm:inline">
             {t('stage.toolSelect')}
           </span>
-          {!handTool ? <span aria-hidden="true" className="hidden size-1.5 shrink-0 rounded-full bg-primary sm:block" /> : null}
         </button>
       </Tooltip>
       <Tooltip
@@ -92,7 +90,6 @@ export function StageToolRail({ handTool, onSelectTool, onHandTool }: StageToolR
           <span aria-hidden="true" className="hidden sm:inline">
             {t('stage.toolHand')}
           </span>
-          {handTool ? <span aria-hidden="true" className="hidden size-1.5 shrink-0 rounded-full bg-primary sm:block" /> : null}
         </button>
       </Tooltip>
     </div>
@@ -218,11 +215,11 @@ export function StagePanHint({ visible }: { visible: boolean }) {
       data-overlay="true"
       data-stage-chrome="hint"
       aria-hidden="true"
-      className="pointer-events-none absolute bottom-[3.75rem] left-1/2 z-10 inline-flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-border/80 bg-card/90 py-1.5 pl-2 pr-3 text-[11px] font-medium text-muted-foreground shadow-[0_14px_32px_-18px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(221,221,245,0.06)] backdrop-blur-md min-[1360px]:bottom-3"
+      className="pointer-events-none absolute bottom-[3.75rem] left-1/2 z-10 inline-flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-xl border border-border/80 bg-card/90 py-1.5 pl-2 pr-3 text-[11px] font-medium text-muted-foreground shadow-[0_14px_32px_-18px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(221,221,245,0.06)] backdrop-blur-md min-[1360px]:bottom-3"
     >
       <span
         aria-hidden="true"
-        className="grid size-5 shrink-0 place-items-center rounded-full border border-primary/30 bg-primary/15 text-[color:var(--nocturne-lilac)]"
+        className="grid size-5 shrink-0 place-items-center rounded-md border border-primary/30 bg-primary/15 text-[color:var(--nocturne-lilac)]"
       >
         <HandPointer className="size-3" />
       </span>

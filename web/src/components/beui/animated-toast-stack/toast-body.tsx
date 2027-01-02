@@ -15,8 +15,8 @@ import type { AnimatedToast, AnimatedToastAction, ToastClassNames, ToastContent,
  * colour, not the gray card fill, with the border doing the separation.
  */
 export const TOAST_SURFACE = "border border-border-strong bg-background text-foreground";
-/** One line: a 36px pill. A description makes it a small card instead. */
-export const toastShape = (toast: AnimatedToast) => (toast.description ? "rounded-2xl" : "rounded-full");
+/** One line: a 36px bar. A description makes it a small card instead. */
+export const toastShape = (toast: AnimatedToast) => (toast.description ? "rounded-2xl" : "rounded-xl");
 
 // Rich colors tint the whole surface in the status colour. Mixed into the
 // page colour, not layered on it, so the surface stays opaque over the back
@@ -139,7 +139,7 @@ export function ToastBody({
         type="button"
         onClick={press(kind)}
         className={cn(
-          "inline-flex h-7 items-center rounded-full px-3 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1",
+          "inline-flex h-7 items-center rounded-lg px-3 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1",
           kind === "action"
             ? "bg-primary/10 text-primary hover:bg-primary/15 focus-visible:outline-primary"
             : "text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-foreground/30",
@@ -178,7 +178,7 @@ export function ToastBody({
             onClick={() => onClose?.(toast)}
             aria-label={dismissLabel}
             className={cn(
-              "inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground/30",
+              "inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground/30",
               classNames.close,
             )}
           >
@@ -228,7 +228,7 @@ export function ToastBody({
     <div
       className={cn(
         surface,
-        "flex h-9 items-center gap-2 rounded-full",
+        "flex h-9 items-center gap-2 rounded-xl",
         hasIcon ? "pl-2.5" : "pl-3.5",
         trailing ? "pr-1" : "pr-3.5",
         classNames.surface,
