@@ -1290,7 +1290,6 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
             top: Math.max(8, dragTip.y - 38),
           }}
         >
-          <span aria-hidden="true" className="block size-1.5 shrink-0 rounded-full bg-primary" />
           <span className="text-muted-foreground">{dragTip.label}</span> {formatTime(dragTip.time)} · {dragTip.value}
         </div>
       ) : null}

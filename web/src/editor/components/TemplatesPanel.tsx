@@ -135,7 +135,6 @@ export function TemplatesPanel() {
           className="hidden items-center justify-between gap-2 px-0.5 pt-0.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground sm:flex"
         >
           <span className="flex min-w-0 items-center gap-1.5">
-            <span className="size-1 shrink-0 rounded-full bg-primary/80" aria-hidden="true" />
             <span className="truncate">{t(TEMPLATE_CATEGORY_LABEL_KEYS[category])}</span>
           </span>
           <span className="n-mono shrink-0 rounded-full border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-4 normal-case tracking-normal text-muted-foreground">
@@ -205,7 +204,6 @@ export function TemplatesPanel() {
                   <div className="mt-2.5 flex min-w-0 flex-1 flex-col px-0.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex min-w-0 items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
-                        <span className="size-1.5 shrink-0 rounded-full bg-primary/80" aria-hidden="true" />
                         <span className="truncate">{t(meta.categoryKey)}</span>
                       </span>
                       <span
@@ -263,7 +261,6 @@ export function TemplatesPanel() {
             data-testid="templates-page"
             className="inline-flex items-center gap-1.5 text-[11px] font-medium text-foreground/90"
           >
-            <span className="size-1.5 shrink-0 rounded-full bg-primary/80" aria-hidden="true" />
             {t('templates.page', { page: safePage, total: totalPages })}
           </span>
           <span className="flex items-center gap-1.5">

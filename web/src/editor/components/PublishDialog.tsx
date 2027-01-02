@@ -196,23 +196,13 @@ function StatusBadge({ status }: { status: PublishFileReport['status'] }) {
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-medium',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10px] font-medium',
         status === 'failed' && 'border-destructive/50 bg-destructive/10 text-destructive',
         status === 'created' && 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
         status === 'updated' && 'border-primary/40 bg-primary/10 text-foreground',
         status === 'unchanged' && 'border-border/80 bg-background/60 text-muted-foreground',
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          'block size-1.5 shrink-0 rounded-full',
-          status === 'failed' && 'bg-destructive',
-          status === 'created' && 'bg-emerald-500 dark:bg-emerald-300',
-          status === 'updated' && 'bg-primary',
-          status === 'unchanged' && 'bg-muted-foreground',
-        )}
-      />
       {labels[status]}
     </span>
   );
@@ -579,13 +569,12 @@ export function PublishDialogContent() {
             <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
               <span
                 className={cn(
-                  'inline-flex h-5 items-center gap-1 rounded-full border px-2 font-medium',
+                  'inline-flex h-5 items-center gap-1 rounded-md border px-2 font-medium',
                   verification.repo.private
                     ? 'border-border/80 bg-background/60 text-muted-foreground'
                     : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
                 )}
               >
-                <span aria-hidden="true" className="block size-1.5 rounded-full bg-current" />
                 {verification.repo.private ? t('publish.privateBadge') : t('publish.publicBadge')}
               </span>
               <span className="n-mono inline-flex h-5 items-center gap-1 rounded-full border border-border/70 bg-background/60 px-2 text-muted-foreground">
@@ -698,7 +687,6 @@ export function PublishDialogContent() {
                 {cardSvgFiles.length > 0 ? (
                   <div className="flex flex-col gap-0.5">
                     <span className="flex items-center gap-1.5 px-1.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
-                      <span aria-hidden="true" className="size-1 rounded-full bg-primary/80" />
                       {t('publish.groupCards')}
                     </span>
                     {cardSvgFiles.map((file) => {
@@ -722,7 +710,6 @@ export function PublishDialogContent() {
                 {otherFiles.length > 0 ? (
                   <div className="flex flex-col gap-0.5">
                     <span className="flex items-center gap-1.5 px-1.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
-                      <span aria-hidden="true" className="size-1 rounded-full bg-primary/80" />
                       {t('publish.groupProject')}
                     </span>
                     {otherFiles.map((file) => {

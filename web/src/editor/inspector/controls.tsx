@@ -169,9 +169,6 @@ export function FieldFrame({
             labelActive && 'text-foreground',
           )}
         >
-          {onReset ? (
-            <span className="mr-1.5 inline-block size-1.5 -translate-y-px rounded-full bg-primary align-middle" aria-hidden="true" />
-          ) : null}
           {label}
         </label>
         <div className="flex shrink-0 items-center gap-1">

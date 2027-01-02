@@ -187,13 +187,6 @@ export function TimelineHeader({
         settingsOpen && 'border-primary/55 bg-primary/10 text-foreground',
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          'block size-1.5 shrink-0 rounded-full bg-primary/75 transition-colors',
-          playing && 'animate-pulse bg-primary motion-reduce:animate-none',
-        )}
-      />
       <span className="n-mono whitespace-nowrap leading-none tabular-nums">
         <span className="font-semibold text-foreground">{playhead.toFixed(2)}s</span>
         <span className="px-px text-muted-foreground/70"> / </span>
@@ -217,9 +210,6 @@ export function TimelineHeader({
       )}
     >
       <SlidersHorizontal className="size-4" aria-hidden="true" />
-      {staticPreview ? (
-        <span aria-hidden="true" className="absolute right-1 top-1 block size-1.5 rounded-full bg-primary ring-2 ring-card" />
-      ) : null}
     </button>
   );
 

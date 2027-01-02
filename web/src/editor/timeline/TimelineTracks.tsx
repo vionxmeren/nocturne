@@ -66,7 +66,6 @@ export function TimelineTracksHeaderCell({
         className="flex min-w-0 flex-1 items-center gap-1.5 text-[11px] font-medium text-muted-foreground"
         title={t('timeline.hint')}
       >
-        <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-primary/80" />
         <span className="truncate">{t('timeline.tracks')}</span>
       </span>
       {!layout.compact && typeof count === 'number' ? (

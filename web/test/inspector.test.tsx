@@ -269,7 +269,7 @@ describe('inspector controls', () => {
     expect(insp().getByRole('switch', { name: 'Show months' })).toHaveAttribute('aria-checked', 'true');
   });
 
-  it('presents a shared frame with unit suffix chips, modified dots and reset affordances', () => {
+  it('presents a shared frame with unit suffix chips, modified state and reset affordances', () => {
     const id = setupBlank('text', { text: 'Hi' }).id!;
     const size = insp().getByLabelText('Size');
     const unit = within(size.parentElement as HTMLElement).getByTestId('control-unit');
@@ -281,7 +281,7 @@ describe('inspector controls', () => {
     expect(size.closest('[data-modified]')).toHaveAttribute('data-modified', 'true');
     const label = insp().getAllByText('Size').find((node) => node.tagName === 'LABEL')!;
     expect(label.textContent).toBe('Size');
-    expect(label.querySelector('span[aria-hidden="true"]')).toBeTruthy();
+    expect(label.querySelector('span[aria-hidden="true"]')).toBeNull();
     expect(insp().getByLabelText('Size')).toBe(size);
     expect(insp().getByRole('button', { name: 'Reset Size to default' })).toBeInTheDocument();
     const segmented = insp().getByRole('group', { name: 'Variant' });
@@ -388,7 +388,7 @@ describe('inspector card settings and chrome', () => {
     expect(insp().getByTestId('inspector-footer')).toHaveTextContent(`${card().layers.length} layers · ${card().canvas.width} × ${card().canvas.height}`);
   });
 
-  it('shows a header count chip, context pill breadcrumb and section state rails', () => {
+  it('shows a header count chip, context badge and clean section headers', () => {
     render(<EditorApp />);
     expect(insp().getByTestId('inspector-count')).toHaveTextContent(String(card().layers.length));
     expect(insp().getByRole('heading', { name: 'Inspector' })).toBeInTheDocument();
@@ -396,10 +396,10 @@ describe('inspector card settings and chrome', () => {
     expect(nav).toHaveTextContent(`Project/${card().name}/Card`);
     const current = nav.querySelector('[aria-current="page"]') as HTMLElement;
     expect(current).toHaveTextContent('Card');
-    expect(current.querySelector('span')?.className).toContain('rounded-full');
+    expect(current.querySelector('span')?.className).toContain('rounded-md');
     const canvas = insp().getByRole('button', { name: /^Canvas/ });
     expect(canvas).toHaveAttribute('data-state', 'open');
-    expect(canvas.className).toContain('data-[state=open]:border-primary/60');
+    expect(canvas.className).toContain('rounded-none');
     fireEvent.click(canvas);
     expect(insp().getByRole('button', { name: /^Canvas/ })).toHaveAttribute('data-state', 'closed');
     const snapshot = screen.getByTestId('inspector-section-snapshot');

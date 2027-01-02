@@ -76,7 +76,7 @@ function FieldEyebrow({ icon: Icon, children, hint }: { icon?: IconComponent; ch
   return (
     <div className="flex min-w-0 items-center justify-between gap-2">
       <span className={eyebrowClass}>
-        {Icon ? <Icon className="size-3 shrink-0 text-[color:var(--nocturne-lilac)]" aria-hidden="true" /> : <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-primary/80" />}
+        {Icon ? <Icon className="size-3 shrink-0 text-[color:var(--nocturne-lilac)]" aria-hidden="true" /> : null}
         <span className="truncate">{children}</span>
       </span>
       {hint ? <span className="shrink-0">{hint}</span> : null}
@@ -608,7 +608,6 @@ export function ExportDialogContent() {
                 <div className="overflow-hidden rounded-xl border border-border/80 bg-background/50">
                   <div className="flex items-center justify-between gap-2 border-b border-border/60 bg-card/50 px-3 py-1.5">
                     <span className="n-mono inline-flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground">
-                      <span aria-hidden="true" className="size-1.5 rounded-full bg-primary/70" />
                       README.md
                     </span>
                     <Button
