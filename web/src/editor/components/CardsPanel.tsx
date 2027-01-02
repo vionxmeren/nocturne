@@ -102,7 +102,7 @@ export function CardsSection() {
   useEffect(() => {
     if (!open) return;
     const list = listRef.current;
-    const row = rowRefs.current[activeIndex];
+    const row = rowRefs.current[activeIndex]?.closest<HTMLElement>('[data-card-row]');
     if (!list || !row) return;
     const top = row.offsetTop;
     const bottom = top + row.offsetHeight;

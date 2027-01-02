@@ -169,7 +169,7 @@ export function BlocksPanel() {
           className={cn(
             'group relative flex min-h-10 w-full cursor-grab items-center gap-1.5 rounded-xl border border-transparent px-2 py-0.5 text-left outline-none transition-colors',
             'hover:border-primary/25 hover:bg-card/80 focus-visible:border-primary/50 focus-visible:bg-card/80 focus-visible:ring-2 focus-visible:ring-ring/70 active:cursor-grabbing',
-            'pointer-coarse:min-h-11 pointer-coarse:gap-2 pointer-coarse:px-2.5',
+            'pointer-coarse:min-h-[45px] pointer-coarse:gap-2 pointer-coarse:px-2.5',
           )}
         >
           <GripVertical

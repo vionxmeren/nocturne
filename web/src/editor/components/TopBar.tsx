@@ -80,13 +80,12 @@ const ProjectTrigger = forwardRef<HTMLButtonElement, ProjectTriggerProps>(functi
   ref,
 ) {
   return (
-    <Tooltip content={projectName} side="bottom" sideOffset={TOPBAR_TOOLTIP_OFFSET}>
+    <Tooltip content={label} side="bottom" sideOffset={TOPBAR_TOOLTIP_OFFSET}>
       <button
         {...rest}
         ref={ref}
         type="button"
         data-testid="project-menu-trigger"
-        aria-label={label}
         className={cn(
           'group inline-flex min-w-0 cursor-pointer items-center rounded-xl border border-border bg-card/70 text-left text-xs font-medium text-foreground outline-none transition-[color,background-color,border-color,box-shadow] duration-150',
           'shadow-[inset_0_1px_0_rgba(221,221,245,0.05)] hover:border-primary/45 hover:bg-card focus-visible:ring-2 focus-visible:ring-ring',
