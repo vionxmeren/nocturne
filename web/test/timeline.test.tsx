@@ -227,12 +227,13 @@ describe('timeline header, settings and popovers', () => {
     render(<EditorApp />);
     act(() => state().addLayer('badge'));
     const dock = screen.getByTestId('timeline-dock');
-    const loop = within(dock).getByRole('switch', { name: 'Loop' });
+    const loop = within(dock).getByRole('button', { name: 'Loop' });
     fireEvent.click(loop);
     expect(card().timeline?.loop).toBe(true);
-    expect(loop).toBeChecked();
+    expect(loop).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(loop);
     expect(card().timeline?.loop).toBe(false);
+    expect(loop).toHaveAttribute('aria-pressed', 'false');
 
     const duration = within(dock).getByTestId('timeline-duration-input');
     expect(duration).not.toHaveAttribute('type', 'number');
@@ -280,13 +281,22 @@ describe('timeline header, settings and popovers', () => {
     expect(state().expandedTimelineLayers).toContain(layerId);
   });
 
-  it('groups the header into labelled wells and the settings popover into playback and behavior sections', async () => {
+  it('aligns every header control on one row and the settings popover into playback and behavior sections', async () => {
     render(<EditorApp />);
     const dock = screen.getByTestId('timeline-dock');
     const header = screen.getByTestId('timeline-header');
     const transport = within(header).getByRole('group', { name: 'Playback controls' });
-    expect(transport.className).toContain('rounded-xl');
-    expect(transport.className).toContain('bg-card/60');
+    expect(transport.className).toContain('gap-0.5');
+    expect(within(transport).getByTestId('timeline-play').className).toContain('rounded-lg');
+    for (const control of [
+      within(header).getByRole('button', { name: 'Loop' }),
+      screen.getByTestId('timeline-time'),
+      screen.getByTestId('timeline-preset-button'),
+    ]) {
+      expect(control.className).toContain('h-8');
+      expect(control.className).toContain('rounded-lg');
+    }
+    expect(within(header).getByRole('button', { name: /Speed/ })).toHaveTextContent('1x');
     const playback = within(header).getByRole('group', { name: 'Playback' });
     const duration = within(playback).getByTestId('timeline-duration-input');
     expect(duration.parentElement?.textContent).toContain('s');
@@ -642,7 +652,7 @@ describe('timeline height, empty state and phone sheet', () => {
     expect(dock).toHaveAttribute('data-tier', 'phone');
     expect(dock.getAttribute('style') ?? '').not.toContain('height');
     expect(within(dock).queryByTestId('timeline-collapse-button')).toBeNull();
-    expect(within(dock).getByRole('switch', { name: 'Loop' })).toBeInTheDocument();
+    expect(within(dock).getByRole('button', { name: 'Loop' })).toBeInTheDocument();
     expect(within(dock).getByTestId('timeline-settings-button')).toBeInTheDocument();
 
     fireEvent.click(within(dock).getByTestId('timeline-expand-badge'));

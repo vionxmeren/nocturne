@@ -84,12 +84,12 @@ test.describe('timeline redesign', () => {
       .poll(async () => Number.parseFloat((await dock.getByTestId('timeline-time').innerText()).split('s')[0]!), { timeout: 4000 })
       .toBeGreaterThan(0.1);
 
-    const loop = header.getByRole('switch', { name: 'Loop' });
-    await expect(loop).not.toBeChecked();
+    const loop = header.getByRole('button', { name: 'Loop' });
+    await expect(loop).toHaveAttribute('aria-pressed', 'false');
     await loop.click();
-    await expect(loop).toBeChecked();
+    await expect(loop).toHaveAttribute('aria-pressed', 'true');
     await loop.click();
-    await expect(loop).not.toBeChecked();
+    await expect(loop).toHaveAttribute('aria-pressed', 'false');
 
     // Settings popover: duration, speed, static and snap.
     await dock.getByRole('button', { name: 'Stop' }).click();

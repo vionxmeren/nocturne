@@ -262,7 +262,7 @@ describe('stage chrome', () => {
     expect(hud).toHaveAttribute('aria-label', 'Zoom controls');
   });
 
-  it('labels the tool rail and groups the zoom HUD into readout and view wells', () => {
+  it('labels the tool rail and aligns every zoom HUD control on one surface', () => {
     render(<EditorApp />);
     const rail = screen.getByRole('toolbar', { name: 'Canvas tools' });
     expect(rail).toHaveTextContent('Tools');
@@ -276,6 +276,10 @@ describe('stage chrome', () => {
     const view = hud.querySelector('[data-hud-group="view"]') as HTMLElement;
     expect(stepper).toBeTruthy();
     expect(view).toBeTruthy();
+    for (const button of within(hud).getAllByRole('button')) {
+      expect(button.className).toContain('rounded-lg');
+    }
+    expect(within(stepper).getByTestId('zoom-reset').className).not.toContain('border');
     expect(within(stepper).getByTestId('zoom-reset')).toHaveTextContent('100%');
     expect(within(stepper).getByRole('button', { name: 'Zoom out' })).toBeInTheDocument();
     expect(within(stepper).getByRole('button', { name: 'Zoom in' })).toBeInTheDocument();
