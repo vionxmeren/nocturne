@@ -14,8 +14,9 @@ export interface TimelineRulerProps {
 }
 
 /**
- * Sticky time ruler with density-aware ticks, a playhead knob and a scrub
- * bubble. Exposes a real slider role with value text for assistive tech.
+ * Sticky time ruler with density-aware ticks, an elapsed progress rail, a
+ * ringed playhead knob and a scrub bubble. Exposes a real slider role with
+ * value text for assistive tech.
  */
 export const TimelineRuler = forwardRef<HTMLDivElement, TimelineRulerProps>(function TimelineRuler(
   { duration, laneWidth, playhead, scrubTime, onPointerDown, onKeyDown },
@@ -42,20 +43,34 @@ export const TimelineRuler = forwardRef<HTMLDivElement, TimelineRulerProps>(func
       data-testid="timeline-ruler"
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}
-      className="relative h-full cursor-ew-resize touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      className="group/ruler relative h-full cursor-ew-resize touch-none select-none outline-none transition-colors hover:bg-card/25 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
+      <span
+        aria-hidden="true"
+        data-testid="timeline-ruler-progress"
+        className="pointer-events-none absolute bottom-0 left-0 z-[5] block h-[2px] rounded-r-full bg-primary/65"
+        style={{ width: `${percent}%` }}
+      />
+
       {ticks.map((tick) => (
-        <span key={`${tick.time}-${tick.major ? 'major' : 'minor'}`} aria-hidden="true" className="pointer-events-none absolute inset-y-0" style={{ left: `${tick.left}%` }}>
+        <span
+          key={`${tick.time}-${tick.major ? 'major' : 'minor'}`}
+          aria-hidden="true"
+          data-ruler-tick={tick.major ? 'major' : 'minor'}
+          data-tick-time={tick.time}
+          className="pointer-events-none absolute inset-y-0"
+          style={{ left: `${tick.left}%` }}
+        >
           <span
             className={cn(
               'absolute bottom-0 block w-px',
-              tick.major ? 'h-2 bg-muted-foreground/60' : 'h-1 bg-border',
+              tick.major ? 'h-2.5 bg-muted-foreground/55' : 'h-1.5 bg-border',
             )}
             style={tick.left >= 100 ? { transform: 'translateX(-100%)' } : undefined}
           />
           {tick.major && tick.label ? (
             <span
-              className="n-mono absolute top-1.5 block whitespace-nowrap text-[10px] leading-none text-muted-foreground"
+              className="n-mono absolute top-1.5 block whitespace-nowrap text-[10px] font-medium leading-none tabular-nums text-muted-foreground transition-colors group-hover/ruler:text-foreground/80"
               style={{
                 transform: tick.align === 'start' ? 'none' : tick.align === 'end' ? 'translateX(-100%)' : 'translateX(-50%)',
               }}
@@ -69,7 +84,7 @@ export const TimelineRuler = forwardRef<HTMLDivElement, TimelineRulerProps>(func
       <span
         aria-hidden="true"
         data-testid="timeline-playhead-knob"
-        className="pointer-events-none absolute bottom-[-6px] z-20 block size-3 rounded-full border-2 border-primary bg-background shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_20%,transparent)]"
+        className="pointer-events-none absolute bottom-[-7px] z-20 grid size-3.5 place-items-center rounded-full border-2 border-primary bg-background shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_22%,transparent),0_4px_10px_-2px_rgba(0,0,0,0.55)]"
         style={{
           left: `${percent}%`,
           transform:
@@ -79,13 +94,15 @@ export const TimelineRuler = forwardRef<HTMLDivElement, TimelineRulerProps>(func
                 ? 'translateX(-100%)'
                 : 'translateX(-50%)',
         }}
-      />
+      >
+        <span className="block size-1 rounded-full bg-primary" />
+      </span>
 
       {scrubTime !== null ? (
         <span
           aria-hidden="true"
           data-testid="timeline-time-bubble"
-          className="n-mono pointer-events-none absolute top-[calc(100%+6px)] z-40 block whitespace-nowrap rounded-md border border-primary/45 bg-card px-1.5 py-0.5 text-[10px] leading-none text-foreground shadow-lg"
+          className="n-mono pointer-events-none absolute top-[calc(100%+6px)] z-40 block whitespace-nowrap rounded-lg border border-primary/50 bg-card px-2 py-1 text-[10px] font-semibold leading-none text-foreground shadow-[0_12px_28px_-10px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(221,221,245,0.08)]"
           style={{
             left: `${percent}%`,
             transform: bubbleAlign === 'start' ? 'translateX(-8px)' : bubbleAlign === 'end' ? 'translateX(calc(-100% + 8px))' : 'translateX(-50%)',

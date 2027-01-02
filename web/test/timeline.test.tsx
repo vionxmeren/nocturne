@@ -9,6 +9,7 @@ import {
   buildLayerRows,
   computeRulerTicks,
   formatTickLabel,
+  keySpanPercent,
   normalizeRect,
   rectsIntersect,
   resolveTimelineLayout,
@@ -277,6 +278,50 @@ describe('timeline header, settings and popovers', () => {
     fireEvent.click(within(popover).getByRole('menuitem', { name: 'Pop' }));
     expect(card().layers[0]!.motion?.tracks.map((track) => track.property).sort()).toEqual(['opacity', 'scale']);
     expect(state().expandedTimelineLayers).toContain(layerId);
+  });
+
+  it('groups the header into labelled wells and the settings popover into playback and behavior sections', async () => {
+    render(<EditorApp />);
+    const dock = screen.getByTestId('timeline-dock');
+    const header = screen.getByTestId('timeline-header');
+    const transport = within(header).getByRole('group', { name: 'Playback controls' });
+    expect(transport.className).toContain('rounded-xl');
+    expect(transport.className).toContain('bg-card/60');
+    const playback = within(header).getByRole('group', { name: 'Playback' });
+    const duration = within(playback).getByTestId('timeline-duration-input');
+    expect(duration.parentElement?.textContent).toContain('s');
+    expect(within(header).getByText('Duration', { selector: 'span[aria-hidden="true"]' })).toBeInTheDocument();
+    expect(within(header).getByText('Speed', { selector: 'span[aria-hidden="true"]' })).toBeInTheDocument();
+    const zoom = within(header).getByRole('group', { name: 'Timeline zoom' });
+    expect(within(zoom).getByRole('button', { name: /Fit timeline/ })).toHaveTextContent('100%');
+    expect(within(header).getByRole('button', { name: 'Motion presets' })).toHaveAttribute('title', 'Select a layer to apply a motion preset');
+    expect(screen.getByTestId('timeline-time')).toHaveTextContent('0.00s / 3.0s');
+
+    // Full header settings popover: playback summary, behavior rows and hint.
+    fireEvent.click(screen.getByTestId('timeline-time'));
+    const fullPopover = screen.getByTestId('timeline-settings-popover');
+    expect(fullPopover).toHaveAttribute('data-tier', 'full');
+    expect(within(fullPopover).getByText('Playback')).toBeInTheDocument();
+    expect(within(fullPopover).getByText('Behavior')).toBeInTheDocument();
+    expect(within(fullPopover).getByText('Zoom')).toBeInTheDocument();
+    expect(within(fullPopover).getByText('3.0s')).toBeInTheDocument();
+    expect(within(fullPopover).getByText('1x')).toBeInTheDocument();
+    expect(within(fullPopover).getByText('100%')).toBeInTheDocument();
+    expect(within(fullPopover).getByText('Freezes the preview on the final frame')).toBeInTheDocument();
+    expect(within(fullPopover).getByText('Click a lane to add a keyframe', { exact: false })).toBeInTheDocument();
+    expect(fullPopover.textContent).toContain('3.0s · 1x · 100%');
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    // Compact popover owns playback controls and keeps section labels.
+    act(() => setElementWidth(500));
+    await waitFor(() => expect(dock).toHaveAttribute('data-tier', 'compact'));
+    fireEvent.click(screen.getByTestId('timeline-settings-button'));
+    const compactPopover = screen.getByTestId('timeline-settings-popover');
+    expect(within(compactPopover).getByText('Playback')).toBeInTheDocument();
+    expect(within(compactPopover).getByText('Behavior')).toBeInTheDocument();
+    expect(within(compactPopover).getByRole('group', { name: 'Speed' })).toBeInTheDocument();
+    expect(within(compactPopover).getByRole('button', { name: /Fit timeline/ })).toHaveTextContent('100%');
+    expect(within(compactPopover).getByTestId('timeline-duration-input').parentElement?.textContent).toContain('s');
   });
 });
 
@@ -612,5 +657,173 @@ describe('timeline height, empty state and phone sheet', () => {
 
     act(() => setViewportWidth(320));
     await waitFor(() => expect(screen.getByTestId('timeline-dock')).toHaveAttribute('data-tier', 'phone'));
+  });
+});
+
+describe('timeline lane detail', () => {
+  it('computes key range spans for range bands', () => {
+    expect(keySpanPercent([1, 0.5, 2.5], 5)).toEqual({ start: 10, end: 50 });
+    expect(keySpanPercent([2], 5)).toBeNull();
+    expect(keySpanPercent([1, 1], 5)).toBeNull();
+    expect(keySpanPercent([0, 10], 5)).toEqual({ start: 0, end: 100 });
+    expect(keySpanPercent([0, 1], 0)).toBeNull();
+  });
+
+  it('adds ruler progress, tick metadata and a ringed playhead knob', () => {
+    render(<EditorApp />);
+    act(() => {
+      state().addLayer('badge');
+      state().setPlayhead(1.5);
+    });
+    const ruler = screen.getByTestId('timeline-ruler');
+    const progress = within(ruler).getByTestId('timeline-ruler-progress');
+    expect(progress.style.width).toBe('50%');
+    expect(progress.className).toContain('bg-primary/65');
+    const ticks = ruler.querySelectorAll('[data-ruler-tick]');
+    expect(ticks.length).toBeGreaterThan(2);
+    expect(ruler.querySelectorAll('[data-ruler-tick="major"]').length).toBeGreaterThan(1);
+    const knob = within(ruler).getByTestId('timeline-playhead-knob');
+    expect(knob.className).toContain('size-3.5');
+    expect(knob.firstElementChild?.className).toContain('bg-primary');
+    expect(screen.getByTestId('timeline-playhead').className).toContain('shadow-');
+  });
+
+  it('draws depth rails, key pills, range bands, framed values and selection markers', () => {
+    render(<EditorApp />);
+    let groupId = '';
+    let childId = '';
+    act(() => {
+      const first = state().addLayer('badge');
+      const second = state().addLayer('text');
+      childId = first.id;
+      state().setSelection([first.id, second.id]);
+      groupId = state().groupLayers()!;
+      state().addKeyframe(childId, 'opacity', 0, 1);
+      state().addKeyframe(childId, 'opacity', 1.5, 0.2);
+      state().selectLayer(childId, 'replace');
+    });
+    expect(groupId).toBeTruthy();
+    const badgeRow = screen.getByTestId(`timeline-layer-row-${childId}`);
+    expect(badgeRow.querySelectorAll('[data-depth-rail]').length).toBe(1);
+    expect(badgeRow.querySelector('[data-depth-rail="0"]')).toBeTruthy();
+    expect(within(badgeRow).getByTestId(`timeline-layer-keys-${childId}`)).toHaveTextContent('2');
+    const summaryLane = screen.getByTestId(`timeline-summary-lane-${childId}`);
+    expect(summaryLane.querySelectorAll('[class*="rotate-45"]').length).toBe(2);
+    expect(summaryLane.querySelector('[class*="bg-primary/35"]')).toBeTruthy();
+    const tracksHeader = screen.getByTestId('timeline-tracks-header');
+    expect(within(tracksHeader).getByTestId('timeline-tracks-count')).toBeInTheDocument();
+    expect(within(tracksHeader).getByText('Tracks')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId(`timeline-expand-${childId}`));
+    act(() => state().setKeySelection([{ layerId: childId, property: 'opacity', index: 0 }]));
+    const lane = screen.getByTestId(`timeline-lane-${childId}-opacity`);
+    expect(lane.className).toContain('hover:bg-');
+    expect(lane.querySelector('[class*="ring-primary/10"]')).toBeTruthy();
+    const key0 = screen.getByTestId(`timeline-key-${childId}-opacity-0`);
+    const key1 = screen.getByTestId(`timeline-key-${childId}-opacity-1`);
+    expect(key0).toHaveAttribute('data-key-selected', 'true');
+    expect(key0.querySelector('[class*="rotate-45"]')?.className).toContain('size-3');
+    expect(key1).toHaveAttribute('data-key-selected', 'false');
+    expect(key1).toHaveAttribute('data-key-eased', 'false');
+    expect(key1.className).toContain('group/key');
+    const trackRow = screen.getByTestId(`timeline-track-${childId}-opacity`);
+    expect(trackRow.querySelectorAll('[data-depth-rail]').length).toBe(1);
+    expect(trackRow.querySelector('[class*="bg-card/60"]')?.textContent).toBe('1');
+    const addProperty = screen.getByTestId(`timeline-add-property-${childId}`);
+    expect(addProperty.className).toContain('border-dashed');
+  });
+
+  it('styles the timeline context menu with icon chips, time chip and menu sections', () => {
+    render(<EditorApp />);
+    let layerId = '';
+    act(() => {
+      layerId = state().addLayer('badge').id;
+      state().addKeyframe(layerId, 'opacity', 0, 1);
+    });
+    fireEvent.click(screen.getByTestId(`timeline-expand-${layerId}`));
+    fireEvent.contextMenu(screen.getByTestId(`timeline-key-${layerId}-opacity-0`));
+    const menu = screen.getByTestId('timeline-context-menu');
+    expect(menu.className).toContain('rounded-2xl');
+    expect(menu.querySelector('[data-menu-section]')).toHaveTextContent('Easing');
+    expect(within(menu).getByTestId('timeline-menu-duplicate').querySelector('svg')).toBeTruthy();
+    expect(within(menu).getByTestId('timeline-menu-delete').className).toContain('text-destructive');
+    expect(within(menu).getByRole('menuitem', { name: 'Ease in out' })).toBeInTheDocument();
+
+    fireEvent.contextMenu(screen.getByTestId(`timeline-lane-${layerId}-opacity`), { clientX: 500, clientY: 300 });
+    const laneMenu = screen.getByTestId('timeline-context-menu');
+    expect(within(laneMenu).getByTestId('timeline-menu-add-key')).toHaveTextContent(/\d+\.\d{2}s/);
+    expect(within(laneMenu).getByTestId('timeline-menu-remove-track')).toBeInTheDocument();
+  });
+});
+
+describe('timeline key editor and curve popover', () => {
+  it('groups single key fields, shows key position and applies curve presets', () => {
+    render(<EditorApp />);
+    let layerId = '';
+    act(() => {
+      layerId = state().addLayer('badge').id;
+      state().addKeyframe(layerId, 'opacity', 0, 1);
+      state().addKeyframe(layerId, 'opacity', 1.5, 0.2);
+    });
+    fireEvent.click(screen.getByTestId(`timeline-expand-${layerId}`));
+    fireEvent.click(screen.getByTestId(`timeline-key-${layerId}-opacity-0`));
+    const bar = screen.getByTestId('keyframe-bar');
+    expect(bar).toHaveAttribute('data-selection', 'single');
+    expect(within(bar).getByTestId('key-editor-title')).toHaveTextContent('badge');
+    expect(within(bar).getByTestId('key-editor-title')).toHaveTextContent('Opacity');
+    expect(within(bar).getByTestId('key-editor-position-tag')).toHaveTextContent('Key 1 of 2');
+    expect(within(bar).getByText('Time', { selector: 'span[aria-hidden="true"]' })).toBeInTheDocument();
+    expect(within(bar).getByText('Value', { selector: 'span[aria-hidden="true"]' })).toBeInTheDocument();
+    expect(within(bar).getByText('Easing', { selector: 'span[aria-hidden="true"]' })).toBeInTheDocument();
+
+    fireEvent.click(within(bar).getByTestId('timeline-curve-button'));
+    expect(within(bar).getByTestId('timeline-curve-button')).toHaveAttribute('aria-expanded', 'true');
+    const curve = screen.getByTestId('curve-editor');
+    expect(within(curve).getByTestId('curve-preview')).toBeInTheDocument();
+    expect(within(curve).getByText('Presets')).toBeInTheDocument();
+    expect(within(curve).getByText('Start handle')).toBeInTheDocument();
+    expect(within(curve).getByText('End handle')).toBeInTheDocument();
+    expect(within(curve).getByTestId('curve-value')).toHaveTextContent('cubic-bezier(0, 0, 1, 1)');
+    const presets = curve.querySelectorAll('[data-preset]');
+    expect(presets).toHaveLength(8);
+    expect(curve.querySelector('[data-preset="linear"]')).toHaveAttribute('aria-pressed', 'true');
+    expect(within(curve).getByRole('button', { name: 'Ease in' })).toHaveAttribute('title', 'Ease in');
+
+    fireEvent.click(curve.querySelector('[data-preset="ease-in"]')!);
+    expect(card().layers[0]!.motion!.tracks[0]!.keys[0]!.ease).toBe('ease-in');
+    expect(curve.querySelector('[data-preset="ease-in"]')).toHaveAttribute('aria-pressed', 'true');
+    expect(curve.querySelector('[data-preset="linear"]')).toHaveAttribute('aria-pressed', 'false');
+    expect(within(curve).getByTestId('curve-value')).toHaveTextContent('cubic-bezier(0.42, 0, 1, 1)');
+    expect(within(curve).getByTestId('curve-x1')).toHaveValue('0.42');
+  });
+
+  it('shows bulk controls and a mixed easing state for multi-selection', async () => {
+    render(<EditorApp />);
+    let layerId = '';
+    act(() => {
+      layerId = state().addLayer('badge').id;
+      state().addKeyframe(layerId, 'opacity', 0, 1, 'ease-in');
+      state().addKeyframe(layerId, 'opacity', 1.5, 0.2);
+    });
+    fireEvent.click(screen.getByTestId(`timeline-expand-${layerId}`));
+    act(() =>
+      state().setKeySelection([
+        { layerId, property: 'opacity', index: 0 },
+        { layerId, property: 'opacity', index: 1 },
+      ]),
+    );
+    const bar = screen.getByTestId('keyframe-bar');
+    expect(bar).toHaveAttribute('data-selection', 'multi');
+    expect(within(bar).getByText('Multiple')).toBeInTheDocument();
+    expect(within(bar).getByTestId('key-editor-title')).toHaveTextContent('2 keyframes selected');
+    const easing = within(bar).getByRole('button', { name: 'Easing' });
+    expect(easing).toHaveTextContent('Mixed');
+    fireEvent.click(easing);
+    fireEvent.click(await screen.findByRole('option', { name: 'Ease out' }));
+    expect(card().layers[0]!.motion!.tracks[0]!.keys.map((key) => key.ease)).toEqual(['ease-out', 'ease-out']);
+    const freshBar = screen.getByTestId('keyframe-bar');
+    expect(within(freshBar).getByText('Ease out')).toBeInTheDocument();
+    expect(within(bar).getByRole('button', { name: 'Duplicate keyframes' })).toBeInTheDocument();
+    expect(within(bar).getByRole('button', { name: 'Delete keyframes' })).toBeInTheDocument();
   });
 });

@@ -1,4 +1,4 @@
-import { Bin as Trash, Plus } from '@keyline-icons/react';
+import { Bin as Trash, Info, Plus, Tag } from '@keyline-icons/react';
 import { useEffect, useId, useState } from 'react';
 import {
   CANVAS_PATTERNS,
@@ -10,6 +10,7 @@ import { useI18n } from '@/i18n/provider';
 import { playSound } from '@/lib/sound';
 import { cn } from '@/lib/utils';
 import { IconButton } from '@/components/ui/icon-button';
+import { Switch } from '@/components/ui/switch';
 import { activeCardOf, activeProjectOf, useEditorStore } from '../store';
 import {
   CANVAS_COLOR_TOKENS,
@@ -20,7 +21,6 @@ import {
   OpacityControl,
   SECONDARY_BUTTON,
   SegmentedControl,
-  SwitchRow,
 } from './controls';
 import { InspectorSection } from './sections';
 
@@ -229,6 +229,7 @@ export function CardSettingsPanel() {
   const selectLayer = useEditorStore((state) => state.selectLayer);
   const deleteLayers = useEditorStore((state) => state.deleteLayers);
   const addBadge = useEditorStore((state) => state.addBadge);
+  const loopFieldId = useId();
   const duration = card.timeline?.duration ?? 3;
   const loop = card.timeline?.loop ?? false;
   const fontMode = card.export?.fonts ?? 'embedded';
@@ -332,7 +333,15 @@ export function CardSettingsPanel() {
         testId="inspector-section"
       >
         {badges.length === 0 ? (
-          <p className="text-[11px] leading-relaxed text-muted-foreground">{t('inspector.noBadges')}</p>
+          <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border bg-card/30 px-3 py-4 text-center">
+            <span
+              className="grid size-8 place-items-center rounded-lg border border-primary/25 bg-primary/10 text-[color:var(--nocturne-lilac)]"
+              aria-hidden="true"
+            >
+              <Tag className="size-3.5" />
+            </span>
+            <p className="text-[11px] leading-relaxed text-muted-foreground">{t('inspector.noBadges')}</p>
+          </div>
         ) : (
           <ul className="flex min-w-0 flex-col gap-1" aria-label={t('inspector.badges')}>
             {badges.map((badge) => {
@@ -341,7 +350,7 @@ export function CardSettingsPanel() {
               return (
                 <li
                   key={badge.id}
-                  className="flex min-w-0 items-center gap-1 rounded-lg border border-border bg-card/40 p-0.5"
+                  className="flex min-w-0 items-center gap-1 rounded-xl border border-border/80 bg-card/40 p-0.5 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)] transition-colors hover:border-primary/35"
                   data-testid={`card-badge-row-${badge.id}`}
                 >
                   <button
@@ -352,10 +361,13 @@ export function CardSettingsPanel() {
                     }}
                     aria-label={t('inspector.selectBadge', { label })}
                     title={t('inspector.selectBadge', { label })}
-                    className="flex min-h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-2 text-left outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
+                    className="flex min-h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg px-2 text-left outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
                   >
                     <span
-                      className={cn('size-2 shrink-0 rounded-full', hasDot ? 'bg-primary' : 'border border-border')}
+                      className={cn(
+                        'size-1.5 shrink-0 rounded-full',
+                        hasDot ? 'bg-primary shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_25%,transparent)]' : 'border border-border',
+                      )}
                       aria-hidden="true"
                     />
                     <span className="n-mono min-w-0 flex-1 truncate text-[11px] uppercase leading-4 tracking-wide text-foreground">
@@ -409,18 +421,19 @@ export function CardSettingsPanel() {
               if (value !== undefined) updateCardSettings({ timeline: { duration: value } }, `timeline-d:${card.name}`);
             }}
           />
-          <div className="flex items-end">
-            <div className="w-full pb-0.5 pointer-coarse:pb-0">
-              <SwitchRow
-                label={t('timeline.loop')}
+          <FieldFrame labelId={loopFieldId} label={t('timeline.loop')}>
+            <div className="flex h-8 items-center rounded-lg border border-border/80 bg-card/40 px-2.5 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)] pointer-coarse:h-11">
+              <Switch
                 checked={loop}
-                onChange={(checked) => {
+                ariaLabel={t('timeline.loop')}
+                onCheckedChange={(checked) => {
                   updateCardSettings({ timeline: { loop: checked } });
                   playSound(checked ? 'toggleOn' : 'toggleOff');
                 }}
+                controlClassName="pointer-coarse:h-11 pointer-coarse:w-14"
               />
             </div>
-          </div>
+          </FieldFrame>
         </div>
       </InspectorSection>
 
@@ -438,7 +451,10 @@ export function CardSettingsPanel() {
             }
           }}
         />
-        <p className="text-[11px] leading-relaxed text-muted-foreground">{t('inspector.fontModeShort')}</p>
+        <p className="flex items-start gap-2 rounded-lg border border-border/60 bg-card/30 px-2.5 py-2 text-[11px] leading-relaxed text-muted-foreground">
+          <Info className="mt-0.5 size-3.5 shrink-0 text-primary/80" aria-hidden="true" />
+          <span className="min-w-0">{t('inspector.fontModeShort')}</span>
+        </p>
       </InspectorSection>
 
       <InspectorSection
@@ -448,19 +464,29 @@ export function CardSettingsPanel() {
         defaultOpen={false}
         testId="inspector-section"
       >
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-[11px]">
-          <dt className="text-muted-foreground">{t('inspector.snapshot.account')}</dt>
-          <dd className="n-mono truncate text-right text-foreground" title={`@${project.github.username}`}>
-            @{project.github.username}
-          </dd>
-          <dt className="text-muted-foreground">{t('inspector.snapshot.source')}</dt>
-          <dd className="truncate text-right text-foreground">{t('status.snapshot')}</dd>
-          <dt className="text-muted-foreground">{t('inspector.snapshot.fetched')}</dt>
-          <dd className="n-mono text-right text-foreground">{snapshot.fetchedAt.slice(0, 10)}</dd>
-          <dt className="text-muted-foreground">{t('inspector.snapshot.repositories')}</dt>
-          <dd className="n-mono text-right text-foreground">{snapshot.repos.length}</dd>
-          <dt className="text-muted-foreground">{t('inspector.snapshot.contributionDays')}</dt>
-          <dd className="n-mono text-right text-foreground">{snapshot.contributions.days.length}</dd>
+        <dl className="flex min-w-0 flex-col rounded-xl border border-border/80 bg-card/40 px-3 py-1 text-[11px] shadow-[inset_0_1px_0_rgba(221,221,245,0.04)]">
+          <div className="flex min-w-0 items-center justify-between gap-3 border-b border-border/50 py-1.5">
+            <dt className="shrink-0 text-muted-foreground">{t('inspector.snapshot.account')}</dt>
+            <dd className="n-mono min-w-0 truncate text-right text-foreground" title={`@${project.github.username}`}>
+              @{project.github.username}
+            </dd>
+          </div>
+          <div className="flex min-w-0 items-center justify-between gap-3 border-b border-border/50 py-1.5">
+            <dt className="shrink-0 text-muted-foreground">{t('inspector.snapshot.source')}</dt>
+            <dd className="min-w-0 truncate text-right text-foreground">{t('status.snapshot')}</dd>
+          </div>
+          <div className="flex min-w-0 items-center justify-between gap-3 border-b border-border/50 py-1.5">
+            <dt className="shrink-0 text-muted-foreground">{t('inspector.snapshot.fetched')}</dt>
+            <dd className="n-mono text-right text-foreground">{snapshot.fetchedAt.slice(0, 10)}</dd>
+          </div>
+          <div className="flex min-w-0 items-center justify-between gap-3 border-b border-border/50 py-1.5">
+            <dt className="shrink-0 text-muted-foreground">{t('inspector.snapshot.repositories')}</dt>
+            <dd className="n-mono text-right text-foreground">{snapshot.repos.length}</dd>
+          </div>
+          <div className="flex min-w-0 items-center justify-between gap-3 py-1.5">
+            <dt className="shrink-0 text-muted-foreground">{t('inspector.snapshot.contributionDays')}</dt>
+            <dd className="n-mono text-right text-foreground">{snapshot.contributions.days.length}</dd>
+          </div>
         </dl>
       </InspectorSection>
     </>

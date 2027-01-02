@@ -22,7 +22,10 @@ export interface TimelineKeyframeButtonProps {
 /**
  * Single keyframe button inside a property lane. Keeps a generous hit area
  * (24 px fine, 44 px coarse) while drawing a crisp 10 px diamond. Linear keys
- * are hollow, eased keys carry a fill, and the selected key gets an iris halo.
+ * are hollow, eased keys carry a fill, and every key gets a hover halo while
+ * the selected key adds a filled iris halo, slightly larger diamond and ring.
+ * Edge keys clamp 12 px inside the lane so keys at 0 and the duration stay
+ * fully visible beside the sticky track column.
  */
 export function TimelineKeyframeButton({
   layerId,
@@ -57,22 +60,33 @@ export function TimelineKeyframeButton({
       data-key-layer={layerId}
       data-key-property={property}
       data-key-index={index}
+      data-key-eased={eased ? 'true' : 'false'}
+      data-key-selected={selected ? 'true' : 'false'}
       onPointerDown={onPointerDown}
       onClick={onClick}
       onContextMenu={onContextMenu}
       onKeyDown={onKeyDown}
-      className="absolute top-1/2 grid size-6 -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
-      style={{ left: `${percent}%` }}
+      className="group/key absolute top-1/2 z-[1] grid size-6 -translate-x-1/2 -translate-y-1/2 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-coarse:size-11"
+      style={{ left: `clamp(12px, ${percent}%, calc(100% - 12px))` }}
     >
       <span
         aria-hidden="true"
         className={cn(
-          'block size-2.5 rotate-45 border transition-[background-color,box-shadow,border-color]',
+          'pointer-events-none absolute block rounded-full transition-[opacity,background-color,box-shadow] duration-150',
           selected
-            ? 'border-primary bg-primary shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_32%,transparent)]'
+            ? 'size-6 bg-primary/15 opacity-100 shadow-[0_0_0_1px_color-mix(in_srgb,var(--primary)_55%,transparent)]'
+            : 'size-5 bg-primary/10 opacity-0 group-hover/key:opacity-100 group-focus-visible/key:opacity-100',
+        )}
+      />
+      <span
+        aria-hidden="true"
+        className={cn(
+          'relative block rotate-45 border transition-[background-color,box-shadow,border-color,width,height] duration-150',
+          selected
+            ? 'size-3 border-primary bg-primary shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_32%,transparent),inset_0_1px_0_rgba(255,255,255,0.28)]'
             : eased
-              ? 'border-primary bg-primary/45 hover:bg-primary/65'
-              : 'border-primary bg-card hover:bg-primary/35',
+              ? 'size-2.5 border-primary bg-primary/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] group-hover/key:bg-primary/80'
+              : 'size-2.5 border-primary/90 bg-card group-hover/key:bg-primary/35',
         )}
       />
     </button>

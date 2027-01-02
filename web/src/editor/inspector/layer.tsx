@@ -1,5 +1,5 @@
-import { Eye, EyeOff, Lock, Unlink, Unlock } from '@keyline-icons/react';
-import { useEffect, useId, useState } from 'react';
+import { Activity, Eye, EyeOff, Info, Link2, Lock, Unlink, Unlock } from '@keyline-icons/react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import type { IconName, Layer } from '@nocturne/core';
 import { useI18n } from '@/i18n/provider';
 import { playSound } from '@/lib/sound';
@@ -106,12 +106,58 @@ export function LayerContextHeader({ layer }: { layer: Layer }) {
   const visible = ui.hidden !== true;
   const locked = ui.locked === true;
   const Icon = BLOCK_ICONS[layer.type];
+  const index = card.layers.findIndex((entry) => entry.id === layer.id) + 1;
+  const boundCount = Object.keys(layer.bind ?? {}).length;
+  const trackCount = layer.motion?.tracks?.length ?? 0;
+  const chips: Array<{ key: string; label: string; className: string; icon: ReactNode }> = [];
+  if (!visible) {
+    chips.push({
+      key: 'hidden',
+      label: t('inspector.stateHidden'),
+      className: 'border-border bg-card/60 text-muted-foreground',
+      icon: <EyeOff className="size-3" aria-hidden="true" />,
+    });
+  }
+  if (locked) {
+    chips.push({
+      key: 'locked',
+      label: t('inspector.stateLocked'),
+      className: 'border-primary/35 bg-primary/12 text-foreground',
+      icon: <Lock className="size-3" aria-hidden="true" />,
+    });
+  }
+  if (boundCount > 0) {
+    chips.push({
+      key: 'bound',
+      label: t('inspector.boundCount', { count: boundCount }),
+      className: 'border-primary/35 bg-primary/12 text-foreground',
+      icon: <Link2 className="size-3" aria-hidden="true" />,
+    });
+  }
+  if (trackCount > 0) {
+    chips.push({
+      key: 'tracks',
+      label: t('inspector.tracksCount', { count: trackCount }),
+      className: 'border-border bg-card/50 text-muted-foreground',
+      icon: <Activity className="size-3 text-primary/80" aria-hidden="true" />,
+    });
+  }
   return (
-    <div className="flex shrink-0 flex-col gap-2 border-b border-border px-4 py-2.5">
+    <div className="flex shrink-0 flex-col gap-2.5 border-b border-border/80 bg-card/20 px-4 py-3">
       <div className="flex min-w-0 items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <Icon className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
-          <span className="min-w-0 truncate text-[13px] font-semibold text-foreground">{t(`blocks.${layer.type}`)}</span>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span
+            className="grid size-8 shrink-0 place-items-center rounded-[10px] border border-primary/30 bg-primary/12 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.10)]"
+            aria-hidden="true"
+          >
+            <Icon className="size-4" />
+          </span>
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <span className="min-w-0 truncate text-[13px] font-semibold leading-5 text-foreground">{t(`blocks.${layer.type}`)}</span>
+            <span className="n-mono truncate text-[10px] leading-3 text-muted-foreground">
+              {t('inspector.layerPosition', { index, count: card.layers.length })}
+            </span>
+          </div>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <IconButton
@@ -141,6 +187,22 @@ export function LayerContextHeader({ layer }: { layer: Layer }) {
         </div>
       </div>
       <LayerNameInput layer={layer} />
+      {chips.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5" data-testid="inspector-state-chips">
+          {chips.map((chip) => (
+            <span
+              key={chip.key}
+              className={cn(
+                'inline-flex h-5 items-center gap-1 rounded-full border px-2 text-[10px] font-medium leading-none',
+                chip.className,
+              )}
+            >
+              {chip.icon}
+              {chip.label}
+            </span>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -524,10 +586,15 @@ export function SingleLayerInspector({ layer }: { layer: Layer }) {
       {locked ? (
         <div
           role="status"
-          className="mx-4 mt-3 flex items-start gap-2 rounded-lg border border-border bg-card/50 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground"
+          className="mx-4 mt-3 flex items-start gap-2.5 rounded-xl border border-primary/35 bg-primary/10 px-3 py-2.5 text-[11px] leading-relaxed text-foreground/85"
         >
-          <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-          <span>{t('inspector.lockedNotice')}</span>
+          <span
+            className="mt-px grid size-5 shrink-0 place-items-center rounded-md border border-primary/40 bg-primary/20 text-foreground"
+            aria-hidden="true"
+          >
+            <Lock className="size-3" />
+          </span>
+          <span className="min-w-0">{t('inspector.lockedNotice')}</span>
         </div>
       ) : null}
       <InspectorSection scope="layer" id="layout" title={t('inspector.layout')} defaultOpen testId="inspector-section">
@@ -635,8 +702,12 @@ export function SingleLayerInspector({ layer }: { layer: Layer }) {
           >
             {fields.map(renderField)}
             {notes.map((note) => (
-              <p key={note.textKey} className="text-[11px] leading-relaxed text-muted-foreground">
-                {t(note.textKey)}
+              <p
+                key={note.textKey}
+                className="flex items-start gap-2 rounded-lg border border-border/60 bg-card/30 px-2.5 py-2 text-[11px] leading-relaxed text-muted-foreground"
+              >
+                <Info className="mt-0.5 size-3.5 shrink-0 text-primary/80" aria-hidden="true" />
+                <span className="min-w-0">{t(note.textKey)}</span>
               </p>
             ))}
           </InspectorSection>
