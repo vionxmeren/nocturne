@@ -1098,7 +1098,7 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
           onPointerDown={startResize}
           onDoubleClick={() => setTimelineHeight(TIMELINE_DEFAULT_HEIGHT)}
           onKeyDown={onResizeKeyDown}
-          className="group/handle absolute inset-x-0 top-0 z-30 h-1.5 cursor-ns-resize touch-none rounded-t outline-none hover:bg-primary/30 focus-visible:bg-primary/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="group/handle absolute inset-x-0 -top-1.5 z-30 h-1.5 cursor-ns-resize touch-none rounded-t outline-none hover:bg-primary/30 focus-visible:bg-primary/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           <span
             aria-hidden="true"
