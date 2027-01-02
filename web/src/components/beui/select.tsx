@@ -737,7 +737,13 @@ export function SelectItem({
   const { activeId, glide, setActive } = useContext(ActiveOptionContext);
   const selected = ctx.value === value;
   const active = activeId === value;
-  const label = typeof children === "string" ? children : value;
+  const label =
+    typeof children === "string" || typeof children === "number"
+      ? String(children)
+      : Array.isArray(children) &&
+          children.every((child) => typeof child === "string" || typeof child === "number")
+        ? children.join("")
+        : value;
 
   useLayoutEffect(() => {
     ctx.register(value, label, disabled);

@@ -14,6 +14,8 @@ export interface TimelineNumberInputProps {
   /** Digits shown while not focused. Defaults to 3 trimmed decimals. */
   precision?: number;
   disabled?: boolean;
+  /** Render without the field ring for use inside a shared header control surface. */
+  bare?: boolean;
 }
 
 function formatNumber(value: number, precision = 3): string {
@@ -40,6 +42,7 @@ export function TimelineNumberInput({
   className,
   precision = 3,
   disabled = false,
+  bare = false,
 }: TimelineNumberInputProps) {
   const [text, setText] = useState(() => formatNumber(value, precision));
   const focusedRef = useRef(false);
@@ -79,7 +82,9 @@ export function TimelineNumberInput({
   return (
     <span
       className={cn(
-        'relative inline-flex h-8 shrink-0 items-center rounded-lg bg-background/60 text-xs text-foreground ring-1 ring-inset ring-border/80 transition-[box-shadow,background-color] hover:ring-border focus-within:bg-background focus-within:ring-2 focus-within:ring-ring/60 pointer-coarse:h-11',
+        bare
+          ? 'relative inline-flex h-full min-w-0 items-center text-xs text-foreground'
+          : 'relative inline-flex h-8 shrink-0 items-center rounded-lg bg-background/60 text-xs text-foreground ring-1 ring-inset ring-border/80 transition-[box-shadow,background-color] hover:ring-border focus-within:bg-background focus-within:ring-2 focus-within:ring-ring/60 pointer-coarse:h-11',
         disabled && 'opacity-50',
         className,
       )}
@@ -122,14 +127,18 @@ export function TimelineNumberInput({
           }
         }}
         className={cn(
-          'n-mono h-full w-full min-w-0 rounded-lg bg-transparent pl-2 text-left font-medium tabular-nums outline-none',
-          unit ? 'pr-7' : 'pr-2',
+          'n-mono h-full w-full min-w-0 bg-transparent text-left font-medium tabular-nums outline-none',
+          bare ? (unit ? 'rounded-none pl-0 pr-1.5' : 'rounded-none px-0') : `rounded-lg pl-2 ${unit ? 'pr-7' : 'pr-2'}`,
         )}
       />
       {unit ? (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-1 top-1/2 flex h-5 min-w-5 -translate-y-1/2 items-center justify-center rounded-md border border-border/60 bg-muted/60 px-1 text-[10px] font-medium leading-none text-muted-foreground"
+          className={
+            bare
+              ? 'pointer-events-none shrink-0 text-[10px] font-medium leading-none text-muted-foreground'
+              : 'pointer-events-none absolute right-1 top-1/2 flex h-5 min-w-5 -translate-y-1/2 items-center justify-center rounded-md border border-border/60 bg-muted/60 px-1 text-[10px] font-medium leading-none text-muted-foreground'
+          }
         >
           {unit}
         </span>

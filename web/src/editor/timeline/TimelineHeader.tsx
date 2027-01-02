@@ -5,6 +5,7 @@ import {
   Pause,
   Play,
   Plus,
+  Repeat,
   Replay,
   SlidersHorizontal,
   Square,
@@ -16,6 +17,7 @@ import { useI18n } from '@/i18n/provider';
 import { playSound } from '@/lib/sound';
 import { cn } from '@/lib/utils';
 import { IconButton } from '@/components/ui/icon-button';
+import { Tooltip } from '@/components/ui/tooltip';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,8 +25,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
 import { MENU_PANEL_CLASS, MENU_ROW_CLASS, MenuItemIcon, MenuItemText, MenuSectionLabel } from '../components/toolbar/MenuKit';
+import { SHORTCUTS, TooltipHint } from '../components/toolbar/ToolbarKit';
 import { TimelineNumberInput } from './TimelineNumberInput';
 import { TimelineSettings } from './TimelineSettings';
 import { timeDisplay, type TimelineHeaderTier } from './timelineLayout';
@@ -58,20 +60,25 @@ export interface TimelineHeaderProps {
   onPreset: (name: MotionPresetName) => void;
 }
 
+/** Shared 32px / 44px geometry for every icon action in the timeline header. */
 const HEADER_ICON_BUTTON = 'size-8 rounded-lg pointer-coarse:size-11';
-/** Inset well shared by the transport and zoom clusters: 12px curve with 2px padding around 10px controls. */
-const HEADER_WELL =
-  'flex shrink-0 items-center gap-0.5 rounded-xl border border-border/70 bg-card/60 p-0.5 shadow-[inset_0_1px_0_rgba(221,221,245,0.05)] pointer-coarse:p-0';
+/** Shared boxed control surface for readouts, fields, toggles and menu triggers. */
+const HEADER_CONTROL =
+  'inline-flex h-8 shrink-0 items-center rounded-lg border border-border/70 bg-card/60 text-[11px] text-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.05)] outline-none transition-colors hover:border-primary/45 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11';
+const HEADER_FIELD_FOCUS = 'focus-within:border-primary/60 focus-within:bg-card/80 focus-within:ring-2 focus-within:ring-ring/40';
+const HEADER_INLINE_LABEL =
+  'select-none text-[9px] font-semibold uppercase leading-none tracking-[0.09em] text-muted-foreground';
+const HEADER_DIVIDER = <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-border/80" />;
 const PRIMARY_PLAY =
   'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-[0_6px_16px_-8px_color-mix(in_srgb,var(--primary)_85%,transparent),inset_0_1px_0_rgba(255,255,255,0.18)] outline-none transition-[background-color,transform] hover:bg-primary/90 active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-coarse:size-11';
-const HEADER_CAPTION =
-  'hidden select-none text-[9px] font-semibold uppercase leading-none tracking-[0.09em] text-muted-foreground sm:block';
 
 /**
- * Quiet two-zone timeline header. Inline controls sit in inset wells on wide
- * desktop, a compact transport, time pill, loop pill and settings trigger on
- * narrow and touch tiers, and a pinned collapse or expand control on the far
- * right that never scrolls away.
+ * One-row timeline header. Every control shares the 32px fine-pointer / 44px
+ * coarse height and 10px radius: media actions are quiet icon buttons with a
+ * single filled Play button, while readouts, fields, toggles and menu triggers
+ * share one boxed surface. On narrow and touch tiers the transport, time,
+ * loop toggle and settings trigger stay in one row, and the collapse control
+ * stays pinned to the right edge.
  */
 export function TimelineHeader({
   tier,
@@ -115,25 +122,33 @@ export function TimelineHeader({
   const percent = Math.round(timelineZoom * 100);
   const presetsDisabled = selectedLayerCount === 0;
 
-  const loopSwitch = (
-    <Switch
-      checked={loop}
-      ariaLabel={t('timeline.loop')}
-      label={phone ? undefined : t('timeline.loop')}
-      className={cn(
-        'gap-1.5 [&>label]:text-[11px] [&>label]:font-medium [&>label]:text-muted-foreground [&>label]:transition-colors hover:[&>label]:text-foreground',
-        phone && 'gap-0',
-      )}
-      controlClassName="h-7 w-11 pointer-coarse:h-11 pointer-coarse:w-[52px]"
-      onCheckedChange={(checked) => {
-        onLoopChange(checked);
-        playSound(checked ? 'toggleOn' : 'toggleOff');
-      }}
-    />
+  const loopToggle = (
+    <Tooltip content={<TooltipHint label={t('timeline.loop')} keys={SHORTCUTS.loop} />} side="top">
+      <button
+        type="button"
+        aria-label={t('timeline.loop')}
+        aria-pressed={loop}
+        data-testid="timeline-loop"
+        onClick={() => {
+          onLoopChange(!loop);
+          playSound(loop ? 'toggleOff' : 'toggleOn');
+        }}
+        className={cn(
+          HEADER_CONTROL,
+          'gap-1.5 px-2.5 font-medium',
+          !full && 'w-8 justify-center px-0 pointer-coarse:w-11',
+          loop &&
+            'border-primary/55 bg-primary/15 text-foreground ring-1 ring-inset ring-primary/40 hover:border-primary/60 hover:bg-primary/20',
+        )}
+      >
+        <Repeat className="size-4 shrink-0" aria-hidden="true" />
+        {full ? <span>{t('timeline.loop')}</span> : null}
+      </button>
+    </Tooltip>
   );
 
   const transport = (
-    <div className={cn(HEADER_WELL, 'gap-0.5')} role="group" aria-label={t('timeline.transport')}>
+    <div className="flex shrink-0 items-center gap-0.5" role="group" aria-label={t('timeline.transport')}>
       <button
         type="button"
         aria-label={playing ? t('timeline.pause') : t('timeline.play')}
@@ -183,7 +198,8 @@ export function TimelineHeader({
       title={t('timeline.settings')}
       onClick={toggleSettings}
       className={cn(
-        'group inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-border/80 bg-background/60 px-2 text-[11px] text-muted-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.22)] outline-none transition-colors hover:border-primary/45 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 pointer-coarse:px-2',
+        HEADER_CONTROL,
+        'group gap-1 px-2.5 text-muted-foreground',
         settingsOpen && 'border-primary/55 bg-primary/10 text-foreground',
       )}
     >
@@ -205,7 +221,8 @@ export function TimelineHeader({
       title={t('timeline.settings')}
       onClick={toggleSettings}
       className={cn(
-        'relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/80 bg-card text-muted-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.05)] outline-none transition-colors hover:border-primary/50 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11',
+        HEADER_CONTROL,
+        'w-8 justify-center px-0 text-muted-foreground pointer-coarse:w-11',
         settingsOpen && 'border-primary/55 bg-primary/15 text-foreground ring-1 ring-inset ring-primary/45',
       )}
     >
@@ -213,21 +230,8 @@ export function TimelineHeader({
     </button>
   );
 
-  const loopPill = phone ? (
-    <span
-      className={cn(
-        'inline-flex h-11 shrink-0 items-center rounded-lg border border-border/70 bg-card/60 px-1 shadow-[inset_0_1px_0_rgba(221,221,245,0.05)]',
-        loop && 'border-primary/45 bg-primary/10',
-      )}
-    >
-      {loopSwitch}
-    </span>
-  ) : (
-    loopSwitch
-  );
-
   const zoomCluster = (
-    <div className={HEADER_WELL} role="group" aria-label={t('timeline.zoom')}>
+    <div className="flex shrink-0 items-center gap-0.5" role="group" aria-label={t('timeline.zoom')}>
       <IconButton
         label={t('timeline.zoomOut')}
         tooltipSide="top"
@@ -235,14 +239,14 @@ export function TimelineHeader({
         className={HEADER_ICON_BUTTON}
         onClick={() => onTimelineZoom(Math.max(0.5, Math.round((timelineZoom - 0.25) * 100) / 100))}
       >
-        <Minus className="size-3.5" aria-hidden="true" />
+        <Minus className="size-4" aria-hidden="true" />
       </IconButton>
       <button
         type="button"
         onClick={() => onTimelineZoom(1)}
         title={t('timeline.zoomFit')}
         aria-label={`${percent}% ${t('timeline.zoomFit')}`}
-        className="n-mono inline-flex h-8 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[11px] font-medium tabular-nums text-foreground/85 outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 pointer-coarse:w-12"
+        className="n-mono inline-flex h-8 min-w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg px-2 text-[11px] font-medium tabular-nums text-foreground/85 outline-none transition-colors hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 pointer-coarse:min-w-12"
       >
         {percent}%
       </button>
@@ -253,7 +257,7 @@ export function TimelineHeader({
         className={HEADER_ICON_BUTTON}
         onClick={() => onTimelineZoom(Math.min(4, Math.round((timelineZoom + 0.25) * 100) / 100))}
       >
-        <Plus className="size-3.5" aria-hidden="true" />
+        <Plus className="size-4" aria-hidden="true" />
       </IconButton>
     </div>
   );
@@ -263,7 +267,6 @@ export function TimelineHeader({
       className={cn(
         'relative flex shrink-0 items-stretch border-b border-border bg-background',
         collapsed ? 'h-10 pointer-coarse:h-12' : 'min-h-11 pointer-coarse:min-h-12',
-        !embedded && !collapsed && 'pointer-coarse:pt-1.5',
       )}
       data-testid="timeline-header"
       data-tier={tier}
@@ -278,23 +281,16 @@ export function TimelineHeader({
         {timeButton}
         {!full ? (
           <>
-            {loopPill}
+            {loopToggle}
             {settingsButton}
           </>
         ) : (
           <>
-            <span
-              className={cn(
-                'inline-flex h-8 shrink-0 items-center rounded-lg border border-border/70 bg-card/60 px-2 shadow-[inset_0_1px_0_rgba(221,221,245,0.05)]',
-                loop && 'border-primary/40 bg-primary/10',
-              )}
-            >
-              {loopSwitch}
-            </span>
-            <span aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 bg-border" />
-            <div className="flex shrink-0 items-center gap-1.5" role="group" aria-label={t('timeline.playback')}>
-              <div className="flex flex-col gap-0.5">
-                <span aria-hidden="true" className={HEADER_CAPTION}>
+            {loopToggle}
+            {HEADER_DIVIDER}
+            <div className="flex shrink-0 items-center gap-1" role="group" aria-label={t('timeline.playback')}>
+              <div className={cn(HEADER_CONTROL, HEADER_FIELD_FOCUS, 'cursor-text gap-1.5 px-2.5')}>
+                <span aria-hidden="true" className={HEADER_INLINE_LABEL}>
                   {t('timeline.duration')}
                 </span>
                 <TimelineNumberInput
@@ -306,15 +302,16 @@ export function TimelineHeader({
                   unit="s"
                   precision={2}
                   testId="timeline-duration-input"
-                  className="h-7 w-[68px] text-[11px] pointer-coarse:h-11"
+                  bare
+                  className="w-8 text-[11px]"
                   onCommit={onDurationCommit}
                 />
               </div>
-              <div className="flex flex-col gap-0.5">
-                <span aria-hidden="true" className={HEADER_CAPTION}>
+              <div className={cn(HEADER_CONTROL, HEADER_FIELD_FOCUS, 'gap-1.5 px-2.5')}>
+                <span aria-hidden="true" className={HEADER_INLINE_LABEL}>
                   {t('timeline.speed')}
                 </span>
-                <div className="w-[56px] shrink-0">
+                <div className="flex shrink-0 items-center">
                   <Select
                     value={String(playbackSpeed)}
                     onValueChange={(value) => {
@@ -323,10 +320,10 @@ export function TimelineHeader({
                     }}
                   >
                     <SelectTrigger
-                      className="h-7 w-full rounded-lg px-2 text-[11px] font-medium pointer-coarse:h-11"
+                      className="h-8 w-auto min-w-0 gap-1 rounded-md border-0 bg-transparent px-0 text-[11px] font-medium text-foreground shadow-none hover:border-0 focus-visible:ring-0 pointer-coarse:h-11"
                       aria-label={t('timeline.speed')}
                     >
-                      <SelectValue placeholder={String(playbackSpeed)} />
+                      <SelectValue placeholder={`${playbackSpeed}x`} />
                     </SelectTrigger>
                     <SelectContent>
                       {SPEED_OPTIONS.map((speed) => (
@@ -347,7 +344,10 @@ export function TimelineHeader({
                   aria-label={t('timeline.preset')}
                   title={presetsDisabled ? t('timeline.presetHint') : t('timeline.preset')}
                   data-testid="timeline-preset-button"
-                  className="group inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border/80 bg-card px-2 text-[11px] font-medium text-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.05)] outline-none transition-colors hover:border-primary/50 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 pointer-coarse:h-11"
+                  className={cn(
+                    HEADER_CONTROL,
+                    'group gap-1.5 px-2.5 font-medium disabled:pointer-events-none disabled:opacity-40',
+                  )}
                 >
                   <span
                     aria-hidden="true"

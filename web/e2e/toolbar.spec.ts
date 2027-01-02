@@ -502,10 +502,10 @@ test.describe('editor command bar', () => {
       await page.keyboard.press('Escape');
       await page.getByRole('button', { name: 'Timeline', exact: true }).click();
       const sheet = page.getByTestId('bottom-sheet');
-      const dockSwitch = sheet.getByRole('switch', { name: 'Loop' });
-      await expect(dockSwitch).toBeChecked();
-      await dockSwitch.click();
-      await expect(dockSwitch).not.toBeChecked();
+      const dockLoop = sheet.getByRole('button', { name: 'Loop' });
+      await expect(dockLoop).toHaveAttribute('aria-pressed', 'true');
+      await dockLoop.click();
+      await expect(dockLoop).toHaveAttribute('aria-pressed', 'false');
       await sheet.getByRole('button', { name: 'Close', exact: true }).click();
       await topbar.getByRole('button', { name: 'More', exact: true }).click();
       await expect(page.getByRole('menuitemcheckbox', { name: /^Loop/ })).toHaveAttribute('aria-checked', 'false');
@@ -514,17 +514,17 @@ test.describe('editor command bar', () => {
 
     if (mode === 'tablet') {
       // Tablet moves Replay and Loop into More while keeping the timeline dock visible.
-      const dockSwitch = page.getByTestId('timeline-dock').getByRole('switch', { name: 'Loop' });
-      await expect(dockSwitch).not.toBeChecked();
+      const dockLoop = page.getByTestId('timeline-dock').getByRole('button', { name: 'Loop' });
+      await expect(dockLoop).toHaveAttribute('aria-pressed', 'false');
       await topbar.getByRole('button', { name: 'More', exact: true }).click();
       const loopItem = page.getByRole('menuitemcheckbox', { name: /^Loop/ });
       await expect(loopItem).toHaveAttribute('aria-checked', 'false');
       await loopItem.click();
       await expect(loopItem).toHaveAttribute('aria-checked', 'true');
       await page.keyboard.press('Escape');
-      await expect(dockSwitch).toBeChecked();
-      await dockSwitch.click();
-      await expect(dockSwitch).not.toBeChecked();
+      await expect(dockLoop).toHaveAttribute('aria-pressed', 'true');
+      await dockLoop.click();
+      await expect(dockLoop).toHaveAttribute('aria-pressed', 'false');
       await topbar.getByRole('button', { name: 'More', exact: true }).click();
       await expect(page.getByRole('menuitemcheckbox', { name: /^Loop/ })).toHaveAttribute('aria-checked', 'false');
       await page.keyboard.press('Escape');
@@ -536,10 +536,10 @@ test.describe('editor command bar', () => {
     await expect(loopButton).toHaveAttribute('aria-pressed', 'false');
     await loopButton.click();
     await expect(loopButton).toHaveAttribute('aria-pressed', 'true');
-    const dockSwitch = dock.getByRole('switch', { name: 'Loop' });
-    await expect(dockSwitch).toBeChecked();
-    await dockSwitch.click();
-    await expect(dockSwitch).not.toBeChecked();
+    const dockLoop = dock.getByRole('button', { name: 'Loop' });
+    await expect(dockLoop).toHaveAttribute('aria-pressed', 'true');
+    await dockLoop.click();
+    await expect(dockLoop).toHaveAttribute('aria-pressed', 'false');
     await expect(loopButton).toHaveAttribute('aria-pressed', 'false');
 
     // Replay from the bar restarts the timeline from zero and plays.

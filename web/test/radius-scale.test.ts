@@ -25,12 +25,14 @@ describe('unified radius scale', () => {
     expect(read('src/editor/components/toolbar/MenuKit.tsx')).toContain('rounded-lg px-2.5 py-1.5');
   });
 
-  it('nests stage chrome and timeline controls concentrically', () => {
+  it('keeps stage chrome and timeline header controls on one shared geometry', () => {
     const stage = read('src/editor/stage/StageChrome.tsx');
     expect(stage).toContain('flex items-center gap-1 rounded-2xl p-1');
-    expect(stage).toContain('gap-0.5 rounded-xl bg-background/45 p-0.5');
+    expect(stage).toContain('data-hud-group="stepper" className="flex items-center gap-0.5"');
+    expect(stage).toContain("inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg");
     const header = read('src/editor/timeline/TimelineHeader.tsx');
-    expect(header).toContain('rounded-xl border border-border/70 bg-card/60 p-0.5');
+    expect(header).toContain("const HEADER_ICON_BUTTON = 'size-8 rounded-lg pointer-coarse:size-11';");
+    expect(header).toContain("'inline-flex h-8 shrink-0 items-center rounded-lg border border-border/70 bg-card/60");
     expect(header).toContain('items-center justify-center rounded-lg bg-primary');
   });
 });

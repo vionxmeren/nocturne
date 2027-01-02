@@ -514,9 +514,9 @@ describe('toolbar controls and state sync', () => {
     expect(loopButton).toHaveAttribute('aria-pressed', 'true');
     expect(card().timeline?.loop).toBe(true);
 
-    const dockSwitch = within(screen.getByTestId('timeline-dock')).getByRole('switch', { name: 'Loop' });
-    expect(dockSwitch).toBeChecked();
-    fireEvent.click(dockSwitch);
+    const dockLoop = within(screen.getByTestId('timeline-dock')).getByRole('button', { name: 'Loop' });
+    expect(dockLoop).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(dockLoop);
     expect(loopButton).toHaveAttribute('aria-pressed', 'false');
     expect(card().timeline?.loop ?? false).toBe(false);
 

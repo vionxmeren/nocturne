@@ -21,7 +21,7 @@ const RAIL_ACTIVE_CLASS =
 const RAIL_IDLE_CLASS = 'text-muted-foreground hover:bg-muted/80 hover:text-foreground active:bg-muted';
 
 const HUD_BUTTON_CLASS =
-  'inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-[color,background-color,box-shadow] duration-150 hover:bg-muted/80 hover:text-foreground active:bg-muted focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 pointer-coarse:w-11';
+  'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors duration-150 hover:bg-muted/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11';
 
 export interface StageToolRailProps {
   handTool: boolean;
@@ -156,10 +156,7 @@ export function StageZoomHud({ zoom, onZoomOut, onZoomIn, onResetZoom, onFit, on
       className={cn('absolute bottom-3 left-3 z-20 flex items-center gap-1 rounded-2xl p-1', STAGE_SURFACE)}
       onPointerDown={(event) => event.stopPropagation()}
     >
-      <div
-        data-hud-group="stepper"
-        className="flex items-center gap-0.5 rounded-xl bg-background/45 p-0.5 ring-1 ring-inset ring-border/60"
-      >
+      <div data-hud-group="stepper" className="flex items-center gap-0.5">
         <HudButton label={t('stage.zoomOut')} keys={SHORTCUTS.zoomOut} testId="zoom-out" onClick={onZoomOut}>
           <Minus className="size-4" aria-hidden="true" />
         </HudButton>
@@ -169,7 +166,7 @@ export function StageZoomHud({ zoom, onZoomOut, onZoomIn, onResetZoom, onFit, on
             data-testid="zoom-reset"
             aria-label={`${t('stage.zoomPercent', { value: percent })} ${resetLabel}`}
             onClick={onResetZoom}
-            className="n-mono inline-flex h-8 min-w-[3.25rem] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/70 bg-card/80 px-2 text-[11px] font-semibold text-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.10)] outline-none transition-colors hover:border-primary/45 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 pointer-coarse:min-w-14"
+            className="n-mono inline-flex h-8 min-w-[3.25rem] shrink-0 cursor-pointer items-center justify-center rounded-lg px-2 text-[11px] font-semibold tabular-nums text-foreground outline-none transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 pointer-coarse:min-w-14"
           >
             {t('stage.zoomPercent', { value: percent })}
           </button>
@@ -178,19 +175,11 @@ export function StageZoomHud({ zoom, onZoomOut, onZoomIn, onResetZoom, onFit, on
           <Plus className="size-4" aria-hidden="true" />
         </HudButton>
       </div>
-      <span aria-hidden="true" className="h-5 w-px shrink-0 bg-border/80" />
+      <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-border/80" />
       <div data-hud-group="view" className="flex items-center gap-0.5">
-        <HudButton
-          label={fitLabel}
-          keys={SHORTCUTS.fit}
-          testId="zoom-fit"
-          onClick={onFit}
-          className="w-auto gap-1.5 px-2 pointer-coarse:w-11 pointer-coarse:px-0"
-        >
+        <HudButton label={fitLabel} keys={SHORTCUTS.fit} testId="zoom-fit" onClick={onFit}>
           <Maximize className="size-4" aria-hidden="true" />
-          <span aria-hidden="true" className="hidden text-[11px] font-medium pointer-fine:inline">
-            {t('stage.zoomFit')}
-          </span>
+          <span className="sr-only">{t('stage.zoomFit')}</span>
         </HudButton>
         <HudButton label={t('stage.zoomSelection')} testId="zoom-selection" onClick={onZoomToSelection}>
           <Frame className="size-4" aria-hidden="true" />
