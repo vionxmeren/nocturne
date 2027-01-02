@@ -492,7 +492,10 @@
     "curve": "カーブ",
     "curveTitle": "イージングカーブ",
     "curveReset": "カーブをリセット",
-    "keyEditor": "キーフレームエディター"
+    "keyEditor": "キーフレームエディター",
+    "playback": "再生",
+    "behavior": "動作",
+    "zoomShort": "ズーム"
   },
   "stage": {
     "canvasLabel": "カードキャンバス",

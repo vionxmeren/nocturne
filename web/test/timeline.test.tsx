@@ -278,6 +278,50 @@ describe('timeline header, settings and popovers', () => {
     expect(card().layers[0]!.motion?.tracks.map((track) => track.property).sort()).toEqual(['opacity', 'scale']);
     expect(state().expandedTimelineLayers).toContain(layerId);
   });
+
+  it('groups the header into labelled wells and the settings popover into playback and behavior sections', async () => {
+    render(<EditorApp />);
+    const dock = screen.getByTestId('timeline-dock');
+    const header = screen.getByTestId('timeline-header');
+    const transport = within(header).getByRole('group', { name: 'Playback controls' });
+    expect(transport.className).toContain('rounded-xl');
+    expect(transport.className).toContain('bg-card/60');
+    const playback = within(header).getByRole('group', { name: 'Playback' });
+    const duration = within(playback).getByTestId('timeline-duration-input');
+    expect(duration.parentElement?.textContent).toContain('s');
+    expect(within(header).getByText('Duration', { selector: 'span[aria-hidden="true"]' })).toBeInTheDocument();
+    expect(within(header).getByText('Speed', { selector: 'span[aria-hidden="true"]' })).toBeInTheDocument();
+    const zoom = within(header).getByRole('group', { name: 'Timeline zoom' });
+    expect(within(zoom).getByRole('button', { name: /Fit timeline/ })).toHaveTextContent('100%');
+    expect(within(header).getByRole('button', { name: 'Motion presets' })).toHaveAttribute('title', 'Select a layer to apply a motion preset');
+    expect(screen.getByTestId('timeline-time')).toHaveTextContent('0.00s / 3.0s');
+
+    // Full header settings popover: playback summary, behavior rows and hint.
+    fireEvent.click(screen.getByTestId('timeline-time'));
+    const fullPopover = screen.getByTestId('timeline-settings-popover');
+    expect(fullPopover).toHaveAttribute('data-tier', 'full');
+    expect(within(fullPopover).getByText('Playback')).toBeInTheDocument();
+    expect(within(fullPopover).getByText('Behavior')).toBeInTheDocument();
+    expect(within(fullPopover).getByText('Zoom')).toBeInTheDocument();
+    expect(within(fullPopover).getByText('3.0s')).toBeInTheDocument();
+    expect(within(fullPopover).getByText('1x')).toBeInTheDocument();
+    expect(within(fullPopover).getByText('100%')).toBeInTheDocument();
+    expect(within(fullPopover).getByText('Freezes the preview on the final frame')).toBeInTheDocument();
+    expect(within(fullPopover).getByText('Click a lane to add a keyframe', { exact: false })).toBeInTheDocument();
+    expect(fullPopover.textContent).toContain('3.0s · 1x · 100%');
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    // Compact popover owns playback controls and keeps section labels.
+    act(() => setElementWidth(500));
+    await waitFor(() => expect(dock).toHaveAttribute('data-tier', 'compact'));
+    fireEvent.click(screen.getByTestId('timeline-settings-button'));
+    const compactPopover = screen.getByTestId('timeline-settings-popover');
+    expect(within(compactPopover).getByText('Playback')).toBeInTheDocument();
+    expect(within(compactPopover).getByText('Behavior')).toBeInTheDocument();
+    expect(within(compactPopover).getByRole('group', { name: 'Speed' })).toBeInTheDocument();
+    expect(within(compactPopover).getByRole('button', { name: /Fit timeline/ })).toHaveTextContent('100%');
+    expect(within(compactPopover).getByTestId('timeline-duration-input').parentElement?.textContent).toContain('s');
+  });
 });
 
 describe('timeline ruler, tracks and keyframes', () => {

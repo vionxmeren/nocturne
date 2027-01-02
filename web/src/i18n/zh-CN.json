@@ -492,7 +492,10 @@
     "curve": "曲线",
     "curveTitle": "缓动曲线",
     "curveReset": "重置曲线",
-    "keyEditor": "关键帧编辑器"
+    "keyEditor": "关键帧编辑器",
+    "playback": "播放",
+    "behavior": "行为",
+    "zoomShort": "缩放"
   },
   "stage": {
     "canvasLabel": "卡片画布",

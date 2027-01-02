@@ -492,7 +492,10 @@
     "curve": "Curve",
     "curveTitle": "Easing curve",
     "curveReset": "Reset curve",
-    "keyEditor": "Keyframe editor"
+    "keyEditor": "Keyframe editor",
+    "playback": "Playback",
+    "behavior": "Behavior",
+    "zoomShort": "Zoom"
   },
   "stage": {
     "canvasLabel": "Card canvas",
