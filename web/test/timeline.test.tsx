@@ -755,3 +755,75 @@ describe('timeline lane detail', () => {
     expect(within(laneMenu).getByTestId('timeline-menu-remove-track')).toBeInTheDocument();
   });
 });
+
+describe('timeline key editor and curve popover', () => {
+  it('groups single key fields, shows key position and applies curve presets', () => {
+    render(<EditorApp />);
+    let layerId = '';
+    act(() => {
+      layerId = state().addLayer('badge').id;
+      state().addKeyframe(layerId, 'opacity', 0, 1);
+      state().addKeyframe(layerId, 'opacity', 1.5, 0.2);
+    });
+    fireEvent.click(screen.getByTestId(`timeline-expand-${layerId}`));
+    fireEvent.click(screen.getByTestId(`timeline-key-${layerId}-opacity-0`));
+    const bar = screen.getByTestId('keyframe-bar');
+    expect(bar).toHaveAttribute('data-selection', 'single');
+    expect(within(bar).getByTestId('key-editor-title')).toHaveTextContent('badge');
+    expect(within(bar).getByTestId('key-editor-title')).toHaveTextContent('Opacity');
+    expect(within(bar).getByTestId('key-editor-position-tag')).toHaveTextContent('Key 1 of 2');
+    expect(within(bar).getByText('Time', { selector: 'span[aria-hidden="true"]' })).toBeInTheDocument();
+    expect(within(bar).getByText('Value', { selector: 'span[aria-hidden="true"]' })).toBeInTheDocument();
+    expect(within(bar).getByText('Easing', { selector: 'span[aria-hidden="true"]' })).toBeInTheDocument();
+
+    fireEvent.click(within(bar).getByTestId('timeline-curve-button'));
+    expect(within(bar).getByTestId('timeline-curve-button')).toHaveAttribute('aria-expanded', 'true');
+    const curve = screen.getByTestId('curve-editor');
+    expect(within(curve).getByTestId('curve-preview')).toBeInTheDocument();
+    expect(within(curve).getByText('Presets')).toBeInTheDocument();
+    expect(within(curve).getByText('Start handle')).toBeInTheDocument();
+    expect(within(curve).getByText('End handle')).toBeInTheDocument();
+    expect(within(curve).getByTestId('curve-value')).toHaveTextContent('cubic-bezier(0, 0, 1, 1)');
+    const presets = curve.querySelectorAll('[data-preset]');
+    expect(presets).toHaveLength(8);
+    expect(curve.querySelector('[data-preset="linear"]')).toHaveAttribute('aria-pressed', 'true');
+    expect(within(curve).getByRole('button', { name: 'Ease in' })).toHaveAttribute('title', 'Ease in');
+
+    fireEvent.click(curve.querySelector('[data-preset="ease-in"]')!);
+    expect(card().layers[0]!.motion!.tracks[0]!.keys[0]!.ease).toBe('ease-in');
+    expect(curve.querySelector('[data-preset="ease-in"]')).toHaveAttribute('aria-pressed', 'true');
+    expect(curve.querySelector('[data-preset="linear"]')).toHaveAttribute('aria-pressed', 'false');
+    expect(within(curve).getByTestId('curve-value')).toHaveTextContent('cubic-bezier(0.42, 0, 1, 1)');
+    expect(within(curve).getByTestId('curve-x1')).toHaveValue('0.42');
+  });
+
+  it('shows bulk controls and a mixed easing state for multi-selection', async () => {
+    render(<EditorApp />);
+    let layerId = '';
+    act(() => {
+      layerId = state().addLayer('badge').id;
+      state().addKeyframe(layerId, 'opacity', 0, 1, 'ease-in');
+      state().addKeyframe(layerId, 'opacity', 1.5, 0.2);
+    });
+    fireEvent.click(screen.getByTestId(`timeline-expand-${layerId}`));
+    act(() =>
+      state().setKeySelection([
+        { layerId, property: 'opacity', index: 0 },
+        { layerId, property: 'opacity', index: 1 },
+      ]),
+    );
+    const bar = screen.getByTestId('keyframe-bar');
+    expect(bar).toHaveAttribute('data-selection', 'multi');
+    expect(within(bar).getByText('Multiple')).toBeInTheDocument();
+    expect(within(bar).getByTestId('key-editor-title')).toHaveTextContent('2 keyframes selected');
+    const easing = within(bar).getByRole('button', { name: 'Easing' });
+    expect(easing).toHaveTextContent('Mixed');
+    fireEvent.click(easing);
+    fireEvent.click(await screen.findByRole('option', { name: 'Ease out', exact: true }));
+    expect(card().layers[0]!.motion!.tracks[0]!.keys.map((key) => key.ease)).toEqual(['ease-out', 'ease-out']);
+    const freshBar = screen.getByTestId('keyframe-bar');
+    expect(within(freshBar).getByText('Ease out')).toBeInTheDocument();
+    expect(within(bar).getByRole('button', { name: 'Duplicate keyframes' })).toBeInTheDocument();
+    expect(within(bar).getByRole('button', { name: 'Delete keyframes' })).toBeInTheDocument();
+  });
+});

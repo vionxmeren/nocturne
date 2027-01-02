@@ -495,7 +495,13 @@
     "keyEditor": "Keyframe editor",
     "playback": "Playback",
     "behavior": "Behavior",
-    "zoomShort": "Zoom"
+    "zoomShort": "Zoom",
+    "multi": "Multiple",
+    "curvePresets": "Presets",
+    "curveStart": "Start handle",
+    "curveEnd": "End handle",
+    "mixed": "Mixed",
+    "keyIndex": "Key {index} of {total}"
   },
   "stage": {
     "canvasLabel": "Card canvas",

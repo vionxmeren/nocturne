@@ -495,7 +495,13 @@
     "keyEditor": "关键帧编辑器",
     "playback": "播放",
     "behavior": "行为",
-    "zoomShort": "缩放"
+    "zoomShort": "缩放",
+    "multi": "多个",
+    "curvePresets": "预设",
+    "curveStart": "起始手柄",
+    "curveEnd": "结束手柄",
+    "mixed": "混合",
+    "keyIndex": "关键帧 {index} / {total}"
   },
   "stage": {
     "canvasLabel": "卡片画布",
