@@ -1,6 +1,7 @@
 import { Crosshair, Focus, Frame, PanelLeft, PanelRight, RotateCcw } from '@keyline-icons/react';
 import { useI18n } from '@/i18n/provider';
 import { playSound } from '@/lib/sound';
+import { cn } from '@/lib/utils';
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuItem,
@@ -8,6 +9,7 @@ import {
 } from '@/components/ui/dropdown';
 import { useBreakpoint } from '../../hooks/useMediaQuery';
 import { useEditorStore } from '../../store';
+import { MENU_ROW_CLASS, MenuItemIcon, MenuItemText, MenuSectionLabel } from './MenuKit';
 import { toggleLeftPanel, toggleRightPanel } from './panelToggles';
 import { MenuShortcut, SHORTCUTS } from './ToolbarKit';
 
@@ -17,7 +19,7 @@ const CHECKBOX_WITH_SHORTCUT = '[&>span:last-child]:ml-1.5';
  * View menu rows shared by the top bar View menu and the phone More menu.
  * Left/right panel items map to drawers on tablet and bottom sheets on phone.
  */
-export function ViewMenuItems() {
+export function ViewMenuItems({ showGroupLabels = true }: { showGroupLabels?: boolean }) {
   const { t } = useI18n();
   const breakpoint = useBreakpoint();
   const isPhone = breakpoint === 'phone';
@@ -35,24 +37,25 @@ export function ViewMenuItems() {
 
   return (
     <>
+      {showGroupLabels ? <MenuSectionLabel>{t('menu.groupPanels')}</MenuSectionLabel> : null}
       <DropdownMenuCheckboxItem
         checked={leftChecked}
         closeOnSelect
         onCheckedChange={() => toggleLeftPanel()}
-        className={CHECKBOX_WITH_SHORTCUT}
+        className={cn(MENU_ROW_CLASS, CHECKBOX_WITH_SHORTCUT)}
       >
-        <PanelLeft className="size-4" aria-hidden="true" />
-        <span className="whitespace-nowrap">{t('view.leftPanel')}</span>
+        <MenuItemIcon icon={PanelLeft} tone={leftChecked ? 'primary' : 'default'} />
+        <MenuItemText label={t('view.leftPanel')} description={t('menu.descLeftPanel')} />
         <MenuShortcut keys={SHORTCUTS.leftPanel} />
       </DropdownMenuCheckboxItem>
       <DropdownMenuCheckboxItem
         checked={rightChecked}
         closeOnSelect
         onCheckedChange={() => toggleRightPanel()}
-        className={CHECKBOX_WITH_SHORTCUT}
+        className={cn(MENU_ROW_CLASS, CHECKBOX_WITH_SHORTCUT)}
       >
-        <PanelRight className="size-4" aria-hidden="true" />
-        <span className="whitespace-nowrap">{t('view.rightPanel')}</span>
+        <MenuItemIcon icon={PanelRight} tone={rightChecked ? 'primary' : 'default'} />
+        <MenuItemText label={t('view.rightPanel')} description={t('menu.descRightPanel')} />
         <MenuShortcut keys={SHORTCUTS.rightPanel} />
       </DropdownMenuCheckboxItem>
       <DropdownMenuCheckboxItem
@@ -62,40 +65,44 @@ export function ViewMenuItems() {
           setFocusMode(checked);
           playSound(checked ? 'collapse' : 'expand');
         }}
-        className={CHECKBOX_WITH_SHORTCUT}
+        className={cn(MENU_ROW_CLASS, CHECKBOX_WITH_SHORTCUT)}
       >
-        <Focus className="size-4" aria-hidden="true" />
-        <span className="whitespace-nowrap">{t('view.focusMode')}</span>
+        <MenuItemIcon icon={Focus} tone={focusMode ? 'primary' : 'default'} />
+        <MenuItemText label={t('view.focusMode')} description={t('menu.descFocus')} />
         <MenuShortcut keys={SHORTCUTS.focus} />
       </DropdownMenuCheckboxItem>
-      <DropdownMenuSeparator />
+      <DropdownMenuSeparator className="my-1.5 bg-border/80" />
+      {showGroupLabels ? <MenuSectionLabel>{t('menu.groupZoom')}</MenuSectionLabel> : null}
       <DropdownMenuItem
+        className={MENU_ROW_CLASS}
         onSelect={() => {
           fitStage();
           playSound('snap');
         }}
       >
-        <Frame className="size-4" aria-hidden="true" />
-        <span className="whitespace-nowrap">{t('stage.zoomFit')}</span>
+        <MenuItemIcon icon={Frame} />
+        <MenuItemText label={t('stage.zoomFit')} description={t('menu.descFit')} />
         <MenuShortcut keys={SHORTCUTS.fit} />
       </DropdownMenuItem>
       <DropdownMenuItem
+        className={MENU_ROW_CLASS}
         onSelect={() => {
           zoomToSelection();
         }}
       >
-        <Crosshair className="size-4" aria-hidden="true" />
-        <span className="whitespace-nowrap">{t('stage.zoomSelection')}</span>
+        <MenuItemIcon icon={Crosshair} />
+        <MenuItemText label={t('stage.zoomSelection')} description={t('menu.descZoomSelection')} />
       </DropdownMenuItem>
-      <DropdownMenuSeparator />
+      <DropdownMenuSeparator className="my-1.5 bg-border/80" />
       <DropdownMenuItem
+        className={MENU_ROW_CLASS}
         onSelect={() => {
           resetPanels();
           playSound('expand');
         }}
       >
-        <RotateCcw className="size-4" aria-hidden="true" />
-        <span className="whitespace-nowrap">{t('view.resetPanels')}</span>
+        <MenuItemIcon icon={RotateCcw} />
+        <MenuItemText label={t('view.resetPanels')} description={t('menu.descResetPanels')} />
       </DropdownMenuItem>
     </>
   );

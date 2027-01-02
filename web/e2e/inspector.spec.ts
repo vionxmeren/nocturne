@@ -273,6 +273,43 @@ test.describe('inspector refactor', () => {
     await inspector.getByRole('button', { name: 'Image', exact: true }).click();
     await expect(inspector.getByLabel('Image asset', { exact: true })).toBeVisible();
     await expect(inspector.getByRole('button', { name: 'Choose image', exact: true })).toBeVisible();
+    const assetZone = inspector.getByTestId('asset-dropzone');
+    await expect(assetZone).toBeVisible();
+    await expect(inspector.getByText('PNG, JPG, WebP or GIF · max 200 KB')).toBeVisible();
+    await expect(inspector.getByText('No image selected')).toBeVisible();
+    await assetZone.locator('input[type=file]').setInputFiles({
+      name: 'notes.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('hello'),
+    });
+    const assetAlert = inspector.getByRole('alert');
+    await expect(assetAlert).toContainText('Could not use this image');
+    await expect(assetAlert).toContainText('Image is too large or not supported. Use an image under 200 KB.');
+    const alertFit = await assetAlert.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const zone = (el.closest('[data-testid="asset-dropzone"]') as HTMLElement).getBoundingClientRect();
+      return {
+        inside: box.left >= zone.left - 0.5 && box.right <= zone.right + 0.5 && box.bottom <= zone.bottom + 0.5,
+        clipped: el.scrollWidth - el.clientWidth,
+      };
+    });
+    expect(alertFit.inside).toBe(true);
+    expect(alertFit.clipped).toBeLessThanOrEqual(1);
+    await assetAlert.scrollIntoViewIfNeeded();
+    await assetZone.locator('input[type=file]').setInputFiles({
+      name: 'pixel.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        'base64',
+      ),
+    });
+    await expect(inspector.getByRole('button', { name: 'Replace image', exact: true })).toBeVisible();
+    await expect(inspector.getByText('Image attached')).toBeVisible();
+    await expect(assetZone.locator('img')).toHaveCount(1);
+    await inspector.getByRole('button', { name: 'Remove image', exact: true }).click();
+    await expect(inspector.getByRole('button', { name: 'Choose image', exact: true })).toBeVisible();
+    await expect(inspector.getByText('No image selected')).toBeVisible();
     await expect(inspector.getByRole('switch', { name: 'Duotone', exact: true })).toBeVisible();
     await expect(inspector.getByLabel('ASCII text', { exact: true })).toHaveCount(0);
 

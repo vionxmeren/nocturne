@@ -8,6 +8,7 @@ import {
   EyeOff,
   GripVertical,
   Group as GroupIcon,
+  Layers as LayersIcon,
   Lock,
   MoreHorizontal,
   Ungroup as UngroupIcon,
@@ -45,6 +46,7 @@ interface DragState {
 }
 
 const SELECTION_BUTTON_CLASS = 'h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11';
+const ROW_INDENT = 14;
 
 export function LayersPanel() {
   const { t } = useI18n();
@@ -288,7 +290,8 @@ export function LayersPanel() {
     const locked = layerUi.locked === true;
     const isSelected = selectedIds.includes(layer.id);
     const summary = layerSummary(layer);
-    const label = summary ? `${t(`blocks.${layer.type}`)} · ${summary}` : t(`blocks.${layer.type}`);
+    const typeName = t(`blocks.${layer.type}`);
+    const label = summary ? `${typeName} · ${summary}` : typeName;
     const Icon = BLOCK_ICONS[layer.type];
     const id = layer.id;
     return (
@@ -309,7 +312,8 @@ export function LayersPanel() {
         data-hidden={hidden ? 'true' : undefined}
         data-locked={locked ? 'true' : undefined}
         data-selected={isSelected ? 'true' : undefined}
-        style={{ paddingLeft: 8 + row.depth * 16 }}
+        data-group={row.isGroup ? 'true' : undefined}
+        style={{ paddingLeft: 6 + row.depth * ROW_INDENT }}
         onFocus={(event) => {
           if (event.target === event.currentTarget) setFocusedId(id);
         }}
@@ -320,14 +324,29 @@ export function LayersPanel() {
         }}
         onKeyDown={(event) => onRowKeyDown(event, row, index)}
         className={cn(
-          'group/row flex h-8 w-full min-w-0 cursor-pointer items-center gap-1 rounded-lg pr-1 text-xs text-muted-foreground outline-none transition-colors select-none',
+          'group/row relative flex h-8 w-full min-w-0 cursor-pointer items-center gap-1 rounded-lg pr-1 text-xs text-foreground/85 outline-none transition-colors select-none',
           'hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset pointer-coarse:h-11',
           isSelected && 'bg-primary/15 font-medium text-foreground ring-1 ring-inset ring-primary/45',
           hidden && 'opacity-50',
           locked && 'text-muted-foreground/70',
-          draggingId === id && 'opacity-80',
+          draggingId === id && 'bg-primary/10 opacity-80 ring-1 ring-primary/40',
         )}
       >
+        {Array.from({ length: row.depth }).map((_, level) => (
+          <span
+            key={level}
+            aria-hidden="true"
+            data-depth-rail={level}
+            className="pointer-events-none absolute top-0.5 bottom-0.5 w-px bg-border/80"
+            style={{ left: 6 + level * ROW_INDENT + 7 }}
+          />
+        ))}
+        {isSelected ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-1 left-0 w-0.5 rounded-full bg-primary"
+          />
+        ) : null}
         <span
           aria-hidden="true"
           className="grid size-3.5 shrink-0 place-items-center text-muted-foreground/30 transition-colors group-hover/row:text-muted-foreground/70"
@@ -335,17 +354,52 @@ export function LayersPanel() {
           <GripVertical className="size-3" />
         </span>
         {row.isGroup ? (
-          <ChevronRight
-            className={cn('size-3.5 shrink-0 transition-transform', row.expanded && 'rotate-90')}
+          <span
             aria-hidden="true"
-          />
+            data-testid={`layer-disclosure-${id}`}
+            className={cn(
+              'grid size-3.5 shrink-0 place-items-center rounded-[4px] text-muted-foreground transition-colors group-hover/row:text-foreground',
+              row.expanded && 'text-foreground',
+            )}
+          >
+            <ChevronRight
+              className={cn('size-3 transition-transform duration-150 motion-reduce:transition-none', row.expanded && 'rotate-90')}
+            />
+          </span>
         ) : (
           <span className="size-3.5 shrink-0" aria-hidden="true" />
         )}
-        <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate" title={label}>
-          {label}
+        <span
+          aria-hidden="true"
+          className={cn(
+            'grid size-6 shrink-0 place-items-center rounded-[7px] border transition-colors',
+            isSelected
+              ? 'border-primary/50 bg-primary/20 text-foreground'
+              : 'border-primary/20 bg-primary/10 text-[color:var(--nocturne-lilac)] group-hover/row:border-primary/35 group-hover/row:text-foreground',
+            locked && !isSelected && 'border-border/70 bg-card/40 text-muted-foreground',
+          )}
+        >
+          <Icon className="size-3.5" />
         </span>
+        <span className="min-w-0 flex-1 truncate text-xs" title={label}>
+          <span className="font-medium">{typeName}</span>
+          {summary ? (
+            <span className={cn('font-normal', locked ? 'text-current opacity-75' : 'text-muted-foreground')}>
+              {' '}
+              · {summary}
+            </span>
+          ) : null}
+        </span>
+        {hidden || locked ? (
+          <span
+            aria-hidden="true"
+            data-state-dot={locked ? 'locked' : 'hidden'}
+            className={cn(
+              'size-1.5 shrink-0 rounded-full',
+              locked ? 'bg-primary' : 'border border-muted-foreground/80',
+            )}
+          />
+        ) : null}
         <span
           data-testid={`layer-actions-${id}`}
           className="flex shrink-0 items-center opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 pointer-coarse:opacity-100"
@@ -356,7 +410,10 @@ export function LayersPanel() {
             size="sm"
             data-testid={`layer-hide-${id}`}
             data-state={hidden ? 'hidden' : 'visible'}
-            className={cn('h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11', hidden && 'bg-primary/20 text-foreground')}
+            className={cn(
+              'h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11',
+              hidden && 'bg-primary/20 text-foreground ring-1 ring-inset ring-primary/45',
+            )}
             onClick={(event) => {
               event.stopPropagation();
               const next = toggleLayerHidden(id);
@@ -371,7 +428,10 @@ export function LayersPanel() {
             size="sm"
             data-testid={`layer-lock-${id}`}
             data-state={locked ? 'locked' : 'unlocked'}
-            className={cn('h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11', locked && 'bg-primary/20 text-foreground')}
+            className={cn(
+              'h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11',
+              locked && 'bg-primary/20 text-foreground ring-1 ring-inset ring-primary/45',
+            )}
             onClick={(event) => {
               event.stopPropagation();
               const next = toggleLayersLock([id]);
@@ -389,10 +449,13 @@ export function LayersPanel() {
     <div className="flex min-h-0 flex-1 flex-col">
       <CardsSection />
       <section className="flex min-h-0 flex-1 flex-col" aria-labelledby="layers-heading">
-        <header className="flex shrink-0 items-center justify-between gap-2 px-3 pb-1 pt-2">
+        <header className="flex shrink-0 items-center justify-between gap-2 px-3 pb-1.5 pt-2.5">
           <h3 id="layers-heading" className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-foreground">
+            <span className="size-1.5 shrink-0 rounded-full bg-primary/80" aria-hidden="true" />
             <span className="truncate">{t('left.layers')}</span>
-            <span className="n-mono text-[10px] font-normal text-muted-foreground">{card.layers.length}</span>
+            <span className="n-mono inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-none text-muted-foreground">
+              {card.layers.length}
+            </span>
           </h3>
           <IconButton
             label={allCollapsed ? t('layers.expandAll') : t('layers.collapseAll')}
@@ -420,19 +483,20 @@ export function LayersPanel() {
             role="toolbar"
             aria-label={t('layers.actions')}
             data-testid="layers-selection-bar"
-            className="n-scroll mx-2 mb-1 flex min-h-9 shrink-0 flex-nowrap items-center gap-0.5 overflow-x-auto rounded-lg border border-border bg-card/60 p-1 pointer-coarse:min-h-12"
+            className="n-scroll mx-2 mb-1.5 flex min-h-9 shrink-0 flex-nowrap items-center gap-0.5 overflow-x-auto rounded-xl border border-primary/30 bg-primary/[0.07] p-1 shadow-[inset_0_1px_0_rgba(221,221,245,0.06)] pointer-coarse:min-h-12"
           >
             <span
               data-testid="layers-selection-count"
               aria-hidden="true"
               title={t('layers.selected', { count: selected.length })}
-              className="n-mono grid h-6 min-w-6 shrink-0 place-items-center rounded-md bg-muted px-1 text-[10px] font-medium text-muted-foreground"
+              className="n-mono grid h-6 min-w-6 shrink-0 place-items-center rounded-lg bg-primary/25 px-1 text-[10px] font-semibold text-foreground ring-1 ring-inset ring-primary/40"
             >
               {selected.length}
             </span>
             <span className="sr-only" role="status" aria-live="polite">
               {t('layers.selected', { count: selected.length })}
             </span>
+            <span aria-hidden="true" data-selection-separator="" className="mx-0.5 h-4 w-px shrink-0 bg-border" />
             <IconButton
               label={t('layers.moveUp')}
               tooltip={t('layers.moveUp')}
@@ -463,6 +527,7 @@ export function LayersPanel() {
             >
               <ChevronRight className="size-3.5 rotate-90" aria-hidden="true" />
             </IconButton>
+            <span aria-hidden="true" data-selection-separator="" className="mx-0.5 h-4 w-px shrink-0 bg-border" />
             <IconButton
               label={t('common.duplicate')}
               tooltip={t('common.duplicate')}
@@ -496,6 +561,7 @@ export function LayersPanel() {
             >
               <UngroupIcon className="size-3.5" aria-hidden="true" />
             </IconButton>
+            <span aria-hidden="true" data-selection-separator="" className="mx-0.5 h-4 w-px shrink-0 bg-border" />
             <IconButton
               label={t('common.delete')}
               tooltip={t('common.delete')}
@@ -549,18 +615,45 @@ export function LayersPanel() {
           onPointerCancel={(event) => finishDrag(event, true)}
         >
           {rows.length === 0 ? (
-            <p className="px-2 py-4 text-xs leading-relaxed text-muted-foreground">{t('left.layersEmpty')}</p>
+            <div className="mt-1 flex flex-col items-center gap-2 rounded-xl border border-dashed border-border bg-card/30 px-4 py-6 text-center">
+              <span
+                className="grid size-9 place-items-center rounded-xl border border-primary/25 bg-primary/10 text-[color:var(--nocturne-lilac)]"
+                aria-hidden="true"
+              >
+                <LayersIcon className="size-4" />
+              </span>
+              <p className="text-xs leading-relaxed text-muted-foreground">{t('left.layersEmpty')}</p>
+            </div>
           ) : (
             <div
               role="tree"
               aria-label={t('left.layers')}
               aria-multiselectable="true"
+              aria-orientation="vertical"
               aria-describedby="layers-hint"
               className="flex min-w-0 flex-col gap-0.5"
             >
               {rows.map((row, index) => renderRow(row, index))}
             </div>
           )}
+        </div>
+        <div
+          aria-hidden="true"
+          data-testid="layers-key-hints"
+          className="hidden shrink-0 items-center gap-3 border-t border-border/60 px-3 py-1.5 text-[10px] leading-4 text-muted-foreground pointer-fine:flex"
+        >
+          <span className="flex items-center gap-1.5">
+            <kbd className="n-mono grid h-4 min-w-4 place-items-center rounded border border-border/80 bg-card/60 px-1 text-[9px] leading-none">↑↓</kbd>
+            {t('layers.hintNavigate')}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <kbd className="n-mono grid h-4 min-w-4 place-items-center rounded border border-border/80 bg-card/60 px-1 text-[9px] leading-none">←→</kbd>
+            {t('layers.hintGroups')}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <kbd className="n-mono grid h-4 min-w-4 place-items-center rounded border border-border/80 bg-card/60 px-1 text-[9px] leading-none">⇧</kbd>
+            {t('layers.hintMulti')}
+          </span>
         </div>
       </section>
     </div>

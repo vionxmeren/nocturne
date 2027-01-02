@@ -25,7 +25,8 @@ function formatNumber(value: number, precision = 3): string {
 /**
  * Numeric field without native spinners. Commits on blur or Enter, steps with
  * ArrowUp and ArrowDown, and reverts on Escape. Stops key propagation so editor
- * shortcuts never fire while typing.
+ * shortcuts never fire while typing. The unit sits in an inset suffix chip that
+ * mirrors the Inspector number field.
  */
 export function TimelineNumberInput({
   value,
@@ -78,7 +79,7 @@ export function TimelineNumberInput({
   return (
     <span
       className={cn(
-        'relative inline-flex h-8 shrink-0 items-center rounded-lg bg-card text-xs text-foreground ring-1 ring-inset ring-input transition-shadow focus-within:ring-2 focus-within:ring-ring pointer-coarse:h-11',
+        'relative inline-flex h-8 shrink-0 items-center rounded-lg bg-background/60 text-xs text-foreground ring-1 ring-inset ring-border/80 transition-[box-shadow,background-color] hover:ring-border focus-within:bg-background focus-within:ring-2 focus-within:ring-ring/60 pointer-coarse:h-11',
         disabled && 'opacity-50',
         className,
       )}
@@ -120,10 +121,16 @@ export function TimelineNumberInput({
             stepBy(-1);
           }
         }}
-        className={cn('n-mono h-full w-full min-w-0 rounded-lg bg-transparent pl-2 text-left tabular-nums outline-none', unit ? 'pr-5' : 'pr-2')}
+        className={cn(
+          'n-mono h-full w-full min-w-0 rounded-lg bg-transparent pl-2 text-left font-medium tabular-nums outline-none',
+          unit ? 'pr-7' : 'pr-2',
+        )}
       />
       {unit ? (
-        <span aria-hidden="true" className="pointer-events-none absolute right-2 text-[10px] text-muted-foreground">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-1 top-1/2 flex h-5 min-w-5 -translate-y-1/2 items-center justify-center rounded-md border border-border/60 bg-muted/60 px-1 text-[10px] font-medium leading-none text-muted-foreground"
+        >
           {unit}
         </span>
       ) : null}

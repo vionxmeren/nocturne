@@ -24,6 +24,7 @@ import { LeftPanel, LeftPanelBody } from './components/LeftPanel';
 import { Inspector } from './components/Inspector';
 import { TimelineDock } from './components/TimelineDock';
 import { TopBar } from './components/TopBar';
+import { Kbd } from './components/toolbar/ToolbarKit';
 
 // Dialogs and the command palette are dynamic chunks so their code, the
 // archive and share helpers and the virtual list stay out of the editor entry
@@ -373,11 +374,16 @@ function FocusExit() {
           setFocusMode(false);
           playSound('expand');
         }}
-        className="pointer-events-auto inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-primary/45 bg-card/95 px-4 text-xs font-medium text-foreground shadow-2xl backdrop-blur outline-none transition-colors hover:border-primary hover:bg-card focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-12"
+        className="pointer-events-auto group inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-primary/45 bg-card/95 py-1 pl-1.5 pr-2 text-xs font-semibold text-foreground shadow-[0_18px_44px_-20px_rgba(0,0,0,0.95),0_0_0_1px_rgba(221,221,245,0.06)] ring-1 ring-inset ring-primary/15 outline-none backdrop-blur-md transition-[color,background-color,border-color,box-shadow] hover:border-primary/80 hover:bg-card hover:ring-primary/30 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-12"
       >
-        <Minimize className="size-4 text-primary" aria-hidden="true" />
-        <span>{t('focus.exit')}</span>
-        <kbd className="n-mono rounded border border-border bg-background px-1.5 py-0.5 text-[10px] text-muted-foreground">F</kbd>
+        <span
+          aria-hidden="true"
+          className="grid size-7 shrink-0 place-items-center rounded-full border border-primary/35 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.10)] transition-colors group-hover:bg-primary/25"
+        >
+          <Minimize className="size-3.5" />
+        </span>
+        <span className="whitespace-nowrap">{t('focus.exit')}</span>
+        <Kbd className="ml-0.5 h-6 rounded-md border-border/80 bg-background/70 px-1.5 text-[10px]">F</Kbd>
       </button>
     </div>
   );

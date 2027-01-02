@@ -22,6 +22,7 @@ import { motion } from 'motion/react';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useI18n } from '@/i18n/provider';
 import { playSound } from '@/lib/sound';
+import { cn } from '@/lib/utils';
 import { IconButton } from '@/components/ui/icon-button';
 import {
   DropdownMenu,
@@ -38,6 +39,14 @@ import { selectionBounds } from '../geometry';
 import { inlineTextProp } from '../inline';
 import { layersTopDown } from '../layerDefaults';
 import { activeCardOf, activeProjectOf, useEditorStore } from '../store';
+import {
+  MENU_PANEL_CLASS,
+  MENU_ROW_CLASS,
+  MenuItemIcon,
+  MenuItemText,
+  MenuSectionLabel,
+} from '../components/toolbar/MenuKit';
+import { MenuShortcut, SHORTCUTS, TooltipHint } from '../components/toolbar/ToolbarKit';
 import { placeSelectionToolbar, type Bounds, type FloatingPlacement } from './layout';
 
 /** Below this stage width, or on coarse pointers, secondary actions fold into Arrange. */
@@ -48,11 +57,26 @@ export interface SelectionToolbarProps {
   coarsePointer: boolean;
 }
 
+const TOOLBAR_SURFACE =
+  'rounded-2xl border border-border/80 bg-card/95 shadow-[0_18px_40px_-22px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(221,221,245,0.06)] backdrop-blur-md';
+
+const WELL_CLASS = 'flex items-center gap-0.5 rounded-xl bg-background/45 p-0.5 ring-1 ring-inset ring-border/60';
+
+const ACTION_BUTTON_CLASS = 'rounded-lg';
+
+const LOCKED_BUTTON_CLASS =
+  'bg-primary/20 text-foreground ring-1 ring-inset ring-primary/50 hover:bg-primary/25 hover:text-foreground';
+
+const ARRANGE_TRIGGER_CLASS =
+  'inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/70 bg-background/40 text-muted-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.06)] outline-none transition-[color,background-color,border-color] duration-150 hover:border-primary/45 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-primary/50 data-[state=open]:bg-primary/15 data-[state=open]:text-foreground pointer-coarse:h-11 pointer-coarse:w-11';
+
+const GROUP_DIVIDER = <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-border/80" />;
+
 /**
  * Contextual selection toolbar. It measures its own size, clamps itself inside
  * the stage, prefers sitting outside the card frame, and avoids the tool rail,
  * zoom HUD and focus exit. Narrow or coarse stages keep primary actions direct
- * and fold reorder, align and distribute into a labelled Arrange menu.
+ * and fold reorder, ungroup, align and distribute into a labelled Arrange menu.
  */
 export function SelectionToolbar({ stageRef, coarsePointer }: SelectionToolbarProps) {
   const { t } = useI18n();
@@ -192,6 +216,11 @@ export function SelectionToolbar({ stageRef, coarsePointer }: SelectionToolbarPr
     sendBackward(inlineTarget.id);
     playSound('reorder');
   };
+  const onUngroup = () => {
+    const count = ungroupLayers(selected.filter((layer) => layer.type === 'group').map((layer) => layer.id));
+    if (count > 0) playSound('drop');
+  };
+  const orderKeys = inlineTarget ? SHORTCUTS : undefined;
 
   return (
     <motion.div
@@ -205,60 +234,84 @@ export function SelectionToolbar({ stageRef, coarsePointer }: SelectionToolbarPr
       animate={{ opacity: 1, scale: 1 }}
       transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.6 }}
       onPointerDown={(event) => event.stopPropagation()}
-      className="absolute z-30 flex items-center gap-0.5 rounded-full border border-border bg-card/95 p-1 shadow-2xl backdrop-blur"
+      className={cn('absolute z-30 flex items-center gap-1 p-1', TOOLBAR_SURFACE)}
       style={placement ? { left: placement.left, top: placement.top } : undefined}
       role="toolbar"
       aria-label={t('stage.toolbar')}
     >
-      {inlineProp && inlineTarget ? (
+      {!compact ? (
+        <span
+          data-testid="selection-count"
+          className="n-mono inline-flex h-6 shrink-0 items-center rounded-md border border-primary/30 bg-primary/15 px-1.5 text-[10px] font-semibold text-[color:var(--nocturne-lilac)]"
+        >
+          {t('stage.selectedCount', { count: selected.length })}
+        </span>
+      ) : null}
+
+      {/* Primary layer actions stay direct on every tier. */}
+      <div className={WELL_CLASS} data-selection-group="layer">
+        {inlineProp && inlineTarget ? (
+          <IconButton
+            label={t('stage.editText')}
+            size="sm"
+            tooltipSide="top"
+            tooltip={<TooltipHint label={t('stage.editText')} />}
+            className={ACTION_BUTTON_CLASS}
+            onClick={() => {
+              setEditingLayerId(inlineTarget.id);
+              playSound('open');
+            }}
+          >
+            <FileText className="size-4" aria-hidden="true" />
+          </IconButton>
+        ) : null}
         <IconButton
-          label={t('stage.editText')}
+          label={t('stage.duplicate')}
           size="sm"
           tooltipSide="top"
-          onClick={() => {
-            setEditingLayerId(inlineTarget.id);
-            playSound('open');
-          }}
+          tooltip={<TooltipHint label={t('stage.duplicate')} keys={SHORTCUTS.duplicate} />}
+          className={ACTION_BUTTON_CLASS}
+          onClick={onDuplicate}
         >
-          <FileText className="size-4" aria-hidden="true" />
+          <Copy className="size-4" aria-hidden="true" />
         </IconButton>
-      ) : null}
-      <IconButton label={t('stage.duplicate')} size="sm" tooltipSide="top" onClick={onDuplicate}>
-        <Copy className="size-4" aria-hidden="true" />
-      </IconButton>
-      <IconButton
-        label={t('stage.group')}
-        size="sm"
-        tooltipSide="top"
-        onClick={() => {
-          const id = groupLayers();
-          if (id) playSound('drop');
-        }}
-      >
-        <GroupIcon className="size-4" aria-hidden="true" />
-      </IconButton>
-      {hasUngroup ? (
         <IconButton
-          label={t('stage.ungroup')}
+          label={t('stage.group')}
           size="sm"
           tooltipSide="top"
+          tooltip={<TooltipHint label={t('stage.group')} />}
+          className={ACTION_BUTTON_CLASS}
           onClick={() => {
-            const count = ungroupLayers(selected.filter((layer) => layer.type === 'group').map((layer) => layer.id));
-            if (count > 0) playSound('drop');
+            const id = groupLayers();
+            if (id) playSound('drop');
           }}
         >
-          <UngroupIcon className="size-4" aria-hidden="true" />
+          <GroupIcon className="size-4" aria-hidden="true" />
         </IconButton>
-      ) : null}
-      <IconButton
-        label={allLocked ? t('stage.unlock') : t('stage.lock')}
-        size="sm"
-        tooltipSide="top"
-        active={allLocked}
-        onClick={onToggleLock}
-      >
-        {allLocked ? <Unlock className="size-4" aria-hidden="true" /> : <Lock className="size-4" aria-hidden="true" />}
-      </IconButton>
+        {hasUngroup && !compact ? (
+          <IconButton
+            label={t('stage.ungroup')}
+            size="sm"
+            tooltipSide="top"
+            tooltip={<TooltipHint label={t('stage.ungroup')} />}
+            className={ACTION_BUTTON_CLASS}
+            onClick={onUngroup}
+          >
+            <UngroupIcon className="size-4" aria-hidden="true" />
+          </IconButton>
+        ) : null}
+        <IconButton
+          label={allLocked ? t('stage.unlock') : t('stage.lock')}
+          size="sm"
+          tooltipSide="top"
+          tooltip={<TooltipHint label={allLocked ? t('stage.unlock') : t('stage.lock')} />}
+          active={allLocked}
+          className={cn(ACTION_BUTTON_CLASS, allLocked && LOCKED_BUTTON_CLASS)}
+          onClick={onToggleLock}
+        >
+          {allLocked ? <Unlock className="size-4" aria-hidden="true" /> : <Lock className="size-4" aria-hidden="true" />}
+        </IconButton>
+      </div>
 
       {compact ? (
         <DropdownMenu>
@@ -267,124 +320,216 @@ export function SelectionToolbar({ stageRef, coarsePointer }: SelectionToolbarPr
               type="button"
               data-testid="selection-arrange"
               aria-label={t('stage.arrange')}
-              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 pointer-coarse:w-11"
+              title={t('stage.arrange')}
+              className={ARRANGE_TRIGGER_CLASS}
             >
               <MoreHorizontal className="size-4" aria-hidden="true" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent side="bottom" align="end" className="w-56">
-            <DropdownMenuItem disabled={!inlineTarget} onSelect={onForward}>
-              <ChevronUp className="size-4" aria-hidden="true" />
-              {t('stage.forward')}
+          <DropdownMenuContent side="bottom" align="end" className={cn(MENU_PANEL_CLASS, 'w-60')}>
+            <MenuSectionLabel>{t('menu.groupOrder')}</MenuSectionLabel>
+            <DropdownMenuItem className={MENU_ROW_CLASS} disabled={!inlineTarget} onSelect={onForward}>
+              <MenuItemIcon icon={ChevronUp} />
+              <MenuItemText label={t('stage.forward')} />
+              {orderKeys ? <MenuShortcut keys={orderKeys.forward} /> : null}
             </DropdownMenuItem>
-            <DropdownMenuItem disabled={!inlineTarget} onSelect={onBackward}>
-              <ChevronDown className="size-4" aria-hidden="true" />
-              {t('stage.backward')}
+            <DropdownMenuItem className={MENU_ROW_CLASS} disabled={!inlineTarget} onSelect={onBackward}>
+              <MenuItemIcon icon={ChevronDown} />
+              <MenuItemText label={t('stage.backward')} />
+              {orderKeys ? <MenuShortcut keys={orderKeys.backward} /> : null}
             </DropdownMenuItem>
+            {hasUngroup ? (
+              <DropdownMenuItem className={MENU_ROW_CLASS} onSelect={onUngroup}>
+                <MenuItemIcon icon={UngroupIcon} />
+                <MenuItemText label={t('stage.ungroup')} />
+              </DropdownMenuItem>
+            ) : null}
             {selected.length >= 2 ? (
               <>
-                <DropdownMenuSeparator />
+                <DropdownMenuSeparator className="my-1.5 bg-border/80" />
                 <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
-                    <AlignStartVertical className="size-4" aria-hidden="true" />
-                    {t('stage.align')}
+                  <DropdownMenuSubTrigger className={MENU_ROW_CLASS}>
+                    <MenuItemIcon icon={AlignStartVertical} />
+                    <MenuItemText label={t('stage.align')} />
                   </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent className="w-56">
-                    <DropdownMenuItem onSelect={() => alignSelection('left')}>
-                      <AlignStartVertical className="size-4" aria-hidden="true" />
-                      {t('stage.alignLeft')}
+                  <DropdownMenuSubContent className={cn(MENU_PANEL_CLASS, 'w-60')}>
+                    <DropdownMenuItem className={MENU_ROW_CLASS} onSelect={() => alignSelection('left')}>
+                      <MenuItemIcon icon={AlignStartVertical} />
+                      <MenuItemText label={t('stage.alignLeft')} />
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => alignSelection('centerX')}>
-                      <AlignCenterVertical className="size-4" aria-hidden="true" />
-                      {t('stage.alignCenterX')}
+                    <DropdownMenuItem className={MENU_ROW_CLASS} onSelect={() => alignSelection('centerX')}>
+                      <MenuItemIcon icon={AlignCenterVertical} />
+                      <MenuItemText label={t('stage.alignCenterX')} />
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => alignSelection('right')}>
-                      <AlignEndVertical className="size-4" aria-hidden="true" />
-                      {t('stage.alignRight')}
+                    <DropdownMenuItem className={MENU_ROW_CLASS} onSelect={() => alignSelection('right')}>
+                      <MenuItemIcon icon={AlignEndVertical} />
+                      <MenuItemText label={t('stage.alignRight')} />
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => alignSelection('top')}>
-                      <AlignStartHorizontal className="size-4" aria-hidden="true" />
-                      {t('stage.alignTop')}
+                    <DropdownMenuItem className={MENU_ROW_CLASS} onSelect={() => alignSelection('top')}>
+                      <MenuItemIcon icon={AlignStartHorizontal} />
+                      <MenuItemText label={t('stage.alignTop')} />
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => alignSelection('centerY')}>
-                      <AlignCenterHorizontal className="size-4" aria-hidden="true" />
-                      {t('stage.alignCenterY')}
+                    <DropdownMenuItem className={MENU_ROW_CLASS} onSelect={() => alignSelection('centerY')}>
+                      <MenuItemIcon icon={AlignCenterHorizontal} />
+                      <MenuItemText label={t('stage.alignCenterY')} />
                     </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => alignSelection('bottom')}>
-                      <AlignEndHorizontal className="size-4" aria-hidden="true" />
-                      {t('stage.alignBottom')}
+                    <DropdownMenuItem className={MENU_ROW_CLASS} onSelect={() => alignSelection('bottom')}>
+                      <MenuItemIcon icon={AlignEndHorizontal} />
+                      <MenuItemText label={t('stage.alignBottom')} />
                     </DropdownMenuItem>
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
               </>
             ) : null}
             {selected.length >= 3 ? (
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  <AlignHorizontalDistributeCenter className="size-4" aria-hidden="true" />
-                  {t('stage.distribute')}
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="w-56">
-                  <DropdownMenuItem onSelect={() => distributeSelection('x')}>
-                    <AlignHorizontalDistributeCenter className="size-4" aria-hidden="true" />
-                    {t('stage.distributeX')}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => distributeSelection('y')}>
-                    <AlignVerticalDistributeCenter className="size-4" aria-hidden="true" />
-                    {t('stage.distributeY')}
-                  </DropdownMenuItem>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
+              <>
+                <DropdownMenuSeparator className="my-1.5 bg-border/80" />
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger className={MENU_ROW_CLASS}>
+                    <MenuItemIcon icon={AlignHorizontalDistributeCenter} />
+                    <MenuItemText label={t('stage.distribute')} />
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className={cn(MENU_PANEL_CLASS, 'w-60')}>
+                    <DropdownMenuItem className={MENU_ROW_CLASS} onSelect={() => distributeSelection('x')}>
+                      <MenuItemIcon icon={AlignHorizontalDistributeCenter} />
+                      <MenuItemText label={t('stage.distributeX')} />
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className={MENU_ROW_CLASS} onSelect={() => distributeSelection('y')}>
+                      <MenuItemIcon icon={AlignVerticalDistributeCenter} />
+                      <MenuItemText label={t('stage.distributeY')} />
+                    </DropdownMenuItem>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+              </>
             ) : null}
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
         <>
-          <IconButton label={t('stage.forward')} size="sm" tooltipSide="top" disabled={!inlineTarget} onClick={onForward}>
-            <ChevronUp className="size-4" aria-hidden="true" />
-          </IconButton>
-          <IconButton label={t('stage.backward')} size="sm" tooltipSide="top" disabled={!inlineTarget} onClick={onBackward}>
-            <ChevronDown className="size-4" aria-hidden="true" />
-          </IconButton>
-          {selected.length >= 2 ? (
-            <>
-              <span className="mx-0.5 h-5 w-px shrink-0 bg-border" aria-hidden="true" />
-              <IconButton label={t('stage.alignLeft')} size="sm" tooltipSide="top" onClick={() => alignSelection('left')}>
-                <AlignStartVertical className="size-4" aria-hidden="true" />
-              </IconButton>
-              <IconButton label={t('stage.alignCenterX')} size="sm" tooltipSide="top" onClick={() => alignSelection('centerX')}>
-                <AlignCenterVertical className="size-4" aria-hidden="true" />
-              </IconButton>
-              <IconButton label={t('stage.alignRight')} size="sm" tooltipSide="top" onClick={() => alignSelection('right')}>
-                <AlignEndVertical className="size-4" aria-hidden="true" />
-              </IconButton>
-              <IconButton label={t('stage.alignTop')} size="sm" tooltipSide="top" onClick={() => alignSelection('top')}>
-                <AlignStartHorizontal className="size-4" aria-hidden="true" />
-              </IconButton>
-              <IconButton label={t('stage.alignCenterY')} size="sm" tooltipSide="top" onClick={() => alignSelection('centerY')}>
-                <AlignCenterHorizontal className="size-4" aria-hidden="true" />
-              </IconButton>
-              <IconButton label={t('stage.alignBottom')} size="sm" tooltipSide="top" onClick={() => alignSelection('bottom')}>
-                <AlignEndHorizontal className="size-4" aria-hidden="true" />
-              </IconButton>
-            </>
-          ) : null}
-          {selected.length >= 3 ? (
-            <>
-              <IconButton label={t('stage.distributeX')} size="sm" tooltipSide="top" onClick={() => distributeSelection('x')}>
-                <AlignHorizontalDistributeCenter className="size-4" aria-hidden="true" />
-              </IconButton>
-              <IconButton label={t('stage.distributeY')} size="sm" tooltipSide="top" onClick={() => distributeSelection('y')}>
-                <AlignVerticalDistributeCenter className="size-4" aria-hidden="true" />
-              </IconButton>
-            </>
-          ) : null}
+          <span aria-hidden="true" className="h-5 w-px shrink-0 bg-border/80" />
+          <div className={WELL_CLASS} data-selection-group="arrange">
+            <IconButton
+              label={t('stage.forward')}
+              size="sm"
+              tooltipSide="top"
+              tooltip={<TooltipHint label={t('stage.forward')} keys={SHORTCUTS.forward} />}
+              className={ACTION_BUTTON_CLASS}
+              disabled={!inlineTarget}
+              onClick={onForward}
+            >
+              <ChevronUp className="size-4" aria-hidden="true" />
+            </IconButton>
+            <IconButton
+              label={t('stage.backward')}
+              size="sm"
+              tooltipSide="top"
+              tooltip={<TooltipHint label={t('stage.backward')} keys={SHORTCUTS.backward} />}
+              className={ACTION_BUTTON_CLASS}
+              disabled={!inlineTarget}
+              onClick={onBackward}
+            >
+              <ChevronDown className="size-4" aria-hidden="true" />
+            </IconButton>
+            {selected.length >= 2 ? (
+              <>
+                {GROUP_DIVIDER}
+                <IconButton
+                  label={t('stage.alignLeft')}
+                  size="sm"
+                  tooltipSide="top"
+                  className={ACTION_BUTTON_CLASS}
+                  onClick={() => alignSelection('left')}
+                >
+                  <AlignStartVertical className="size-4" aria-hidden="true" />
+                </IconButton>
+                <IconButton
+                  label={t('stage.alignCenterX')}
+                  size="sm"
+                  tooltipSide="top"
+                  className={ACTION_BUTTON_CLASS}
+                  onClick={() => alignSelection('centerX')}
+                >
+                  <AlignCenterVertical className="size-4" aria-hidden="true" />
+                </IconButton>
+                <IconButton
+                  label={t('stage.alignRight')}
+                  size="sm"
+                  tooltipSide="top"
+                  className={ACTION_BUTTON_CLASS}
+                  onClick={() => alignSelection('right')}
+                >
+                  <AlignEndVertical className="size-4" aria-hidden="true" />
+                </IconButton>
+                <IconButton
+                  label={t('stage.alignTop')}
+                  size="sm"
+                  tooltipSide="top"
+                  className={ACTION_BUTTON_CLASS}
+                  onClick={() => alignSelection('top')}
+                >
+                  <AlignStartHorizontal className="size-4" aria-hidden="true" />
+                </IconButton>
+                <IconButton
+                  label={t('stage.alignCenterY')}
+                  size="sm"
+                  tooltipSide="top"
+                  className={ACTION_BUTTON_CLASS}
+                  onClick={() => alignSelection('centerY')}
+                >
+                  <AlignCenterHorizontal className="size-4" aria-hidden="true" />
+                </IconButton>
+                <IconButton
+                  label={t('stage.alignBottom')}
+                  size="sm"
+                  tooltipSide="top"
+                  className={ACTION_BUTTON_CLASS}
+                  onClick={() => alignSelection('bottom')}
+                >
+                  <AlignEndHorizontal className="size-4" aria-hidden="true" />
+                </IconButton>
+              </>
+            ) : null}
+            {selected.length >= 3 ? (
+              <>
+                {GROUP_DIVIDER}
+                <IconButton
+                  label={t('stage.distributeX')}
+                  size="sm"
+                  tooltipSide="top"
+                  className={ACTION_BUTTON_CLASS}
+                  onClick={() => distributeSelection('x')}
+                >
+                  <AlignHorizontalDistributeCenter className="size-4" aria-hidden="true" />
+                </IconButton>
+                <IconButton
+                  label={t('stage.distributeY')}
+                  size="sm"
+                  tooltipSide="top"
+                  className={ACTION_BUTTON_CLASS}
+                  onClick={() => distributeSelection('y')}
+                >
+                  <AlignVerticalDistributeCenter className="size-4" aria-hidden="true" />
+                </IconButton>
+              </>
+            ) : null}
+          </div>
         </>
       )}
-      <span className="mx-0.5 h-5 w-px shrink-0 bg-border" aria-hidden="true" />
-      <IconButton label={t('stage.delete')} size="sm" tooltipSide="top" tone="danger" onClick={onDelete}>
-        <Trash className="size-4" aria-hidden="true" />
-      </IconButton>
+
+      <span aria-hidden="true" className="h-5 w-px shrink-0 bg-border/80" />
+      <div className={WELL_CLASS} data-selection-group="danger">
+        <IconButton
+          label={t('stage.delete')}
+          size="sm"
+          tooltipSide="top"
+          tone="danger"
+          tooltip={<TooltipHint label={t('stage.delete')} keys={SHORTCUTS.deleteSelection} />}
+          className={cn(ACTION_BUTTON_CLASS, 'hover:bg-destructive/20 hover:text-destructive')}
+          onClick={onDelete}
+        >
+          <Trash className="size-4" aria-hidden="true" />
+        </IconButton>
+      </div>
     </motion.div>
   );
 }

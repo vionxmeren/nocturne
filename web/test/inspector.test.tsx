@@ -1,5 +1,5 @@
 import './editorChunks';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { renderCard, validateCardDoc, type Layer } from '@nocturne/core';
 import EditorApp from '../src/editor/EditorApp';
@@ -268,6 +268,106 @@ describe('inspector controls', () => {
     expect(insp().getByRole('switch', { name: 'Show legend' })).toHaveAttribute('aria-checked', 'true');
     expect(insp().getByRole('switch', { name: 'Show months' })).toHaveAttribute('aria-checked', 'true');
   });
+
+  it('presents a shared frame with unit suffix chips, modified dots and reset affordances', () => {
+    const id = setupBlank('text', { text: 'Hi' }).id!;
+    const size = insp().getByLabelText('Size');
+    const unit = within(size.parentElement as HTMLElement).getByTestId('control-unit');
+    expect(unit).toHaveTextContent('px');
+    expect(unit).toHaveAttribute('aria-hidden', 'true');
+    expect(size.closest('[data-modified]')).toBeNull();
+    fireEvent.keyDown(size, { key: 'ArrowUp' });
+    expect(propsOf(id).size).toBe(17);
+    expect(size.closest('[data-modified]')).toHaveAttribute('data-modified', 'true');
+    const label = insp().getAllByText('Size').find((node) => node.tagName === 'LABEL')!;
+    expect(label.textContent).toBe('Size');
+    expect(label.querySelector('span[aria-hidden="true"]')).toBeTruthy();
+    expect(insp().getByLabelText('Size')).toBe(size);
+    expect(insp().getByRole('button', { name: 'Reset Size to default' })).toBeInTheDocument();
+    const segmented = insp().getByRole('group', { name: 'Variant' });
+    expect(within(segmented).getAllByRole('button')).toHaveLength(3);
+    expect(within(segmented).getByRole('button', { name: 'Body' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(segmented).getByRole('button', { name: 'Mono' }).className).toContain('border-transparent');
+    expect(within(segmented).getByRole('button', { name: 'Body' }).className).toContain('bg-primary/25');
+  });
+
+  it('frames the opacity slider with a value chip and keeps keyboard control', () => {
+    const id = setupBlank('text', { text: 'Hi' }).id!;
+    const slider = insp().getByRole('slider', { name: 'Opacity' });
+    expect(insp().getByTestId('opacity-slider')).toContainElement(slider);
+    expect(insp().getByText('100%')).toBeInTheDocument();
+    fireEvent.keyDown(slider, { key: 'ArrowLeft' });
+    expect(layerOf(id).opacity).toBeCloseTo(0.99, 2);
+    expect(insp().getByText('99%')).toBeInTheDocument();
+    expect(insp().getByRole('button', { name: 'Reset Opacity to default' })).toBeInTheDocument();
+  });
+
+  it('wraps validation errors in a titled alert linked from the input', () => {
+    setupBlank('sparkline', { values: [3, 5] });
+    const values = insp().getByLabelText('Values');
+    fireEvent.focus(values);
+    fireEvent.change(values, { target: { value: '1, nope' } });
+    fireEvent.blur(values);
+    const alert = insp().getByRole('alert');
+    expect(alert).toHaveAttribute('id', `${values.id}-error`);
+    expect(values).toHaveAttribute('aria-describedby', alert.getAttribute('id')!);
+    expect(alert.querySelector('svg')).toBeTruthy();
+    expect(alert.querySelector('span.break-words')).toBeTruthy();
+  });
+
+  it('shows an asset field with formats, wrapping error, preview, remove and manual input', async () => {
+    const id = setupBlank('avatar', { mode: 'image' }).id!;
+    expect(insp().getByRole('button', { name: 'Choose image' })).toBeVisible();
+    expect(insp().getByText('PNG, JPG, WebP or GIF · max 200 KB')).toBeVisible();
+    expect(insp().getByText('No image selected')).toBeVisible();
+    const zone = insp().getByTestId('asset-dropzone');
+    const fileInput = zone.querySelector('input[type=file]') as HTMLInputElement;
+
+    fireEvent.change(fileInput, { target: { files: [new File(['hello'], 'notes.txt', { type: 'text/plain' })] } });
+    const alert = await insp().findByRole('alert');
+    expect(alert).toHaveTextContent('Could not use this image');
+    expect(alert).toHaveTextContent('Image is too large or not supported. Use an image under 200 KB.');
+    expect(zone).toHaveAttribute('data-invalid', 'true');
+    expect(insp().getByLabelText('Image asset')).toHaveAttribute('aria-invalid', 'true');
+    expect(insp().getByLabelText('Image asset')).toHaveAttribute('aria-describedby', alert.getAttribute('id')!);
+
+    const png = new File([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], 'pixel.png', { type: 'image/png' });
+    fireEvent.change(fileInput, { target: { files: [png] } });
+    await waitFor(() => expect(propsOf(id).asset).toMatch(/^data:image\/png;base64,/));
+    expect(insp().queryByRole('alert')).toBeNull();
+    expect(zone).not.toHaveAttribute('data-invalid', 'true');
+    expect(insp().getByRole('button', { name: 'Replace image' })).toBeVisible();
+    expect(zone.querySelector('img')?.getAttribute('src')).toMatch(/^data:image\/png;base64,/);
+    expect(insp().getByText('Image attached')).toBeVisible();
+    fireEvent.click(insp().getByRole('button', { name: 'Remove image' }));
+    expect(propsOf(id).asset).toBe('');
+    expect(insp().getByRole('button', { name: 'Choose image' })).toBeVisible();
+    expect(insp().getByText('No image selected')).toBeVisible();
+
+    const dataUrl = 'data:image/png;base64,iVBORw0KGgo=';
+    fireEvent.change(insp().getByLabelText('Image asset'), { target: { value: dataUrl } });
+    expect(propsOf(id).asset).toBe(dataUrl);
+    expect(insp().getByText('Image attached')).toBeVisible();
+    expect(zone.querySelector('img')?.getAttribute('src')).toBe(dataUrl);
+    fireEvent.change(insp().getByLabelText('Image asset'), { target: { value: 'missing-asset' } });
+    expect(insp().getByText('No preview yet. Choose a file or paste a data URL.')).toBeVisible();
+    expect(zone.querySelector('img')).toBeNull();
+    expect(insp().getByRole('button', { name: 'Remove image' })).toBeVisible();
+  });
+
+  it('accepts a dragged image file on the asset drop zone', async () => {
+    const id = setupBlank('avatar', { mode: 'image' }).id!;
+    const zone = insp().getByTestId('asset-dropzone');
+    const png = new File([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], 'drop.png', { type: 'image/png' });
+    const dataTransfer = { types: ['Files'], files: [png], dropEffect: '' };
+    fireEvent.dragEnter(zone, { dataTransfer });
+    fireEvent.dragOver(zone, { dataTransfer });
+    expect(zone).toHaveAttribute('data-dragging', 'true');
+    fireEvent.drop(zone, { dataTransfer });
+    await waitFor(() => expect(propsOf(id).asset).toMatch(/^data:image\/png;base64,/));
+    expect(zone).not.toHaveAttribute('data-dragging', 'true');
+    expect(insp().getByText('Image attached')).toBeVisible();
+  });
 });
 
 function cleanupRender() {
@@ -286,6 +386,25 @@ describe('inspector card settings and chrome', () => {
     expect(insp().getByRole('button', { name: /^Data snapshot/ })).toBeInTheDocument();
     expect(insp().queryByText('Preview theme')).toBeNull();
     expect(insp().getByTestId('inspector-footer')).toHaveTextContent(`${card().layers.length} layers · ${card().canvas.width} × ${card().canvas.height}`);
+  });
+
+  it('shows a header count chip, context pill breadcrumb and section state rails', () => {
+    render(<EditorApp />);
+    expect(insp().getByTestId('inspector-count')).toHaveTextContent(String(card().layers.length));
+    expect(insp().getByRole('heading', { name: 'Inspector' })).toBeInTheDocument();
+    const nav = insp().getByRole('navigation', { name: 'Breadcrumb' });
+    expect(nav).toHaveTextContent(`Project/${card().name}/Card`);
+    const current = nav.querySelector('[aria-current="page"]') as HTMLElement;
+    expect(current).toHaveTextContent('Card');
+    expect(current.querySelector('span')?.className).toContain('rounded-full');
+    const canvas = insp().getByRole('button', { name: /^Canvas/ });
+    expect(canvas).toHaveAttribute('data-state', 'open');
+    expect(canvas.className).toContain('data-[state=open]:border-primary/60');
+    fireEvent.click(canvas);
+    expect(insp().getByRole('button', { name: /^Canvas/ })).toHaveAttribute('data-state', 'closed');
+    const snapshot = screen.getByTestId('inspector-section-snapshot');
+    expect(snapshot.querySelector('dl')?.className).toContain('rounded-xl');
+    expect(insp().getByRole('switch', { name: 'Loop' })).toBeInTheDocument();
   });
 
   it('updates canvas, playback, export and snapshot settings', () => {
@@ -602,5 +721,64 @@ describe('inspector multi-selection and footer', () => {
     render(<EditorApp />);
     expect(insp().getByTestId('inspector-footer')).toHaveTextContent('Badge · 2 / 2 · 140 × 28');
     expect(insp().getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Project/card/Badge');
+  });
+
+  it('shows layer position, state chips and icon-only footer indicators', () => {
+    setViewportWidth(1440);
+    act(() => {
+      state().createBlankProjectAction('Footer');
+    });
+    let ids: string[] = [];
+    act(() => {
+      ids = [state().addLayer('text').id, state().addLayer('badge').id];
+      state().selectLayer(ids[1]!);
+    });
+    render(<EditorApp />);
+    expect(insp().getByTestId('inspector-count')).toHaveTextContent('2 / 2');
+    expect(insp().getByTestId('inspector-count')).toHaveAttribute('title', 'Layer 2 of 2');
+    expect(insp().getAllByText('Layer 2 of 2').length).toBeGreaterThan(0);
+    expect(insp().queryByTestId('inspector-state-chips')).toBeNull();
+    const footer = insp().getByTestId('inspector-footer');
+    expect(footer.textContent).toBe('Badge · 2 / 2 · 140 × 28');
+    fireEvent.click(insp().getByRole('button', { name: 'Locked' }));
+    const chips = screen.getByTestId('inspector-state-chips');
+    expect(chips).toHaveTextContent('Locked');
+    expect(chips).not.toHaveTextContent('Hidden');
+    expect(chips.querySelectorAll('svg')).toHaveLength(1);
+    expect(footer.textContent).toBe('Badge · 2 / 2 · 140 × 28');
+    const indicators = within(insp().getByTestId('inspector-footer-chips')).getAllByRole('img');
+    expect(indicators.map((chip) => chip.getAttribute('aria-label'))).toEqual(['Locked']);
+    fireEvent.click(insp().getByRole('button', { name: 'Locked' }));
+    expect(insp().queryByTestId('inspector-state-chips')).toBeNull();
+    expect(insp().queryByTestId('inspector-footer-chips')).toBeNull();
+  });
+
+  it('labels the multi header with a count chip and an icon in the locked notice', () => {
+    setViewportWidth(1440);
+    act(() => {
+      state().createBlankProjectAction('Multi');
+    });
+    let ids: string[] = [];
+    act(() => {
+      const a = state().addLayer('text');
+      const b = state().addLayer('badge');
+      ids = [a.id, b.id];
+      state().setSelection(ids);
+      state().toggleLayersLock(ids);
+      state().setLayersHidden([ids[0]!], true);
+      state().setSelection(ids);
+    });
+    render(<EditorApp />);
+    expect(insp().getByTestId('inspector-count')).toHaveTextContent('2 / 2');
+    expect(insp().getByText('2 layers selected', { exact: true })).toBeInTheDocument();
+    const chips = insp().getByTestId('inspector-state-chips');
+    expect(chips).toHaveTextContent('Locked');
+    expect(chips).toHaveTextContent('Hidden');
+    const status = insp().getByRole('status');
+    expect(status).toHaveTextContent('All selected layers are locked');
+    expect(status.querySelector('svg')).toBeTruthy();
+    expect(insp().getByTestId('inspector-footer').textContent).toMatch(/^2 layers selected · \d+ × \d+$/);
+    const indicators = within(insp().getByTestId('inspector-footer-chips')).getAllByRole('img');
+    expect(indicators.map((chip) => chip.getAttribute('aria-label')).sort()).toEqual(['Hidden', 'Locked']);
   });
 });

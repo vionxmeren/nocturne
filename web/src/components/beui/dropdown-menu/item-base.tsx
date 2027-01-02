@@ -127,7 +127,9 @@ export function ItemBase({
         "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
         inset && "pl-9",
         disabled && "opacity-50",
-        tone === "destructive" ? "text-destructive [&_svg]:text-destructive" : "[&_svg]:text-muted-foreground",
+        tone === "destructive"
+          ? "text-destructive [&_svg:not([class*='text-'])]:text-destructive"
+          : "[&_svg:not([class*='text-'])]:text-muted-foreground",
         className,
       )}
     >
