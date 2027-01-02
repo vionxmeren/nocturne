@@ -231,6 +231,26 @@ export function layerTrackSummary(layer: Layer): { tracks: number; keys: number 
   return { tracks: tracks.length, keys: tracks.reduce((total, track) => total + track.keys.length, 0) };
 }
 
+export interface KeySpan {
+  /** First key position in percent of the lane width. */
+  start: number;
+  /** Last key position in percent of the lane width. */
+  end: number;
+}
+
+/**
+ * Percent span from the first to the last key, drawn behind lanes and summary
+ * rows as a quiet range band. Returns null with fewer than two distinct keys.
+ */
+export function keySpanPercent(times: number[], duration: number): KeySpan | null {
+  if (times.length < 2 || !Number.isFinite(duration) || duration <= 0) return null;
+  const first = Math.min(...times);
+  const last = Math.max(...times);
+  if (last - first < 1e-6) return null;
+  const clamp = (value: number) => Math.max(0, Math.min(100, (value / duration) * 100));
+  return { start: clamp(first), end: clamp(last) };
+}
+
 /**
  * Properties shown for an expanded layer: every existing track in canonical
  * order plus Opacity, which is always available as the entry-level property.

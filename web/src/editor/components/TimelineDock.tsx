@@ -1,4 +1,4 @@
-import { Bin as TrashIcon, Copy } from '@keyline-icons/react';
+import { Bin as TrashIcon, Copy, DiamondPlus, Keyframes } from '@keyline-icons/react';
 import {
   useCallback,
   useEffect,
@@ -35,6 +35,8 @@ import {
   activeProjectOf,
   type KeyframeRef,
 } from '../store';
+import type { IconComponent } from '@/lib/icons';
+import { MENU_PANEL_CLASS, MenuSectionLabel } from './toolbar/MenuKit';
 import { useBreakpoint, useIsCoarsePointer } from '../hooks/useMediaQuery';
 import { TimelineHeader } from '../timeline/TimelineHeader';
 import { TimelineKeyEditor, type SelectedKeyInfo } from '../timeline/TimelineKeyEditor';
@@ -137,6 +139,42 @@ function commonEaseOf(card: CardDoc, refs: KeyframeRef[]): string {
 
 /** Extra room above the default dock height when the resize handle is dragged. */
 const TIMELINE_HEIGHT_STEP = 12;
+
+const CONTEXT_ROW =
+  'flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 text-left text-xs outline-none transition-colors hover:bg-muted/70 focus-visible:bg-muted/70 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:h-11';
+
+function ContextMenuIcon({ icon: Icon, tone = 'default' }: { icon: IconComponent; tone?: 'default' | 'primary' | 'destructive' }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'grid size-5 shrink-0 place-items-center rounded-md border shadow-[inset_0_1px_0_rgba(221,221,245,0.05)]',
+        tone === 'default' && 'border-border/70 bg-background/50',
+        tone === 'primary' && 'border-primary/35 bg-primary/15',
+        tone === 'destructive' && 'border-destructive/35 bg-destructive/10',
+      )}
+    >
+      <Icon
+        className={cn(
+          'size-3',
+          tone === 'default'
+            ? 'text-muted-foreground'
+            : tone === 'primary'
+              ? 'text-[color:var(--nocturne-lilac)]'
+              : 'text-destructive',
+        )}
+      />
+    </span>
+  );
+}
+
+function EasingCurveGlyph() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" className="text-muted-foreground">
+      <path d="M 1.5 14.5 C 5 14.5, 6 1.5, 14.5 1.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
   const { t } = useI18n();
@@ -844,6 +882,28 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
     };
   }, [contextMenu]);
 
+  // Keep the measured menu inside the viewport once its real height is known,
+  // including coarse tiers where the easing list grows to 44 px rows.
+  useEffect(() => {
+    if (!contextMenu) return;
+    const menu = menuRef.current;
+    if (!menu) return;
+    const rect = menu.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const margin = 8;
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    let nextX = contextMenu.x;
+    let nextY = contextMenu.y;
+    if (rect.right > viewportWidth - margin) nextX = Math.max(margin, viewportWidth - rect.width - margin);
+    if (rect.left < margin) nextX = margin;
+    if (rect.bottom > viewportHeight - margin) nextY = Math.max(margin, viewportHeight - rect.height - margin);
+    if (rect.top < margin) nextY = margin;
+    if (nextX !== contextMenu.x || nextY !== contextMenu.y) {
+      setContextMenu((current) => (current ? { ...current, x: nextX, y: nextY } : current));
+    }
+  }, [contextMenu]);
+
   const menuTargets = useMemo(() => {
     if (!contextMenu) return null;
     const target = contextMenu.target;
@@ -1038,8 +1098,13 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
           onPointerDown={startResize}
           onDoubleClick={() => setTimelineHeight(TIMELINE_DEFAULT_HEIGHT)}
           onKeyDown={onResizeKeyDown}
-          className="absolute inset-x-0 top-0 z-30 h-1.5 cursor-ns-resize touch-none rounded-t outline-none hover:bg-primary/30 focus-visible:bg-primary/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-        />
+          className="group/handle absolute inset-x-0 top-0 z-30 h-1.5 cursor-ns-resize touch-none rounded-t outline-none hover:bg-primary/30 focus-visible:bg-primary/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-1 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full bg-border transition-colors group-hover/handle:bg-primary/70 group-focus-visible/handle:bg-primary/80"
+          />
+        </div>
       ) : null}
 
       <TimelineHeader
@@ -1087,9 +1152,15 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
       {open ? (
         layers.length === 0 ? (
           <div
-            className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5 p-4 text-center"
+            className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 p-4 text-center"
             data-testid="timeline-empty"
           >
+            <span
+              aria-hidden="true"
+              className="grid size-9 shrink-0 place-items-center rounded-xl border border-primary/30 bg-primary/10 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]"
+            >
+              <Keyframes className="size-4" />
+            </span>
             <p className="text-xs font-medium text-foreground">{t('timeline.empty')}</p>
             <p className="max-w-md text-[11px] leading-relaxed text-muted-foreground">{t('timeline.hint')}</p>
           </div>
@@ -1109,6 +1180,7 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
                   layout={layout}
                   selectedOnly={selectedOnly}
                   allExpanded={allExpanded}
+                  count={layers.length}
                   onToggleSelectedOnly={() => setSelectedOnly((value) => !value)}
                   onCollapseAll={collapseAll}
                   onExpandAll={expandAll}
@@ -1176,7 +1248,11 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
                 <div
                   aria-hidden="true"
                   data-testid="timeline-playhead"
-                  className="pointer-events-none absolute bottom-0 top-0 z-10 w-px bg-primary"
+                  data-playing={playing ? 'true' : 'false'}
+                  className={cn(
+                    'pointer-events-none absolute bottom-0 top-0 z-10 w-px bg-primary shadow-[0_0_10px_color-mix(in_srgb,var(--primary)_55%,transparent)]',
+                    playing && 'shadow-[0_0_14px_color-mix(in_srgb,var(--primary)_75%,transparent)]',
+                  )}
                   style={{ left: playheadLeft }}
                 />
 
@@ -1187,7 +1263,7 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
                       <div
                         aria-hidden="true"
                         data-testid="timeline-marquee"
-                        className="pointer-events-none fixed z-[60] rounded-sm border border-primary bg-primary/10"
+                        className="pointer-events-none fixed z-[60] rounded-lg border border-primary/80 bg-primary/10 shadow-[0_0_0_1px_color-mix(in_srgb,var(--primary)_22%,transparent),0_14px_32px_-14px_rgba(0,0,0,0.75)]"
                         style={{
                           left: box.left,
                           top: box.top,
@@ -1208,12 +1284,13 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
         <div
           data-testid="timeline-drag-tooltip"
           role="presentation"
-          className="n-mono pointer-events-none fixed z-[95] block whitespace-nowrap rounded-md border border-primary/45 bg-card px-2 py-1 text-[10px] leading-none text-foreground shadow-xl"
+          className="n-mono pointer-events-none fixed z-[95] inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-primary/50 bg-card px-2 py-1.5 text-[10px] font-medium leading-none text-foreground shadow-[0_12px_28px_-10px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(221,221,245,0.08)]"
           style={{
-            left: Math.max(8, Math.min(dragTip.x + 14, (typeof window !== 'undefined' ? window.innerWidth : 1024) - 136)),
-            top: Math.max(8, dragTip.y - 34),
+            left: Math.max(8, Math.min(dragTip.x + 14, (typeof window !== 'undefined' ? window.innerWidth : 1024) - 150)),
+            top: Math.max(8, dragTip.y - 38),
           }}
         >
+          <span aria-hidden="true" className="block size-1.5 shrink-0 rounded-full bg-primary" />
           <span className="text-muted-foreground">{dragTip.label}</span> {formatTime(dragTip.time)} · {dragTip.value}
         </div>
       ) : null}
@@ -1231,10 +1308,16 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
               data-testid="timeline-context-menu"
               style={{
                 position: 'fixed',
-                left: Math.max(8, Math.min(contextMenu.x, (typeof window !== 'undefined' ? window.innerWidth : 1024) - 216)),
-                top: Math.max(8, Math.min(contextMenu.y, (typeof window !== 'undefined' ? window.innerHeight : 720) - 320)),
+                left: Math.max(8, Math.min(contextMenu.x, (typeof window !== 'undefined' ? window.innerWidth : 1024) - 232)),
+                top: Math.max(
+                  8,
+                  Math.min(
+                    contextMenu.y,
+                    (typeof window !== 'undefined' ? window.innerHeight : 720) - (coarse ? 548 : 404),
+                  ),
+                ),
               }}
-              className="z-[95] flex w-52 flex-col gap-0.5 rounded-xl border border-border bg-card p-1.5 text-xs text-foreground shadow-2xl"
+              className={cn(MENU_PANEL_CLASS, 'fixed z-[95] flex w-56 flex-col gap-0.5 text-xs')}
               onContextMenu={(event) => event.preventDefault()}
             >
               {menuTargets.laneTime !== null ? (
@@ -1263,9 +1346,13 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
                     }
                     closeContextMenu();
                   }}
-                  className="flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-left outline-none transition-colors hover:bg-muted focus-visible:bg-muted pointer-coarse:h-11"
+                  className={CONTEXT_ROW}
                 >
-                  {t('timeline.addKeyHere')}
+                  <ContextMenuIcon icon={DiamondPlus} tone="primary" />
+                  <span className="min-w-0 flex-1 truncate">{t('timeline.addKeyHere')}</span>
+                  <span className="n-mono shrink-0 rounded-md border border-border/70 bg-background/50 px-1.5 text-[10px] font-medium leading-4 text-muted-foreground">
+                    {formatTime(menuTargets.laneTime)}
+                  </span>
                 </button>
               ) : null}
               {menuTargets.keys.length > 0 ? (
@@ -1278,10 +1365,10 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
                       duplicateKeys(menuTargets.keys);
                       closeContextMenu();
                     }}
-                    className="flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-left outline-none transition-colors hover:bg-muted focus-visible:bg-muted pointer-coarse:h-11"
+                    className={CONTEXT_ROW}
                   >
-                    <Copy className="size-3.5 text-muted-foreground" aria-hidden="true" />
-                    {t('timeline.duplicateKeys')}
+                    <ContextMenuIcon icon={Copy} />
+                    <span className="min-w-0 flex-1 truncate">{t('timeline.duplicateKeys')}</span>
                   </button>
                   <button
                     type="button"
@@ -1292,15 +1379,13 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
                       playSound('delete');
                       closeContextMenu();
                     }}
-                    className="flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-destructive outline-none transition-colors hover:bg-destructive/20 focus-visible:bg-destructive/20 pointer-coarse:h-11"
+                    className={cn(CONTEXT_ROW, 'text-destructive hover:bg-destructive/15 focus-visible:bg-destructive/15')}
                   >
-                    <TrashIcon className="size-3.5" aria-hidden="true" />
-                    {t('timeline.deleteKey')}
+                    <ContextMenuIcon icon={TrashIcon} tone="destructive" />
+                    <span className="min-w-0 flex-1 truncate">{t('timeline.deleteKey')}</span>
                   </button>
-                  <div role="separator" className="my-1 h-px bg-border" />
-                  <div role="presentation" className="px-2 pb-0.5 pt-0.5 text-[10px] font-medium text-muted-foreground">
-                    {t('timeline.easing')}
-                  </div>
+                  <div role="separator" className="my-1 h-px bg-border/80" />
+                  <MenuSectionLabel>{t('timeline.easing')}</MenuSectionLabel>
                   {easingSummary.map((option) => (
                     <button
                       key={option.value}
@@ -1311,16 +1396,22 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
                         playSound('select');
                         closeContextMenu();
                       }}
-                      className="flex h-8 w-full cursor-pointer items-center rounded-lg px-2 text-left outline-none transition-colors hover:bg-muted focus-visible:bg-muted pointer-coarse:h-11"
+                      className={CONTEXT_ROW}
                     >
-                      {t(option.labelKey)}
+                      <span
+                        aria-hidden="true"
+                        className="grid size-5 shrink-0 place-items-center rounded-md border border-border/70 bg-background/50 shadow-[inset_0_1px_0_rgba(221,221,245,0.05)]"
+                      >
+                        <EasingCurveGlyph />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">{t(option.labelKey)}</span>
                     </button>
                   ))}
                 </>
               ) : null}
               {hasTrackForMenu ? (
                 <>
-                  <div role="separator" className="my-1 h-px bg-border" />
+                  <div role="separator" className="my-1 h-px bg-border/80" />
                   <button
                     type="button"
                     role="menuitem"
@@ -1330,10 +1421,12 @@ export function TimelineDock({ embedded = false }: { embedded?: boolean }) {
                       playSound('delete');
                       closeContextMenu();
                     }}
-                    className="flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-destructive outline-none transition-colors hover:bg-destructive/20 focus-visible:bg-destructive/20 pointer-coarse:h-11"
+                    className={cn(CONTEXT_ROW, 'text-destructive hover:bg-destructive/15 focus-visible:bg-destructive/15')}
                   >
-                    <TrashIcon className="size-3.5" aria-hidden="true" />
-                    {t('timeline.removeTrack', { property: t(`motion.props.${menuTargets.property}`) })}
+                    <ContextMenuIcon icon={TrashIcon} tone="destructive" />
+                    <span className="min-w-0 flex-1 truncate">
+                      {t('timeline.removeTrack', { property: t(`motion.props.${menuTargets.property}`) })}
+                    </span>
                   </button>
                 </>
               ) : null}

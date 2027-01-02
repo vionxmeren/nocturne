@@ -9,6 +9,7 @@ import {
   buildLayerRows,
   computeRulerTicks,
   formatTickLabel,
+  keySpanPercent,
   normalizeRect,
   rectsIntersect,
   resolveTimelineLayout,
@@ -656,5 +657,101 @@ describe('timeline height, empty state and phone sheet', () => {
 
     act(() => setViewportWidth(320));
     await waitFor(() => expect(screen.getByTestId('timeline-dock')).toHaveAttribute('data-tier', 'phone'));
+  });
+});
+
+describe('timeline lane detail', () => {
+  it('computes key range spans for range bands', () => {
+    expect(keySpanPercent([1, 0.5, 2.5], 5)).toEqual({ start: 10, end: 50 });
+    expect(keySpanPercent([2], 5)).toBeNull();
+    expect(keySpanPercent([1, 1], 5)).toBeNull();
+    expect(keySpanPercent([0, 10], 5)).toEqual({ start: 0, end: 100 });
+    expect(keySpanPercent([0, 1], 0)).toBeNull();
+  });
+
+  it('adds ruler progress, tick metadata and a ringed playhead knob', () => {
+    render(<EditorApp />);
+    act(() => {
+      state().addLayer('badge');
+      state().setPlayhead(1.5);
+    });
+    const ruler = screen.getByTestId('timeline-ruler');
+    const progress = within(ruler).getByTestId('timeline-ruler-progress');
+    expect(progress.style.width).toBe('50%');
+    expect(progress.className).toContain('bg-primary/65');
+    const ticks = ruler.querySelectorAll('[data-ruler-tick]');
+    expect(ticks.length).toBeGreaterThan(2);
+    expect(ruler.querySelectorAll('[data-ruler-tick="major"]').length).toBeGreaterThan(1);
+    const knob = within(ruler).getByTestId('timeline-playhead-knob');
+    expect(knob.className).toContain('size-3.5');
+    expect(knob.firstElementChild?.className).toContain('bg-primary');
+    expect(screen.getByTestId('timeline-playhead').className).toContain('shadow-');
+  });
+
+  it('draws depth rails, key pills, range bands, framed values and selection markers', () => {
+    render(<EditorApp />);
+    let groupId = '';
+    let childId = '';
+    act(() => {
+      const first = state().addLayer('badge');
+      const second = state().addLayer('text');
+      childId = first.id;
+      state().setSelection([first.id, second.id]);
+      groupId = state().groupLayers()!;
+      state().addKeyframe(childId, 'opacity', 0, 1);
+      state().addKeyframe(childId, 'opacity', 1.5, 0.2);
+      state().selectLayer(childId, 'replace');
+    });
+    expect(groupId).toBeTruthy();
+    const badgeRow = screen.getByTestId(`timeline-layer-row-${childId}`);
+    expect(badgeRow.querySelectorAll('[data-depth-rail]').length).toBe(1);
+    expect(badgeRow.querySelector('[data-depth-rail="0"]')).toBeTruthy();
+    expect(within(badgeRow).getByTestId(`timeline-layer-keys-${childId}`)).toHaveTextContent('2');
+    const summaryLane = screen.getByTestId(`timeline-summary-lane-${childId}`);
+    expect(summaryLane.querySelectorAll('[class*="rotate-45"]').length).toBe(2);
+    expect(summaryLane.querySelector('[class*="bg-primary/35"]')).toBeTruthy();
+    const tracksHeader = screen.getByTestId('timeline-tracks-header');
+    expect(within(tracksHeader).getByTestId('timeline-tracks-count')).toBeInTheDocument();
+    expect(within(tracksHeader).getByText('Tracks')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId(`timeline-expand-${childId}`));
+    act(() => state().setKeySelection([{ layerId: childId, property: 'opacity', index: 0 }]));
+    const lane = screen.getByTestId(`timeline-lane-${childId}-opacity`);
+    expect(lane.className).toContain('hover:bg-');
+    expect(lane.querySelector('[class*="ring-primary/10"]')).toBeTruthy();
+    const key0 = screen.getByTestId(`timeline-key-${childId}-opacity-0`);
+    const key1 = screen.getByTestId(`timeline-key-${childId}-opacity-1`);
+    expect(key0).toHaveAttribute('data-key-selected', 'true');
+    expect(key0.querySelector('[class*="rotate-45"]')?.className).toContain('size-3');
+    expect(key1).toHaveAttribute('data-key-selected', 'false');
+    expect(key1).toHaveAttribute('data-key-eased', 'false');
+    expect(key1.className).toContain('group/key');
+    const trackRow = screen.getByTestId(`timeline-track-${childId}-opacity`);
+    expect(trackRow.querySelectorAll('[data-depth-rail]').length).toBe(1);
+    expect(trackRow.querySelector('[class*="bg-card/60"]')?.textContent).toBe('1');
+    const addProperty = screen.getByTestId(`timeline-add-property-${childId}`);
+    expect(addProperty.className).toContain('border-dashed');
+  });
+
+  it('styles the timeline context menu with icon chips, time chip and menu sections', () => {
+    render(<EditorApp />);
+    let layerId = '';
+    act(() => {
+      layerId = state().addLayer('badge').id;
+      state().addKeyframe(layerId, 'opacity', 0, 1);
+    });
+    fireEvent.click(screen.getByTestId(`timeline-expand-${layerId}`));
+    fireEvent.contextMenu(screen.getByTestId(`timeline-key-${layerId}-opacity-0`));
+    const menu = screen.getByTestId('timeline-context-menu');
+    expect(menu.className).toContain('rounded-2xl');
+    expect(menu.querySelector('[data-menu-section]')).toHaveTextContent('Easing');
+    expect(within(menu).getByTestId('timeline-menu-duplicate').querySelector('svg')).toBeTruthy();
+    expect(within(menu).getByTestId('timeline-menu-delete').className).toContain('text-destructive');
+    expect(within(menu).getByRole('menuitem', { name: 'Ease in out' })).toBeInTheDocument();
+
+    fireEvent.contextMenu(screen.getByTestId(`timeline-lane-${layerId}-opacity`), { clientX: 500, clientY: 300 });
+    const laneMenu = screen.getByTestId('timeline-context-menu');
+    expect(within(laneMenu).getByTestId('timeline-menu-add-key')).toHaveTextContent(/\d+\.\d{2}s/);
+    expect(within(laneMenu).getByTestId('timeline-menu-remove-track')).toBeInTheDocument();
   });
 });
