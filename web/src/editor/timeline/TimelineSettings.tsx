@@ -336,7 +336,7 @@ export function TimelineSettings({
               title={presetsDisabled ? t('timeline.presetHint') : t('timeline.preset')}
               data-testid="timeline-preset-button"
               onClick={() => setPresetsOpen((value) => !value)}
-              className="group inline-flex h-9 w-full shrink-0 cursor-pointer items-center justify-between gap-2 rounded-xl border border-border/80 bg-background/60 px-2 text-xs font-medium text-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.05)] outline-none transition-colors hover:border-primary/50 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 pointer-coarse:h-11"
+              className="group inline-flex h-9 w-full shrink-0 cursor-pointer items-center justify-between gap-2 rounded-lg border border-border/80 bg-background/60 px-2 text-xs font-medium text-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.05)] outline-none transition-colors hover:border-primary/50 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 pointer-coarse:h-11"
             >
               <span className="inline-flex min-w-0 items-center gap-2">
                 <span
@@ -356,7 +356,7 @@ export function TimelineSettings({
               <div
                 role="menu"
                 aria-label={t('timeline.preset')}
-                className="grid grid-cols-2 gap-1 rounded-xl border border-border/70 bg-background/60 p-1.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.2)]"
+                className="grid grid-cols-2 gap-1 rounded-xl border border-border/70 bg-background/60 p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.2)]"
               >
                 {MOTION_PRESET_NAMES.map((name) => (
                   <button
@@ -368,7 +368,7 @@ export function TimelineSettings({
                       onPreset(name);
                       onClose();
                     }}
-                    className="inline-flex h-8 cursor-pointer items-center rounded-lg px-2 text-left text-[11px] text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
+                    className="inline-flex h-8 cursor-pointer items-center rounded-md px-2 text-left text-[11px] text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
                   >
                     <span className="truncate">{t(`motion.presets.${name}`)}</span>
                   </button>
@@ -383,7 +383,7 @@ export function TimelineSettings({
                 type="button"
                 aria-label={t('timeline.zoomOut')}
                 onClick={() => onTimelineZoom(Math.max(0.5, Math.round((timelineZoom - 0.25) * 100) / 100))}
-                className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border/80 bg-background/60 text-muted-foreground outline-none transition-colors hover:border-border hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
+                className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/80 bg-background/60 text-muted-foreground outline-none transition-colors hover:border-border hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
               >
                 <Minus className="size-4" aria-hidden="true" />
               </button>
@@ -392,7 +392,7 @@ export function TimelineSettings({
                 title={t('timeline.zoomFit')}
                 aria-label={`${percent}% ${t('timeline.zoomFit')}`}
                 onClick={() => onTimelineZoom(1)}
-                className="n-mono h-9 min-w-0 flex-1 cursor-pointer rounded-xl border border-border/80 bg-background/60 px-2 text-xs font-medium tabular-nums text-foreground outline-none transition-colors hover:border-primary/45 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
+                className="n-mono h-9 min-w-0 flex-1 cursor-pointer rounded-lg border border-border/80 bg-background/60 px-2 text-xs font-medium tabular-nums text-foreground outline-none transition-colors hover:border-primary/45 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
               >
                 {percent}%
               </button>
@@ -400,7 +400,7 @@ export function TimelineSettings({
                 type="button"
                 aria-label={t('timeline.zoomIn')}
                 onClick={() => onTimelineZoom(Math.min(4, Math.round((timelineZoom + 0.25) * 100) / 100))}
-                className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border/80 bg-background/60 text-muted-foreground outline-none transition-colors hover:border-border hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
+                className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/80 bg-background/60 text-muted-foreground outline-none transition-colors hover:border-border hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
               >
                 <Plus className="size-4" aria-hidden="true" />
               </button>

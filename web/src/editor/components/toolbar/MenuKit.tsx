@@ -8,9 +8,9 @@ export const MENU_PANEL_CLASS =
 
 /** Row rhythm shared by every upgraded menu row. */
 export const MENU_ROW_CLASS =
-  'group gap-2.5 rounded-xl px-2 py-1.5 transition-colors data-[highlighted]:bg-foreground/[0.06]';
+  'group gap-2.5 rounded-lg px-2.5 py-1.5 transition-colors data-[highlighted]:bg-foreground/[0.06]';
 
-/** Small uppercase section header with a lilac dot and an optional right-hand hint. */
+/** Small uppercase section header with an optional right-hand hint. */
 export function MenuSectionLabel({ children, hint }: { children: ReactNode; hint?: ReactNode }) {
   return (
     <div
@@ -18,7 +18,6 @@ export function MenuSectionLabel({ children, hint }: { children: ReactNode; hint
       className="flex items-center justify-between gap-2 px-2.5 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground"
     >
       <span className="flex min-w-0 items-center gap-1.5">
-        <span className="size-1 shrink-0 rounded-full bg-primary/80" aria-hidden="true" />
         <span className="truncate">{children}</span>
       </span>
       {hint ? (
@@ -43,7 +42,7 @@ export function MenuIconChip({
       aria-hidden="true"
       data-menu-icon={tone}
       className={cn(
-        'grid size-6 shrink-0 place-items-center rounded-[7px] border shadow-[inset_0_1px_0_rgba(221,221,245,0.06)] transition-colors',
+        'grid size-6 shrink-0 place-items-center rounded-md border shadow-[inset_0_1px_0_rgba(221,221,245,0.06)] transition-colors',
         tone === 'default' && 'border-border/70 bg-background/50',
         tone === 'primary' && 'border-primary/35 bg-primary/15',
         tone === 'destructive' && 'border-destructive/35 bg-destructive/10',
@@ -110,7 +109,7 @@ export function MenuItemText({
         {badge ? (
           <span
             aria-hidden="true"
-            className="inline-flex h-4 shrink-0 items-center rounded-full border border-primary/30 bg-primary/15 px-1.5 text-[9px] font-semibold uppercase tracking-[0.08em] text-[color:var(--nocturne-lilac)]"
+            className="inline-flex h-4 shrink-0 items-center rounded-sm border border-primary/30 bg-primary/15 px-1.5 text-[9px] font-semibold uppercase tracking-[0.08em] text-[color:var(--nocturne-lilac)]"
           >
             {badge}
           </span>
@@ -134,7 +133,7 @@ export function MenuValueChip({ children }: { children: ReactNode }) {
   return (
     <span
       aria-hidden="true"
-      className="n-mono shrink-0 rounded-md border border-border/70 bg-background/50 px-1.5 text-[10px] font-medium leading-4 text-muted-foreground"
+      className="n-mono shrink-0 rounded-sm border border-border/70 bg-background/50 px-1.5 text-[10px] font-medium leading-4 text-muted-foreground"
     >
       {children}
     </span>

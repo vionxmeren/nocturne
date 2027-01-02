@@ -25,7 +25,7 @@ export function PanelSearch({ value, onChange, placeholder, label, clearLabel, t
         autoComplete="off"
         spellCheck={false}
         className={cn(
-          'h-8 w-full min-w-0 rounded-xl border border-border bg-card/40 pl-8 pr-8 text-xs text-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.04)] outline-none transition-colors',
+          'h-8 w-full min-w-0 rounded-lg border border-border bg-card/40 pl-8 pr-8 text-xs text-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.04)] outline-none transition-colors',
           'placeholder:text-muted-foreground/70 hover:border-primary/40 hover:bg-card/60 focus-visible:border-primary/60 focus-visible:bg-card/70 focus-visible:ring-2 focus-visible:ring-ring/60',
           'pointer-coarse:h-11 pointer-coarse:pr-11',
           '[&::-webkit-search-cancel-button]:hidden [&::-ms-clear]:hidden',
@@ -75,7 +75,7 @@ export function FilterChips({ options, value, onChange, label, testIdPrefix }: F
             data-testid={`${testIdPrefix}-${option.id}`}
             onClick={() => onChange(option.id)}
             className={cn(
-              'inline-flex h-7 max-w-full shrink-0 cursor-pointer items-center gap-1 truncate rounded-full border px-2 text-[11px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 pointer-coarse:px-2.5',
+              'inline-flex h-7 max-w-full shrink-0 cursor-pointer items-center gap-1 truncate rounded-md border px-2 text-[11px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 pointer-coarse:px-2.5',
               active
                 ? 'border-primary/60 bg-primary/20 text-foreground ring-1 ring-inset ring-primary/30 shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]'
                 : 'border-border bg-card/40 text-muted-foreground hover:border-primary/40 hover:bg-muted hover:text-foreground',
@@ -85,7 +85,7 @@ export function FilterChips({ options, value, onChange, label, testIdPrefix }: F
             {option.count !== undefined ? (
               <span
                 aria-hidden="true"
-                className="n-mono rounded-full bg-foreground/10 px-1 text-[10px] font-medium leading-4 opacity-80"
+                className="n-mono rounded-sm bg-foreground/10 px-1 text-[10px] font-medium leading-4 opacity-80"
               >
                 {option.count}
               </span>

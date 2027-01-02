@@ -215,11 +215,11 @@ export function StagePanHint({ visible }: { visible: boolean }) {
       data-overlay="true"
       data-stage-chrome="hint"
       aria-hidden="true"
-      className="pointer-events-none absolute bottom-[3.75rem] left-1/2 z-10 inline-flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-border/80 bg-card/90 py-1.5 pl-2 pr-3 text-[11px] font-medium text-muted-foreground shadow-[0_14px_32px_-18px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(221,221,245,0.06)] backdrop-blur-md min-[1360px]:bottom-3"
+      className="pointer-events-none absolute bottom-[3.75rem] left-1/2 z-10 inline-flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-xl border border-border/80 bg-card/90 py-1.5 pl-2 pr-3 text-[11px] font-medium text-muted-foreground shadow-[0_14px_32px_-18px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(221,221,245,0.06)] backdrop-blur-md min-[1360px]:bottom-3"
     >
       <span
         aria-hidden="true"
-        className="grid size-5 shrink-0 place-items-center rounded-full border border-primary/30 bg-primary/15 text-[color:var(--nocturne-lilac)]"
+        className="grid size-5 shrink-0 place-items-center rounded-md border border-primary/30 bg-primary/15 text-[color:var(--nocturne-lilac)]"
       >
         <HandPointer className="size-3" />
       </span>

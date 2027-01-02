@@ -87,7 +87,7 @@ const ProjectTrigger = forwardRef<HTMLButtonElement, ProjectTriggerProps>(functi
         type="button"
         data-testid="project-menu-trigger"
         className={cn(
-          'group inline-flex min-w-0 cursor-pointer items-center rounded-xl border border-border bg-card/70 text-left text-xs font-medium text-foreground outline-none transition-[color,background-color,border-color,box-shadow] duration-150',
+          'group inline-flex min-w-0 cursor-pointer items-center rounded-lg border border-border bg-card/70 text-left text-xs font-medium text-foreground outline-none transition-[color,background-color,border-color,box-shadow] duration-150',
           'shadow-[inset_0_1px_0_rgba(221,221,245,0.05)] hover:border-primary/45 hover:bg-card focus-visible:ring-2 focus-visible:ring-ring',
           'data-[state=open]:border-primary/55 data-[state=open]:bg-primary/10',
           compact ? 'h-8 gap-1.5 px-2' : 'h-11 gap-2 px-2.5',
@@ -293,7 +293,7 @@ export function TopBar() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <span className="truncate text-[13px] font-semibold leading-4 text-foreground">{project.name}</span>
-                    <span className="inline-flex h-4 shrink-0 items-center rounded-full border border-primary/30 bg-primary/15 px-1.5 text-[9px] font-semibold uppercase tracking-[0.08em] text-[color:var(--nocturne-lilac)]">
+                    <span className="inline-flex h-4 shrink-0 items-center rounded-sm border border-primary/30 bg-primary/15 px-1.5 text-[9px] font-semibold uppercase tracking-[0.08em] text-[color:var(--nocturne-lilac)]">
                       {t('projects.current')}
                     </span>
                   </div>
@@ -455,10 +455,7 @@ export function TopBar() {
       {showViewGroup ? (
         <>
           {showDividers ? <ToolbarDivider compact={compact} /> : null}
-          <div
-            data-toolbar-group="view"
-            className={cn('flex shrink-0 items-center', compact ? 'gap-1' : 'gap-1.5')}
-          >
+          <div data-toolbar-group="view" className="flex shrink-0 items-center gap-1">
             {layout.view ? (
               <DropdownMenu>
                 <DropdownMenuTrigger>
@@ -574,7 +571,7 @@ export function TopBar() {
 
       {/* Group 5: actions */}
       {showDividers ? <ToolbarDivider compact={compact} /> : null}
-      <div data-toolbar-group="actions" className={cn('flex shrink-0 items-center', compact ? 'gap-1' : 'gap-1.5')}>
+      <div data-toolbar-group="actions" className="flex shrink-0 items-center gap-1">
         {layout.export ? (
           <ToolbarButton
             label={t('topbar.export')}

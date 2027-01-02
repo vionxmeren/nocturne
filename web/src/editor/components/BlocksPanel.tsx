@@ -104,7 +104,7 @@ const CATEGORY_HEADING_CLASS =
   'flex items-center gap-1.5 px-2.5 pb-1.5 pt-3 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground';
 
 const ICON_CHIP_CLASS =
-  'grid size-8 shrink-0 place-items-center rounded-[10px] border border-primary/25 bg-primary/12 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.10)] transition-colors group-hover:border-primary/45 group-hover:bg-primary/20 group-hover:text-foreground group-focus-visible:border-primary/50 group-focus-visible:bg-primary/20 group-focus-visible:text-foreground';
+  'grid size-8 shrink-0 place-items-center rounded-lg border border-primary/25 bg-primary/12 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.10)] transition-colors group-hover:border-primary/45 group-hover:bg-primary/20 group-hover:text-foreground group-focus-visible:border-primary/50 group-focus-visible:bg-primary/20 group-focus-visible:text-foreground';
 
 export function BlocksPanel() {
   const { t } = useI18n();
@@ -167,7 +167,7 @@ export function BlocksPanel() {
           }}
           onClick={() => onAdd(type)}
           className={cn(
-            'group relative flex min-h-10 w-full cursor-grab items-center gap-1.5 rounded-xl border border-transparent px-2 py-0.5 text-left outline-none transition-colors',
+            'group relative flex min-h-10 w-full cursor-grab items-center gap-1.5 rounded-lg border border-transparent px-2 py-0.5 text-left outline-none transition-colors',
             'hover:border-primary/25 hover:bg-card/80 focus-visible:border-primary/50 focus-visible:bg-card/80 focus-visible:ring-2 focus-visible:ring-ring/70 active:cursor-grabbing',
             'pointer-coarse:min-h-[45px] pointer-coarse:gap-2 pointer-coarse:px-2.5',
           )}
@@ -188,7 +188,7 @@ export function BlocksPanel() {
           <span
             aria-hidden="true"
             className={cn(
-              'grid size-6 shrink-0 place-items-center rounded-lg border border-border/70 bg-card/60 text-muted-foreground transition-colors',
+              'grid size-6 shrink-0 place-items-center rounded-md border border-border/70 bg-card/60 text-muted-foreground transition-colors',
               'group-hover:border-primary/50 group-hover:bg-primary/20 group-hover:text-foreground',
               'group-focus-visible:border-primary/50 group-focus-visible:bg-primary/20 group-focus-visible:text-foreground',
               'pointer-coarse:size-8',
@@ -242,7 +242,7 @@ export function BlocksPanel() {
             className="mt-3 flex flex-col items-center gap-2.5 rounded-xl border border-dashed border-border bg-card/30 px-4 py-7 text-center"
           >
             <span
-              className="grid size-9 place-items-center rounded-xl border border-primary/25 bg-primary/10 text-[color:var(--nocturne-lilac)]"
+              className="grid size-9 place-items-center rounded-lg border border-primary/25 bg-primary/10 text-[color:var(--nocturne-lilac)]"
               aria-hidden="true"
             >
               <SearchX className="size-4" />
@@ -267,7 +267,7 @@ export function BlocksPanel() {
               >
                 <h4 id={`blocks-cat-${group.id}`} className={CATEGORY_HEADING_CLASS}>
                   <span className="shrink-0">{t(`blocks.categories.${group.id}`)}</span>
-                  <span className="n-mono shrink-0 rounded-full border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-4 normal-case tracking-normal text-muted-foreground">
+                  <span className="n-mono shrink-0 rounded-sm border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-4 normal-case tracking-normal text-muted-foreground">
                     {group.types.length}
                   </span>
                   <span className="ml-1 h-px min-w-2 flex-1 bg-border/60" aria-hidden="true" />
@@ -285,7 +285,7 @@ export function BlocksPanel() {
               <span className="flex min-w-0 items-center gap-1.5">
                 <span className="truncate">{activeCategoryLabel}</span>
               </span>
-              <span className="n-mono shrink-0 rounded-full border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-4 normal-case tracking-normal text-muted-foreground">
+              <span className="n-mono shrink-0 rounded-sm border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-4 normal-case tracking-normal text-muted-foreground">
                 {t(visibleTypes.length === 1 ? 'left.blocksCountOne' : 'left.blocksCount', { count: visibleTypes.length })}
               </span>
             </p>

@@ -39,7 +39,7 @@ export function Kbd({ children, className }: { children: ReactNode; className?: 
   return (
     <kbd
       className={cn(
-        'n-mono inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-[5px] border border-border bg-background px-1 text-[10px] font-medium leading-none text-muted-foreground',
+        'n-mono inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm border border-border bg-background px-1 text-[10px] font-medium leading-none text-muted-foreground',
         className,
       )}
     >
@@ -268,7 +268,7 @@ export function SaveStatusIndicator({
         data-testid="save-status"
         data-status={status}
         className={cn(
-          'inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-background/40 font-medium text-muted-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.04)]',
+          'inline-flex shrink-0 items-center gap-1.5 rounded-lg border bg-background/40 font-medium text-muted-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.04)]',
           compact ? 'h-8 pl-2 pr-2.5 text-[11px]' : 'h-10 pl-2.5 pr-3 text-xs',
           status === 'saved' && 'border-emerald-400/25',
           status === 'saving' && 'border-primary/35',

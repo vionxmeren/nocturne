@@ -147,7 +147,7 @@ export function LayerContextHeader({ layer }: { layer: Layer }) {
       <div className="flex min-w-0 items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <span
-            className="grid size-8 shrink-0 place-items-center rounded-[10px] border border-primary/30 bg-primary/12 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.10)]"
+            className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/30 bg-primary/12 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.10)]"
             aria-hidden="true"
           >
             <Icon className="size-4" />
@@ -193,7 +193,7 @@ export function LayerContextHeader({ layer }: { layer: Layer }) {
             <span
               key={chip.key}
               className={cn(
-                'inline-flex h-5 items-center gap-1 rounded-full border px-2 text-[10px] font-medium leading-none',
+                'inline-flex h-5 items-center gap-1 rounded-sm border px-2 text-[10px] font-medium leading-none',
                 chip.className,
               )}
             >
@@ -271,7 +271,7 @@ function BindingRow({
         <span className="min-w-0 truncate text-[11px] leading-4 text-muted-foreground">{label}</span>
         <span
           className={cn(
-            'shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] leading-none',
+            'shrink-0 rounded-sm border px-1.5 py-0.5 text-[10px] leading-none',
             bound
               ? 'border-primary/40 bg-primary/15 text-foreground'
               : 'border-border bg-card/40 text-muted-foreground',
@@ -384,7 +384,7 @@ function MotionSection({ layer, disabled }: { layer: Layer; disabled?: boolean }
             return (
               <span
                 key={track.property}
-                className="n-mono rounded-full border border-border bg-card/70 px-2 py-0.5 text-[10px] text-foreground"
+                className="n-mono rounded-sm border border-border bg-card/70 px-2 py-0.5 text-[10px] text-foreground"
               >
                 {(label === key ? track.property : label)} · {track.keys.length}
               </span>

@@ -398,7 +398,7 @@ export function SelectionOverlay({
           >
             <span
               aria-hidden="true"
-              className="block rounded-[2px] border bg-background"
+              className="block rounded-xs border bg-background"
               style={{
                 width: visualSize,
                 height: visualSize,

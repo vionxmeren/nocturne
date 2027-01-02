@@ -56,7 +56,7 @@ const TEMPLATE_META: Record<StarterTemplate, { labelKey: string; hintKey: string
 const STARTER_PANEL =
   'flex min-w-0 flex-col gap-3 rounded-2xl border border-border/70 bg-background/40 p-3.5 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)]';
 const STARTER_FIELD_LABEL = 'px-0.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground';
-const STARTER_FIELD = 'h-10 rounded-xl border-border/80 bg-card/50 pointer-coarse:h-12';
+const STARTER_FIELD = 'h-10 rounded-lg border-border/80 bg-card/50 pointer-coarse:h-12';
 const STARTER_EYEBROW =
   'flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground';
 
@@ -225,7 +225,7 @@ export function StarterDialogContent() {
               data-state={state}
               aria-current={state === 'current' ? 'step' : undefined}
               className={cn(
-                'flex min-w-0 items-center gap-1.5 rounded-xl border px-2 py-1.5 text-[11px] font-medium transition-colors sm:gap-2 sm:px-2.5 sm:py-2 pointer-coarse:min-h-11',
+                'flex min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-medium transition-colors sm:gap-2 sm:px-2.5 sm:py-2 pointer-coarse:min-h-11',
                 state === 'current' &&
                   'border-primary/50 bg-primary/15 text-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.1)] ring-1 ring-inset ring-primary/30',
                 state === 'done' && 'border-primary/25 bg-primary/[0.06] text-foreground/85',
@@ -270,7 +270,7 @@ export function StarterDialogContent() {
             <div className="flex items-start gap-2.5">
               <span
                 aria-hidden="true"
-                className="grid size-8 shrink-0 place-items-center rounded-xl border border-primary/30 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]"
+                className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/30 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]"
               >
                 <User className="size-4" />
               </span>
@@ -389,7 +389,7 @@ export function StarterDialogContent() {
             <div className="flex min-w-0 items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="grid size-8 shrink-0 place-items-center rounded-xl border border-primary/35 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]"
+                className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/35 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]"
               >
                 <User className="size-4" />
               </span>
@@ -402,7 +402,7 @@ export function StarterDialogContent() {
             </div>
             <span
               className={cn(
-                'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-medium',
+                'inline-flex shrink-0 items-center gap-1.5 rounded-sm border px-2 py-0.5 text-[10px] font-medium',
                 result.contributionsAreSample
                   ? 'border-border/80 bg-card/60 text-muted-foreground'
                   : 'border-primary/45 bg-primary/12 text-foreground',
@@ -575,7 +575,7 @@ export function StarterDialogContent() {
                     const next = Number(event.currentTarget.value);
                     setSeed(Number.isFinite(next) ? Math.min(9999, Math.max(1, Math.trunc(next))) : 1);
                   }}
-                  className="n-mono h-10 w-24 rounded-xl border border-border/80 bg-card/50 px-2.5 text-xs text-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.2)] outline-none focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
+                  className="n-mono h-10 w-24 rounded-lg border border-border/80 bg-card/50 px-2.5 text-xs text-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.2)] outline-none focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
                 />
                 <Button
                   type="button"

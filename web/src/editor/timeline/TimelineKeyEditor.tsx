@@ -443,7 +443,7 @@ export function TimelineKeyEditor({
             {t('timeline.keysSelected', { count: keySelection.length })}
           </span>
           {!compact ? (
-            <span className="shrink-0 rounded-full border border-border/70 bg-background/50 px-1.5 text-[10px] font-medium uppercase leading-4 tracking-[0.08em] text-muted-foreground">
+            <span className="shrink-0 rounded-sm border border-border/70 bg-background/50 px-1.5 text-[10px] font-medium uppercase leading-4 tracking-[0.08em] text-muted-foreground">
               {t('timeline.multi')}
             </span>
           ) : null}
@@ -645,7 +645,7 @@ export function TimelineKeyEditor({
         {!compact ? (
           <span
             data-testid="key-editor-position-tag"
-            className="n-mono hidden shrink-0 rounded-full border border-border/70 bg-background/50 px-1.5 text-[10px] font-medium leading-4 text-muted-foreground sm:inline-flex"
+            className="n-mono hidden shrink-0 rounded-sm border border-border/70 bg-background/50 px-1.5 text-[10px] font-medium leading-4 text-muted-foreground sm:inline-flex"
           >
             {t('timeline.keyIndex', { index: ref.index + 1, total: Math.max(1, trackKeyTotal) })}
           </span>

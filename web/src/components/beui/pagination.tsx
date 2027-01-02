@@ -104,7 +104,7 @@ export interface PaginationProps
 }
 
 const CONTROL =
-  "relative inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-full px-2 text-sm tabular-nums sm:h-9 sm:min-w-9 outline-none transition-[color,background-color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.94] motion-reduce:active:scale-100 disabled:cursor-not-allowed";
+  "relative inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-lg px-2 text-sm tabular-nums sm:h-9 sm:min-w-9 outline-none transition-[color,background-color,transform] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.94] motion-reduce:active:scale-100 disabled:cursor-not-allowed";
 
 export function Pagination({
   totalPages,
@@ -262,7 +262,7 @@ export function Pagination({
                             aria-hidden="true"
                             layoutId={reduce ? undefined : "pagination-current"}
                             transition={SPRING_LAYOUT}
-                            className="absolute inset-0 rounded-full bg-primary"
+                            className="absolute inset-0 rounded-lg bg-primary"
                           />
                         ) : null}
                         <span className="relative">{item}</span>

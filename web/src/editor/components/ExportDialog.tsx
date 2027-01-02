@@ -103,7 +103,7 @@ function PanelHeader({
       <div className="flex min-w-0 items-start gap-2.5">
         <span
           aria-hidden="true"
-          className="grid size-8 shrink-0 place-items-center rounded-xl border border-primary/30 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]"
+          className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/30 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]"
         >
           <Icon className="size-4" />
         </span>
@@ -739,7 +739,7 @@ export function ExportDialogContent() {
                 icon={Layers}
                 title={t('export.filesTitle')}
                 aside={
-                  <span className="n-mono inline-flex h-5 items-center rounded-full border border-border/70 bg-card/70 px-1.5 text-[10px] font-medium text-muted-foreground">
+                  <span className="n-mono inline-flex h-5 items-center rounded-sm border border-border/70 bg-card/70 px-1.5 text-[10px] font-medium text-muted-foreground">
                     {projectFiles.length}
                   </span>
                 }
@@ -825,7 +825,7 @@ export function ExportDialogContent() {
                     rows={4}
                     data-testid="export-share-url"
                     onFocus={(event) => event.currentTarget.select()}
-                    className="n-mono n-scroll w-full resize-none rounded-xl border border-border/80 bg-background/60 px-3 py-2.5 text-[11px] leading-relaxed text-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.22)] outline-none transition-colors focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring"
+                    className="n-mono n-scroll w-full resize-none rounded-lg border border-border/80 bg-background/60 px-3 py-2.5 text-[11px] leading-relaxed text-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.22)] outline-none transition-colors focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </label>
                 <div className="flex flex-wrap items-center gap-2">

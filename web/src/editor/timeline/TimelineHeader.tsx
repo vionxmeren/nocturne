@@ -59,9 +59,9 @@ export interface TimelineHeaderProps {
 }
 
 const HEADER_ICON_BUTTON = 'size-8 rounded-lg pointer-coarse:size-11';
-/** Inset well shared by the transport and zoom clusters. */
+/** Inset well shared by the transport and zoom clusters: 12px curve with 2px padding around 10px controls. */
 const HEADER_WELL =
-  'flex shrink-0 items-center gap-0.5 rounded-xl border border-border/70 bg-card/60 p-1 shadow-[inset_0_1px_0_rgba(221,221,245,0.05)] pointer-coarse:p-0';
+  'flex shrink-0 items-center gap-0.5 rounded-xl border border-border/70 bg-card/60 p-0.5 shadow-[inset_0_1px_0_rgba(221,221,245,0.05)] pointer-coarse:p-0';
 const PRIMARY_PLAY =
   'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-[0_6px_16px_-8px_color-mix(in_srgb,var(--primary)_85%,transparent),inset_0_1px_0_rgba(255,255,255,0.18)] outline-none transition-[background-color,transform] hover:bg-primary/90 active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-coarse:size-11';
 const HEADER_CAPTION =
@@ -183,7 +183,7 @@ export function TimelineHeader({
       title={t('timeline.settings')}
       onClick={toggleSettings}
       className={cn(
-        'group inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-border/80 bg-background/60 px-2 text-[11px] text-muted-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.22)] outline-none transition-colors hover:border-primary/45 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 pointer-coarse:px-2',
+        'group inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-border/80 bg-background/60 px-2 text-[11px] text-muted-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.22)] outline-none transition-colors hover:border-primary/45 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11 pointer-coarse:px-2',
         settingsOpen && 'border-primary/55 bg-primary/10 text-foreground',
       )}
     >
@@ -205,7 +205,7 @@ export function TimelineHeader({
       title={t('timeline.settings')}
       onClick={toggleSettings}
       className={cn(
-        'relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border/80 bg-card text-muted-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.05)] outline-none transition-colors hover:border-primary/50 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11',
+        'relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border/80 bg-card text-muted-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.05)] outline-none transition-colors hover:border-primary/50 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11',
         settingsOpen && 'border-primary/55 bg-primary/15 text-foreground ring-1 ring-inset ring-primary/45',
       )}
     >
@@ -216,7 +216,7 @@ export function TimelineHeader({
   const loopPill = phone ? (
     <span
       className={cn(
-        'inline-flex h-11 shrink-0 items-center rounded-xl border border-border/70 bg-card/60 px-1 shadow-[inset_0_1px_0_rgba(221,221,245,0.05)]',
+        'inline-flex h-11 shrink-0 items-center rounded-lg border border-border/70 bg-card/60 px-1 shadow-[inset_0_1px_0_rgba(221,221,245,0.05)]',
         loop && 'border-primary/45 bg-primary/10',
       )}
     >
@@ -285,7 +285,7 @@ export function TimelineHeader({
           <>
             <span
               className={cn(
-                'inline-flex h-8 shrink-0 items-center rounded-xl border border-border/70 bg-card/60 px-2 shadow-[inset_0_1px_0_rgba(221,221,245,0.05)]',
+                'inline-flex h-8 shrink-0 items-center rounded-lg border border-border/70 bg-card/60 px-2 shadow-[inset_0_1px_0_rgba(221,221,245,0.05)]',
                 loop && 'border-primary/40 bg-primary/10',
               )}
             >

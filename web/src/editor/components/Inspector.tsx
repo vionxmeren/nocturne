@@ -132,7 +132,7 @@ export function Inspector({ embedded = false }: { embedded?: boolean }) {
           <span
             data-testid="inspector-count"
             title={countTitle}
-            className="n-mono inline-flex h-6 shrink-0 items-center gap-1.5 rounded-lg border border-border/70 bg-card/50 px-2 text-[10px] font-medium leading-none text-muted-foreground"
+            className="n-mono inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md border border-border/70 bg-card/50 px-2 text-[10px] font-medium leading-none text-muted-foreground"
           >
             <Layers className="size-3 text-primary/80" aria-hidden="true" />
             {countLabel}
@@ -153,7 +153,7 @@ export function Inspector({ embedded = false }: { embedded?: boolean }) {
           </li>
           <li className="min-w-0 max-w-[58%]" aria-current="page">
             <span
-              className="inline-flex h-5 max-w-full items-center rounded-md border border-border/70 bg-card/50 px-1.5 text-[10px] font-medium leading-none text-muted-foreground"
+              className="inline-flex h-5 max-w-full items-center rounded-sm border border-border/70 bg-card/50 px-1.5 text-[10px] font-medium leading-none text-muted-foreground"
               title={contextLabel}
             >
               <span className="truncate">{contextLabel}</span>
@@ -209,7 +209,7 @@ export function Inspector({ embedded = false }: { embedded?: boolean }) {
                 role="img"
                 aria-label={chip.label}
                 title={chip.label}
-                className="grid size-5 place-items-center rounded-md border border-border/70 bg-card/60 text-muted-foreground"
+                className="grid size-5 place-items-center rounded-sm border border-border/70 bg-card/70 text-muted-foreground"
               >
                 {chip.icon}
               </span>

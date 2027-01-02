@@ -59,7 +59,7 @@ export function MultiSelectionHeader({ count, layers = [] }: { count: number; la
       <div className="flex min-w-0 items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <span
-            className="grid size-8 shrink-0 place-items-center rounded-[10px] border border-primary/30 bg-primary/12 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.10)]"
+            className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary/30 bg-primary/12 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.10)]"
             aria-hidden="true"
           >
             <Layers className="size-4" />
@@ -82,7 +82,7 @@ export function MultiSelectionHeader({ count, layers = [] }: { count: number; la
               <span
                 key={chip.key}
                 className={cn(
-                  'inline-flex h-5 items-center gap-1 rounded-full border px-2 text-[10px] font-medium leading-none',
+                  'inline-flex h-5 items-center gap-1 rounded-sm border px-2 text-[10px] font-medium leading-none',
                   chip.className,
                 )}
               >
@@ -251,7 +251,7 @@ export function MultiSelectionPanel({ layers }: { layers: Layer[] }) {
               key={item.edge}
               label={t(item.labelKey)}
               size="sm"
-              className="shrink-0"
+              className="shrink-0 rounded-md"
               disabled={disabled || layers.length < 2}
               onClick={() => {
                 alignSelection(item.edge);
@@ -264,7 +264,7 @@ export function MultiSelectionPanel({ layers }: { layers: Layer[] }) {
           <IconButton
             label={t('stage.distributeX')}
             size="sm"
-            className="shrink-0"
+            className="shrink-0 rounded-md"
             disabled={disabled || layers.length < 3}
             onClick={() => {
               distributeSelection('x');
@@ -276,7 +276,7 @@ export function MultiSelectionPanel({ layers }: { layers: Layer[] }) {
           <IconButton
             label={t('stage.distributeY')}
             size="sm"
-            className="shrink-0"
+            className="shrink-0 rounded-md"
             disabled={disabled || layers.length < 3}
             onClick={() => {
               distributeSelection('y');

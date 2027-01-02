@@ -358,7 +358,7 @@ export function LayersPanel() {
             aria-hidden="true"
             data-testid={`layer-disclosure-${id}`}
             className={cn(
-              'grid size-3.5 shrink-0 place-items-center rounded-[4px] text-muted-foreground transition-colors group-hover/row:text-foreground',
+              'grid size-3.5 shrink-0 place-items-center rounded-xs text-muted-foreground transition-colors group-hover/row:text-foreground',
               row.expanded && 'text-foreground',
             )}
           >
@@ -372,7 +372,7 @@ export function LayersPanel() {
         <span
           aria-hidden="true"
           className={cn(
-            'grid size-6 shrink-0 place-items-center rounded-[7px] border transition-colors',
+            'grid size-6 shrink-0 place-items-center rounded-md border transition-colors',
             isSelected
               ? 'border-primary/50 bg-primary/20 text-foreground'
               : 'border-primary/20 bg-primary/10 text-[color:var(--nocturne-lilac)] group-hover/row:border-primary/35 group-hover/row:text-foreground',
@@ -452,7 +452,7 @@ export function LayersPanel() {
         <header className="flex shrink-0 items-center justify-between gap-2 px-3 pb-1.5 pt-2.5">
           <h3 id="layers-heading" className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-foreground">
             <span className="truncate">{t('left.layers')}</span>
-            <span className="n-mono inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-none text-muted-foreground">
+            <span className="n-mono inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-sm border border-border/70 bg-card/60 px-1.5 text-[10px] font-medium leading-none text-muted-foreground">
               {card.layers.length}
             </span>
           </h3>
@@ -616,7 +616,7 @@ export function LayersPanel() {
           {rows.length === 0 ? (
             <div className="mt-1 flex flex-col items-center gap-2 rounded-xl border border-dashed border-border bg-card/30 px-4 py-6 text-center">
               <span
-                className="grid size-9 place-items-center rounded-xl border border-primary/25 bg-primary/10 text-[color:var(--nocturne-lilac)]"
+                className="grid size-9 place-items-center rounded-lg border border-primary/25 bg-primary/10 text-[color:var(--nocturne-lilac)]"
                 aria-hidden="true"
               >
                 <LayersIcon className="size-4" />

@@ -519,7 +519,7 @@ function Stack({
       className={cn(
         // Full width but click-through: only the toasts themselves take the
         // pointer, and hovering one still opens the stack.
-        "pointer-events-none relative flex w-full flex-col rounded-[22px] outline-none",
+        "pointer-events-none relative flex w-full flex-col rounded-2xl outline-none",
         "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground/20",
         ALIGN_CLASS[position],
       )}
