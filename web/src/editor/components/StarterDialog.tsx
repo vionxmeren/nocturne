@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Check,
   CircleAlert,
+  Info,
   LoaderCircle,
   ShieldCheck,
   Shuffle,
@@ -51,6 +52,13 @@ const TEMPLATE_META: Record<StarterTemplate, { labelKey: string; hintKey: string
   portrait: { labelKey: 'starter.templatePortrait', hintKey: 'starter.templatePortraitHint' },
   editorial: { labelKey: 'starter.templateEditorial', hintKey: 'starter.templateEditorialHint' },
 };
+
+const STARTER_PANEL =
+  'flex min-w-0 flex-col gap-3 rounded-2xl border border-border/70 bg-background/40 p-3.5 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)]';
+const STARTER_FIELD_LABEL = 'px-0.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground';
+const STARTER_FIELD = 'h-10 rounded-xl border-border/80 bg-card/50 pointer-coarse:h-12';
+const STARTER_EYEBROW =
+  'flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground before:block before:size-1 before:shrink-0 before:rounded-full before:bg-primary/80';
 
 const CARD_SET_META: Record<StarterCardSet, { labelKey: string; hintKey: string }> = {
   compact: { labelKey: 'starter.setCompact', hintKey: 'starter.setCompactHint' },
@@ -203,7 +211,11 @@ export function StarterDialogContent() {
 
   return (
     <div className="flex flex-col gap-4" data-testid="starter-dialog">
-      <ol className="grid grid-cols-3 gap-2" aria-label={t('starter.ariaStep')} data-testid="starter-checklist">
+      <ol
+        className="grid grid-cols-3 gap-1.5 rounded-2xl border border-border/70 bg-background/40 p-1.5 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)]"
+        aria-label={t('starter.ariaStep')}
+        data-testid="starter-checklist"
+      >
         {steps.map((item) => {
           const state = item.id < step ? 'done' : item.id === step ? 'current' : 'upcoming';
           return (
@@ -213,31 +225,34 @@ export function StarterDialogContent() {
               data-state={state}
               aria-current={state === 'current' ? 'step' : undefined}
               className={cn(
-                'flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-medium sm:gap-2 sm:px-2.5 sm:py-2',
-                state === 'current' && 'border-primary/60 bg-primary/10 text-foreground',
-                state === 'done' && 'border-border bg-background/50 text-muted-foreground',
-                state === 'upcoming' && 'border-border/60 bg-background/30 text-muted-foreground/70',
+                'flex min-w-0 items-center gap-1.5 rounded-xl border px-2 py-1.5 text-[11px] font-medium transition-colors sm:gap-2 sm:px-2.5 sm:py-2 pointer-coarse:min-h-11',
+                state === 'current' &&
+                  'border-primary/50 bg-primary/15 text-foreground shadow-[inset_0_1px_0_rgba(221,221,245,0.1)] ring-1 ring-inset ring-primary/30',
+                state === 'done' && 'border-primary/25 bg-primary/[0.06] text-foreground/85',
+                state === 'upcoming' && 'border-border/60 bg-background/30 text-muted-foreground',
               )}
             >
               <span
+                aria-hidden="true"
                 className={cn(
-                  'grid size-4 shrink-0 place-items-center rounded-full border text-[9px] sm:size-5 sm:text-[10px]',
-                  state === 'done' && 'border-primary bg-primary text-primary-foreground',
-                  state === 'current' && 'border-primary text-primary',
-                  state === 'upcoming' && 'border-border',
+                  'grid size-5 shrink-0 place-items-center rounded-lg border text-[10px] font-semibold sm:size-6',
+                  state === 'done' && 'border-primary/45 bg-primary/15 text-[color:var(--nocturne-lilac)]',
+                  state === 'current' &&
+                    'border-primary bg-primary text-primary-foreground shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_22%,transparent)]',
+                  state === 'upcoming' && 'border-border/80 bg-card/50 text-muted-foreground',
                 )}
               >
                 {state === 'done' ? (
-                  <Check className="size-2.5 sm:size-3" aria-hidden="true" />
+                  <Check className="size-3" aria-hidden="true" />
                 ) : item.id === 1 ? (
-                  <User className="size-2.5 sm:size-3" aria-hidden="true" />
+                  <User className="size-3" aria-hidden="true" />
                 ) : item.id === 2 ? (
-                  <Sparkles className="size-2.5 sm:size-3" aria-hidden="true" />
+                  <Sparkles className="size-3" aria-hidden="true" />
                 ) : (
                   '3'
                 )}
               </span>
-              <span className="truncate">{item.label}</span>
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
             </li>
           );
         })}
@@ -246,12 +261,24 @@ export function StarterDialogContent() {
       {step === 1 ? (
         <div className="flex flex-col gap-3" data-testid="starter-step-1">
           <form
-            className="flex flex-col gap-3"
+            className={STARTER_PANEL}
             onSubmit={(event) => {
               event.preventDefault();
               void onContinue();
             }}
           >
+            <div className="flex items-start gap-2.5">
+              <span
+                aria-hidden="true"
+                className="grid size-8 shrink-0 place-items-center rounded-xl border border-primary/30 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]"
+              >
+                <User className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold leading-5 text-foreground">{t('starter.stepConnect')}</h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{t('starter.subtitle')}</p>
+              </div>
+            </div>
             <Input
               label={t('starter.handle')}
               value={handle}
@@ -267,7 +294,7 @@ export function StarterDialogContent() {
               error={error === 'invalid' ? errorMessage : undefined}
               disabled={loading}
               data-testid="starter-handle"
-              classNames={{ field: 'h-10 rounded-xl', input: 'text-sm' }}
+              classNames={{ root: 'gap-1.5', label: STARTER_FIELD_LABEL, field: STARTER_FIELD, input: 'text-sm' }}
             />
             <Input
               label={t('starter.token')}
@@ -280,40 +307,52 @@ export function StarterDialogContent() {
               leftIcon={<ShieldCheck className="size-4" aria-hidden="true" />}
               disabled={loading}
               data-testid="starter-token"
-              classNames={{ field: 'h-10 rounded-xl', input: 'n-mono text-xs' }}
+              classNames={{ root: 'gap-1.5', label: STARTER_FIELD_LABEL, field: STARTER_FIELD, input: 'n-mono text-xs' }}
             />
-            <div className="flex flex-col gap-2 rounded-xl border border-border bg-background/50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+            <div className="flex items-start gap-2.5 rounded-xl border border-border/70 bg-card/30 px-2.5 py-2">
+              <span
+                aria-hidden="true"
+                className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border border-primary/30 bg-primary/10 text-[color:var(--nocturne-lilac)]"
+              >
+                <ShieldCheck className="size-3" />
+              </span>
               <p className="min-w-0 flex-1 text-[11px] leading-relaxed text-muted-foreground">{t('starter.tokenHint')}</p>
-              <div className="flex shrink-0 items-center gap-2">
-                <span className="whitespace-nowrap text-[11px] text-muted-foreground">{t('starter.tokenRemember')}</span>
-                <Switch
-                  checked={rememberToken}
-                  onCheckedChange={(checked) => {
-                    setRememberToken(checked);
-                    playSound(checked ? 'toggleOn' : 'toggleOff');
-                  }}
-                  ariaLabel={t('starter.tokenRemember')}
-                />
-              </div>
+            </div>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card/30 px-3 py-2">
+              <span className="min-w-0 text-[11px] font-medium text-muted-foreground">{t('starter.tokenRemember')}</span>
+              <Switch
+                checked={rememberToken}
+                onCheckedChange={(checked) => {
+                  setRememberToken(checked);
+                  playSound(checked ? 'toggleOn' : 'toggleOff');
+                }}
+                ariaLabel={t('starter.tokenRemember')}
+                controlClassName="pointer-coarse:h-11 pointer-coarse:w-[52px]"
+              />
             </div>
 
             {error && error !== 'invalid' ? (
               <div
                 role="alert"
                 data-testid="starter-error"
-                className="flex items-start gap-2 rounded-xl border border-destructive/50 bg-destructive/5 px-3 py-2 text-xs text-destructive"
+                className="flex items-start gap-2.5 rounded-xl border border-destructive/50 bg-destructive/10 px-3 py-2.5 text-xs text-destructive"
               >
-                <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                <span>{errorMessage}</span>
+                <span
+                  aria-hidden="true"
+                  className="grid size-5 shrink-0 place-items-center rounded-md border border-destructive/35 bg-destructive/10"
+                >
+                  <CircleAlert className="size-3.5" />
+                </span>
+                <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{errorMessage}</span>
               </div>
             ) : null}
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <Button
                 type="submit"
                 variant="primary"
                 size="sm"
-                className="h-10 flex-1"
+                className="h-10 flex-1 gap-1.5 rounded-lg px-3 text-xs shadow-[0_8px_20px_-12px_rgba(169,173,224,0.8)] pointer-coarse:h-11"
                 disabled={loading || !handle.trim()}
                 data-testid="starter-continue"
               >
@@ -328,7 +367,7 @@ export function StarterDialogContent() {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-10"
+                className="h-10 gap-1.5 rounded-lg border-border/80 bg-card/40 px-3 text-xs hover:border-primary/45 pointer-coarse:h-11"
                 disabled={loading}
                 onClick={onUseSample}
                 data-testid="starter-sample"
@@ -337,19 +376,25 @@ export function StarterDialogContent() {
               </Button>
             </div>
           </form>
-          <p className="text-[11px] leading-relaxed text-muted-foreground">{t('starter.privacyNote')}</p>
+          <p className="flex items-start gap-2 px-1 text-[11px] leading-relaxed text-muted-foreground">
+            <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            <span>{t('starter.privacyNote')}</span>
+          </p>
         </div>
       ) : null}
 
       {step === 2 && result && snapshot ? (
         <div className="flex flex-col gap-4" data-testid="starter-step-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background/50 px-3 py-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
-                <User className="size-4" aria-hidden="true" />
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-primary/25 bg-primary/[0.045] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(221,221,245,0.05)]">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="grid size-8 shrink-0 place-items-center rounded-xl border border-primary/35 bg-primary/15 text-[color:var(--nocturne-lilac)] shadow-[inset_0_1px_0_rgba(221,221,245,0.08)]"
+              >
+                <User className="size-4" />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-foreground">{snapshot.user.name || snapshot.user.login}</p>
+                <p className="truncate text-sm font-semibold text-foreground">{snapshot.user.name || snapshot.user.login}</p>
                 <p className="n-mono truncate text-[11px] text-muted-foreground">
                   @{result.username} · {t('starter.repoCount', { count: snapshot.repos.length })}
                 </p>
@@ -357,30 +402,30 @@ export function StarterDialogContent() {
             </div>
             <span
               className={cn(
-                'n-mono shrink-0 rounded-full border px-2 py-0.5 text-[10px]',
+                'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-medium',
                 result.contributionsAreSample
-                  ? 'border-border bg-card text-muted-foreground'
-                  : 'border-primary/50 bg-primary/10 text-primary',
+                  ? 'border-border/80 bg-card/60 text-muted-foreground'
+                  : 'border-primary/45 bg-primary/12 text-foreground',
               )}
               data-testid="starter-contributions-badge"
-            >
-              {result.contributionsAreSample ? t('starter.sampleBadge') : t('starter.liveBadge')}
-            </span>
+            ><span aria-hidden="true" className={cn('block size-1.5 rounded-full', result.contributionsAreSample ? 'bg-muted-foreground' : 'bg-primary')} />{result.contributionsAreSample ? t('starter.sampleBadge') : t('starter.liveBadge')}</span>
           </div>
 
           {result.fromCache ? (
-            <p className="text-[11px] text-muted-foreground">
-              {result.stale ? t('starter.staleNotice') : t('starter.cachedNotice')}
+            <p className="flex items-start gap-2 px-1 text-[11px] text-muted-foreground">
+              <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+              <span>{result.stale ? t('starter.staleNotice') : t('starter.cachedNotice')}</span>
             </p>
           ) : null}
           {result.contributionsAreSample ? (
-            <p className="rounded-lg border border-border bg-card/60 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
-              {t('starter.sampleNotice')}
+            <p className="flex items-start gap-2 rounded-xl border border-border/70 bg-card/30 px-2.5 py-2 text-[11px] leading-relaxed text-muted-foreground">
+              <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+              <span>{t('starter.sampleNotice')}</span>
             </p>
           ) : null}
 
           <section className="flex flex-col gap-2" aria-label={t('starter.template')}>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{t('starter.template')}</h3>
+            <h3 className={STARTER_EYEBROW}>{t('starter.template')}</h3>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={t('starter.template')}>
               {templatePreviews.map(({ template: candidate, doc }) => {
                 const selected = template === candidate;
@@ -397,13 +442,23 @@ export function StarterDialogContent() {
                       playSound('select');
                     }}
                     className={cn(
-                      'flex flex-col gap-1.5 rounded-xl border p-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
-                      selected ? 'border-primary bg-primary/10' : 'border-border bg-card/50 hover:border-primary/40',
+                      'relative flex flex-col gap-1.5 rounded-2xl border p-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+                      selected
+                        ? 'border-primary/55 bg-primary/10 shadow-[inset_0_1px_0_rgba(221,221,245,0.08)] ring-1 ring-inset ring-primary/35'
+                        : 'border-border/70 bg-card/50 hover:border-primary/40 hover:bg-card/70',
                     )}
                   >
+                    {selected ? (
+                      <span
+                        aria-hidden="true"
+                        className="absolute right-2.5 top-2.5 z-10 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_4px_10px_-4px_rgba(0,0,0,0.6)]"
+                      >
+                        <Check className="size-3" />
+                      </span>
+                    ) : null}
                     <TemplateThumb doc={doc} data={{ github: snapshot }} theme={theme} fit="contain" />
-                    <span className="text-xs font-semibold text-foreground">{t(meta.labelKey)}</span>
-                    <span className="text-[10px] leading-snug text-muted-foreground">{t(meta.hintKey)}</span>
+                    <span className="px-0.5 text-xs font-semibold text-foreground">{t(meta.labelKey)}</span>
+                    <span className="px-0.5 text-[10px] leading-snug text-muted-foreground">{t(meta.hintKey)}</span>
                   </button>
                 );
               })}
@@ -412,7 +467,7 @@ export function StarterDialogContent() {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <section className="flex flex-col gap-2" aria-label={t('starter.theme')}>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{t('starter.theme')}</h3>
+              <h3 className={STARTER_EYEBROW}>{t('starter.theme')}</h3>
               <Tabs
                 value={theme}
                 onValueChange={(value) => {
@@ -423,11 +478,11 @@ export function StarterDialogContent() {
                 }}
                 variant="segment"
               >
-                <TabsList className="h-9 w-full">
-                  <TabsTrigger value="dusk" data-testid="starter-theme-dusk">
+                <TabsList className="h-9 w-full pointer-coarse:h-11">
+                  <TabsTrigger value="dusk" data-testid="starter-theme-dusk" className="text-xs pointer-coarse:min-h-11">
                     {t('topbar.themeDusk')}
                   </TabsTrigger>
-                  <TabsTrigger value="paper" data-testid="starter-theme-paper">
+                  <TabsTrigger value="paper" data-testid="starter-theme-paper" className="text-xs pointer-coarse:min-h-11">
                     {t('topbar.themePaper')}
                   </TabsTrigger>
                 </TabsList>
@@ -435,7 +490,7 @@ export function StarterDialogContent() {
             </section>
 
             <section className="flex flex-col gap-2" aria-label={t('starter.density')}>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{t('starter.density')}</h3>
+              <h3 className={STARTER_EYEBROW}>{t('starter.density')}</h3>
               <Tabs
                 value={density}
                 onValueChange={(value) => {
@@ -446,11 +501,11 @@ export function StarterDialogContent() {
                 }}
                 variant="segment"
               >
-                <TabsList className="h-9 w-full">
-                  <TabsTrigger value="compact" data-testid="starter-density-compact">
+                <TabsList className="h-9 w-full pointer-coarse:h-11">
+                  <TabsTrigger value="compact" data-testid="starter-density-compact" className="text-xs pointer-coarse:min-h-11">
                     {t('starter.densityCompact')}
                   </TabsTrigger>
-                  <TabsTrigger value="comfortable" data-testid="starter-density-comfortable">
+                  <TabsTrigger value="comfortable" data-testid="starter-density-comfortable" className="text-xs pointer-coarse:min-h-11">
                     {t('starter.densityComfortable')}
                   </TabsTrigger>
                 </TabsList>
@@ -459,7 +514,7 @@ export function StarterDialogContent() {
           </div>
 
           <section className="flex flex-col gap-2" aria-label={t('starter.cardSet')}>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{t('starter.cardSet')}</h3>
+            <h3 className={STARTER_EYEBROW}>{t('starter.cardSet')}</h3>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={t('starter.cardSet')}>
               {STARTER_CARD_SETS.map((set) => {
                 const selected = cardSet === set;
@@ -476,10 +531,20 @@ export function StarterDialogContent() {
                       playSound('select');
                     }}
                     className={cn(
-                      'flex flex-col gap-0.5 rounded-xl border px-3 py-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
-                      selected ? 'border-primary bg-primary/10' : 'border-border bg-card/50 hover:border-primary/40',
+                      'relative flex flex-col gap-0.5 rounded-2xl border px-3 py-2 pr-8 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+                      selected
+                        ? 'border-primary/55 bg-primary/10 ring-1 ring-inset ring-primary/35'
+                        : 'border-border/70 bg-card/50 hover:border-primary/40 hover:bg-card/70',
                     )}
                   >
+                    {selected ? (
+                      <span
+                        aria-hidden="true"
+                        className="absolute right-2.5 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded-full bg-primary text-primary-foreground"
+                      >
+                        <Check className="size-3" />
+                      </span>
+                    ) : null}
                     <span className="text-xs font-semibold text-foreground">{t(meta.labelKey)}</span>
                     <span className="text-[10px] text-muted-foreground">{t(meta.hintKey)}</span>
                   </button>
@@ -494,10 +559,10 @@ export function StarterDialogContent() {
               value={projectName}
               onChange={setProjectName}
               placeholder={starterProjectName(snapshot)}
-              classNames={{ field: 'h-10 rounded-xl', input: 'text-sm' }}
+              classNames={{ root: 'gap-1.5', label: STARTER_FIELD_LABEL, field: STARTER_FIELD, input: 'text-sm' }}
             />
             <div className="flex flex-col justify-end">
-              <span className="mb-1 block px-0.5 text-[11px] text-muted-foreground">{t('starter.variant')}</span>
+              <span className="mb-1 block px-0.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">{t('starter.variant')}</span>
               <div className="flex items-center gap-1.5">
                 <input
                   type="number"
@@ -510,13 +575,13 @@ export function StarterDialogContent() {
                     const next = Number(event.currentTarget.value);
                     setSeed(Number.isFinite(next) ? Math.min(9999, Math.max(1, Math.trunc(next))) : 1);
                   }}
-                  className="n-mono h-10 w-24 rounded-xl border border-input bg-card px-2 text-xs text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
+                  className="n-mono h-10 w-24 rounded-xl border border-border/80 bg-card/50 px-2.5 text-xs text-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.2)] outline-none focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
                 />
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-10"
+                  className="h-10 gap-1.5 rounded-lg border-border/80 bg-card/40 px-3 text-xs hover:border-primary/45 pointer-coarse:h-11"
                   onClick={() => {
                     setSeed((current) => (current >= 9999 ? 1 : current + 1));
                     playSound('tick');
@@ -530,12 +595,12 @@ export function StarterDialogContent() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+          <div className="flex flex-wrap items-center gap-2 border-t border-border/70 pt-3">
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="h-10"
+              className="h-10 gap-1.5 rounded-lg border-border/80 bg-card/40 px-3 text-xs hover:border-primary/45 pointer-coarse:h-11"
               onClick={() => {
                 setStep(1);
                 playSound('open');
@@ -549,7 +614,7 @@ export function StarterDialogContent() {
               type="button"
               variant="primary"
               size="sm"
-              className="ml-auto h-10"
+              className="ml-auto h-10 gap-1.5 rounded-lg px-3 text-xs shadow-[0_8px_20px_-12px_rgba(169,173,224,0.8)] pointer-coarse:h-11"
               onClick={() => {
                 setStep(3);
                 playSound('open');
@@ -566,47 +631,50 @@ export function StarterDialogContent() {
       {step === 3 && result && snapshot && previewProject ? (
         <div className="flex flex-col gap-4" data-testid="starter-step-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
-            <div className="flex flex-col gap-2 rounded-xl border border-border bg-background/50 p-3">
-              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{t('starter.review')}</h3>
-              <dl className="grid grid-cols-2 gap-2 text-xs">
-                <div>
+            <div className={cn(STARTER_PANEL, 'gap-2.5')}>
+              <h3 className={STARTER_EYEBROW}>{t('starter.review')}</h3>
+              <dl className="grid grid-cols-2 gap-2.5 text-xs">
+                <div className="min-w-0 rounded-xl border border-border/60 bg-card/30 px-2.5 py-2">
                   <dt className="text-[10px] uppercase tracking-[0.1em] text-muted-foreground">{t('starter.handle')}</dt>
                   <dd className="n-mono mt-0.5 truncate text-foreground">@{result.username}</dd>
                 </div>
-                <div>
+                <div className="min-w-0 rounded-xl border border-border/60 bg-card/30 px-2.5 py-2">
                   <dt className="text-[10px] uppercase tracking-[0.1em] text-muted-foreground">{t('starter.template')}</dt>
                   <dd className="mt-0.5 truncate text-foreground">{t(TEMPLATE_META[template].labelKey)}</dd>
                 </div>
-                <div>
+                <div className="min-w-0 rounded-xl border border-border/60 bg-card/30 px-2.5 py-2">
                   <dt className="text-[10px] uppercase tracking-[0.1em] text-muted-foreground">{t('starter.cardSet')}</dt>
                   <dd className="mt-0.5 truncate text-foreground">
                     {t(CARD_SET_META[cardSet].labelKey)} · {t(`starter.density${density === 'compact' ? 'Compact' : 'Comfortable'}`)}
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0 rounded-xl border border-border/60 bg-card/30 px-2.5 py-2">
                   <dt className="text-[10px] uppercase tracking-[0.1em] text-muted-foreground">{t('starter.theme')}</dt>
                   <dd className="mt-0.5 truncate text-foreground">
                     {t(theme === 'dusk' ? 'topbar.themeDusk' : 'topbar.themePaper')} · {t('starter.variantShort', { seed })}
                   </dd>
                 </div>
               </dl>
-              <p className="rounded-lg border border-border bg-card/60 px-2.5 py-1.5 text-[11px] text-muted-foreground">
+              <p className="rounded-xl border border-border/70 bg-card/40 px-2.5 py-2 text-[11px] leading-relaxed text-muted-foreground">
                 {t('starter.reviewSummary', { count: previewProject.cards.length, cards: previewProject.cards.map((card) => card.name).slice(0, 4).join(', ') })}
               </p>
               {template === 'portrait' ? (
                 <p className="text-[11px] leading-relaxed text-muted-foreground">{t('starter.avatarNote')}</p>
               ) : null}
               {result.contributionsAreSample ? (
-                <p className="text-[11px] leading-relaxed text-muted-foreground">{t('starter.sampleNotice')}</p>
+                <p className="flex items-start gap-2 text-[11px] leading-relaxed text-muted-foreground">
+                  <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                  <span>{t('starter.sampleNotice')}</span>
+                </p>
               ) : null}
             </div>
-            <div className="rounded-xl border border-border bg-background/50 p-2">
+            <div className="flex flex-col gap-2 rounded-2xl border border-border/70 bg-background/40 p-2.5 shadow-[inset_0_1px_0_rgba(221,221,245,0.04)]">
               <TemplateThumb
                 doc={previewProject.cards[0]!}
                 data={{ github: snapshot }}
                 theme={theme}
               />
-              <p className="mt-1.5 truncate text-center text-[10px] text-muted-foreground">
+              <p className="truncate text-center text-[10px] text-muted-foreground">
                 {previewProject.name} · {t('starter.cardCount', { count: previewProject.cards.length })}
               </p>
             </div>
@@ -617,15 +685,15 @@ export function StarterDialogContent() {
             value={projectName}
             onChange={setProjectName}
             placeholder={starterProjectName(snapshot)}
-            classNames={{ field: 'h-10 rounded-xl', input: 'text-sm' }}
+            classNames={{ root: 'gap-1.5', label: STARTER_FIELD_LABEL, field: STARTER_FIELD, input: 'text-sm' }}
           />
 
-          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+          <div className="flex flex-wrap items-center gap-2 border-t border-border/70 pt-3">
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="h-10"
+              className="h-10 gap-1.5 rounded-lg border-border/80 bg-card/40 px-3 text-xs hover:border-primary/45 pointer-coarse:h-11"
               disabled={creating}
               onClick={() => {
                 setStep(2);
@@ -640,7 +708,7 @@ export function StarterDialogContent() {
               type="button"
               variant="primary"
               size="sm"
-              className="ml-auto h-10"
+              className="ml-auto h-10 gap-1.5 rounded-lg px-3 text-xs shadow-[0_8px_20px_-12px_rgba(169,173,224,0.8)] pointer-coarse:h-11"
               disabled={creating}
               onClick={() => void onCreate()}
               data-testid="starter-create"
