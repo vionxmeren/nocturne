@@ -184,6 +184,12 @@ test.describe('editor command bar', () => {
     await topbar.getByTestId('project-menu-trigger').click();
     const menu = page.getByRole('menu');
     await expect(menu).toBeVisible();
+    const menuOverflow = await menu.evaluate((el) => ({
+      x: el.scrollWidth - el.clientWidth,
+      overflowX: getComputedStyle(el).overflowX,
+    }));
+    expect(menuOverflow.overflowX).toBe('hidden');
+    expect(menuOverflow.x).toBeLessThanOrEqual(0);
     for (const name of ['Blank project', 'From starter profile', 'Theme studio', 'Remix style']) {
       await expect(menu.getByRole('menuitem', { name, exact: true })).toBeVisible();
     }
@@ -200,6 +206,39 @@ test.describe('editor command bar', () => {
     }
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
+  });
+
+  test('project menu scrolls vertically without a horizontal scrollbar on short viewports', async ({ page }, testInfo) => {
+    test.skip(projectName(testInfo) !== 'desktop', 'desktop short viewport check');
+    await gotoEditor(page);
+    await page.setViewportSize({ width: 1024, height: 600 });
+    await page.waitForTimeout(200);
+    await page.getByTestId('project-menu-trigger').click();
+    const menu = page.getByRole('menu');
+    await expect(menu).toBeVisible();
+    const metrics = await menu.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        x: el.scrollWidth - el.clientWidth,
+        overflowX: style.overflowX,
+        scrollbarWidth: style.scrollbarWidth,
+        canScroll: el.scrollHeight > el.clientHeight,
+      };
+    });
+    expect(metrics.overflowX).toBe('hidden');
+    expect(metrics.x).toBeLessThanOrEqual(0);
+    expect(metrics.scrollbarWidth).toBe('thin');
+    expect(metrics.canScroll).toBe(true);
+    const scrolled = await menu.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+      return { left: el.scrollLeft, top: el.scrollTop, max: el.scrollHeight - el.clientHeight };
+    });
+    expect(scrolled.left).toBe(0);
+    expect(scrolled.top).toBe(scrolled.max);
+    const settings = menu.getByRole('menuitem', { name: 'Settings', exact: true });
+    const settingsBox = (await settings.boundingBox())!;
+    const menuBox = (await menu.boundingBox())!;
+    expect(settingsBox.y + settingsBox.height).toBeLessThanOrEqual(menuBox.y + menuBox.height + 1);
   });
 
   test('View menu toggles panels and focus mode', async ({ page }, testInfo) => {

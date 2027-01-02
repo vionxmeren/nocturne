@@ -21,7 +21,7 @@ describe('unified radius scale', () => {
     expect(button).toContain('icon: "h-8 w-8 rounded-lg"');
     expect(read('src/components/beui/input.tsx')).toContain('overflow-hidden rounded-lg border');
     expect(read('src/components/beui/select.tsx')).toContain('const TRIGGER_RADIUS = 10;');
-    expect(read('src/editor/components/toolbar/MenuKit.tsx')).toContain('rounded-2xl border border-border bg-card/95 p-1.5');
+    expect(read('src/editor/components/toolbar/MenuKit.tsx')).toContain('n-scroll overflow-x-hidden rounded-2xl border border-border bg-card/95 p-2');
     expect(read('src/editor/components/toolbar/MenuKit.tsx')).toContain('rounded-lg px-2.5 py-1.5');
   });
 

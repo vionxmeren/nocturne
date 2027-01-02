@@ -238,6 +238,8 @@ describe('toolbar rendering by tier', () => {
     renderBar();
     fireEvent.click(screen.getByTestId('project-menu-trigger'));
     const menu = await screen.findByRole('menu');
+    expect(menu.className).toContain('n-scroll');
+    expect(menu.className).toContain('overflow-x-hidden');
     const sections = Array.from(menu.querySelectorAll('[data-menu-section]')).map((node) => node.textContent?.trim());
     expect(sections).toEqual(['Projects', 'Studio', 'Share and publish', 'Preferences']);
     expect(menu).toHaveTextContent('Untitled project');
